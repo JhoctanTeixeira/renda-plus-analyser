@@ -6,10 +6,15 @@ const parseBR = (valor: string): number => {
   return Number(normalizado);
 };
 
-const brl = (valor: number): string =>
-  'R$ ' + valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const opcoesFormato = (casas: number) => ({ minimumFractionDigits: casas, maximumFractionDigits: casas });
 
-const pct = (valor: number): string =>
-  valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+const brl = (valor: number): string => 'R$ ' + valor.toLocaleString('pt-BR', opcoesFormato(2));
 
-export { parseBR, brl, pct };
+// Entrada em porcentagem já multiplicada (ex.: 1,96 para 1,96%)
+const pct = (valor: number): string => valor.toLocaleString('pt-BR', opcoesFormato(2)) + '%';
+
+const numero = (valor: number, casas: number): string => valor.toFixed(casas).replace('.', ',');
+
+const sinal = (valor: number): string => (valor > 0 ? '+' : '') + valor;
+
+export { parseBR, brl, pct, numero, sinal };

@@ -1,0 +1,172 @@
+import type { Tipo } from './blackScholes';
+
+// Vencimentos com dias úteis até o vencimento (d.u.), como na plataforma
+const VENCIMENTOS: [string, number][] = [
+  ['11/12/2026', 3], ['18/12/2026', 8], ['23/12/2026', 11], ['30/12/2026', 14], ['08/01/2027', 19],
+  ['15/01/2027', 24], ['22/01/2027', 29], ['19/02/2027', 47], ['19/03/2027', 67], ['16/04/2027', 86],
+  ['21/05/2027', 110], ['18/06/2027', 129], ['16/07/2027', 149], ['20/08/2027', 174], ['17/09/2027', 193],
+  ['15/10/2027', 212], ['19/11/2027', 235],
+];
+
+// Strikes reais conhecidos (PETR4: lista visível na plataforma). Demais ativos recebem strikes ao redor da cotação.
+const STRIKES_REAIS: Record<string, number[]> = {
+  PETR4: [32.23, 32.48, 32.73, 32.98, 33.23, 33.73, 34.23, 34.73, 34.98, 35.23, 35.48, 35.73, 35.98, 36.48, 36.73, 36.98, 37.23, 37.48],
+};
+
+const strikesDoAtivo = (ativo: string, S: number): number[] => {
+  const reais = STRIKES_REAIS[ativo];
+  if (reais) return reais;
+  const passo = S < 10 ? 0.25 : S < 50 ? 0.5 : 1;
+  const base = Math.round(S / passo) * passo;
+  const lista: number[] = [];
+  for (let i = -12; i <= 12; i++) {
+    const k = Math.round((base + i * passo) * 100) / 100;
+    if (k > 0) lista.push(k);
+  }
+  return lista;
+};
+
+// Strike atual se existir na lista; senão, o mais próximo da cotação
+const strikeEfetivo = (lista: number[], atual: number, S: number): number => {
+  if (lista.includes(atual)) return atual;
+  return lista.reduce((a, b) => (Math.abs(b - S) < Math.abs(a - S) ? b : a));
+};
+
+const diasDoVencimento = (venc: string): number => VENCIMENTOS.find(([d]) => d === venc)?.[1] ?? 0;
+
+type CurvaSalva = { ver: boolean; cor: string; tipo: 'pl' | 'delta' | 'theta'; data: string; vol: string };
+type PernaSalva = { cv: 'venda' | 'compra'; qtd: number; tipo: Tipo; venc: string; strike: number; entrada: number; vol: string };
+
+const CURVAS_PADRAO: CurvaSalva[] = [
+  { ver: true, cor: '#2962ff', tipo: 'pl', data: 'hoje', vol: '' },
+  { ver: true, cor: '#f23645', tipo: 'delta', data: 'hoje', vol: '' },
+  { ver: true, cor: '#f0b90b', tipo: 'theta', data: 'hoje', vol: '' },
+  { ver: true, cor: '#089981', tipo: 'pl', data: '19/02/2027', vol: '' },
+];
+
+const PERNAS_PADRAO: PernaSalva[] = [
+  { cv: 'venda', qtd: 200, tipo: 'put', venc: '19/02/2027', strike: 37.48, entrada: 0.75, vol: '' },
+  { cv: 'compra', qtd: 200, tipo: 'put', venc: '19/02/2027', strike: 34.73, entrada: 0.2, vol: '' },
+];
+
+const CORES_CURVAS = ['#2962ff', '#f23645', '#f0b90b', '#089981', '#9c27b0', '#ff9800', '#00bcd4', '#e91e63'];
+const NOME_TIPO: Record<CurvaSalva['tipo'], string> = { pl: 'Payoff', delta: 'Delta', theta: 'Theta' };
+
+export {
+  VENCIMENTOS, strikesDoAtivo, strikeEfetivo, diasDoVencimento,
+  CURVAS_PADRAO, PERNAS_PADRAO, CORES_CURVAS, NOME_TIPO,
+};
+export type { CurvaSalva, PernaSalva };
+
+// ---- Cálculo do simulador (usa Black-Scholes e posição) ----
+import { volatilidadeImplicita } from './blackScholes';
+import { posicao, type ParamsPosicao, type ResultadoPosicao } from './posicao';
+import { numero, sinal } from './numeros';
+
+type EstadoSimulador = {
+  ativo: string;
+  cotacao: string;
+  juros: string;
+  lado: 'venda' | 'compra';
+  tipo: Tipo;
+  venc: string;
+  strike: number;
+  qtd: string;
+  entrada: string;
+};
+
+type ParamsCalc = {
+  tipo: Tipo;
+  S: number;
+  K: number;
+  r: number;
+  entrada: number;
+  diasAte: number;
+  qtd: number;
+  sinal: number;
+  volImp: number | null;
+  vol: number;
+};
+
+const parametrosSimulador = (e: EstadoSimulador): ParamsCalc => {
+  const S = Number(e.cotacao) || 0;
+  const K = e.strike;
+  const r = (Number(e.juros) || 0) / 100;
+  const entrada = Number(e.entrada) || 0;
+  const diasAte = diasDoVencimento(e.venc);
+  const volImp = volatilidadeImplicita(e.tipo, S, K, diasAte / 252, r, entrada);
+  return {
+    tipo: e.tipo, S, K, r, entrada, diasAte,
+    qtd: Number(e.qtd) || 0,
+    sinal: e.lado === 'venda' ? -1 : 1,
+    volImp,
+    vol: volImp ?? 0.32,
+  };
+};
+
+const paramsPosicao = (p: ParamsCalc): ParamsPosicao => ({
+  tipo: p.tipo, sinal: p.sinal, K: p.K, qtd: p.qtd, entrada: p.entrada, r: p.r,
+});
+
+type DefCurva = { cor: string; tipo: CurvaSalva['tipo']; restante: number; vol: number; nome: string };
+
+type ModoSimulador = 'datas' | 'tempo' | 'vol';
+
+// Curvas do gráfico conforme o modo: datas da tabela, passagem do tempo ou variação da volatilidade
+const definicoesCurvas = (modo: ModoSimulador, p: ParamsCalc, curvas: CurvaSalva[]): DefCurva[] => {
+  if (modo === 'tempo') {
+    const cores = ['#2962ff', '#00bcd4', '#f0b90b', '#ff9800', '#f23645'];
+    return [0, 0.25, 0.5, 0.75, 1].map((f, i) => {
+      const restante = Math.round(p.diasAte * (1 - f));
+      const nome = f === 1 ? 'Vencimento' : restante === p.diasAte ? 'Hoje' : restante + ' d.u. restantes';
+      return { cor: cores[i], tipo: 'pl', restante, vol: p.vol, nome };
+    });
+  }
+  if (modo === 'vol') {
+    const cores = ['#089981', '#00bcd4', '#2962ff', '#ff9800', '#f23645'];
+    return [-10, -5, 0, 5, 10].map((d, i) => {
+      const vol = Math.max(0.01, p.vol + d / 100);
+      return { cor: cores[i], tipo: 'pl', restante: p.diasAte, vol, nome: 'Vol ' + sinal(d) + ' p.p. (' + numero(vol * 100, 1) + '%)' };
+    });
+  }
+  return curvas
+    .filter((c) => c.ver)
+    .map((c) => {
+      const du = c.data === 'hoje' ? 0 : diasDoVencimento(c.data);
+      return {
+        cor: c.cor,
+        tipo: c.tipo,
+        restante: p.diasAte - du,
+        vol: Number(c.vol) > 0 ? Number(c.vol) / 100 : p.vol,
+        nome: NOME_TIPO[c.tipo] + ' · ' + (c.data === 'hoje' ? 'hoje' : c.data),
+      };
+    });
+};
+
+// Pontos de uma curva numa grade de preços de -40% a +40% da cotação
+const pontosCurva = (p: ParamsCalc, d: DefCurva, n = 80): { S: number; v: number }[] => {
+  const minS = p.S * 0.6;
+  const maxS = p.S * 1.4;
+  const pontos: { S: number; v: number }[] = [];
+  for (let i = 0; i <= n; i++) {
+    const S = minS + ((maxS - minS) * i) / n;
+    const q: ResultadoPosicao = posicao(paramsPosicao(p), S, d.vol, d.restante);
+    pontos.push({ S, v: d.tipo === 'delta' ? q.delta : d.tipo === 'theta' ? q.teta : q.pl });
+  }
+  return pontos;
+};
+
+type ParamsPerna = { tipo: Tipo; sinal: number; K: number; qtd: number; entrada: number; r: number; du: number; vol: number };
+
+// Parâmetros de uma perna: volatilidade própria (ou implícita do prêmio) e dias úteis até o vencimento dela
+const paramsPerna = (g: PernaSalva, S: number, r: number): ParamsPerna => {
+  const du = diasDoVencimento(g.venc);
+  const volImp = volatilidadeImplicita(g.tipo, S, g.strike, du / 252, r, g.entrada);
+  const vol = Number(g.vol) > 0 ? Number(g.vol) / 100 : (volImp ?? 0.32);
+  return { tipo: g.tipo, sinal: g.cv === 'venda' ? -1 : 1, K: g.strike, qtd: g.qtd, entrada: g.entrada, r, du, vol };
+};
+
+export {
+  parametrosSimulador, paramsPosicao, definicoesCurvas, pontosCurva, paramsPerna,
+};
+export type { EstadoSimulador, ParamsCalc, DefCurva, ModoSimulador, ParamsPerna };

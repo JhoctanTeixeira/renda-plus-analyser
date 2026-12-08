@@ -25,16 +25,17 @@ npx vitest run   # testes das fórmulas
 
 ## Status
 
-Pronto:
-- Calculadora de retorno da PUT vendida (`/calculadora`), com garantia calculada (strike × quantidade), juros da Renda Plus e campos obrigatórios marcados com `*`.
-- Testes das fórmulas em `app/src/lib/calculadora.test.ts`.
+Portado para Vite + React + Chakra, com as sete seções do site antigo:
+- Guia da PUT coberta (`/guia`)
+- Gráfico com bandas de Bollinger, dados da brapi (`/grafico`)
+- Simulador: posição 2D, curvas, 3D (Plotly) e basket (`/simulador`)
+- Tabela de operações (`/operacoes`) e resumo dos ganhos (`/ganhos`)
+- Calculadora de retorno da PUT vendida com Renda Plus (`/calculadora`)
+- Projeção de patrimônio (`/projecao`)
 
-Ainda na versão anterior (`legacy/controle-e-bollinger.html`), a ser portada para React:
-- Guia da PUT coberta
-- Gráfico com bandas de Bollinger (dados da brapi)
-- Simulador com Black-Scholes e gregas
-- Tabela de operações (OPCOES) e resumo dos ganhos
-- Projeção de patrimônio com aportes e SELIC
+A versão anterior em HTML fica em `legacy/` apenas como referência. Dados de operações, projeção e simulador ficam no navegador (localStorage).
+
+Ainda não feito: aviso legal no rodapé, paleta de cores da marca (usa o padrão do Chakra por enquanto), testes automáticos da interface.
 
 ## Fórmulas da calculadora
 
