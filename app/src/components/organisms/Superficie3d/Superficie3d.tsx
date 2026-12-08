@@ -3,6 +3,8 @@ import { Box, Input, Stack, Text } from '@chakra-ui/react';
 import { posicao } from '../../../lib/posicao';
 import { numero } from '../../../lib/numeros';
 import { paramsPosicao, type ParamsCalc } from '../../../lib/simulador';
+import { COR_GRAFICO } from '../../../lib/constants';
+import { useModo } from '../../../lib/useModo';
 
 type Props = { p: ParamsCalc };
 
@@ -11,6 +13,7 @@ const Superficie3d = ({ p }: Props) => {
   const divRef = useRef<HTMLDivElement>(null);
   const [volPct, setVolPct] = useState<number | null>(null);
   const volAtual = volPct ?? Math.round(p.vol * 100);
+  const { modo } = useModo();
 
   useEffect(() => {
     let cancelado = false;
@@ -32,7 +35,7 @@ const Superficie3d = ({ p }: Props) => {
         {
           margin: { l: 0, r: 0, t: 0, b: 0 },
           paper_bgcolor: 'rgba(0,0,0,0)',
-          font: { color: '#9aa3b5' },
+          font: { color: COR_GRAFICO[modo].texto },
           scene: {
             bgcolor: 'rgba(0,0,0,0)',
             xaxis: { title: { text: 'Preço da ação' } },
@@ -47,7 +50,7 @@ const Superficie3d = ({ p }: Props) => {
     return () => {
       cancelado = true;
     };
-  }, [p, volAtual]);
+  }, [p, volAtual, modo]);
 
   return (
     <Stack gap={3}>

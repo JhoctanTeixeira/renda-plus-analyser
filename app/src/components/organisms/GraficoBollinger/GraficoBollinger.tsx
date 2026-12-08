@@ -11,6 +11,8 @@ import {
 import { Box, Button, Flex, Heading, Input, Stack, Text } from '@chakra-ui/react';
 import { buscarHistorico, paraCandles } from '../../../lib/brapi';
 import { calcularBollinger, type Candle } from '../../../lib/bollinger';
+import { COR_ALTA, COR_BAIXA, COR_GRAFICO, COR_MEDIA } from '../../../lib/constants';
+import { useModo } from '../../../lib/useModo';
 import { Explica } from '../../molecules/Explica/Explica';
 import { Segmentado } from '../../molecules/Segmentado/Segmentado';
 
@@ -24,10 +26,6 @@ const JANELAS: { valor: string; rotulo: string; dias: number | 'ytd' | 'max' }[]
   { valor: 'MAX', rotulo: 'Máx', dias: 'max' },
 ];
 
-// Cores no padrão da TradingView: superior vermelha, média azul, inferior verde
-const COR_ALTA = '#089981';
-const COR_BAIXA = '#f23645';
-const COR_MEDIA = '#2962ff';
 
 type Legenda = { sup?: number; med?: number; inf?: number };
 
@@ -43,6 +41,7 @@ const GraficoBollinger = () => {
     inferior?: ISeriesApi<'Line'>;
   }>({});
 
+  const { modo } = useModo();
   const [ticker, setTicker] = useState('PETR4');
   const [token, setToken] = useState('');
   const [periodo, setPeriodo] = useState('');
@@ -57,13 +56,7 @@ const GraficoBollinger = () => {
   // Cria o gráfico uma vez e o destrói ao sair da página
   useEffect(() => {
     if (!divRef.current) return;
-    const chart = createChart(divRef.current, {
-      autoSize: true,
-      layout: { background: { color: 'transparent' }, textColor: '#9aa3b5' },
-      grid: { vertLines: { color: '#2a3042' }, horzLines: { color: '#2a3042' } },
-      rightPriceScale: { borderColor: '#2a3042' },
-      timeScale: { borderColor: '#2a3042' },
-    });
+    const chart = createChart(divRef.current, { autoSize: true, layout: { background: { color: 'transparent' } } });
     const linha = { lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: false };
     seriesRef.current = {
       candles: chart.addSeries(CandlestickSeries, {
@@ -92,6 +85,17 @@ const GraficoBollinger = () => {
       chartRef.current = null;
     };
   }, []);
+
+  // Cores do gráfico conforme o modo claro ou escuro
+  useEffect(() => {
+    const c = COR_GRAFICO[modo];
+    chartRef.current?.applyOptions({
+      layout: { textColor: c.texto },
+      grid: { vertLines: { color: c.grade }, horzLines: { color: c.grade } },
+      rightPriceScale: { borderColor: c.grade },
+      timeScale: { borderColor: c.grade },
+    });
+  }, [modo]);
 
   // Escala logarítmica
   useEffect(() => {
