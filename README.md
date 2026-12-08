@@ -25,17 +25,17 @@ npx vitest run   # testes das fórmulas
 
 ## Status
 
-Portado para Vite + React + Chakra, com as sete seções do site antigo:
-- Guia da PUT coberta (`/guia`)
-- Gráfico com bandas de Bollinger, dados da brapi (`/grafico`)
-- Simulador: posição 2D, curvas, 3D (Plotly) e basket (`/simulador`)
-- Tabela de operações (`/operacoes`) e resumo dos ganhos (`/ganhos`)
-- Calculadora de retorno da PUT vendida com Renda Plus (`/calculadora`)
-- Projeção de patrimônio (`/projecao`)
+Página única em Vite + React + Chakra, com as sete seções do site antigo (menu leva às seções). Modo escuro por padrão, com modo claro em off-white:
+- Guia da PUT coberta (#guia)
+- Gráfico com bandas de Bollinger, dados da brapi (#grafico)
+- Simulador: posição 2D, curvas, 3D (Plotly) e basket (#simulador)
+- Tabela de operações (#operacoes) e resumo dos ganhos (#ganhos)
+- Calculadora de retorno da PUT vendida com Renda Plus (#calculadora)
+- Projeção de patrimônio (#projecao)
 
 A versão anterior em HTML fica em `legacy/` apenas como referência. Dados de operações, projeção e simulador ficam no navegador (localStorage).
 
-Ainda não feito: aviso legal no rodapé, paleta de cores da marca (usa o padrão do Chakra por enquanto), testes automáticos da interface.
+Ainda não feito: aviso legal no rodapé, paleta de cores da marca (padrão do Chakra por enquanto), testes automáticos da interface.
 
 ## Fórmulas da calculadora
 

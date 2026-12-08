@@ -9,7 +9,7 @@ Idioma da interface, comentários e documentação: **português (pt-BR)**. Cód
 O código fica em `app/` (Vite + React 19 + TypeScript).
 
 - **Chakra UI v3**: sistema principal de componentes (`Box`, `Flex`, `Grid`, `Stack`, `Button`, `Input`, `Heading`, `Text`).
-- **react-router**: uma rota por menu. Não repetir o mesmo conteúdo em duas rotas.
+- **Página única**: todas as seções ficam numa só página, em sequência. O menu leva às seções por âncoras (`#guia`, `#grafico` etc.). Sem react-router.
 - **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
 - **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
 - **Vitest**: testes das fórmulas em `src/lib`. **oxlint**: lint.
@@ -29,12 +29,14 @@ npx vitest run   # testes das fórmulas
 
 Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx vitest run` passando.
 
-## Cores
+## Cores e modo
 
-- Sem paleta de marca definida ainda: usar os tokens padrão do Chakra (`fg.muted`, `bg.muted`, `green.fg`, `red.fg`, `colorPalette`).
-- **Nunca escrever hex solto no componente.** Quando a paleta for escolhida, os valores ficam em um único arquivo de constantes (`src/lib/constants.ts`) e os componentes usam só os tokens.
+- Dois modos: **escuro** (padrão) e **claro** (fundo off-white, `COR_FUNDO.claro`). A troca fica no cabeçalho e é lembrada no navegador (`src/lib/modo.ts`).
+- Os tokens do Chakra (`fg`, `fg.muted`, `bg.muted`, `green.fg`, `red.fg`) já trocam de cor com o modo. Usar sempre eles.
+- **Nunca escrever hex solto no componente.** Cores fixas ficam em `src/lib/constants.ts`; o fundo global fica em `src/theme.ts`.
+- Gráficos leem o modo com `useModo()` e usam `COR_GRAFICO[modo]`.
 - Cor não é o único sinal: o estado sempre aparece escrito (ex.: "Erro", "Sem exercício").
-- Texto sobre fundo com contraste de pelo menos 4,5:1; elementos gráficos com pelo menos 3:1.
+- Texto sobre fundo com contraste de pelo menos 4,5:1; elementos gráficos com pelo menos 3:1, nos dois modos.
 
 ## Layout e padrões
 
@@ -51,15 +53,16 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 app/src/
   components/
     atoms/        blocos mínimos sem regra de negócio: CampoTexto, Select, Tabela
-    molecules/    pequenos grupos: Explica, Segmentado, Kpi, BarraValor, GraficoLinhas
+    molecules/    pequenos grupos: Explica, Segmentado, Kpi, BarraValor, GraficoLinhas, SecaoAncora
     organisms/    seções completas com estado: CalculadoraRetorno, GraficoBollinger,
                   Simulador, SimuladorPosicao, SimuladorCurvas, SimuladorBasket,
                   Superficie3d, TabelaOperacoes, ResumoGanhos, ProjecaoPatrimonio, GuiaPut
-    templates/    Layout (navbar, rodapé e Outlet)
-  pages/          uma página por rota; só montam organismos
+    templates/    Layout (navbar com âncoras, troca de modo, rodapé) e TemaProvider (modo claro/escuro)
+  pages/          Inicio: a página única, que só monta as seções
   lib/            lógica pura, testável: numeros, calculadora, bollinger, brapi,
                   blackScholes, posicao, simulador, operacoes, projecao, usePersistido,
-                  navegacao
+                  navegacao, modo, modoContexto, useModo, constants
+  theme.ts        tema do Chakra (fundo global nos dois modos)
   types/          declarações de módulos sem tipagem
 ```
 
@@ -110,7 +113,7 @@ O `app/README.md` é o template do Vite e não precisa ser mantido.
 
 ## Pendências conhecidas
 
-1. **Paleta de cores** da marca (hoje, padrão do Chakra).
+1. **Paleta de marca**: hoje, cores padrão do Chakra nos modos claro (off-white) e escuro.
 2. **Aviso legal** no rodapé (texto a definir).
 3. **Testes de interface** (hoje só as fórmulas são testadas).
 4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
