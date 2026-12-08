@@ -1,0 +1,117 @@
+# Renda Plus Analyser
+
+Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus. Front-end apenas, sem servidor: os dados digitados ficam no `localStorage` deste navegador.
+
+Idioma da interface, comentários e documentação: **português (pt-BR)**. Código (arquivos, componentes, funções, rotas): **inglês**, exceto nomes já usados na interface. Textos longos com acentos corretos.
+
+## Stack
+
+O código fica em `app/` (Vite + React 19 + TypeScript).
+
+- **Chakra UI v3**: sistema principal de componentes (`Box`, `Flex`, `Grid`, `Stack`, `Button`, `Input`, `Heading`, `Text`).
+- **react-router**: uma rota por menu. Não repetir o mesmo conteúdo em duas rotas.
+- **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
+- **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
+- **Vitest**: testes das fórmulas em `src/lib`. **oxlint**: lint.
+
+Regra: componente de UI é Chakra. Não criar estilos novos com CSS em arquivo. Não usar Tailwind neste projeto.
+
+## Comandos
+
+Rodar dentro de `app/`:
+
+```bash
+npm run dev      # servidor de desenvolvimento
+npm run build    # type-check (tsc -b) + build de produção
+npm run lint     # oxlint: deve ficar sem avisos
+npx vitest run   # testes das fórmulas
+```
+
+Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx vitest run` passando.
+
+## Cores
+
+- Sem paleta de marca definida ainda: usar os tokens padrão do Chakra (`fg.muted`, `bg.muted`, `green.fg`, `red.fg`, `colorPalette`).
+- **Nunca escrever hex solto no componente.** Quando a paleta for escolhida, os valores ficam em um único arquivo de constantes (`src/lib/constants.ts`) e os componentes usam só os tokens.
+- Cor não é o único sinal: o estado sempre aparece escrito (ex.: "Erro", "Sem exercício").
+- Texto sobre fundo com contraste de pelo menos 4,5:1; elementos gráficos com pelo menos 3:1.
+
+## Layout e padrões
+
+- Título de seção com `Heading`, texto de apoio em `fg.muted`, largura máxima de 1040px (já no `Layout`).
+- Blocos de explicação com `Explica` (molécula), que sempre traz as fontes da seção quando houver.
+- Botões de escolha única com `Segmentado` (ativo em `solid`, demais em `outline`). Não usar `RadioGroup` direto.
+- Campos obrigatórios marcados com `*` no rótulo e com a legenda "* Campos obrigatórios para calcular o resultado." (ou equivalente) na seção.
+- Números em R$ com `brl()`, percentuais com `pct()` (de `src/lib/numeros.ts`), decimais com vírgula. Entrada aceita "R$ 1.234,56", "1234,56" e "1.20" via `parseBR()`.
+- Campo vazio não é zero: a fórmula só roda quando os campos obrigatórios têm valor válido. Campos opcionais em branco desligam só o cálculo que dependem deles.
+
+## Estrutura
+
+```
+app/src/
+  components/
+    atoms/        blocos mínimos sem regra de negócio: CampoTexto, Select, Tabela
+    molecules/    pequenos grupos: Explica, Segmentado, Kpi, BarraValor, GraficoLinhas
+    organisms/    seções completas com estado: CalculadoraRetorno, GraficoBollinger,
+                  Simulador, SimuladorPosicao, SimuladorCurvas, SimuladorBasket,
+                  Superficie3d, TabelaOperacoes, ResumoGanhos, ProjecaoPatrimonio, GuiaPut
+    templates/    Layout (navbar, rodapé e Outlet)
+  pages/          uma página por rota; só montam organismos
+  lib/            lógica pura, testável: numeros, calculadora, bollinger, brapi,
+                  blackScholes, posicao, simulador, operacoes, projecao, usePersistido,
+                  navegacao
+  types/          declarações de módulos sem tipagem
+```
+
+Regra de classificação: se só tem um elemento visual, é átomo. Se combina átomos sem estado de negócio, é molécula. Se tem estado, dados ou comportamento de página, é organismo. Páginas não contêm JSX de UI reutilizável.
+
+## Componentes do Chakra
+
+Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **não aparecem direto em página ou organismo**. Ficam encapsulados em átomos (`Select`, `Tabela`, `CampoTexto`). Tabelas dentro de átomos podem usar `Table.Header`, `Table.Row`, `Table.Cell` etc.
+
+## Convenções de código
+
+- TypeScript estrito. Imports só de tipo com `import type` (ou `type` inline), por causa do `verbatimModuleSyntax`.
+- Componentes como `const Nome = () => { ... }` e exportação nomeada no fim do arquivo (`export { Nome }`). **Não usar `export default`** em componentes.
+- Um componente por arquivo, com o mesmo nome do arquivo. Não exportar função e componente no mesmo arquivo de componente.
+- Lógica de negócio (fórmulas, formatação, busca de dados) fica em `src/lib`, fora dos componentes. Toda fórmula nova em `src/lib` ganha teste em `*.test.ts`.
+- Hooks com `use` em camelCase. Constantes de valor fixo em UPPER_SNAKE.
+- Estado salvo no navegador: usar `usePersistido(chave, padrao)` (`src/lib/usePersistido.ts`), não `localStorage` direto nos componentes. Chaves existentes devem ser mantidas para não perder dados.
+- Efeitos do React não chamam `setState` de forma síncrona (o lint avisa). Carga inicial de dados é adiada ou feita por evento.
+- Sem `console.log` esquecido no código entregue.
+
+## Dados e fontes
+
+- Cotações e histórico: API da brapi (`src/lib/brapi.ts`). Token é opcional e vem do próprio usuário; nunca gravar token em código.
+- Selic e referências: Banco Central do Brasil e B3 Bora Investir. Links ficam no próprio `Explica` de cada seção.
+- **Não inventar dados de mercado, números de operações ou taxas.** Valores de exemplo só entram como dados iniciais explicitados (ex.: `INICIAIS` em `operacoes.ts`) e ficam documentados.
+- Conteúdo educacional. Não dar recomendação de investimento. O aviso fica no rodapé do `Layout`.
+
+## Testes
+
+- Fórmulas (calculadora, Black-Scholes, Bollinger, operações, projeção, candles) têm teste. Ao mudar uma fórmula, o teste muda junto e precisa continuar passando.
+- Mudança de interface é conferida no navegador (`npm run dev`) antes de dar como pronta, principalmente gráficos e tabelas.
+
+## Git e publicação
+
+- Commitar sempre na branch `develop`. Não commitar direto na `main`.
+- Para publicar: `git checkout main && git merge develop && git push origin main`, e depois atualizar a `develop` com a `main`.
+- Não commitar `.env`, tokens nem `node_modules/` ou `dist/` (já ignorados em `app/.gitignore`).
+- Mensagens de commit em português, com as linhas de atribuição pedidas pelo ambiente.
+
+## README
+
+O `README.md` da raiz é o documento de referência. Atualizar a cada entrega que mude algo que ele descreve: seções, rotas, comandos, fórmulas, stack, fontes ou próximos passos. Antes de cada commit, conferir:
+1. as funcionalidades citadas continuam verdadeiras e nenhuma pendência já resolvida ficou em "Próximos passos";
+2. a data em "Última atualização" é a do commit;
+3. nenhum número, taxa ou dado de empresa foi escrito sem fonte.
+
+O `app/README.md` é o template do Vite e não precisa ser mantido.
+
+## Pendências conhecidas
+
+1. **Paleta de cores** da marca (hoje, padrão do Chakra).
+2. **Aviso legal** no rodapé (texto a definir).
+3. **Testes de interface** (hoje só as fórmulas são testadas).
+4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
+5. **Simulador:** os campos de posição não são restaurados ao abrir a página (decisão de origem; revisar se for útil).
