@@ -1,0 +1,1798 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bollinger e Controle de Opções</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --card: #171a23;
+      --campo: #222634;
+      --borda: #2a3042;
+      --texto: #e6e6e6;
+      --muted: #9aa3b5;
+      --primario: #2f6fed;
+      --perigo: #7a2a2a;
+      --verde: #3ddc97;
+      --vermelho: #ff6b6b;
+      --raio: 10px;
+      --altura: 34px;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: var(--bg); color: var(--texto); font-size: 14px; }
+    .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
+    .topo { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px 12px; margin-bottom: 14px; }
+    .topo h1 { font-size: 20px; margin: 0; }
+    .sub { font-size: 12px; color: var(--muted); }
+
+    .card { background: var(--card); border: 1px solid var(--borda); border-radius: var(--raio); padding: 16px; margin-bottom: 16px; }
+    .card h2 { font-size: 15px; margin: 0 0 12px; font-weight: 600; }
+    .nota { font-size: 12px; color: var(--muted); margin: 0 0 12px; }
+
+    .barra { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    input, select, button { height: var(--altura); font: inherit; font-size: 13px; border-radius: 6px; border: 1px solid var(--borda); background: var(--campo); color: var(--texto); padding: 0 10px; }
+    button { background: var(--primario); border-color: var(--primario); color: #fff; cursor: pointer; padding: 0 14px; }
+    button.btn-sec { background: var(--campo); border-color: var(--borda); color: var(--texto); }
+    button.btn-perigo { background: var(--perigo); border-color: var(--perigo); height: 26px; padding: 0 8px; }
+    input, select { min-width: 0; }
+
+    #chart { width: 100%; height: clamp(320px, 55vh, 520px); border-radius: 8px; }
+    #status, #aviso { font-size: 12px; color: var(--muted); }
+    .barra-ajustes { justify-content: space-between; margin-bottom: 8px; }
+    .grupo { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .ajuste { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+    .ajuste input[type=number] { width: 70px; }
+    .ajuste input[type=checkbox] { height: auto; padding: 0; }
+    button.btn-sec.ativo { background: var(--primario); border-color: var(--primario); color: #fff; }
+    .grafico-wrap { position: relative; }
+    .legenda { position: absolute; top: 8px; left: 12px; z-index: 2; font-size: 12px; color: var(--muted); background: rgba(23,26,35,.7); padding: 2px 6px; border-radius: 4px; pointer-events: none; }
+    .legenda b { color: var(--texto); font-weight: 600; margin-right: 6px; }
+
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .kpi { background: var(--bg); border: 1px solid var(--borda); border-radius: 8px; padding: 10px 12px; min-width: 0; }
+    .kpi span { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: .02em; }
+    .kpi strong { font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+
+    .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .grade h3 { font-size: 13px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
+    .barra-item { display: grid; grid-template-columns: minmax(64px, 96px) 1fr minmax(84px, auto); align-items: center; gap: 8px; font-size: 12px; margin-bottom: 6px; }
+    .barra-item > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .barra-trilho { background: var(--bg); border-radius: 4px; height: 12px; overflow: hidden; }
+    .barra-preench { height: 100%; border-radius: 4px; }
+    .barra-preench.pos { background: var(--verde); }
+    .barra-preench.neg { background: var(--vermelho); }
+    .barra-valor { text-align: right; white-space: nowrap; }
+
+    .tabela-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .02em; line-height: 1.2; padding: 6px 5px; text-align: right; border-bottom: 1px solid var(--borda); }
+    td { padding: 4px 5px; text-align: right; border-bottom: 1px solid var(--borda); white-space: nowrap; }
+    td input, td select { width: 100%; height: 28px; padding: 0 5px; font-size: 12px; }
+    td input.data { min-width: 112px; }
+    td input.ativo { text-align: left; min-width: 96px; }
+    td select { text-align: left; min-width: 64px; }
+    td.calc { color: var(--muted); }
+    .pos { color: var(--verde); }
+    .neg { color: var(--vermelho); }
+    tfoot td { font-weight: 600; background: var(--bg); }
+
+    .campos { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+    .campo { display: flex; flex-direction: column; gap: 4px; font-size: 11px; color: var(--muted); }
+    .campo input { width: 120px; }
+    .card h3 { font-size: 13px; color: var(--muted); font-weight: 600; margin: 14px 0 8px; }
+    details { margin-top: 10px; }
+    summary { cursor: pointer; color: var(--muted); font-size: 13px; margin-bottom: 8px; }
+    #pGrafico { margin: 8px 0 4px; }
+
+    @media (max-width: 1000px) {
+      .opc { display: none; }
+    }
+    @media (max-width: 640px) {
+      .container { padding: 10px; }
+      .card { padding: 12px; }
+      .barra-item { grid-template-columns: 64px 1fr 84px; }
+      #chart { height: 300px; }
+    }
+
+    /* ===== Espaçamento, botões e responsividade ===== */
+    .container { padding: 20px 16px 40px; }
+    .card { padding: 18px; margin-bottom: 20px; }
+    .card h2 { margin-bottom: 14px; }
+    .barra { gap: 10px; margin-bottom: 14px; }
+    .campos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 14px; margin-bottom: 14px; align-items: end; }
+    .campos .campo input, .campos .campo select { width: 100%; }
+    .campo { font-size: 12px; }
+
+    .seg { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 14px; font-size: 13px; }
+    .seg label { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--borda); border-radius: 999px; background: var(--campo); cursor: pointer; user-select: none; }
+    .seg label:has(input:checked) { border-color: var(--primario); background: rgba(47, 111, 237, .18); color: #fff; }
+    .seg input { accent-color: var(--primario); }
+
+    .barra-ajustes { justify-content: space-between; align-items: center; }
+    .barra-ajustes .grupo:first-child { gap: 0; }
+    .barra-ajustes .grupo:first-child button { border-radius: 0; margin-left: -1px; }
+    .barra-ajustes .grupo:first-child button:first-child { border-radius: 6px 0 0 6px; margin-left: 0; }
+    .barra-ajustes .grupo:first-child button:last-child { border-radius: 0 6px 6px 0; }
+    .barra-ajustes .grupo:first-child button.ativo { position: relative; z-index: 1; }
+    .grupo { gap: 8px; }
+    .ajuste { gap: 8px; }
+
+    button, input, select { height: 36px; }
+    input[type=checkbox], input[type=radio] { height: auto; width: auto; }
+    input[type=color] { height: 32px; padding: 2px; }
+    button { transition: background .15s, border-color .15s, filter .15s; }
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 2px solid var(--primario); outline-offset: 2px;
+    }
+    summary { padding: 4px 0; }
+
+    th { padding: 8px; }
+    td { padding: 6px 8px; }
+    td input, td select { height: 30px; }
+    .tabela-wrap { -webkit-overflow-scrolling: touch; }
+    .tabela-wrap table tbody tr:hover td { background: rgba(255, 255, 255, .02); }
+
+    @media (max-width: 720px) {
+      .container { padding: 12px 10px 32px; }
+      .card { padding: 14px; }
+      .topo h1 { font-size: 18px; }
+      .campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi { padding: 8px 10px; }
+      .barra { gap: 8px; }
+      .barra input { min-width: 0; }
+      .barra-ajustes { flex-direction: column; align-items: stretch; }
+      .barra-ajustes .grupo { justify-content: space-between; }
+      .tabela-wrap table { min-width: 620px; }
+      .legenda { font-size: 11px; }
+      #s3d { height: 380px !important; }
+      #s3dVol { width: 100% !important; }
+    }
+    @media (max-width: 420px) {
+      .campos { grid-template-columns: 1fr; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .seg label { padding: 5px 10px; }
+      .barra-ajustes .grupo:first-child button { padding: 0 8px; flex: 1 1 auto; }
+    }
+
+    /* ===== Simulador: organização ===== */
+    .sim-topo { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 16px; margin-bottom: 14px; }
+    .sim-topo h2 { margin: 0; }
+    .sim-topo .seg { margin: 0; }
+    .sim-campos { grid-template-columns: minmax(260px, 1.4fr) minmax(150px, 1fr) minmax(150px, 1fr); align-items: start; margin-bottom: 18px; }
+    .sim-campos .campo > .grupo { display: flex; gap: 8px; align-items: center; }
+    .sim-campos .campo > .grupo input { flex: 1 1 auto; width: auto; min-width: 0; }
+    .sim-campos .campo > .grupo button { flex: 0 0 auto; }
+    .sim-campos .campo .nota { margin: 6px 0 0; min-height: 16px; }
+
+    .sim-tab { min-width: 900px; }
+    .sim-tab th, .sim-tab td { text-align: center; vertical-align: middle; white-space: nowrap; }
+    .sim-tab th { line-height: 1.25; }
+    .sim-tab td input, .sim-tab td select { width: 100%; min-width: 0; }
+    .sim-tab td:nth-child(1) select { min-width: 64px; }
+    .sim-tab td:nth-child(2) input { min-width: 72px; }
+    .sim-tab td:nth-child(3) select { min-width: 80px; }
+    .sim-tab td:nth-child(4) select { min-width: 170px; }
+    .sim-tab td:nth-child(5) select { min-width: 84px; }
+    .sim-tab td:nth-child(6) input { min-width: 84px; }
+    .sim-tab td:nth-child(n+7) { font-variant-numeric: tabular-nums; }
+    .sim-tab tbody td { padding: 8px; }
+
+    #sKpis { margin: 16px 0 18px; }
+    #sKpis .kpi strong { font-size: 15px; }
+    #sKpis .kpi span { margin-bottom: 2px; }
+    .sim-campos + .tabela-wrap, .tabela-wrap + .kpis { margin-top: 0; }
+
+    @media (max-width: 720px) {
+      .sim-campos { grid-template-columns: 1fr 1fr; }
+      .sim-campos .campo:first-child { grid-column: 1 / -1; }
+      .sim-tab { min-width: 900px; }
+    }
+    @media (max-width: 420px) {
+      .sim-campos { grid-template-columns: 1fr; }
+    }
+
+    /* ===== Guia ===== */
+    .guia { font-size: 14px; line-height: 1.6; color: var(--texto); padding-top: 8px; }
+    .guia h3 { font-size: 14px; color: var(--texto); margin: 18px 0 8px; }
+    .guia p { margin: 0 0 10px; }
+    .guia ol, .guia ul { padding-left: 20px; margin: 0 0 10px; }
+    .guia li { margin-bottom: 8px; }
+    .guia code { background: var(--campo); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
+    .guia .nota { display: inline-block; margin-top: 4px; }
+    .guia .tabela-wrap th, .guia .tabela-wrap td { white-space: normal; padding: 8px; }
+    details summary { font-size: 14px; color: var(--texto); padding: 6px 0; }
+
+    /* ===== Navbar ===== */
+    html { scroll-behavior: smooth; }
+    section[id] { scroll-margin-top: 64px; }
+    .navbar { position: sticky; top: 0; z-index: 50; background: var(--card); border-bottom: 1px solid var(--borda); }
+    .navbar-inner { max-width: 1280px; margin: 0 auto; padding: 10px 16px; display: flex; align-items: center; gap: 16px; }
+    .navbar-marca { font-weight: 700; color: var(--texto); text-decoration: none; white-space: nowrap; font-size: 15px; }
+    .navbar-links { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+    .navbar-links::-webkit-scrollbar { display: none; }
+    .navbar-links a { color: var(--muted); text-decoration: none; padding: 6px 10px; border-radius: 6px; white-space: nowrap; font-size: 14px; }
+    .navbar-links a:hover { background: var(--campo); color: var(--texto); }
+    @media (max-width: 720px) {
+      .navbar-inner { flex-direction: column; align-items: stretch; gap: 6px; padding: 8px 10px; }
+      .navbar-marca { font-size: 14px; }
+    }
+
+    /* ===== Rodapé ===== */
+    .rodape { border-top: 1px solid var(--borda); color: var(--muted); font-size: 13px; }
+    .rodape-inner { max-width: 1280px; margin: 0 auto; padding: 16px; display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; }
+    .rodape p { margin: 0; }
+
+    /* ===== Entenda e fontes ===== */
+    .explica { border: 1px dashed var(--borda); border-radius: 8px; padding: 0 12px; margin: 8px 0 14px; }
+    .explica summary { color: var(--primario); cursor: pointer; font-size: 13px; padding: 8px 0; }
+    .explica-corpo { font-size: 13px; line-height: 1.6; color: var(--texto); padding-bottom: 10px; }
+    .explica-corpo p { margin: 0 0 8px; }
+    .explica-corpo ul { padding-left: 18px; margin: 6px 0; }
+    .explica-corpo li { margin-bottom: 6px; }
+    .fontes { color: var(--muted); font-size: 12px; margin-top: 8px !important; }
+    .fontes a { color: var(--primario); }
+
+    /* ===== Calculadora ===== */
+    .cr-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-top: 12px; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="navbar-marca" href="#">Bollinger e Controle de Opções</a>
+      <div class="navbar-links">
+        <a href="#guia">Guia PUT</a>
+        <a href="#grafico">Gráfico</a>
+        <a href="#simulador">Simulador</a>
+        <a href="#resumo">Ganhos</a>
+        <a href="#calculadora">Calculadora</a>
+        <a href="#opcoes">Operações</a>
+        <a href="#projecao">Projeção</a>
+      </div>
+    </div>
+  </nav>
+  <main class="container">
+    <section class="card" id="guia">
+      <details>
+        <summary><strong>Guia: venda de PUT coberta (cash-secured put)</strong></summary>
+        <div class="guia">
+          <p>A venda de PUT coberta, também chamada de venda de PUT lastreada em caixa ou <em>cash-secured put</em>, consiste em vender uma opção de venda (PUT) e manter em garantia o dinheiro suficiente para comprar as ações no preço de exercício (<em>strike</em>), caso você seja exercido.</p>
+          <p>Na prática, você <strong>recebe um prêmio à vista hoje</strong> para assumir o compromisso de comprar uma ação por um preço combinado até uma data específica.</p>
+
+          <h3>Como executar passo a passo</h3>
+          <ol>
+            <li>
+              <strong>Escolha a ação que você gostaria de ter na carteira.</strong>
+              Só venda PUT de um ativo que você aceitaria comprar e segurar se o mercado cair. Se o papel despencar e você for exercido, você vira acionista daquele ativo.
+            </li>
+            <li>
+              <strong>Defina o strike (preço de compra) e o vencimento.</strong>
+              <ul>
+                <li><em>Strike:</em> escolha um preço abaixo da cotação atual que você considere barato ou atrativo para entrar. Quanto mais distante do preço atual, menor o prêmio e menor a chance de exercício.</li>
+                <li><em>Vencimento:</em> prazos curtos a médios (geralmente entre 2 e 6 semanas) costumam equilibrar bem taxa de retorno e controle do tempo.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Separe a cobertura (caixa ou margem).</strong>
+              Para a operação ser realmente coberta e segura, reserve o valor equivalente a <code>Strike × Quantidade de ações</code>.
+              <br /><span class="nota">Exemplo: vender 100 opções com strike de R$ 30,00 exige R$ 3.000,00 de lastro. Deixar esse dinheiro parado, ou aplicado em liquidez diária aceita como garantia, evita sufoco se o mercado virar contra você.</span>
+            </li>
+            <li>
+              <strong>Envie a ordem de venda e receba o prêmio.</strong>
+              Na boleta da corretora, selecione o código da opção de venda e envie uma ordem de <strong>venda</strong>. O prêmio entra na sua conta conforme o prazo de liquidação do mercado de opções (em geral D+1 na B3). Esse valor é seu, independentemente do rumo da ação.
+            </li>
+            <li>
+              <strong>Acompanhe até o vencimento e tome a decisão.</strong>
+              <ul>
+                <li><em>Se a ação fechar acima do strike:</em> a opção perde o valor e não é exercida. Você fica com o prêmio integral, e a garantia fica livre para outro ciclo.</li>
+                <li><em>Se a ação fechar abaixo do strike:</em> você pode ser exercido e comprar as ações pelo strike. O seu custo médio efetivo será <code>Strike − Prêmio recebido</code>, descontando custos operacionais e impostos, se aplicáveis.</li>
+                <li><em>Antes do vencimento:</em> você também pode encerrar a posição comprando a mesma PUT de volta para zerar o risco, ou rolar a operação para outro vencimento.</li>
+              </ul>
+            </li>
+          </ol>
+
+          <h3>Cenários possíveis na prática</h3>
+          <div class="tabela-wrap">
+            <table>
+              <thead>
+                <tr><th style="text-align:left">Situação no vencimento</th><th style="text-align:left">O que acontece</th><th style="text-align:left">Resultado prático</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="text-align:left">Ação acima do strike</td><td style="text-align:left">Opção não é exercida</td><td style="text-align:left">Você embolsa 100% do prêmio</td></tr>
+                <tr><td style="text-align:left">Ação igual ao strike</td><td style="text-align:left">Sem exercício ou exercício no limite</td><td style="text-align:left">Você embolsa o prêmio e fica na borda de entrada</td></tr>
+                <tr><td style="text-align:left">Ação abaixo do strike</td><td style="text-align:left">Você compra as ações no strike</td><td style="text-align:left">Você compra mais barato do que o strike (Strike − Prêmio), mas carrega a queda da ação</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Vendendo uma PUT com capital garantido</h3>
+          <p><span class="nota">"Capital garantido" aqui significa apenas que o dinheiro do lastro está reservado na sua conta. A operação continua com risco: se a ação cair abaixo do strike, você pode ser exercido e comprar a ação pelo strike.</span></p>
+          <ol>
+            <li>Escolher uma plataforma para operar na bolsa.</li>
+            <li>Acessar o site Opções.Net.Br.</li>
+            <li>Acessar a Grade de Opções.</li>
+            <li>Escolher o ativo: PETR4.</li>
+            <li>Escolher o tipo: PUT.</li>
+            <li>Escolher o vencimento mais próximo de 45 dias úteis.</li>
+            <li>Definir a faixa de strike: entre o preço atual da ação e R$ 2,00 abaixo dele.</li>
+            <li>Adicionar os códigos escolhidos na plataforma de investimentos.</li>
+            <li>Ir na guia Grade de Cotações.</li>
+            <li>Clicar com o botão direito e escolher Inserir Ativo.</li>
+            <li>Digitar ou copiar o código da opção escolhida e clicar em OK.</li>
+            <li>Clicar com o botão direito em cima do ativo e escolher Boleta de Venda; preencher as informações.</li>
+            <li>Clicar em vender, confirmar a operação e clicar em OK.</li>
+          </ol>
+
+          <h3>Atenção antes de enviar a ordem</h3>
+          <ul>
+            <li><strong>Queda forte:</strong> o prêmio protege apenas uma parte da queda. Se a ação cair muito abaixo do strike, você comprará um ativo que já está desvalorizado.</li>
+            <li><strong>Custo de oportunidade:</strong> se a ação disparar para cima, o seu ganho fica limitado ao prêmio recebido, porque você ainda não possui a ação e não participa da alta.</li>
+            <li><strong>Liquidez e custos:</strong> prefira opções com bom volume de negócios e spread curto entre compra e venda, para não perder dinheiro na montagem ou na saída antecipada.</li>
+          </ul>
+          <p class="fontes">Fontes: <a href="https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/" target="_blank" rel="noopener">B3 Bora Investir (opção de venda)</a> · <a href="https://www.infomoney.com.br/?p=1983023" target="_blank" rel="noopener">InfoMoney (garantias e códigos)</a> · <a href="https://www.maxwell.vrac.puc-rio.br/75002/75002.PDF" target="_blank" rel="noopener">PUC-Rio (venda colateralizada de put)</a> · <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm" target="_blank" rel="noopener">B3 (exercício de opções sobre ações)</a></p>
+        </div>
+      </details>
+    </section>
+
+    <header class="topo" id="topo">
+      <h1>Bollinger e Controle de Opções</h1>
+      <span class="sub">B3 · dados diários</span>
+    </header>
+
+    <section class="card" id="grafico">
+      <h2>Gráfico de bandas de Bollinger</h2>
+      <details class="explica">
+        <summary>Entenda este bloco e as fontes</summary>
+        <div class="explica-corpo">
+          <p>As bandas de Bollinger mostram o preço em relação a uma média e à volatilidade recente. A linha central é uma média móvel simples, normalmente de 20 períodos, e as bandas superior e inferior ficam a um número de desvios padrão acima e abaixo dela, normalmente 2.</p>
+          <ul>
+            <li>O desvio padrão é calculado sobre os mesmos períodos da média. Ele cresce quando o preço oscila mais, por isso as bandas se abrem e se fecham com a volatilidade.</li>
+            <li>Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda.</li>
+            <li>Os candles e as bandas usam a cotação diária retornada pela brapi. A escala logarítmica só muda a distância visual entre os níveis de preço.</li>
+          </ul>
+          <p class="fontes">Fontes: <a href="https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb" target="_blank" rel="noopener">MetaTrader 5 (fórmula)</a> · <a href="https://www.infomoney.com.br/?p=400898" target="_blank" rel="noopener">InfoMoney (Bandas de Bollinger)</a> · <a href="https://brapi.dev/docs/acoes/historico" target="_blank" rel="noopener">brapi (histórico)</a> · <a href="https://tradingview.github.io/lightweight-charts/docs" target="_blank" rel="noopener">Lightweight Charts (TradingView)</a></p>
+        </div>
+      </details>
+      <div class="barra">
+        <input id="ticker" value="PETR4" size="8" placeholder="Ticker" />
+        <button id="load">Carregar</button>
+        <span id="status"></span>
+      </div>
+      <div class="barra barra-ajustes">
+        <div class="grupo">
+          <button class="btn-sec" data-periodo="1M">1M</button>
+          <button class="btn-sec" data-periodo="3M">3M</button>
+          <button class="btn-sec" data-periodo="6M">6M</button>
+          <button class="btn-sec" data-periodo="YTD">YTD</button>
+          <button class="btn-sec" data-periodo="1A">1A</button>
+          <button class="btn-sec" data-periodo="5A">5A</button>
+          <button class="btn-sec" data-periodo="MAX">Máx</button>
+        </div>
+        <div class="grupo">
+          <label class="ajuste">Período <input id="periodo" type="number" value="" placeholder="20" min="2" step="1" /></label>
+          <label class="ajuste">Desvios <input id="desvios" type="number" value="" placeholder="2" min="0.1" step="0.5" /></label>
+          <label class="ajuste"><input id="logaritmica" type="checkbox" /> Escala log</label>
+        </div>
+      </div>
+      <div class="grafico-wrap">
+        <div id="legenda" class="legenda"></div>
+        <div id="chart"></div>
+      </div>
+      <details>
+        <summary>Token brapi (opcional)</summary>
+        <input id="token" placeholder="Token brapi" style="width:100%" />
+      </details>
+    </section>
+
+    <section class="card" id="simulador">
+      <div class="sim-topo">
+      <h2 id="sTitulo">Simulador de opções</h2>
+      <div class="seg">
+        <label><input type="radio" name="sVisao" value="2d" checked /> 2D</label>
+        <label><input type="radio" name="sVisao" value="3d" /> 3D</label>
+        <label><input type="radio" name="sVisao" value="basket" /> Basket</label>
+      </div>
+      </div>
+      
+      <details class="explica">
+        <summary>Entenda este bloco e as fontes</summary>
+        <div class="explica-corpo">
+          <p>O simulador estima o preço teórico de uma opção de venda (PUT) com o modelo Black-Scholes, que usa cinco variáveis: preço do ativo, strike, prazo, juros e volatilidade. A volatilidade pode ser digitada ou, por padrão, obtida a partir do prêmio de entrada (volatilidade implícita). O prazo é contado em dias úteis divididos por 252.</p>
+          <ul>
+            <li><strong>Modelo:</strong> foi publicado em 1973 e calcula um valor teórico para a opção. O site trata a opção como europeia, mas as opções sobre ações da B3 são em geral americanas, então o preço simulado pode diferir um pouco da corretora.</li>
+            <li><strong>Gregas:</strong> Delta mede a variação do preço da opção para uma variação de R$ 1 no ativo. Gama mede a variação do Delta. Theta mede a perda de valor com a passagem do tempo. Vega mede a sensibilidade à volatilidade, normalmente por 1 ponto percentual.</li>
+            <li><strong>Volatilidade implícita:</strong> é a volatilidade que, colocada no modelo, reproduz o prêmio de mercado. A coluna é somente leitura e muda quando o strike ou o vencimento mudam.</li>
+            <li><strong>Cotação do ativo:</strong> buscada na brapi. Algumas ações podem exigir token; sem ele a API atende ativos de teste, como PETR4.</li>
+            <li><strong>Visões 3D, curvas e cesta:</strong> são outras representações do mesmo modelo. A superfície 3D é desenhada com Plotly.</li>
+          </ul>
+          <p class="fontes">Fontes: <a href="https://www.serasa.com.br/blog/modelo-black-scholes/" target="_blank" rel="noopener">Serasa (modelo Black-Scholes)</a> · <a href="https://www.b3.com.br/data/files/2C/81/C4/29/8842B9105B12E5A9AC094EA8/Manual%20de%20Aprecamento%20-%20Opcoes%20v24.pdf" target="_blank" rel="noopener">B3 (Manual de apreçamento de opções, prazo em dias úteis / 252)</a> · <a href="https://brapi.dev/docs/opcoes/analytics.mdx" target="_blank" rel="noopener">brapi (gregas e volatilidade implícita)</a> · <a href="https://www.ebc.com/pt/forex/explicacao-das-matrizes-gregas-das-opcoes-delta-gama-theta-vega-e-rho" target="_blank" rel="noopener">EBC (gregas das opções)</a> · <a href="https://www.moneytimes.com.br/black-scholes-gregas-e-genios-parte-ii/" target="_blank" rel="noopener">Money Times (gregas e Vega)</a> · <a href="https://www.serasa.com.br/blog/volatilidade-implicita/" target="_blank" rel="noopener">Serasa (volatilidade implícita)</a> · <a href="https://www.babypips.com/pt-BR/forexpedia/implied-volatility" target="_blank" rel="noopener">Babypips (volatilidade implícita)</a> · <a href="https://brapi.dev/docs" target="_blank" rel="noopener">brapi (documentação)</a> · <a href="https://plotly.com/javascript/3d-surface-plots/" target="_blank" rel="noopener">Plotly (superfície 3D)</a></p>
+        </div>
+      </details>
+        <div id="vis2d">
+      <div class="campos sim-campos">
+        <div class="campo">Ativo<div class="grupo"><input id="sAtivo" type="text" value="PETR4" /><button id="sBuscar" type="button" class="btn-sec">Buscar</button></div><span id="sStatus" class="nota"></span></div>
+        <label class="campo">Cotação (R$) *<input id="sS" type="number" step="0.01" value="" /></label>
+        <label class="campo">Juros (% a.a.)<input id="sJuros" type="number" step="0.1" value="" /></label>
+      </div>
+
+      <p class="fontes">* Campos obrigatórios para ver o resultado.</p>
+      <div class="tabela-wrap">
+        <table class="sim-tab">
+          <thead>
+            <tr><th>C/V</th><th>Qtd *</th><th>Tipo</th><th>Vencimento</th><th>Strike</th><th>Entrada preço *</th><th>Vol. implícita (%)</th><th>Simulado preço</th><th>Simulado total</th><th>Entrada total</th><th>P&amp;L</th></tr>
+          </thead>
+          <tbody id="sPosicao">
+            <tr>
+              <td><select id="sLado"><option value="venda" selected>V</option><option value="compra">C</option></select></td>
+              <td><input id="sQtd" type="number" step="1" value="" /></td>
+              <td><select id="sTipo"><option value="put" selected>PUT</option><option value="call">CALL</option></select></td>
+              <td><select id="sVenc"></select></td>
+              <td><select id="sK"></select></td>
+              <td><input id="sEntrada" type="number" step="0.01" value="" /></td>
+              <td id="sVolImp"></td>
+              <td id="sPrecoSim"></td>
+              <td id="sTotalSim"></td>
+              <td id="sTotalEntrada"></td>
+              <td id="sPL"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="kpis" id="sKpis"></div>
+
+      <div class="seg">
+        <label><input type="radio" name="sModo" value="datas" checked /> Datas relevantes</label>
+        <label><input type="radio" name="sModo" value="tempo" /> Passagem do tempo</label>
+        <label><input type="radio" name="sModo" value="vol" /> Variação da volatilidade</label>
+      </div>
+      <div class="tabela-wrap" id="sCurvasWrap">
+        <table>
+          <thead><tr><th><button id="sCurvaAdd" type="button" class="btn-sec">+</button></th><th>Ver</th><th>Cor</th><th>Tipo</th><th>Data</th><th>Vol. (%)</th></tr></thead>
+          <tbody id="sCurvas"></tbody>
+        </table>
+      </div>
+      <div id="sGrafico"></div>
+
+      <div class="grade">
+        <div>
+          <h3>Preço do ativo × tempo</h3>
+          <div class="tabela-wrap">
+            <table>
+              <thead><tr><th>Variação do ativo</th><th>P&amp;L hoje</th><th>No vencimento</th></tr></thead>
+              <tbody id="sCenarioPreco"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3>Variação da volatilidade</h3>
+          <div class="tabela-wrap">
+            <table>
+              <thead><tr><th>Volatilidade</th><th>P&amp;L hoje</th><th>No vencimento</th></tr></thead>
+              <tbody id="sCenarioVol"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <div id="vis3d" style="display:none">
+        <div class="campos">
+          <label class="campo">Volatilidade do gráfico <span id="s3dVolTxt"></span><input id="s3dVol" type="range" min="5" max="80" step="1" value="32" style="width:320px" /></label>
+        </div>
+        <div id="s3d" style="height:460px"></div>
+      </div>
+
+      <div id="visBasket" style="display:none">
+        <div class="tabela-wrap">
+          <table>
+            <thead><tr><th><button id="sPernaAdd" type="button" class="btn-sec">+</button></th><th>C/V</th><th>Qtd</th><th>Tipo</th><th>Vencimento</th><th>Strike</th><th>Entrada</th><th>Vol. (%)</th><th>P&amp;L hoje</th></tr></thead>
+            <tbody id="sPernas"></tbody>
+            <tfoot><tr><td colspan="8">Total hoje</td><td id="sPernasTotal"></td></tr></tfoot>
+          </table>
+        </div>
+        <div id="sBasketGrafico"></div>
+      </div>
+    </section>
+
+    <section class="card" id="opcoes">
+      <h2>Operações de opções (aba OPCOES)</h2>
+      <details class="explica">
+        <summary>Entenda este bloco e as fontes</summary>
+        <div class="explica-corpo">
+          <p>Cada linha é uma operação de venda de PUT. O código da opção reúne o ativo, a letra do mês de vencimento e o preço de exercício. Para PUT, a letra M é janeiro, N é fevereiro, e assim por diante.</p>
+          <ul>
+            <li>Na data de vencimento, a B3 realiza o exercício automaticamente quando as condições da série são atendidas.</li>
+            <li>A coluna de volatilidade implícita é somente leitura. Ela é calculada a partir do prêmio e dos dados da operação.</li>
+            <li>Garantias como cobertura ou margem são definidas pela B3 e exigidas de quem vende opções.</li>
+          </ul>
+          <p class="fontes">Fontes: <a href="https://www.infomoney.com.br/?p=1983023" target="_blank" rel="noopener">InfoMoney (garantias e códigos)</a> · <a href="https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm" target="_blank" rel="noopener">B3 (exercício de opções sobre ações)</a> · <a href="https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/" target="_blank" rel="noopener">B3 Bora Investir (opção de venda)</a></p>
+        </div>
+      </details>
+      <div class="barra">
+        <button id="addLinha">+ Nova operação</button>
+        <button id="restaurar" class="btn-sec">Restaurar dados iniciais</button>
+      </div>
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th><th>Ativo</th><th>Strike</th><th>S-P</th><th>Prêmio</th><th>Custo desfazer</th>
+              <th>% Possível c/ Opções</th><th class="opc">% Possível c/ RF</th><th>% Final c/ Opções</th><th class="opc">% Final c/ RF</th>
+              <th>Tipo</th><th>Multiplicador</th><th>Imposto</th><th>Lote (R$)</th><th class="opc">P/Médio</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="corpo"></tbody>
+          <tfoot>
+            <tr>
+              <td colspan="13" style="text-align:right">Total de lotes</td>
+              <td id="total"></td>
+              <td class="opc"></td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <p id="aviso">Os cálculos atualizam sozinhos. Os dados ficam salvos neste navegador.</p>
+    </section>
+
+    <section class="card" id="resumo">
+      <h2>Resumo dos ganhos</h2>
+      <details class="explica">
+        <summary>Entenda este bloco e as fontes</summary>
+        <div class="explica-corpo">
+          <p>Os indicadores desta seção são somas e médias calculadas diretamente sobre as linhas da aba OPCOES. Não há fonte externa para essas contas: elas são a contabilização do prêmio de cada operação, feita na própria planilha.</p>
+          <ul>
+            <li>Ganho total é a soma dos resultados de todas as operações. Ganho médio é esse total dividido pelo número de operações.</li>
+            <li>Os gráficos de barras separam o resultado por ativo, por mês e por tipo.</li>
+          </ul>
+          <h3 style="font-size:14px;margin:10px 0 6px">Exemplos de cálculo do retorno</h3>
+          <p>Premissas: strike de R$ 30,00, prêmio de R$ 1,20, 100 opções, garantia de R$ 3.000,00 e 30 dias corridos até o vencimento. Os exemplos não consideram custos nem impostos.</p>
+          <div class="tabela-wrap">
+            <table>
+              <thead>
+                <tr><th style="text-align:left">Cenário</th><th style="text-align:right">Resultado</th><th style="text-align:right">Retorno da operação</th><th style="text-align:right">Anualizado (simples)</th></tr>
+              </thead>
+              <tbody>
+                <tr><td style="text-align:left">Ação em R$ 32,00 no vencimento (sem exercício)</td><td style="text-align:right">R$ 120,00</td><td style="text-align:right">4,00%</td><td style="text-align:right">48,67%</td></tr>
+                <tr><td style="text-align:left">Ação em R$ 28,00 no vencimento (exercido)</td><td style="text-align:right">−R$ 80,00</td><td style="text-align:right">−2,67%</td><td style="text-align:right">−32,44%</td></tr>
+                <tr><td style="text-align:left">Recompra a R$ 0,40 após 10 dias</td><td style="text-align:right">R$ 80,00</td><td style="text-align:right">2,67%</td><td style="text-align:right">97,33%</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Na linha da recompra, o resultado é (1,20 − 0,40) × 100 = R$ 80,00, e o retorno é 80 ÷ 3.000. O anualizado usa 10 dias corridos. Quanto menor o prazo, maior o anualizado, e por isso ele serve para comparar operações, não como promessa de ganho.</p>
+          <h3 style="font-size:14px;margin:10px 0 6px">Passo a passo com valores</h3>
+          <p><strong>1. Ação em R$ 32,00 no vencimento (sem exercício)</strong><br>
+          Resultado = (1,20 − 0,00) × 100 = R$ 120,00<br>
+          Retorno = 120 ÷ 3.000 = 0,0400 → 4,00%<br>
+          Anualizado = 4,00% × 365 ÷ 30 = 48,67%</p>
+          <p><strong>2. Ação em R$ 28,00 no vencimento (exercido)</strong><br>
+          Resultado = (1,20 − (30,00 − 28,00)) × 100 = (1,20 − 2,00) × 100 = −R$ 80,00<br>
+          Retorno = −80 ÷ 3.000 = −0,0267 → −2,67%<br>
+          Anualizado = −2,67% × 365 ÷ 30 = −32,44%</p>
+          <p><strong>3. Recompra a R$ 0,40 após 10 dias</strong><br>
+          Resultado = (1,20 − 0,40) × 100 = R$ 80,00<br>
+          Retorno = 80 ÷ 3.000 = 0,0267 → 2,67%<br>
+          Anualizado = 2,67% × 365 ÷ 10 = 97,33%</p>
+          <p class="fontes">Fonte: cálculo interno da aba OPCOES, sem fonte externa.</p>
+        </div>
+      </details>
+      <p class="nota">Ganho = coluna Lote: (prêmio − custo de desfazer) × multiplicador × imposto, igual ao TOTAL da planilha.</p>
+      <div class="kpis">
+        <div class="kpi"><span>Total de ganhos</span><strong id="kTotal">-</strong></div>
+        <div class="kpi"><span>Operações</span><strong id="kQtd">-</strong></div>
+        <div class="kpi"><span>Ganho médio</span><strong id="kMedia">-</strong></div>
+        <div class="kpi"><span>Melhor operação</span><strong id="kMelhor">-</strong></div>
+        <div class="kpi"><span>Pior operação</span><strong id="kPior">-</strong></div>
+        <div class="kpi"><span>% Final médio c/ Opções</span><strong id="kFin">-</strong></div>
+        <div class="kpi"><span>% Final médio c/ RF</span><strong id="kFinRF">-</strong></div>
+      </div>
+      <div class="grade">
+        <div><h3>Ganho por ativo</h3><div id="barrasAtivo"></div></div>
+        <div><h3>Ganho por mês</h3><div id="barrasMes"></div></div>
+        <div><h3>Ganho por tipo</h3><div id="barrasTipo"></div></div>
+      </div>
+    </section>
+
+    <section class="card" id="calculadora">
+      <h2>Calculadora de retorno da PUT vendida</h2>
+      <p class="fontes">* Campos obrigatórios para calcular o resultado.</p>
+      <div class="campos">
+        <label class="campo">Prêmio por opção (R$) *<input id="crPremio" type="text" inputmode="decimal" value="" placeholder="R$ 0,00" /></label>
+        <label class="campo">Quantidade de opções *<input id="crQtd" type="number" step="1" value="" /></label>
+        <label class="campo">Strike (R$) *<input id="crStrike" type="text" inputmode="decimal" value="" placeholder="R$ 0,00" /></label>
+        <label class="campo">Preço da ação no vencimento (R$)<input id="crS" type="text" inputmode="decimal" value="" placeholder="R$ 0,00" /></label>
+        <label class="campo">Recompra por opção (R$, opcional)<input id="crRecompra" type="text" inputmode="decimal" placeholder="vazio = sem recompra" /></label>
+        <label class="campo">Dias corridos até o vencimento<input id="crDias" type="number" step="1" value="" /></label>
+        <label class="campo">Renda Plus (% a.a.)<input id="crTaxa" type="text" inputmode="decimal" placeholder="ex.: 14,5" /></label>
+      </div>
+      <div class="cr-kpis">
+        <div class="kpi"><span>Garantia usada</span><strong id="crGarantia">-</strong></div>
+        <div class="kpi"><span>Prêmio total</span><strong id="crPremioTotal">-</strong></div>
+        <div class="kpi"><span>Resultado da operação</span><strong id="crResultado">-</strong></div>
+        <div class="kpi"><span>Retorno da operação</span><strong id="crRetorno">-</strong></div>
+        <div class="kpi"><span>Anualizado (simples)</span><strong id="crAnual">-</strong></div>
+        <div class="kpi"><span>Retorno máximo (prêmio ÷ garantia)</span><strong id="crMaximo">-</strong></div>
+        <div class="kpi"><span>Juros da garantia (Renda Plus)</span><strong id="crJuros">-</strong></div>
+        <div class="kpi"><span>Retorno total (com juros)</span><strong id="crTotal">-</strong></div>
+        <div class="kpi"><span>Anualizado total (com juros)</span><strong id="crAnualTotal">-</strong></div>
+      </div>
+      <p class="fontes" id="crNota"></p>
+      <div class="explica">
+        <details>
+          <summary>Fórmulas usadas</summary>
+          <div class="explica-corpo">
+            <ul>
+              <li><strong>Garantia</strong>: começa em strike × quantidade e pode ser digitada manualmente. O botão "Usar strike × quantidade" volta ao valor calculado.</li>
+              <li><strong>Resultado</strong>: com recompra, (prêmio − recompra) × quantidade; com ação abaixo do strike, (prêmio − (strike − preço)) × quantidade; caso contrário, prêmio × quantidade.</li>
+              <li><strong>Retorno da operação</strong> = resultado ÷ garantia × 100.</li>
+              <li><strong>Anualizado (simples)</strong> = retorno × 365 ÷ dias corridos.</li>
+              <li><strong>Retorno máximo</strong> = prêmio × quantidade ÷ garantia × 100, que é o ganho se a opção vencer sem valor.</li>
+            </ul>
+            <p class="fontes">Cálculo interno do site. Os valores não consideram custos nem impostos.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+    <script>
+    (function () {
+      const $ = id => document.getElementById(id);
+      const num = id => parseFloat($(id).value);
+      // Lê valores em R$ digitados como "1.234,56", "1234,56" ou "1.20"
+      const parseBR = v => {
+        const t = String(v).replace(/R\$|\s/g, '');
+        if (t === '') return NaN;
+        if (t.includes(',')) return parseFloat(t.replace(/\./g, '').replace(',', '.'));
+        return parseFloat(t);
+      };
+      const lerBR = id => parseBR($(id).value);
+      const brl = v => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const pct = v => v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+
+      function calcular(premio, qtd, strike, s, recompra, dias, garantia, taxa) {
+        const premioTotal = premio * qtd;
+        let resultado, cenario;
+        if (recompra !== null) {
+          resultado = (premio - recompra) * qtd;
+          cenario = 'recompra antes do vencimento';
+        } else if (s < strike) {
+          resultado = (premio - (strike - s)) * qtd;
+          cenario = 'exercício, você compra a ação pelo strike';
+        } else {
+          resultado = premioTotal;
+          cenario = 'vencimento sem exercício, você fica com o prêmio';
+        }
+        const retorno = resultado / garantia * 100;
+        const anual = dias > 0 ? retorno * 365 / dias : NaN;
+        const maximo = premioTotal / garantia * 100;
+        const juros = (Number.isFinite(taxa) && dias > 0) ? garantia * (Math.pow(1 + taxa, dias / 365) - 1) : 0;
+        const total = (resultado + juros) / garantia * 100;
+        const anualTotal = dias > 0 ? total * 365 / dias : NaN;
+        return { garantia, premioTotal, resultado, retorno, anual, maximo, cenario, juros, total, anualTotal };
+      }
+
+      function atualizar() {
+        const premio = lerBR('crPremio'), qtd = num('crQtd'), strike = lerBR('crStrike');
+        const s = lerBR('crS'), dias = num('crDias'), garantia = strike * qtd;
+        const rv = $('crRecompra').value.trim();
+        const recompra = rv === '' ? null : parseBR(rv);
+        const invalido = [premio, qtd, strike].some(v => !Number.isFinite(v))
+          || qtd <= 0 || strike <= 0 || !(garantia > 0)
+          || (recompra !== null && !Number.isFinite(recompra));
+        if (invalido) {
+          ['crGarantia','crPremioTotal','crResultado','crRetorno','crAnual','crMaximo'].forEach(id => { $(id).textContent = '-'; $(id).style.color = ''; });
+          $('crNota').textContent = 'Preencha os campos com valores válidos. Quantidade e strike devem ser maiores que zero.';
+          return;
+        }
+        const taxaRaw = $('crTaxa').value.trim();
+        const taxa = taxaRaw === '' ? NaN : parseBR(taxaRaw) / 100;
+        const r = calcular(premio, qtd, strike, s, recompra, dias, garantia, taxa);
+        const semDias = Number.isFinite(taxa) && !(dias > 0);
+        $('crJuros').textContent = semDias ? '-' : brl(r.juros);
+        $('crTotal').textContent = semDias ? '-' : pct(r.total);
+        $('crTotal').style.color = r.total < 0 ? 'var(--vermelho)' : 'var(--verde)';
+        $('crAnualTotal').textContent = Number.isFinite(r.anualTotal) ? pct(r.anualTotal) : '-';
+        $('crAnualTotal').style.color = Number.isFinite(r.anualTotal) && r.anualTotal < 0 ? 'var(--vermelho)' : 'var(--verde)';
+        $('crGarantia').textContent = brl(r.garantia);
+        $('crPremioTotal').textContent = brl(r.premioTotal);
+        $('crResultado').textContent = brl(r.resultado);
+        $('crResultado').style.color = r.resultado < 0 ? 'var(--vermelho)' : 'var(--verde)';
+        $('crRetorno').textContent = pct(r.retorno);
+        $('crRetorno').style.color = r.retorno < 0 ? 'var(--vermelho)' : 'var(--verde)';
+        $('crAnual').textContent = Number.isFinite(r.anual) ? pct(r.anual) : '-';
+        $('crAnual').style.color = r.anual < 0 ? 'var(--vermelho)' : 'var(--verde)';
+        $('crMaximo').textContent = pct(r.maximo);
+        $('crMaximo').style.color = '';
+        $('crNota').textContent = 'Cenário: ' + r.cenario + '.' + (recompra !== null ? ' Com recompra informada, o preço da ação não entra no cálculo.' : '') + (dias > 0 ? '' : ' Informe os dias corridos para ver o anualizado.') + (!Number.isFinite(s) && recompra === null ? ' Preço da ação não informado: considerado vencimento sem exercício.' : '') + (Number.isFinite(taxa) && dias > 0 ? ' Juros compostos pela taxa informada, em dias corridos ÷ 365, antes de impostos.' : '') + (Number.isFinite(taxa) && !(dias > 0) ? ' Informe os dias corridos para calcular os juros.' : '');
+      }
+
+      ['crPremio','crS','crRecompra','crDias','crTaxa','crQtd','crStrike'].forEach(id => $(id).addEventListener('input', atualizar));
+      // Formata em R$ ao sair do campo
+      ['crPremio','crStrike','crS','crRecompra'].forEach(id => $(id).addEventListener('blur', () => {
+        const n = parseBR($(id).value);
+        if (Number.isFinite(n)) $(id).value = brl(n);
+      }));
+      atualizar();
+    })();
+    </script>
+
+    <section class="card" id="projecao">
+      <h2>Projeção de patrimônio (aba operacao)</h2>
+      <details class="explica">
+        <summary>Entenda este bloco e as fontes</summary>
+        <div class="explica-corpo">
+          <p>A projeção começa com o aporte inicial. A cada mês, o saldo anterior rende a taxa de operação somada à SELIC, e o aporte mensal é acrescentado. A conta soma as taxas em vez de compô-las, então é uma aproximação.</p>
+          <ul>
+            <li>A SELIC é a taxa básica de juros, definida pelo Copom. Ela é informada aqui em porcentagem ao mês; atualize o campo conforme as decisões do Copom.</li>
+            <li>O Copom se reúne a cada 45 dias. Valores passados ou projetados não são garantia de rentabilidade.</li>
+          </ul>
+          <p class="fontes">Fontes: <a href="https://dadosabertos.bcb.gov.br/dataset/groups/432-taxa-de-juros---meta-selic-definida-pelo-copom" target="_blank" rel="noopener">Banco Central (Selic meta)</a> · <a href="https://borainvestir.b3.com.br/glossario/taxa-selic/" target="_blank" rel="noopener">B3 Bora Investir (Selic)</a> · <a href="https://borainvestir.b3.com.br/objetivos-financeiros/o-que-e-taxa-selic-entenda-como-ela-afeta-seu-dinheiro" target="_blank" rel="noopener">B3 Bora Investir (reuniões do Copom)</a></p>
+        </div>
+      </details>
+      <div class="campos">
+        <label class="campo">Aporte inicial (R$)<input id="pAporteIni" type="number" step="100" placeholder="0" /></label>
+        <label class="campo">Aporte mensal (R$)<input id="pAporteMensal" type="number" step="50" placeholder="0" /></label>
+        <label class="campo">Operação (% a.m.)<input id="pOperacao" type="number" step="0.001" /></label>
+        <label class="campo">SELIC (% a.m.)<input id="pSelic" type="number" step="0.001" /></label>
+      </div>
+      <p class="nota">Cada mês soma o aporte mensal ao saldo e rende a operação e a SELIC, como na aba operacao. Aportes extras (PLR/13º) entram no mês digitado no detalhe abaixo.</p>
+
+      <h3>Resumo por prazo</h3>
+      <div class="tabela-wrap">
+        <table>
+          <thead>
+            <tr><th>Prazo</th><th>Sem aporte</th><th>Com aporte</th><th>Reinvestindo</th><th>Lucro RF + OP (mês)</th></tr>
+          </thead>
+          <tbody id="pResumo"></tbody>
+        </table>
+      </div>
+
+      <h3>Evolução do patrimônio</h3>
+      <div id="pGrafico"></div>
+
+      <details>
+        <summary>Detalhe mês a mês (72 meses)</summary>
+        <div class="tabela-wrap">
+          <table>
+            <thead>
+              <tr><th>Mês</th><th>Valor investido</th><th>Aporte extra</th><th>Com juros</th><th>Lucro RF</th><th>Lucro OP</th><th>Lucro total</th></tr>
+            </thead>
+            <tbody id="pTabela"></tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+  </main>
+  <footer class="rodape">
+    <div class="rodape-inner">
+      <p>Ferramenta pessoal de análise de ações e opções. Cotações via brapi.dev; cálculos feitos no seu navegador.</p>
+      <p>Não é recomendação de investimento.</p>
+    </div>
+  </footer>
+
+  <script type="module">
+    // Gráfico: lightweight-charts (TradingView) com Bandas de Bollinger calculadas aqui
+    import { createChart, CandlestickSeries, LineSeries, PriceScaleMode } from 'https://cdn.jsdelivr.net/npm/lightweight-charts@5/+esm';
+
+    let dadosAtuais = [];
+
+    const chart = createChart(document.getElementById('chart'), {
+      autoSize: true,
+      layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#9aa3b5' },
+      grid: { vertLines: { color: '#2a3042' }, horzLines: { color: '#2a3042' } },
+      rightPriceScale: { borderColor: '#2a3042' },
+      timeScale: { borderColor: '#2a3042' }
+    });
+
+    // Cores no padrão da TradingView: superior vermelha, média azul, inferior verde
+    const COR_ALTA = '#089981', COR_BAIXA = '#f23645', COR_MEDIA = '#2962ff';
+    const serieCandles = chart.addSeries(CandlestickSeries, {
+      upColor: COR_ALTA, downColor: COR_BAIXA,
+      borderUpColor: COR_ALTA, borderDownColor: COR_BAIXA,
+      wickUpColor: COR_ALTA, wickDownColor: COR_BAIXA
+    });
+    const opcoesLinha = { lineWidth: 1, priceLineVisible: false, lastValueVisible: false };
+    const serieSuperior = chart.addSeries(LineSeries, { ...opcoesLinha, color: COR_BAIXA });
+    const serieMedia = chart.addSeries(LineSeries, { ...opcoesLinha, color: COR_MEDIA });
+    const serieInferior = chart.addSeries(LineSeries, { ...opcoesLinha, color: COR_ALTA });
+
+    // Legenda sobre o gráfico: valores no cursor ou, sem cursor, no último candle
+    const legenda = document.getElementById('legenda');
+    let ultimos = null;
+    function mostrarLegenda(sup, med, inf) {
+      const fmt = v => (v === undefined || v === null) ? '-' : v.toFixed(2).replace('.', ',');
+      const periodo = document.getElementById('periodo').value || 20;
+      const desvios = document.getElementById('desvios').value || 2;
+      legenda.innerHTML = `<b>BB ${periodo} SMA close ${desvios}</b>` +
+        `<span style="color:${COR_BAIXA}">${fmt(sup)}</span> ` +
+        `<span style="color:${COR_MEDIA}">${fmt(med)}</span> ` +
+        `<span style="color:${COR_ALTA}">${fmt(inf)}</span>`;
+    }
+    chart.subscribeCrosshairMove(param => {
+      const valor = s => { const p = param && param.seriesData && param.seriesData.get(s); return p ? p.value : undefined; };
+      if (param && param.time !== undefined && param.seriesData) {
+        mostrarLegenda(valor(serieSuperior), valor(serieMedia), valor(serieInferior));
+      } else if (ultimos) {
+        mostrarLegenda(ultimos.sup, ultimos.med, ultimos.inf);
+      }
+    });
+
+    // Bollinger: média móvel simples de N fechamentos ± K desvios padrão (desvio populacional, como a TradingView)
+    function calcularBollinger(dados, periodo, desvios) {
+      const superior = [], media = [], inferior = [];
+      for (let i = periodo - 1; i < dados.length; i++) {
+        const janela = dados.slice(i - periodo + 1, i + 1).map(d => d.close);
+        const m = janela.reduce((soma, v) => soma + v, 0) / periodo;
+        const variancia = janela.reduce((soma, v) => soma + (v - m) ** 2, 0) / periodo;
+        const desvio = Math.sqrt(variancia);
+        const time = dados[i].time;
+        media.push({ time, value: m });
+        superior.push({ time, value: m + desvios * desvio });
+        inferior.push({ time, value: m - desvios * desvio });
+      }
+      return { superior, media, inferior };
+    }
+
+    const statusEl = document.getElementById('status');
+
+    async function carregar() {
+      const ticker = document.getElementById('ticker').value.trim().toUpperCase();
+      const token = document.getElementById('token').value.trim();
+
+      if (!ticker) { statusEl.textContent = 'Informe um ticker.'; return; }
+      statusEl.textContent = 'Buscando ' + ticker + '...';
+
+      const url = new URL('https://brapi.dev/api/v2/stocks/historical');
+      url.searchParams.set('symbols', ticker);
+      url.searchParams.set('range', '5y'); // histórico completo; os botões de período apenas ajustam a janela
+      url.searchParams.set('interval', '1d');
+      if (token) url.searchParams.set('token', token);
+
+      try {
+        const res = await fetch(url.toString());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const precos = json.results && json.results[0] && json.results[0].data && json.results[0].data.historicalDataPrice;
+        if (!precos || precos.length === 0) throw new Error('sem dados para ' + ticker);
+
+        // time em segundos (UTC), ordem crescente e sem datas repetidas, exigidos pelo lightweight-charts
+        const dados = precos
+          .map(p => ({
+            time: Math.floor(p.date > 1e12 ? p.date / 1000 : p.date),
+            open: p.open,
+            high: p.high,
+            low: p.low,
+            close: p.close
+          }))
+          .sort((a, b) => a.time - b.time)
+          .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);
+
+        dadosAtuais = dados;
+        serieCandles.setData(dados);
+        aplicarBandas();
+        definirPeriodo('6M');
+        statusEl.textContent = ticker + ': ' + dados.length + ' candles diários';
+      } catch (e) {
+        statusEl.textContent = 'Erro: ' + e.message;
+      }
+    }
+
+    // Recalcula as bandas com o período e os desvios digitados
+    function aplicarBandas() {
+      const periodo = Math.max(2, parseInt(document.getElementById('periodo').value, 10) || 20);
+      const desvios = Math.max(0.1, Number(document.getElementById('desvios').value) || 2);
+      const bandas = calcularBollinger(dadosAtuais, periodo, desvios);
+      serieSuperior.setData(bandas.superior);
+      serieMedia.setData(bandas.media);
+      serieInferior.setData(bandas.inferior);
+      const ultimo = arr => arr.length ? arr[arr.length - 1].value : undefined;
+      ultimos = { sup: ultimo(bandas.superior), med: ultimo(bandas.media), inf: ultimo(bandas.inferior) };
+      mostrarLegenda(ultimos.sup, ultimos.med, ultimos.inf);
+    }
+
+    // Botões de período: ajustam a janela visível dentro dos dados carregados
+    function definirPeriodo(p) {
+      if (dadosAtuais.length === 0) return;
+      const fim = dadosAtuais[dadosAtuais.length - 1].time;
+      const dia = 86400;
+      const inicio = {
+        '1M': fim - 30 * dia,
+        '3M': fim - 91 * dia,
+        '6M': fim - 182 * dia,
+        'YTD': Date.UTC(new Date(fim * 1000).getUTCFullYear(), 0, 1) / 1000,
+        '1A': fim - 365 * dia,
+        '5A': fim - 5 * 365 * dia
+      }[p];
+      marcarPeriodo(p);
+      if (inicio === undefined) { chart.timeScale().fitContent(); return; }
+      chart.timeScale().setVisibleRange({ from: inicio, to: fim });
+    }
+
+    function marcarPeriodo(p) {
+      document.querySelectorAll('[data-periodo]').forEach(b => b.classList.toggle('ativo', b.dataset.periodo === p));
+    }
+
+    document.querySelectorAll('[data-periodo]').forEach(b => {
+      b.addEventListener('click', () => definirPeriodo(b.dataset.periodo));
+    });
+    document.getElementById('periodo').addEventListener('input', aplicarBandas);
+    document.getElementById('desvios').addEventListener('input', aplicarBandas);
+    document.getElementById('logaritmica').addEventListener('change', e => {
+      chart.applyOptions({ rightPriceScale: { mode: e.target.checked ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal } });
+    });
+
+    document.getElementById('load').addEventListener('click', carregar);
+    document.getElementById('ticker').addEventListener('keydown', e => { if (e.key === 'Enter') carregar(); });
+    carregar();
+  </script>
+
+  <script>
+    // Operações de opções: mesmas fórmulas da aba OPCOES
+    const CHAVE = 'controle-opcoes-v1';
+
+    const INICIAIS = [
+      { data: '2025-07-03', ativo: 'PETRS343', strike: 29.98, premio: 0.63, custo: 0.05, tipo: 'PUT', multiplicador: 200, imposto: 0.85 },
+      { data: '2025-09-04', ativo: 'PETRU343', strike: 30.82, premio: 0.93, custo: 0.18, tipo: 'PUT', multiplicador: 200, imposto: 0.85 },
+      { data: '2025-10-06', ativo: 'PETRW309', strike: 30.47, premio: 0.79, custo: 0.37, tipo: 'PUT', multiplicador: 200, imposto: 0.85 },
+      { data: '2025-12-05', ativo: 'PETRM333', strike: 30.47, premio: 0.70, custo: 0, tipo: 'PUT', multiplicador: 100, imposto: 0.85 },
+      { data: '2025-12-05', ativo: 'PETRM336', strike: 30.22, premio: 0.75, custo: 0, tipo: 'PUT', multiplicador: 100, imposto: 0.85 }
+    ];
+
+    const corpo = document.getElementById('corpo');
+    let linhas = carregarOpcoes();
+
+    function carregarOpcoes() {
+      try {
+        const salvo = localStorage.getItem(CHAVE);
+        if (salvo) return JSON.parse(salvo);
+      } catch (e) {}
+      return INICIAIS.map(l => ({ ...l }));
+    }
+
+    function salvar() {
+      try { localStorage.setItem(CHAVE, JSON.stringify(linhas)); } catch (e) {}
+    }
+
+    const numOuNull = v => (v === '' || v === null || v === undefined || isNaN(Number(v))) ? null : Number(v);
+    const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+    function calcular(l) {
+      const strike = numOuNull(l.strike);
+      const premio = numOuNull(l.premio);
+      const custo = numOuNull(l.custo) ?? 0;
+      const mult = numOuNull(l.multiplicador);
+      const imp = numOuNull(l.imposto);
+      const sp = (strike !== null && premio !== null) ? strike - premio : null;
+      const pos = (strike && premio !== null) ? premio / strike : null;
+      const fin = (strike && premio !== null) ? (premio - custo) / strike : null;
+      const lote = (premio !== null && mult !== null && imp !== null) ? (premio - custo) * mult * imp : null;
+      return {
+        sp,
+        pos, posRF: pos === null ? null : pos + 0.01,
+        fin, finRF: fin === null ? null : fin + 0.01,
+        lote
+      };
+    }
+
+    const brl = v => v === null ? '' : (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    const pct = v => v === null ? '' : (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+    const num2 = v => v === null ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const classe = v => v === null ? '' : (v > 0 ? 'pos' : (v < 0 ? 'neg' : ''));
+
+    function linhaHTML(l, i) {
+      const c = calcular(l);
+      return `<tr>
+        <td><input type="date" class="data" data-i="${i}" data-f="data" value="${esc(l.data)}"></td>
+        <td><input type="text" class="ativo" data-i="${i}" data-f="ativo" value="${esc(l.ativo)}"></td>
+        <td><input type="number" step="0.01" data-i="${i}" data-f="strike" value="${esc(l.strike)}"></td>
+        <td class="calc" data-c="sp">${num2(c.sp)}</td>
+        <td><input type="number" step="0.01" data-i="${i}" data-f="premio" value="${esc(l.premio)}"></td>
+        <td><input type="number" step="0.01" data-i="${i}" data-f="custo" value="${esc(l.custo)}"></td>
+        <td class="calc" data-c="pos">${pct(c.pos)}</td>
+        <td class="calc opc" data-c="posRF">${pct(c.posRF)}</td>
+        <td class="calc ${classe(c.fin)}" data-c="fin">${pct(c.fin)}</td>
+        <td class="calc opc ${classe(c.finRF)}" data-c="finRF">${pct(c.finRF)}</td>
+        <td><select data-i="${i}" data-f="tipo">
+          <option ${l.tipo === 'PUT' ? 'selected' : ''}>PUT</option>
+          <option ${l.tipo === 'CALL' ? 'selected' : ''}>CALL</option>
+        </select></td>
+        <td><input type="number" data-i="${i}" data-f="multiplicador" value="${esc(l.multiplicador)}"></td>
+        <td><input type="number" step="0.01" data-i="${i}" data-f="imposto" value="${esc(l.imposto)}"></td>
+        <td class="calc ${classe(c.lote)}" data-c="lote">${brl(c.lote)}</td>
+        <td class="calc opc" data-c="pm">${num2(c.sp)}</td>
+        <td><button class="btn-perigo" data-remover="${i}">✕</button></td>
+      </tr>`;
+    }
+
+    function atualizarTotal() {
+      const total = linhas.reduce((soma, l) => {
+        const v = calcular(l).lote;
+        return v === null ? soma : soma + v;
+      }, 0);
+      const el = document.getElementById('total');
+      el.textContent = brl(total);
+      el.className = classe(total);
+      atualizarDashboard();
+    }
+
+    function agrupar(itens, chave) {
+      const grupos = {};
+      itens.forEach(x => {
+        const k = chave(x) || 'Sem informação';
+        grupos[k] = (grupos[k] || 0) + x.lote;
+      });
+      return grupos;
+    }
+
+    function desenharBarras(id, entradas) {
+      const el = document.getElementById(id);
+      if (entradas.length === 0) { el.innerHTML = '<span class="nota">Sem dados</span>'; return; }
+      const maximo = Math.max(...entradas.map(([, v]) => Math.abs(v))) || 1;
+      el.innerHTML = entradas.map(([nome, v]) => `
+        <div class="barra-item">
+          <span>${esc(nome)}</span>
+          <div class="barra-trilho"><div class="barra-preench ${v >= 0 ? 'pos' : 'neg'}" style="width:${(Math.abs(v) / maximo * 100).toFixed(1)}%"></div></div>
+          <span class="barra-valor ${classe(v)}">${brl(v)}</span>
+        </div>`).join('');
+    }
+
+    function atualizarDashboard() {
+      const itens = linhas
+        .map(l => ({ l, c: calcular(l), lote: calcular(l).lote }))
+        .filter(x => x.lote !== null);
+      const total = itens.reduce((s, x) => s + x.lote, 0);
+      const qtd = itens.length;
+      const media = arr => arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null;
+
+      document.getElementById('kTotal').textContent = brl(total);
+      document.getElementById('kQtd').textContent = qtd;
+      document.getElementById('kMedia').textContent = qtd ? brl(total / qtd) : '-';
+
+      if (qtd) {
+        const ordenado = [...itens].sort((a, b) => b.lote - a.lote);
+        document.getElementById('kMelhor').textContent = `${ordenado[0].l.ativo || '-'} (${brl(ordenado[0].lote)})`;
+        const pior = ordenado[ordenado.length - 1];
+        document.getElementById('kPior').textContent = `${pior.l.ativo || '-'} (${brl(pior.lote)})`;
+      } else {
+        document.getElementById('kMelhor').textContent = '-';
+        document.getElementById('kPior').textContent = '-';
+      }
+
+      const fins = itens.map(x => x.c.fin).filter(v => v !== null);
+      const finsRF = itens.map(x => x.c.finRF).filter(v => v !== null);
+      document.getElementById('kFin').textContent = pct(media(fins)) || '-';
+      document.getElementById('kFinRF').textContent = pct(media(finsRF)) || '-';
+
+      // Ganho por ativo, do maior para o menor
+      const porAtivo = Object.entries(agrupar(itens, x => x.l.ativo)).sort((a, b) => b[1] - a[1]);
+      desenharBarras('barrasAtivo', porAtivo);
+
+      // Ganho por mês, em ordem cronológica
+      const porMes = agrupar(itens, x => x.l.data ? x.l.data.slice(0, 7) : null);
+      const entradasMes = Object.keys(porMes).sort().map(k =>
+        [k === 'Sem informação' ? k : `${k.slice(5, 7)}/${k.slice(0, 4)}`, porMes[k]]);
+      desenharBarras('barrasMes', entradasMes);
+
+      // Ganho por tipo (PUT, CALL)
+      desenharBarras('barrasTipo', Object.entries(agrupar(itens, x => x.l.tipo)));
+    }
+
+    function atualizarLinha(i) {
+      const tr = corpo.children[i];
+      const c = calcular(linhas[i]);
+      const textos = {
+        sp: num2(c.sp), pos: pct(c.pos), posRF: pct(c.posRF),
+        fin: pct(c.fin), finRF: pct(c.finRF), lote: brl(c.lote), pm: num2(c.sp)
+      };
+      for (const [nome, texto] of Object.entries(textos)) {
+        tr.querySelector(`[data-c="${nome}"]`).textContent = texto;
+      }
+      const valores = { fin: c.fin, finRF: c.finRF, lote: c.lote };
+      for (const [nome, v] of Object.entries(valores)) {
+        const el = tr.querySelector(`[data-c="${nome}"]`);
+        el.className = (el.classList.contains('opc') ? 'calc opc ' : 'calc ') + classe(v);
+      }
+      atualizarTotal();
+    }
+
+    function renderizar() {
+      corpo.innerHTML = linhas.map(linhaHTML).join('');
+      atualizarTotal();
+    }
+
+    function alterar(e) {
+      const el = e.target;
+      if (!el.dataset.f) return;
+      const i = Number(el.dataset.i);
+      linhas[i][el.dataset.f] = el.value;
+      salvar();
+      atualizarLinha(i);
+    }
+    corpo.addEventListener('input', alterar);
+    corpo.addEventListener('change', alterar);
+
+    corpo.addEventListener('click', e => {
+      const i = e.target.dataset.remover;
+      if (i === undefined) return;
+      linhas.splice(Number(i), 1);
+      salvar();
+      renderizar();
+    });
+
+    document.getElementById('addLinha').addEventListener('click', () => {
+      linhas.push({ data: '', ativo: '', strike: '', premio: '', custo: '0', tipo: 'PUT', multiplicador: 200, imposto: 0.85 });
+      salvar();
+      renderizar();
+    });
+
+    document.getElementById('restaurar').addEventListener('click', () => {
+      if (!confirm('Substituir os dados atuais pelos da planilha?')) return;
+      linhas = INICIAIS.map(l => ({ ...l }));
+      salvar();
+      renderizar();
+    });
+
+    renderizar();
+
+    // Projeção de patrimônio: mesmas fórmulas da aba operacao
+    const PROJ_CHAVE = 'projecao-operacao-v1';
+    const PROJ_PADRAO = { aporteInicial: 0, aporteMensal: 0, operacao: 0, selic: 0, meses: 72, extras: {} };
+    let proj = carregarProj();
+
+    function carregarProj() {
+      try {
+        const s = localStorage.getItem(PROJ_CHAVE);
+        if (s) return { ...PROJ_PADRAO, ...JSON.parse(s) };
+      } catch (e) {}
+      return { ...PROJ_PADRAO, extras: {} };
+    }
+
+    function salvarProj() {
+      try { localStorage.setItem(PROJ_CHAVE, JSON.stringify(proj)); } catch (e) {}
+    }
+
+    // B = saldo antes dos juros (aporte inicial no mês 1; saldo anterior + aporte mensal depois)
+    // C = B + juros da operação + juros da SELIC
+    function simular(p) {
+      const meses = [];
+      let anterior = 0;
+      for (let n = 1; n <= p.meses; n++) {
+        const extra = Number(p.extras[n]) || 0;
+        const B = n === 1 ? p.aporteInicial + extra : anterior + p.aporteMensal + extra;
+        const C = B * p.operacao + B * p.selic + B;
+        meses.push({ n, extra, B, C, D: B * p.selic, E: B * p.operacao, F: C - B });
+        anterior = C;
+      }
+      return meses;
+    }
+
+    function atualizarProjecao() {
+      const meses = simular(proj);
+
+      const prazos = [12, 24, 36, 48];
+      document.getElementById('pResumo').innerHTML = prazos.map(m => {
+        const r = meses[m - 1];
+        const semAporte = r.B - r.extra - proj.aporteMensal * m;
+        const comAporte = r.B - r.extra;
+        return `<tr>
+          <td>${m} meses</td>
+          <td>${brl(semAporte)}</td>
+          <td>${brl(comAporte)}</td>
+          <td>${brl(r.C)}</td>
+          <td class="${classe(r.F)}">${brl(r.F)}</td>
+        </tr>`;
+      }).join('');
+
+      const W = 800, H = 240, pad = 36;
+      const max = Math.max(...meses.map(m => m.C)) || 1;
+      const x = n => pad + (n - 1) / (meses.length - 1) * (W - pad * 2);
+      const y = v => H - pad - (v / max) * (H - pad * 2);
+      const pontos = meses.map(m => `${x(m.n).toFixed(1)},${y(m.C).toFixed(1)}`).join(' ');
+      document.getElementById('pGrafico').innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Patrimônio ao longo dos meses">
+          <line x1="${pad}" y1="${H - pad}" x2="${W - pad}" y2="${H - pad}" stroke="#2a3042" />
+          <polyline points="${pontos}" fill="none" stroke="#3ddc97" stroke-width="2" />
+          <text x="${pad}" y="16" fill="#9aa3b5" font-size="12">Máximo: ${brl(max)}</text>
+          <text x="${pad}" y="${H - 10}" fill="#9aa3b5" font-size="12">Mês 1</text>
+          <text x="${W - pad}" y="${H - 10}" fill="#9aa3b5" font-size="12" text-anchor="end">Mês ${meses.length}</text>
+        </svg>`;
+
+      document.getElementById('pTabela').innerHTML = meses.map(m => `
+        <tr>
+          <td>${m.n}</td>
+          <td>${brl(m.B)}</td>
+          <td><input type="number" step="50" data-extra="${m.n}" value="${esc(proj.extras[m.n] ?? '')}"></td>
+          <td>${brl(m.C)}</td>
+          <td>${brl(m.D)}</td>
+          <td>${brl(m.E)}</td>
+          <td class="${classe(m.F)}">${brl(m.F)}</td>
+        </tr>`).join('');
+    }
+
+    function preencherCamposProjecao() {
+      const vazioSeZero = v => (v ? v : '');
+      document.getElementById('pAporteIni').value = vazioSeZero(proj.aporteInicial);
+      document.getElementById('pAporteMensal').value = vazioSeZero(proj.aporteMensal);
+      document.getElementById('pOperacao').value = proj.operacao ? (proj.operacao * 100).toFixed(3) : '';
+      document.getElementById('pSelic').value = proj.selic ? (proj.selic * 100).toFixed(3) : '';
+    }
+
+    function ligarCamposProjecao() {
+      const campos = {
+        pAporteIni: v => { proj.aporteInicial = Number(v) || 0; },
+        pAporteMensal: v => { proj.aporteMensal = Number(v) || 0; },
+        pOperacao: v => { proj.operacao = (Number(v) || 0) / 100; },
+        pSelic: v => { proj.selic = (Number(v) || 0) / 100; }
+      };
+      for (const [id, aplicar] of Object.entries(campos)) {
+        document.getElementById(id).addEventListener('input', e => {
+          aplicar(e.target.value);
+          salvarProj();
+          atualizarProjecao();
+        });
+      }
+      document.getElementById('pTabela').addEventListener('change', e => {
+        const n = e.target.dataset.extra;
+        if (n === undefined) return;
+        proj.extras[n] = e.target.value === '' ? 0 : Number(e.target.value);
+        salvarProj();
+        atualizarProjecao();
+      });
+    }
+
+    preencherCamposProjecao();
+    ligarCamposProjecao();
+    atualizarProjecao();
+
+    // Simulador de estratégia: Black-Scholes para PUT e CALL (aproximação europeia)
+    const SIM_CHAVE = 'simulador-opcoes-v1';
+    const SIM_CAMPOS = ['sAtivo', 'sS', 'sTipo', 'sLado', 'sK', 'sVenc', 'sQtd', 'sEntrada', 'sJuros'];
+
+    // Strikes reais conhecidos por ativo (PETR4: lista visível na plataforma). Demais ativos recebem strikes fictícios ao redor da cotação.
+    const SIM_STRIKES_REAIS = { PETR4: [32.23, 32.48, 32.73, 32.98, 33.23, 33.73, 34.23, 34.73, 34.98, 35.23, 35.48, 35.73, 35.98, 36.48, 36.73, 36.98, 37.23, 37.48] };
+    // Vencimentos com dias úteis até o vencimento (d.u.), como na plataforma
+    const SIM_VENCIMENTOS = [['11/12/2026', 3], ['18/12/2026', 8], ['23/12/2026', 11], ['30/12/2026', 14], ['08/01/2027', 19], ['15/01/2027', 24], ['22/01/2027', 29], ['19/02/2027', 47], ['19/03/2027', 67], ['16/04/2027', 86], ['21/05/2027', 110], ['18/06/2027', 129], ['16/07/2027', 149], ['20/08/2027', 174], ['17/09/2027', 193], ['15/10/2027', 212], ['19/11/2027', 235]];
+
+    // Lista de strikes do ativo: real quando conhecida, senão fictícia em torno da cotação
+    function simStrikesDoAtivo(ativo, S) {
+      if (SIM_STRIKES_REAIS[ativo]) return SIM_STRIKES_REAIS[ativo];
+      const passo = S < 10 ? 0.25 : (S < 50 ? 0.5 : 1);
+      const base = Math.round(S / passo) * passo;
+      const lista = [];
+      for (let i = -12; i <= 12; i++) {
+        const k = Math.round((base + i * passo) * 100) / 100;
+        if (k > 0) lista.push(k);
+      }
+      return lista;
+    }
+
+    // Preenche o select de strikes; mantém o atual se existir, senão escolhe o mais próximo da cotação
+    function simDefinirStrikes(ativo, S, preferido) {
+      const strike = document.getElementById('sK');
+      const lista = simStrikesDoAtivo(ativo, S);
+      strike.innerHTML = lista.map(k => `<option value="${k}">${numero(k, 2)}</option>`).join('');
+      const atual = preferido !== undefined ? preferido : Number(strike.value);
+      const escolhido = lista.includes(atual) ? atual : lista.reduce((a, b) => (Math.abs(b - S) < Math.abs(a - S) ? b : a));
+      strike.value = String(escolhido);
+    }
+
+    function simPreencherListas() {
+      const venc = document.getElementById('sVenc');
+      venc.innerHTML = SIM_VENCIMENTOS.map(([d, du]) => `<option value="${d}">${d} - ${du} d.u.</option>`).join('');
+      venc.value = '19/02/2027';
+      simDefinirStrikes(document.getElementById('sAtivo').value, Number(document.getElementById('sS').value) || 40, 37.48);
+    }
+
+    function simSalvarCampos() {
+      const dados = {};
+      SIM_CAMPOS.forEach(id => { dados[id] = document.getElementById(id).value; });
+      try { localStorage.setItem(SIM_CHAVE, JSON.stringify(dados)); } catch (e) {}
+    }
+
+    function simCarregarCampos() {
+      try {
+        const s = localStorage.getItem(SIM_CHAVE);
+        if (!s) return;
+        const dados = JSON.parse(s);
+        SIM_CAMPOS.forEach(id => {
+          if (dados[id] === undefined) return;
+          const el = document.getElementById(id);
+          if (el.tagName === 'SELECT' && ![...el.options].some(o => o.value === dados[id])) return;
+          el.value = dados[id];
+        });
+      } catch (e) {}
+    }
+
+    // Distribuição normal padrão (erfc de Numerical Recipes, erro menor que 1,2e-7)
+    function normalCDF(x) {
+      const z = Math.abs(x / Math.SQRT2);
+      const t = 1 / (1 + 0.5 * z);
+      const erfc = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+      return x >= 0 ? 1 - 0.5 * erfc : 0.5 * erfc;
+    }
+    const normalPDF = x => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
+
+    // Preço e gregas por unidade. T em anos (dias úteis / 252); vol e juros em decimal (0,32 = 32%)
+    function bs(tipo, S, K, T, vol, r) {
+      if (T <= 0 || vol <= 0 || S <= 0 || K <= 0) {
+        const intr = tipo === 'call' ? Math.max(S - K, 0) : Math.max(K - S, 0);
+        return { preco: intr, delta: 0, gama: 0, tetaDia: 0, vega: 0 };
+      }
+      const raiz = Math.sqrt(T);
+      const d1 = (Math.log(S / K) + (r + vol * vol / 2) * T) / (vol * raiz);
+      const d2 = d1 - vol * raiz;
+      const desc = Math.exp(-r * T);
+      const pdf1 = normalPDF(d1);
+      const gama = pdf1 / (S * vol * raiz);
+      const vega = S * pdf1 * raiz / 100;   // variação do prêmio para 1 ponto percentual de volatilidade
+      if (tipo === 'call') {
+        return {
+          preco: S * normalCDF(d1) - K * desc * normalCDF(d2),
+          delta: normalCDF(d1),
+          gama, vega,
+          tetaDia: (-S * pdf1 * vol / (2 * raiz) - r * K * desc * normalCDF(d2)) / 252
+        };
+      }
+      return {
+        preco: K * desc * normalCDF(-d2) - S * normalCDF(-d1),
+        delta: normalCDF(d1) - 1,
+        gama, vega,
+        tetaDia: (-S * pdf1 * vol / (2 * raiz) + r * K * desc * normalCDF(-d2)) / 252
+      };
+    }
+
+    // Volatilidade implícita: a que faz o preço teórico igualar o prêmio informado (bisseção). null se não houver solução.
+    function simVolImplicita(tipo, S, K, T, r, premio) {
+      if (T <= 0 || premio <= 0 || S <= 0 || K <= 0) return null;
+      let lo = 0.001, hi = 5;
+      if (bs(tipo, S, K, T, hi, r).preco < premio || bs(tipo, S, K, T, lo, r).preco > premio) return null;
+      for (let i = 0; i < 100; i++) {
+        const meio = (lo + hi) / 2;
+        if (bs(tipo, S, K, T, meio, r).preco > premio) hi = meio; else lo = meio;
+      }
+      return (lo + hi) / 2;
+    }
+
+    // Curvas do simulador: cada linha da tabela vira uma curva, com tipo, data e volatilidade próprios
+    const SIM_CURVA_CORES = ['#2962ff', '#f23645', '#f0b90b', '#089981', '#9c27b0', '#ff9800', '#00bcd4', '#e91e63'];
+    const SIM_CURVA_CHAVE = 'simulador-curvas-v1';
+    const SIM_TIPO_NOME = { pl: 'Payoff', delta: 'Delta', theta: 'Theta' };
+    let simCurvas = [
+      { ver: true, cor: '#2962ff', tipo: 'pl', data: 'hoje', vol: '' },
+      { ver: true, cor: '#f23645', tipo: 'delta', data: 'hoje', vol: '' },
+      { ver: true, cor: '#f0b90b', tipo: 'theta', data: 'hoje', vol: '' },
+      { ver: true, cor: '#089981', tipo: 'pl', data: '19/02/2027', vol: '' }
+    ];
+
+    function simCarregarCurvas() {
+      try { const s = localStorage.getItem(SIM_CURVA_CHAVE); if (s) simCurvas = JSON.parse(s); } catch (e) {}
+    }
+
+    function simSalvarCurvas() {
+      try { localStorage.setItem(SIM_CURVA_CHAVE, JSON.stringify(simCurvas)); } catch (e) {}
+    }
+
+    function simRenderCurvas() {
+      const opcoesData = atual => '<option value="hoje"' + (atual === 'hoje' ? ' selected' : '') + '>Hoje</option>' +
+        SIM_VENCIMENTOS.map(([d, du]) => `<option value="${d}"${atual === d ? ' selected' : ''}>${d} - ${du} d.u.</option>`).join('');
+      document.getElementById('sCurvas').innerHTML = simCurvas.map((c, i) => `
+        <tr>
+          <td><button type="button" class="btn-perigo" data-del="${i}">✕</button></td>
+          <td><input type="checkbox" data-i="${i}" data-f="ver"${c.ver ? ' checked' : ''} /></td>
+          <td><input type="color" data-i="${i}" data-f="cor" value="${c.cor}" style="width:40px;height:28px;padding:0" /></td>
+          <td><select data-i="${i}" data-f="tipo">${Object.entries(SIM_TIPO_NOME).map(([k, v]) => `<option value="${k}"${c.tipo === k ? ' selected' : ''}>${v}</option>`).join('')}</select></td>
+          <td><select data-i="${i}" data-f="data">${opcoesData(c.data)}</select></td>
+          <td><input type="number" step="0.5" data-i="${i}" data-f="vol" value="${c.vol}" placeholder="implícita" /></td>
+        </tr>`).join('');
+    }
+
+    // Modo do gráfico: datas relevantes (tabela de curvas), passagem do tempo ou variação da volatilidade
+    function simModo() {
+      const marcado = document.querySelector('input[name="sModo"]:checked');
+      return marcado ? marcado.value : 'datas';
+    }
+
+    // Gráfico do simulador, conforme o modo escolhido
+    function simDesenharGrafico(p) {
+      const W = 800, H = 260, pad = { l: 56, r: 16, t: 14, b: 26 };
+      const minS = p.S * 0.6, maxS = p.S * 1.4, n = 80;
+      const modo = simModo();
+      document.getElementById('sCurvasWrap').style.display = modo === 'datas' ? '' : 'none';
+
+      let defs;
+      if (modo === 'tempo') {
+        const cores = ['#2962ff', '#00bcd4', '#f0b90b', '#ff9800', '#f23645'];
+        defs = [0, 0.25, 0.5, 0.75, 1].map((f, i) => {
+          const restante = Math.round(p.diasAte * (1 - f));
+          return { cor: cores[i], tipo: 'pl', restante, vol: p.vol,
+            nome: f === 1 ? 'Vencimento' : (restante === p.diasAte ? 'Hoje' : restante + ' d.u. restantes') };
+        });
+      } else if (modo === 'vol') {
+        const cores = ['#089981', '#00bcd4', '#2962ff', '#ff9800', '#f23645'];
+        defs = [-10, -5, 0, 5, 10].map((d, i) => {
+          const vol = Math.max(0.01, p.vol + d / 100);
+          return { cor: cores[i], tipo: 'pl', restante: p.diasAte, vol,
+            nome: 'Vol ' + sinalTexto(d) + ' p.p. (' + numero(vol * 100, 1) + '%)' };
+        });
+      } else {
+        defs = simCurvas.filter(c => c.ver).map(c => {
+          const du = c.data === 'hoje' ? 0 : (SIM_VENCIMENTOS.find(v => v[0] === c.data) || [null, 0])[1];
+          return { cor: c.cor, tipo: c.tipo, restante: p.diasAte - du,
+            vol: Number(c.vol) > 0 ? Number(c.vol) / 100 : p.vol,
+            nome: SIM_TIPO_NOME[c.tipo] + ' · ' + (c.data === 'hoje' ? 'hoje' : c.data) };
+        });
+      }
+
+      const curvas = defs.map(d => {
+        const pontos = [];
+        for (let i = 0; i <= n; i++) {
+          const S = minS + (maxS - minS) * i / n;
+          const q = simPosicao(p, S, d.vol, d.restante);
+          pontos.push({ S, v: d.tipo === 'delta' ? q.delta : (d.tipo === 'theta' ? q.teta : q.pl) });
+        }
+        return { cor: d.cor, pontos, nome: d.nome };
+      });
+
+      const el = document.getElementById('sGrafico');
+      if (curvas.length === 0) { el.innerHTML = '<p class="nota">Marque ao menos uma curva para ver o gráfico.</p>'; return; }
+
+      const valores = curvas.flatMap(k => k.pontos.map(q => q.v)).concat([0]);
+      let yMin = Math.min(...valores), yMax = Math.max(...valores);
+      if (yMax - yMin < 1e-9) yMax = yMin + 1;
+      const x = S => pad.l + (S - minS) / (maxS - minS) * (W - pad.l - pad.r);
+      const y = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Gráfico do simulador">`;
+      for (let i = 0; i <= 4; i++) {
+        const v = yMin + (yMax - yMin) * i / 4;
+        svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#2a3042"/>`;
+        svg += `<text x="${pad.l - 6}" y="${(y(v) + 4).toFixed(1)}" fill="#9aa3b5" font-size="11" text-anchor="end">${numero(v, 2)}</text>`;
+      }
+      for (let i = 0; i <= 4; i++) {
+        const S = minS + (maxS - minS) * i / 4;
+        svg += `<text x="${x(S).toFixed(1)}" y="${H - 8}" fill="#9aa3b5" font-size="11" text-anchor="middle">${numero(S, 2)}</text>`;
+      }
+      svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="#9aa3b5" stroke-dasharray="4 4"/>`;
+      svg += `<line x1="${x(p.S).toFixed(1)}" x2="${x(p.S).toFixed(1)}" y1="${pad.t}" y2="${H - pad.b}" stroke="#f23645" stroke-dasharray="2 3"/>`;
+      curvas.forEach(k => {
+        const d = k.pontos.map((q, i) => `${i ? 'L' : 'M'}${x(q.S).toFixed(1)},${y(q.v).toFixed(1)}`).join(' ');
+        svg += `<path d="${d}" fill="none" stroke="${k.cor}" stroke-width="2"/>`;
+      });
+      svg += '</svg>';
+      const legenda = '<div class="nota" style="display:flex;gap:14px;flex-wrap:wrap">' +
+        curvas.map(k => `<span style="color:${k.cor}">● ${esc(k.nome)}</span>`).join('') + '</div>';
+      el.innerHTML = svg + legenda;
+    }
+
+    function simParametros() {
+      const get = id => document.getElementById(id).value;
+      const S = Number(get('sS')) || 0;
+      const K = Number(get('sK')) || 0;
+      const tipo = get('sTipo');
+      const r = (Number(get('sJuros')) || 0) / 100;
+      const entrada = Number(get('sEntrada')) || 0;
+      const diasAte = (SIM_VENCIMENTOS.find(v => v[0] === get('sVenc')) || [null, 0])[1];
+      const volImp = simVolImplicita(tipo, S, K, diasAte / 252, r, entrada);
+      return {
+        tipo,
+        sinal: get('sLado') === 'venda' ? -1 : 1,
+        S, K, r, entrada, diasAte,
+        qtd: Number(get('sQtd')) || 0,
+        volImp,
+        vol: volImp !== null ? volImp : 0.32
+      };
+    }
+
+    // Posição completa: valores e gregas já multiplicados pela quantidade e pelo lado (venda inverte o sinal)
+    function simPosicao(p, S, vol, diasRestantes) {
+      const g = bs(p.tipo, S, p.K, Math.max(0, diasRestantes) / 252, vol, p.r);
+      return {
+        preco: g.preco,
+        pl: p.sinal * (g.preco - p.entrada) * p.qtd,
+        delta: p.sinal * p.qtd * g.delta,
+        gama: p.sinal * p.qtd * g.gama,
+        teta: p.sinal * p.qtd * g.tetaDia,
+        vega: p.sinal * p.qtd * g.vega
+      };
+    }
+
+    const sinalTexto = v => (v > 0 ? '+' : '') + v;
+    const numero = (v, casas) => v.toFixed(casas).replace('.', ',');
+
+    // Aplica um ativo no simulador (independente do gráfico): ativo, cotação, strikes e título
+    function simAplicarAtivo(ticker, ultimo, anterior) {
+      document.getElementById('sAtivo').value = ticker;
+      document.getElementById('sS').value = ultimo.toFixed(2);
+      simDefinirStrikes(ticker, ultimo);
+      const variacao = anterior ? (ultimo / anterior - 1) * 100 : null;
+      const variacaoTxt = variacao !== null ? ` (${variacao > 0 ? '+' : ''}${numero(variacao, 2)}%)` : '';
+      document.getElementById('sTitulo').textContent = `Simulador de opções · ${ticker} · ${brl(ultimo)}${variacaoTxt}`;
+      simSalvarCampos();
+      simRender();
+    }
+
+    // Busca o último fechamento do ativo digitado no próprio simulador
+    async function simBuscarAtivo() {
+      const ticker = document.getElementById('sAtivo').value.trim().toUpperCase();
+      const statusEl = document.getElementById('sStatus');
+      if (!ticker) { statusEl.textContent = 'Informe um ticker.'; return; }
+      statusEl.textContent = 'Buscando ' + ticker + '...';
+      const url = new URL('https://brapi.dev/api/v2/stocks/historical');
+      url.searchParams.set('symbols', ticker);
+      url.searchParams.set('range', '5d');
+      url.searchParams.set('interval', '1d');
+      const token = document.getElementById('token').value.trim();
+      if (token) url.searchParams.set('token', token);
+      try {
+        const res = await fetch(url.toString());
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const json = await res.json();
+        const precos = json.results && json.results[0] && json.results[0].data && json.results[0].data.historicalDataPrice;
+        if (!precos || precos.length === 0) throw new Error('sem dados para ' + ticker);
+        const ordenados = precos.slice().sort((a, b) => a.date - b.date);
+        const ultimo = ordenados[ordenados.length - 1].close;
+        const anterior = ordenados.length > 1 ? ordenados[ordenados.length - 2].close : null;
+        simAplicarAtivo(ticker, ultimo, anterior);
+        statusEl.textContent = '';
+      } catch (e) {
+        statusEl.textContent = 'Erro: ' + e.message;
+      }
+    }
+
+    function simRender() {
+      const vazio = ['sS', 'sQtd', 'sEntrada'].some(id => document.getElementById(id).value.trim() === '');
+      if (vazio) {
+        document.getElementById('sStatus').textContent = 'Preencha cotação, quantidade e preço de entrada para ver o resultado.';
+        ['sVolImp', 'sPrecoSim', 'sTotalSim', 'sTotalEntrada', 'sPL'].forEach(id => { document.getElementById(id).textContent = '-'; });
+        return;
+      }
+      const p = simParametros();
+      const visao = (document.querySelector('input[name="sVisao"]:checked') || { value: '2d' }).value;
+      document.getElementById('vis2d').style.display = visao === '2d' ? '' : 'none';
+      document.getElementById('vis3d').style.display = visao === '3d' ? '' : 'none';
+      document.getElementById('visBasket').style.display = visao === 'basket' ? '' : 'none';
+      if (visao === '3d') sim3d(p);
+      if (visao === 'basket') simBasket(p);
+      const hoje = simPosicao(p, p.S, p.vol, p.diasAte);
+
+      document.getElementById('sVolImp').textContent = p.volImp === null ? '—' : numero(p.volImp * 100, 1);
+
+      // Linha da posição (inputs na própria tabela): preço e total simulados e da entrada, e P&L
+      const qtdAbs = Math.abs(p.qtd);
+      document.getElementById('sPrecoSim').textContent = numero(hoje.preco, 2);
+      document.getElementById('sTotalSim').textContent = numero(hoje.preco * qtdAbs, 2);
+      document.getElementById('sTotalEntrada').textContent = numero(p.entrada * qtdAbs, 2);
+      const celPL = document.getElementById('sPL');
+      celPL.textContent = brl(hoje.pl);
+      celPL.className = classe(hoje.pl);
+
+      const greeks = [
+        ['Delta', numero(hoje.delta, 2)],
+        ['Gama', numero(hoje.gama, 4)],
+        ['Theta por dia útil', brl(hoje.teta)],
+        ['Vega (por 1 p.p.)', brl(hoje.vega)]
+      ];
+      document.getElementById('sKpis').innerHTML = greeks.map(([nome, valor]) =>
+        `<div class="kpi"><span>${esc(nome)}</span><strong>${valor}</strong></div>`).join('');
+
+      // Cenários: hoje e no vencimento, as duas datas da lista
+      document.getElementById('sCenarioPreco').innerHTML = [-0.10, -0.05, 0.05, 0.10].map(v => {
+        const S = p.S * (1 + v);
+        const a = simPosicao(p, S, p.vol, p.diasAte);
+        const c = simPosicao(p, S, p.vol, 0);
+        const nome = sinalTexto(Math.round(v * 100)) + '% (' + brl(S) + ')';
+        return `<tr><td>${nome}</td><td class="${classe(a.pl)}">${brl(a.pl)}</td>` +
+          `<td class="${classe(c.pl)}">${brl(c.pl)}</td></tr>`;
+      }).join('');
+
+      document.getElementById('sCenarioVol').innerHTML = [-5, 5].map(d => {
+        const vol = Math.max(0.01, p.vol + d / 100);
+        const a = simPosicao(p, p.S, vol, p.diasAte);
+        const c = simPosicao(p, p.S, vol, 0);
+        const nome = sinalTexto(d) + ' p.p. (' + numero(vol * 100, 1) + '%)';
+        return `<tr><td>${nome}</td><td class="${classe(a.pl)}">${brl(a.pl)}</td>` +
+          `<td class="${classe(c.pl)}">${brl(c.pl)}</td></tr>`;
+      }).join('');
+      simDesenharGrafico(p);
+    }
+
+    // Visões do simulador: 2D (atual), 3D (superfície do resultado) e Basket (várias pernas)
+    let sim3dIniciado = false;
+    const SIM_BASKET_CHAVE = 'simulador-basket-v1';
+    let simPernas = [
+      { cv: 'venda', qtd: 200, tipo: 'put', venc: '19/02/2027', strike: 37.48, entrada: 0.75, vol: '' },
+      { cv: 'compra', qtd: 200, tipo: 'put', venc: '19/02/2027', strike: 34.73, entrada: 0.2, vol: '' }
+    ];
+
+    function simCarregarPernas() {
+      try { const s = localStorage.getItem(SIM_BASKET_CHAVE); if (s) simPernas = JSON.parse(s); } catch (e) {}
+    }
+
+    function simSalvarPernas() {
+      try { localStorage.setItem(SIM_BASKET_CHAVE, JSON.stringify(simPernas)); } catch (e) {}
+    }
+
+    function simRenderPernas() {
+      document.getElementById('sPernas').innerHTML = simPernas.map((g, i) => `
+        <tr>
+          <td><button type="button" class="btn-perigo" data-pdel="${i}">✕</button></td>
+          <td><select data-pi="${i}" data-pf="cv"><option value="venda"${g.cv === 'venda' ? ' selected' : ''}>V</option><option value="compra"${g.cv === 'compra' ? ' selected' : ''}>C</option></select></td>
+          <td><input type="number" step="1" data-pi="${i}" data-pf="qtd" value="${g.qtd}" style="width:70px" /></td>
+          <td><select data-pi="${i}" data-pf="tipo"><option value="put"${g.tipo === 'put' ? ' selected' : ''}>PUT</option><option value="call"${g.tipo === 'call' ? ' selected' : ''}>CALL</option></select></td>
+          <td><select data-pi="${i}" data-pf="venc">${SIM_VENCIMENTOS.map(([d, du]) => `<option value="${d}"${g.venc === d ? ' selected' : ''}>${d} - ${du} d.u.</option>`).join('')}</select></td>
+          <td><input type="number" step="0.01" data-pi="${i}" data-pf="strike" value="${g.strike}" style="width:80px" /></td>
+          <td><input type="number" step="0.01" data-pi="${i}" data-pf="entrada" value="${g.entrada}" style="width:80px" /></td>
+          <td><input type="number" step="0.5" data-pi="${i}" data-pf="vol" value="${g.vol}" placeholder="implícita" style="width:90px" /></td>
+          <td id="sPernaPL${i}"></td>
+        </tr>`).join('');
+    }
+
+    // Parâmetros de uma perna: volatilidade própria (ou implícita do seu prêmio) e dias úteis até o vencimento dela
+    function simPernaParams(g, S, r) {
+      const du = (SIM_VENCIMENTOS.find(v => v[0] === g.venc) || [null, 0])[1];
+      const volImp = simVolImplicita(g.tipo, S, g.strike, du / 252, r, g.entrada);
+      const vol = Number(g.vol) > 0 ? Number(g.vol) / 100 : (volImp !== null ? volImp : 0.32);
+      return { tipo: g.tipo, sinal: g.cv === 'venda' ? -1 : 1, K: g.strike, qtd: g.qtd, entrada: g.entrada, r, du, vol };
+    }
+
+    // Gráfico genérico: várias curvas de resultado em função do preço do ativo
+    function simGraficoGenerico(elId, S0, curvas) {
+      const W = 800, H = 260, pad = { l: 56, r: 16, t: 14, b: 26 };
+      const el = document.getElementById(elId);
+      const minS = S0 * 0.6, maxS = S0 * 1.4, n = 80;
+      const series = curvas.map(k => {
+        const arr = [];
+        for (let i = 0; i <= n; i++) { const S = minS + (maxS - minS) * i / n; arr.push({ S, v: k.valor(S) }); }
+        return { cor: k.cor, nome: k.nome, arr };
+      });
+      const valores = series.flatMap(s => s.arr.map(q => q.v)).concat([0]);
+      let yMin = Math.min(...valores), yMax = Math.max(...valores);
+      if (yMax - yMin < 1e-9) yMax = yMin + 1;
+      const x = S => pad.l + (S - minS) / (maxS - minS) * (W - pad.l - pad.r);
+      const y = v => pad.t + (1 - (v - yMin) / (yMax - yMin)) * (H - pad.t - pad.b);
+      let svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Gráfico">`;
+      for (let i = 0; i <= 4; i++) {
+        const v = yMin + (yMax - yMin) * i / 4;
+        svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" stroke="#2a3042"/>`;
+        svg += `<text x="${pad.l - 6}" y="${(y(v) + 4).toFixed(1)}" fill="#9aa3b5" font-size="11" text-anchor="end">${numero(v, 2)}</text>`;
+      }
+      for (let i = 0; i <= 4; i++) {
+        const S = minS + (maxS - minS) * i / 4;
+        svg += `<text x="${x(S).toFixed(1)}" y="${H - 8}" fill="#9aa3b5" font-size="11" text-anchor="middle">${numero(S, 2)}</text>`;
+      }
+      svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(0).toFixed(1)}" y2="${y(0).toFixed(1)}" stroke="#9aa3b5" stroke-dasharray="4 4"/>`;
+      series.forEach(s => {
+        const d = s.arr.map((q, i) => `${i ? 'L' : 'M'}${x(q.S).toFixed(1)},${y(q.v).toFixed(1)}`).join(' ');
+        svg += `<path d="${d}" fill="none" stroke="${s.cor}" stroke-width="2"/>`;
+      });
+      svg += '</svg>';
+      el.innerHTML = svg + '<div class="nota" style="display:flex;gap:14px;flex-wrap:wrap">' +
+        series.map(s => `<span style="color:${s.cor}">● ${esc(s.nome)}</span>`).join('') + '</div>';
+    }
+
+    // Visão basket: resultado somado de todas as pernas
+    function simBasket(p) {
+      if (simPernas.length === 0) {
+        document.getElementById('sBasketGrafico').innerHTML = '<p class="nota">Adicione ao menos uma perna.</p>';
+        document.getElementById('sPernasTotal').textContent = '';
+        return;
+      }
+      const pernas = simPernas.map(g => simPernaParams(g, p.S, p.r));
+      let totalHoje = 0;
+      pernas.forEach((pp, i) => {
+        const q = simPosicao(pp, p.S, pp.vol, pp.du);
+        totalHoje += q.pl;
+        const cel = document.getElementById('sPernaPL' + i);
+        if (cel) { cel.textContent = brl(q.pl); cel.className = classe(q.pl); }
+      });
+      const tot = document.getElementById('sPernasTotal');
+      tot.textContent = brl(totalHoje);
+      tot.className = classe(totalHoje);
+      simGraficoGenerico('sBasketGrafico', p.S, [
+        { cor: '#2962ff', nome: 'Hoje', valor: S => pernas.reduce((s, pp) => s + simPosicao(pp, S, pp.vol, pp.du).pl, 0) },
+        { cor: '#089981', nome: 'No vencimento de cada perna', valor: S => pernas.reduce((s, pp) => s + simPosicao(pp, S, pp.vol, 0).pl, 0) }
+      ]);
+    }
+
+    // Visão 3D: superfície do resultado por preço do ativo e dias úteis até o vencimento, com volatilidade ajustável
+    function sim3d(p) {
+      const slider = document.getElementById('s3dVol');
+      if (!sim3dIniciado) { slider.value = String(Math.round(p.vol * 100)); sim3dIniciado = true; }
+      const vol = Number(slider.value) / 100;
+      document.getElementById('s3dVolTxt').textContent = numero(vol * 100, 1) + '%';
+      const el = document.getElementById('s3d');
+      if (typeof Plotly === 'undefined') {
+        el.innerHTML = '<p class="nota">Não foi possível carregar o gráfico 3D (biblioteca Plotly).</p>';
+        return;
+      }
+      const nS = 40, nD = 30;
+      const precos = [], dias = [], z = [];
+      for (let i = 0; i <= nS; i++) precos.push(Math.round((p.S * 0.6 + p.S * 0.8 * i / nS) * 100) / 100);
+      for (let j = 0; j <= nD; j++) dias.push(Math.round(p.diasAte * j / nD));
+      for (let j = 0; j <= nD; j++) {
+        const linha = [];
+        for (let i = 0; i <= nS; i++) linha.push(simPosicao(p, precos[i], vol, dias[j]).pl);
+        z.push(linha);
+      }
+      Plotly.react(el, [{ type: 'surface', x: precos, y: dias, z, colorscale: 'Jet', showscale: false }], {
+        margin: { l: 0, r: 0, t: 0, b: 0 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        font: { color: '#9aa3b5' },
+        scene: {
+          bgcolor: 'rgba(0,0,0,0)',
+          xaxis: { title: 'Preço da ação' },
+          yaxis: { title: 'Dias úteis para vencimento' },
+          zaxis: { title: 'Resultado financeiro' }
+        }
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    simPreencherListas();
+    // Valores salvos não são restaurados: o simulador começa com os campos vazios.
+    SIM_CAMPOS.forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => { simSalvarCampos(); simRender(); });
+      el.addEventListener('change', () => { simSalvarCampos(); simRender(); });
+    });
+    simRender();
+    document.getElementById('sBuscar').addEventListener('click', simBuscarAtivo);
+    document.getElementById('sAtivo').addEventListener('keydown', e => { if (e.key === 'Enter') simBuscarAtivo(); });
+    simCarregarCurvas();
+    simRenderCurvas();
+    simRender();
+    document.getElementById('sCurvas').addEventListener('input', e => {
+      const i = Number(e.target.dataset.i), f = e.target.dataset.f;
+      if (Number.isNaN(i) || !f) return;
+      simCurvas[i][f] = f === 'ver' ? e.target.checked : e.target.value;
+      simSalvarCurvas(); simRender();
+    });
+    document.getElementById('sCurvas').addEventListener('change', e => {
+      const i = Number(e.target.dataset.i), f = e.target.dataset.f;
+      if (Number.isNaN(i) || !f) return;
+      simCurvas[i][f] = f === 'ver' ? e.target.checked : e.target.value;
+      simSalvarCurvas(); simRender();
+    });
+    document.getElementById('sCurvas').addEventListener('click', e => {
+      const b = e.target.closest('[data-del]');
+      if (!b) return;
+      simCurvas.splice(Number(b.dataset.del), 1);
+      simSalvarCurvas(); simRenderCurvas(); simRender();
+    });
+    document.getElementById('sCurvaAdd').addEventListener('click', () => {
+      simCurvas.push({ ver: true, cor: SIM_CURVA_CORES[simCurvas.length % SIM_CURVA_CORES.length], tipo: 'pl', data: 'hoje', vol: '' });
+      simSalvarCurvas(); simRenderCurvas(); simRender();
+    });
+    document.querySelectorAll('input[name="sModo"]').forEach(r => r.addEventListener('change', simRender));
+    simCarregarPernas();
+    simRenderPernas();
+    const tabPernas = document.getElementById('sPernas');
+    const alterarPerna = e => {
+      const i = Number(e.target.dataset.pi), f = e.target.dataset.pf;
+      if (Number.isNaN(i) || !f) return;
+      const numerico = ['qtd', 'strike', 'entrada'].includes(f);
+      simPernas[i][f] = numerico ? Number(e.target.value) : e.target.value;
+      simSalvarPernas(); simRender();
+    };
+    tabPernas.addEventListener('input', alterarPerna);
+    tabPernas.addEventListener('change', alterarPerna);
+    tabPernas.addEventListener('click', e => {
+      const b = e.target.closest('[data-pdel]');
+      if (!b) return;
+      simPernas.splice(Number(b.dataset.pdel), 1);
+      simSalvarPernas(); simRenderPernas(); simRender();
+    });
+    document.getElementById('sPernaAdd').addEventListener('click', () => {
+      simPernas.push({ cv: 'venda', qtd: 200, tipo: 'put', venc: '19/02/2027', strike: 37.48, entrada: 0.75, vol: '' });
+      simSalvarPernas(); simRenderPernas(); simRender();
+    });
+    document.querySelectorAll('input[name="sVisao"]').forEach(r => r.addEventListener('change', simRender));
+    document.getElementById('s3dVol').addEventListener('input', simRender);
+    simBuscarAtivo();
+  </script>
+</body>
+</html>
