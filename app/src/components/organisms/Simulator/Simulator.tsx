@@ -9,7 +9,7 @@ import {
   simulatorParams, type SavedCurve, type SimulatorState, type SimulatorMode, type SavedLeg,
 } from '../../../lib/simulator';
 import {
-  estadoDaOpcao, linhasImportadas, type OpcaoImportada,
+  acharOpcao, estadoDaOpcao, mensagemDaOpcao, type OpcaoImportada,
 } from '../../../lib/planilhaOpcoes';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
@@ -48,19 +48,28 @@ const Simulator = () => {
   const atualizar = (parcial: Partial<SimulatorState>) => setEstado((e) => ({ ...e, ...parcial }));
 
   const S = parseBR(estado.cotacao) || 40;
-  const jurosInformado = parseBR(estado.juros);
-  const juros = Number.isFinite(jurosInformado) ? jurosInformado / 100 : null;
   const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
   const lista = useMemo(() => strikesForAsset(estado.ativo, S, strikesImportados), [estado.ativo, S, strikesImportados]);
-  const linhas = useMemo(() => linhasImportadas(opcoes, juros), [opcoes, juros]);
   const strikeAtual = effectiveStrike(lista, estado.strike, S);
   const vazio = estado.cotacao.trim() === '' || estado.qtd.trim() === '' || estado.entrada.trim() === '';
   const p = useMemo(() => (vazio ? null : simulatorParams({ ...estado, strike: strikeAtual })), [estado, strikeAtual, vazio]);
 
-  // Preenche a simulação com uma opção da planilha; a quantidade fica com o usuário
-  const usarOpcao = (opcao: OpcaoImportada) => {
-    atualizar(estadoDaOpcao(opcao));
-    setStatus('Opção ' + opcao.ticker + ' carregada. Informe a quantidade.');
+  // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
+  // A cotação só é preenchida se estiver vazia, para não sobrescrever uma cotação atual buscada na brapi.
+  const alterarPosicao = (parcial: Partial<SimulatorState>) => {
+    const mudouOpcao = parcial.strike !== undefined || parcial.venc !== undefined;
+    if (!mudouOpcao || opcoes.length === 0) return atualizar(parcial);
+    const alvo = { ...estado, ...parcial };
+    const opcao = acharOpcao(opcoes, alvo);
+    if (!opcao) {
+      atualizar({ ...parcial, vol: '' });
+      setStatus('Strike ' + formatNumber(alvo.strike, 2) + ' com vencimento ' + alvo.venc + ' não está na planilha importada.');
+      return;
+    }
+    const campos = estadoDaOpcao(opcao);
+    const cotacao = estado.cotacao.trim() === '' ? (campos.cotacao ?? '') : estado.cotacao;
+    atualizar({ ...parcial, ...campos, cotacao });
+    setStatus(mensagemDaOpcao(opcao));
   };
 
   // Busca o último fechamento do ativo digitado
@@ -96,23 +105,27 @@ const Simulator = () => {
           { rotulo: 'EBC (gregas das opções)', url: 'https://www.ebc.com/pt/forex/explicacao-das-matrizes-gregas-das-opcoes-delta-gama-theta-vega-e-rho' },
           { rotulo: 'Serasa (volatilidade implícita)', url: 'https://www.serasa.com.br/blog/volatilidade-implicita/' },
           { rotulo: 'Plotly (superfície 3D)', url: 'https://plotly.com/javascript/3d-surface-plots/' },
+          { rotulo: 'brapi (letras do código: A a L são calls, M a X são puts)', url: 'https://brapi.dev/mercado/opcoes' },
+          { rotulo: 'B3 (vencimento na 3ª sexta-feira do mês)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
         ]}
       >
         <Text mb={2}>
           O simulador estima o preço teórico de uma opção com o modelo Black-Scholes, que usa preço do ativo, strike, prazo, juros e volatilidade.
-          A volatilidade é a implícita no prêmio de entrada. O prazo é contado em dias úteis divididos por 252.
+          A volatilidade é a implícita no prêmio de entrada, salvo se você informar outra. O prazo é contado em dias úteis divididos por 252.
         </Text>
-        <Text>
+        <Text mb={2}>
           Delta mede a variação do preço da opção para R$ 1 no ativo. Gama mede a variação do Delta. Theta mede a perda de valor com a passagem do
           tempo. Vega mede a sensibilidade à volatilidade, por 1 ponto percentual. O modelo trata a opção como europeia, então o preço pode diferir da
           corretora.
         </Text>
+        <Text mb={2}>
+          Com uma planilha de opções da B3 importada (.xlsx ou .csv), trocar o strike ou o vencimento traz o prêmio e a volatilidade da opção
+          correspondente. A planilha não traz vencimento: ele vem da letra da série. A cotação do ativo é inferida da coluna Dist. (strike ÷ (1 + Dist.)),
+          e o prêmio é o último negócio, que pode ser antigo ou de pouca liquidez.
+        </Text>
       </Explanation>
 
-      <Stack gap={3}>
-        <Heading size="md">Opções de uma planilha</Heading>
-        <OptionsImport linhas={linhas} onImportar={setOpcoes} onUsar={usarOpcao} />
-      </Stack>
+      <OptionsImport quantidade={opcoes.length} onImportar={setOpcoes} />
 
       <Flex gap={3} wrap="wrap" align="flex-end" justify="space-between">
         <SegmentedControl
@@ -134,7 +147,7 @@ const Simulator = () => {
         <>
           <PositionSimulator
             estado={{ ...estado, strike: strikeAtual }}
-            onChange={atualizar}
+            onChange={alterarPosicao}
             p={p}
             lista={lista}
             status={status}

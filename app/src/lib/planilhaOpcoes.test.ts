@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  deltaDoModelo, estadoDaOpcao, interpretarTicker, lerOpcoesPlanilha, mesDoVencimento, type OpcaoImportada,
+  acharOpcao, estadoDaOpcao, interpretarTicker, lerOpcoesPlanilha, mensagemDaOpcao, mesDoVencimento, type OpcaoImportada,
 } from './planilhaOpcoes';
 
 const CABECALHO = [
@@ -13,7 +13,7 @@ const LINHA_PETRN40 = ['PETRN40', null, 'E', 37.98, 'OTM', -0.0643, 0.83, 0.2769
 
 const OPCAO: OpcaoImportada = {
   ticker: 'PETRN40', tipo: 'put', mes: 2, strike: 37.98, premio: 0.83, volImplicita: 0.3244,
-  delta: -0.2329, negocios: 7, precoAcao: 40.59,
+  negocios: 7, precoAcao: 40.59, dataUltimoNegocio: '07/12/2026',
 };
 
 describe('interpretarTicker', () => {
@@ -44,8 +44,19 @@ describe('lerOpcoesPlanilha', () => {
     expect(opcoes).toHaveLength(1);
     expect(opcoes[0]).toMatchObject({ ticker: 'PETRN40', tipo: 'put', mes: 2, strike: 37.98, premio: 0.83, negocios: 7 });
     expect(opcoes[0].volImplicita).toBeCloseTo(0.3244, 4);
-    expect(opcoes[0].delta).toBeCloseTo(-0.2329, 4);
     expect(opcoes[0].precoAcao).toBeCloseTo(40.59, 2);
+  });
+
+  it('lê a data do último negócio, mesmo como data do Excel ou como texto', () => {
+    const linhaComData: unknown[] = [...LINHA_PETRN40];
+    linhaComData[8] = new Date(Date.UTC(2026, 11, 8));
+    const [doExcel] = lerOpcoesPlanilha([CABECALHO, linhaComData]).opcoes;
+    expect(doExcel.dataUltimoNegocio).toBe('08/12/2026');
+
+    const linhaComTexto = [...LINHA_PETRN40];
+    linhaComTexto[8] = '07/12/2026 12:34:27';
+    const [doTexto] = lerOpcoesPlanilha([CABECALHO, linhaComTexto]).opcoes;
+    expect(doTexto.dataUltimoNegocio).toBe('07/12/2026');
   });
 
   it('aceita números em texto do padrão brasileiro, com percentuais em pontos (CSV)', () => {
@@ -54,13 +65,6 @@ describe('lerOpcoesPlanilha', () => {
     expect(opcao.premio).toBe(0.83);
     expect(opcao.volImplicita).toBeCloseTo(0.3244, 4);
     expect(opcao.precoAcao).toBeCloseTo(40.59, 2);
-  });
-
-  it('deixa o Delta vazio quando a planilha não traz o valor', () => {
-    const semDelta = [...LINHA_PETRN40];
-    semDelta[12] = null;
-    const [opcao] = lerOpcoesPlanilha([CABECALHO, semDelta]).opcoes;
-    expect(opcao.delta).toBeNull();
   });
 
   it('conta como ignoradas as linhas sem série válida, mas não as linhas em branco', () => {
@@ -90,6 +94,20 @@ describe('mesDoVencimento', () => {
   });
 });
 
+describe('acharOpcao', () => {
+  const OUTRA: OpcaoImportada = { ...OPCAO, ticker: 'PETRN43', strike: 39.98, premio: 1.45 };
+
+  it('acha a opção pelo tipo, strike e vencimento da simulação', () => {
+    expect(acharOpcao([OUTRA, OPCAO], { tipo: 'put', strike: 37.98, venc: '19/02/2027' })).toBe(OPCAO);
+  });
+
+  it('não acha quando strike, vencimento ou tipo não batem', () => {
+    expect(acharOpcao([OPCAO], { tipo: 'put', strike: 37.99, venc: '19/02/2027' })).toBeNull();
+    expect(acharOpcao([OPCAO], { tipo: 'put', strike: 37.98, venc: '18/12/2026' })).toBeNull();
+    expect(acharOpcao([OPCAO], { tipo: 'call', strike: 37.98, venc: '19/02/2027' })).toBeNull();
+  });
+});
+
 describe('estadoDaOpcao', () => {
   it('preenche strike, vencimento, cotação inferida, prêmio e volatilidade, sem mexer na quantidade', () => {
     expect(estadoDaOpcao(OPCAO)).toEqual({
@@ -103,19 +121,12 @@ describe('estadoDaOpcao', () => {
   });
 });
 
-describe('deltaDoModelo', () => {
-  it('fica próximo do Delta da planilha quando o modelo usa a mesma volatilidade e juros de 13,75% a.a.', () => {
-    const delta = deltaDoModelo(OPCAO, 0.1375);
-    expect(delta).not.toBeNull();
-    expect(Math.abs((delta ?? NaN) - -0.2329)).toBeLessThan(0.01);
+describe('mensagemDaOpcao', () => {
+  it('resume prêmio com a data do último negócio e a volatilidade', () => {
+    expect(mensagemDaOpcao(OPCAO)).toBe('PETRN40: prêmio R$ 0,83 (último negócio em 07/12/2026), volatilidade 32,44%.');
   });
 
-  it('não calcula sem juros informado, para não comparar com taxa zero', () => {
-    expect(deltaDoModelo(OPCAO, null)).toBeNull();
-  });
-
-  it('não calcula sem preço da ação ou volatilidade', () => {
-    expect(deltaDoModelo({ ...OPCAO, precoAcao: null }, 0.1375)).toBeNull();
-    expect(deltaDoModelo({ ...OPCAO, volImplicita: null }, 0.1375)).toBeNull();
+  it('omite a data quando a planilha não traz', () => {
+    expect(mensagemDaOpcao({ ...OPCAO, dataUltimoNegocio: null })).toBe('PETRN40: prêmio R$ 0,83, volatilidade 32,44%.');
   });
 });

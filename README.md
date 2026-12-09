@@ -32,7 +32,7 @@ npx vitest run   # testes das fórmulas
 Página única em Vite + React + Chakra, com as seções do site (menu leva às seções). Modo escuro por padrão, com modo claro em off-white. Layout responsivo: uma coluna no celular, cards lado a lado em telas médias e, em monitores ultrawide (a partir de 1536px), pares de cards também lado a lado:
 - Guia da PUT coberta (#guia)
 - Gráfico com bandas de Bollinger, dados da brapi (#grafico)
-- Simulador: importação de opções de uma planilha da B3 (.xlsx ou .csv), posição 2D com volatilidade editável, curvas, 3D (Plotly) e basket (#simulador)
+- Simulador: importação de planilha de opções da B3 (.xlsx ou .csv); ao trocar strike ou vencimento, traz prêmio e volatilidade da opção correspondente; posição 2D com volatilidade editável, curvas, 3D (Plotly) e basket (#simulador)
 - Tabela de operações (#operacoes) e resumo dos ganhos (#ganhos)
 - Calculadora de retorno da PUT vendida com Renda Plus (#calculadora)
 - Projeção de patrimônio (#projecao), com SELIC anual convertida para o mês e gráfico com legenda e detalhe ao passar o mouse

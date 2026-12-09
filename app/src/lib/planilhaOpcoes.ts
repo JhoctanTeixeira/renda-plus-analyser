@@ -1,5 +1,5 @@
-import { bs, type Tipo } from './blackScholes';
-import { formatNumber, parseBR } from './numbers';
+import type { Tipo } from './blackScholes';
+import { formatBRL, formatNumber, parseBR } from './numbers';
 import { EXPIRATIONS, type SimulatorState } from './simulator';
 
 // Opção lida de uma planilha de cotações da B3, já convertida para números
@@ -10,14 +10,12 @@ type OpcaoImportada = {
   strike: number;
   premio: number | null;
   volImplicita: number | null;
-  delta: number | null;
   negocios: number | null;
   precoAcao: number | null;
+  dataUltimoNegocio: string | null;
 };
 
 type ResultadoImportacao = { opcoes: OpcaoImportada[]; ignoradas: number };
-
-type LinhaImportada = { opcao: OpcaoImportada; deltaModelo: number | null };
 
 // Quinta letra do código: A a L são calls e M a X são puts, de janeiro (A ou M) a dezembro (L ou X)
 const LETRAS_DE_SERIE = 'ABCDEFGHIJKLMNOPQRSTUVWX';
@@ -30,8 +28,8 @@ type IndicesColunas = {
   premio: number;
   vol: number;
   dist: number;
-  delta: number;
   negocios: number;
+  data: number;
 };
 
 // Texto de uma célula, sem espaços nas pontas (célula vazia vira "")
@@ -50,6 +48,17 @@ const numeroDaCelula = (valor: unknown): number | null => {
   if (typeof valor !== 'string') return null;
   const numero = parseBR(valor.replace('%', ''));
   return Number.isFinite(numero) ? numero : null;
+};
+
+// Data da célula em dd/mm/aaaa. Datas do .xlsx chegam como meia-noite UTC, por isso leitura em UTC.
+const dataDaCelula = (valor: unknown): string | null => {
+  if (valor instanceof Date) {
+    const dia = String(valor.getUTCDate()).padStart(2, '0');
+    const mes = String(valor.getUTCMonth() + 1).padStart(2, '0');
+    return `${dia}/${mes}/${valor.getUTCFullYear()}`;
+  }
+  const casamento = /^(\d{2}\/\d{2}\/\d{4})/.exec(textoDaCelula(valor));
+  return casamento ? casamento[1] : null;
 };
 
 // Percentuais vêm como fração (0,3171) ou em pontos (31,71): valores acima de 1 são convertidos para fração
@@ -92,8 +101,8 @@ const acharColunas = (cabecalho: string[]): IndicesColunas => {
     premio: indice('ultimo'),
     vol: indice('vol. impl. (%)'),
     dist: indice('dist. (%) do strike'),
-    delta: indice('delta'),
     negocios: indice('num. de neg.'),
+    data: indice('data/hora'),
   };
   const faltando = COLUNAS_OBRIGATORIAS.filter((nome) => colunas[nome] < 0);
   if (faltando.length > 0) {
@@ -117,9 +126,9 @@ const opcaoDaLinha = (linha: unknown[], colunas: IndicesColunas): OpcaoImportada
     strike,
     premio: numeroDaCelula(celula(linha, colunas.premio)),
     volImplicita: fracaoDoPercentual(numeroDaCelula(celula(linha, colunas.vol))),
-    delta: numeroDaCelula(celula(linha, colunas.delta)),
     negocios: numeroDaCelula(celula(linha, colunas.negocios)),
     precoAcao: precoAcaoPelaDistancia(strike, distancia),
+    dataUltimoNegocio: dataDaCelula(celula(linha, colunas.data)),
   };
 };
 
@@ -141,17 +150,17 @@ const lerOpcoesPlanilha = (linhas: unknown[][]): ResultadoImportacao => {
   return { opcoes, ignoradas };
 };
 
-// Delta pelo modelo com a volatilidade da planilha, para comparar com o Delta da própria planilha.
-// Sem juros informado (null), não calcula: juros zero daria uma comparação enganosa.
-const deltaDoModelo = (opcao: OpcaoImportada, juros: number | null): number | null => {
-  const venc = mesDoVencimento(opcao.mes);
-  const dias = EXPIRATIONS.find(([data]) => data === venc)?.[1];
-  if (juros === null || !venc || dias === undefined || opcao.precoAcao === null || opcao.volImplicita === null) return null;
-  return bs(opcao.tipo, opcao.precoAcao, opcao.strike, dias / 252, opcao.volImplicita, juros).delta;
-};
-
-const linhasImportadas = (opcoes: OpcaoImportada[], juros: number | null): LinhaImportada[] =>
-  opcoes.map((opcao) => ({ opcao, deltaModelo: deltaDoModelo(opcao, juros) }));
+// Opção importada para o tipo, strike e vencimento escolhidos na simulação. Strike é comparado com tolerância de centavos.
+const acharOpcao = (
+  opcoes: OpcaoImportada[],
+  alvo: Pick<SimulatorState, 'tipo' | 'strike' | 'venc'>,
+): OpcaoImportada | null =>
+  opcoes.find(
+    (opcao) =>
+      opcao.tipo === alvo.tipo &&
+      Math.abs(opcao.strike - alvo.strike) < 0.005 &&
+      mesDoVencimento(opcao.mes) === alvo.venc,
+  ) ?? null;
 
 // Campos da simulação preenchidos a partir de uma opção importada. A quantidade continua com o usuário.
 const estadoDaOpcao = (opcao: OpcaoImportada): Partial<SimulatorState> => {
@@ -166,7 +175,17 @@ const estadoDaOpcao = (opcao: OpcaoImportada): Partial<SimulatorState> => {
   };
 };
 
-export {
-  interpretarTicker, lerOpcoesPlanilha, mesDoVencimento, deltaDoModelo, linhasImportadas, estadoDaOpcao,
+// Resumo do que foi trazido da planilha, com a data do último negócio: o prêmio pode ser antigo
+const mensagemDaOpcao = (opcao: OpcaoImportada): string => {
+  const partes = [opcao.ticker + ':'];
+  if (opcao.premio !== null) {
+    partes.push('prêmio ' + formatBRL(opcao.premio) + (opcao.dataUltimoNegocio ? ' (último negócio em ' + opcao.dataUltimoNegocio + ')' : '') + ',');
+  }
+  if (opcao.volImplicita !== null) partes.push('volatilidade ' + formatNumber(opcao.volImplicita * 100, 2) + '%.');
+  return partes.join(' ');
 };
-export type { OpcaoImportada, ResultadoImportacao, LinhaImportada };
+
+export {
+  interpretarTicker, lerOpcoesPlanilha, mesDoVencimento, acharOpcao, estadoDaOpcao, mensagemDaOpcao,
+};
+export type { OpcaoImportada, ResultadoImportacao };
