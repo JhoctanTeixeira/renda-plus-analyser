@@ -43,6 +43,12 @@ const config = defineConfig({
   theme: {
     tokens: {
       colors: { pastelGreen: VERDE_PASTEL },
+      // Fira Code em todo o site: texto, títulos e números
+      fonts: {
+        body: { value: "'Fira Code Variable', 'Fira Code', ui-monospace, monospace" },
+        heading: { value: "'Fira Code Variable', 'Fira Code', ui-monospace, monospace" },
+        mono: { value: "'Fira Code Variable', 'Fira Code', ui-monospace, monospace" },
+      },
     },
     semanticTokens: {
       colors: {

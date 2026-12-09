@@ -12,6 +12,7 @@ Ferramenta para acompanhar operações com opções da B3 (PUT vendida, com gara
 - lightweight-charts: gráfico de candles com bandas de Bollinger e volume
 - Plotly (`plotly.js-dist-min`, carregado sob demanda): superfície 3D do simulador
 - read-excel-file (carregado sob demanda): leitura da planilha de opções em .xlsx; .csv é lido sem biblioteca
+- Fira Code (`@fontsource-variable/fira-code`): fonte única do site
 - Vitest (testes das fórmulas) e oxlint (lint)
 - Página única com âncoras; sem react-router
 - Implantação no Netlify, configurada em `netlify.toml` (build dentro de `app/`, Node 22)

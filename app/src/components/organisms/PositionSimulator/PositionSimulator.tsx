@@ -7,6 +7,7 @@ import { positionParams, type SimulatorState, type PricingParams } from '../../.
 import { effectiveStrike, opcoesVencimento, TAXA_JUROS_REFERENCIA } from '../../../lib/simulator';
 import type { CotacaoOpcao } from '../../../lib/cotacaoOpcao';
 import { Select } from '../../atoms/Select/Select';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { OptionQuote } from '../OptionQuote/OptionQuote';
 
@@ -22,6 +23,14 @@ type Props = {
 };
 
 // Campos do lançamento (C/V, quantidade, tipo, vencimento e strike), dados do ativo, cotação da opção e cenários
+// Textos de ajuda dos cabeçalhos das tabelas de cenário
+const AJUDA_CENARIO = {
+  variacaoAtivo: 'Variação simulada do preço do ativo em relação à cotação atual. Entre parênteses, o preço do ativo nesse cenário.',
+  volatilidade: 'Variação simulada da volatilidade, em pontos percentuais. Entre parênteses, a volatilidade nesse cenário.',
+  plHoje: 'Resultado da posição hoje, com o prazo que ainda falta até o vencimento.',
+  noVencimento: 'Resultado da posição no vencimento, sem tempo restante.',
+};
+
 const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, status, onBuscar }: Props) => {
   const S = parseBR(estado.cotacao) || 40;
   const faltaCotacao = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
@@ -101,7 +110,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
             <Text fontWeight="semibold">Preço do ativo × tempo</Text>
             <DataTable>
               <Table.Header>
-                <Table.Row><Table.ColumnHeader>Variação do ativo</Table.ColumnHeader><Table.ColumnHeader>P&amp;L hoje</Table.ColumnHeader><Table.ColumnHeader>No vencimento</Table.ColumnHeader></Table.Row>
+                <Table.Row><Table.ColumnHeader><InfoTooltip texto={AJUDA_CENARIO.variacaoAtivo}>Variação do ativo</InfoTooltip></Table.ColumnHeader><Table.ColumnHeader><InfoTooltip texto={AJUDA_CENARIO.plHoje}>P&amp;L hoje</InfoTooltip></Table.ColumnHeader><Table.ColumnHeader><InfoTooltip texto={AJUDA_CENARIO.noVencimento}>No vencimento</InfoTooltip></Table.ColumnHeader></Table.Row>
               </Table.Header>
               <Table.Body>
                 {[-0.1, -0.05, 0.05, 0.1].map((v) => {
@@ -123,7 +132,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
             <Text fontWeight="semibold">Variação da volatilidade</Text>
             <DataTable>
               <Table.Header>
-                <Table.Row><Table.ColumnHeader>Volatilidade</Table.ColumnHeader><Table.ColumnHeader>P&amp;L hoje</Table.ColumnHeader><Table.ColumnHeader>No vencimento</Table.ColumnHeader></Table.Row>
+                <Table.Row><Table.ColumnHeader><InfoTooltip texto={AJUDA_CENARIO.volatilidade}>Volatilidade</InfoTooltip></Table.ColumnHeader><Table.ColumnHeader><InfoTooltip texto={AJUDA_CENARIO.plHoje}>P&amp;L hoje</InfoTooltip></Table.ColumnHeader><Table.ColumnHeader><InfoTooltip texto={AJUDA_CENARIO.noVencimento}>No vencimento</InfoTooltip></Table.ColumnHeader></Table.Row>
               </Table.Header>
               <Table.Body>
                 {[-5, 5].map((d) => {

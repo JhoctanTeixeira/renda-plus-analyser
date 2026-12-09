@@ -15,6 +15,7 @@ O código fica em `app/` (Vite + React 19 + TypeScript).
 - **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
 - **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
 - **@chakra-ui/charts** (sobre **Recharts** 3): gráficos de linha, como a evolução do patrimônio. Usa `Chart.Root`, `useChart`, `Chart.Legend` e `Chart.Tooltip`, com cores pelos tokens do tema. O gráfico fica dentro de `ResponsiveContainer`.
+- **Fira Code** (`@fontsource-variable/fira-code`): fonte única do site, empacotada no projeto.
 - **Vitest**: testes das fórmulas em `src/lib`. **oxlint**: lint.
 
 Regra: componente de UI é Chakra. Não criar estilos novos com CSS em arquivo. Não usar Tailwind neste projeto.
@@ -40,6 +41,16 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Gráficos leem o modo com `useModo()` e usam `COR_GRAFICO[modo]`.
 - Cor não é o único sinal: o estado sempre aparece escrito (ex.: "Erro", "Sem exercício").
 - Texto sobre fundo com contraste de pelo menos 4,5:1; elementos gráficos com pelo menos 3:1, nos dois modos.
+
+## Tipografia
+
+- Fonte única do site: **Fira Code** (monoespaçada), importada em `src/main.tsx` pelo pacote `@fontsource-variable/fira-code`. A família fica no token `fonts` de `src/theme.ts` (`body`, `heading`, `mono`).
+- Não carregar outra fonte, nem por link externo, e não escrever `fontFamily` em componente: o texto herda a fonte do tema.
+- Tamanho e peso pelos tokens do Chakra (`xs`, `sm`, `md`, `lg`, `xl`; `fontWeight="semibold"`). Não usar `px` nem tamanho fixo em componente.
+- Títulos de seção seguem o padrão de Layout (`Heading size="lg"`); subtítulos `size="md"`.
+- Fonte monoespaçada: valores numéricos alinham em colunas. Não trocar a fonte de números.
+- Textos em português com acentos corretos. Tooltips e legendas usam texto normal (`textTransform="none"`), mesmo dentro de cabeçalho de tabela.
+- Contraste do texto segue a regra de cores (4,5:1).
 
 ## Layout e padrões
 
