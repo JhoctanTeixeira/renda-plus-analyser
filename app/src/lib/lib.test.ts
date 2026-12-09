@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { bs, normalCDF, volatilidadeImplicita } from './blackScholes';
-import { calcularBollinger } from './bollinger';
-import { calcularOperacao, INICIAIS } from './operacoes';
-import { PROJECAO_PADRAO, simular } from './projecao';
-import { paraCandles } from './brapi';
+import { bs, normalCDF, impliedVolatility } from './blackScholes';
+import { calculateBollinger } from './bollinger';
+import { calculateOperation, INITIAL_OPERATIONS } from './operations';
+import { DEFAULT_PROJECTION, simulate } from './projection';
+import { toCandles } from './brapi';
 
 describe('normalCDF', () => {
   it('bate com valores conhecidos', () => {
@@ -21,14 +21,14 @@ describe('Black-Scholes', () => {
   });
   it('volatilidade implícita recupera a volatilidade usada no preço', () => {
     const preco = bs('put', 35, 36, 0.25, 0.3, 0.13).preco;
-    expect(volatilidadeImplicita('put', 35, 36, 0.25, 0.13, preco)).toBeCloseTo(0.3, 3);
+    expect(impliedVolatility('put', 35, 36, 0.25, 0.13, preco)).toBeCloseTo(0.3, 3);
   });
 });
 
 describe('Bollinger', () => {
   it('a banda do meio é a média simples da janela', () => {
     const dados = [1, 2, 3, 4, 5].map((c, i) => ({ time: i + 1, open: c, high: c, low: c, close: c }));
-    const b = calcularBollinger(dados, 3, 2);
+    const b = calculateBollinger(dados, 3, 2);
     expect(b.media.map((p) => p.value)).toEqual([2, 3, 4]);
     expect(b.superior[0].value).toBeCloseTo(2 + 2 * Math.sqrt(2 / 3), 6);
   });
@@ -36,26 +36,26 @@ describe('Bollinger', () => {
 
 describe('operações', () => {
   it('calcula o lote da primeira operação da planilha', () => {
-    const c = calcularOperacao(INICIAIS[0]);
+    const c = calculateOperation(INITIAL_OPERATIONS[0]);
     expect(c.lote).toBeCloseTo((0.63 - 0.05) * 200 * 0.85, 6);
     expect(c.sp).toBeCloseTo(29.98 - 0.63, 6);
   });
   it('sem campos preenchidos, nada é calculado', () => {
     const vazia = { data: '', ativo: '', strike: '', premio: '', custo: '', tipo: 'PUT', multiplicador: '', imposto: '' };
-    expect(calcularOperacao(vazia).lote).toBeNull();
+    expect(calculateOperation(vazia).lote).toBeNull();
   });
 });
 
 describe('projeção', () => {
   it('com operação e SELIC zeradas, o saldo é só o aporte acumulado', () => {
-    const m = simular({ ...PROJECAO_PADRAO, aporteInicial: 1000, aporteMensal: 100, meses: 3 });
+    const m = simulate({ ...DEFAULT_PROJECTION, aporteInicial: 1000, aporteMensal: 100, meses: 3 });
     expect(m.map((x) => x.C)).toEqual([1000, 1100, 1200]);
   });
 });
 
 describe('candles', () => {
   it('converte milissegundos, ordena e remove datas repetidas', () => {
-    const c = paraCandles([
+    const c = toCandles([
       { date: 2000000000000, open: 2, high: 2, low: 2, close: 2 },
       { date: 1000000000500, open: 1, high: 1, low: 1, close: 1 },
       { date: 1000000000900, open: 1, high: 1, low: 1, close: 1 },

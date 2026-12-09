@@ -1,11 +1,11 @@
 // Cotações históricas da brapi (https://brapi.dev/docs)
-type PrecoHistorico = { date: number; open: number; high: number; low: number; close: number };
+type PriceHistory = { date: number; open: number; high: number; low: number; close: number; volume?: number };
 
 type RespostaHistorico = {
-  results?: { data?: { historicalDataPrice?: PrecoHistorico[] } }[];
+  results?: { data?: { historicalDataPrice?: PriceHistory[] } }[];
 };
 
-const buscarHistorico = async (ticker: string, range: string, token?: string): Promise<PrecoHistorico[]> => {
+const fetchHistory = async (ticker: string, range: string, token?: string): Promise<PriceHistory[]> => {
   const url = new URL('https://brapi.dev/api/v2/stocks/historical');
   url.searchParams.set('symbols', ticker);
   url.searchParams.set('range', range);
@@ -20,7 +20,7 @@ const buscarHistorico = async (ticker: string, range: string, token?: string): P
 };
 
 // Ordem crescente, sem datas repetidas e em segundos (UTC), como exige o gráfico
-const paraCandles = (precos: PrecoHistorico[]) =>
+const toCandles = (precos: PriceHistory[]) =>
   precos
     .map((p) => ({
       time: Math.floor(p.date > 1e12 ? p.date / 1000 : p.date),
@@ -32,5 +32,17 @@ const paraCandles = (precos: PrecoHistorico[]) =>
     .sort((a, b) => a.time - b.time)
     .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);
 
-export { buscarHistorico, paraCandles };
-export type { PrecoHistorico };
+// Barras de volume na mesma ordem e com as mesmas datas dos candles; dias sem volume informado são omitidos
+const toVolumeBars = (precos: PriceHistory[], corAlta: string, corBaixa: string) =>
+  precos
+    .filter((p) => typeof p.volume === 'number')
+    .map((p) => ({
+      time: Math.floor(p.date > 1e12 ? p.date / 1000 : p.date),
+      value: p.volume as number,
+      color: p.close >= p.open ? corAlta : corBaixa,
+    }))
+    .sort((a, b) => a.time - b.time)
+    .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);
+
+export { fetchHistory, toCandles, toVolumeBars };
+export type { PriceHistory };

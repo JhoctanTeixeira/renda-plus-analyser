@@ -1,0 +1,33 @@
+import { Box, Table } from '@chakra-ui/react';
+import type { ReactNode } from 'react';
+
+type DataTableProps = {
+  children: ReactNode;
+};
+
+// Tabela de largura total: as colunas se ajustam ao espaço, sem rolagem horizontal.
+// Cabeçalho em verde pastel suave, linhas alternadas e total destacado, usando os tokens do tema.
+const DataTable = ({ children }: DataTableProps) => (
+  <Box borderWidth="1px" borderColor="border.emphasized" rounded="md" overflowX={{ base: 'auto', md: 'hidden' }}>
+    <Table.Root
+      size="sm"
+      variant="line"
+      width="100%"
+      tableLayout="auto"
+      css={{
+        '& thead': { bg: 'pastelGreen.subtle' },
+        '& th': { color: 'fg.muted', fontWeight: 'semibold', fontSize: 'xs', textTransform: 'uppercase', letterSpacing: 'wide' },
+        '& tbody tr:nth-of-type(even)': { bg: 'bg.muted' },
+        '& tr': { borderBottomWidth: '1px', borderColor: 'border.emphasized' },
+        '& th, & td': { borderInlineEndWidth: '1px', borderColor: 'border.emphasized' },
+        '& th:last-child, & td:last-child': { borderInlineEndWidth: '0' },
+        '& tfoot': { bg: 'pastelGreen.muted', fontWeight: 'semibold' },
+      }}
+    >
+      {children}
+    </Table.Root>
+  </Box>
+);
+
+export { DataTable };
+export type { DataTableProps };

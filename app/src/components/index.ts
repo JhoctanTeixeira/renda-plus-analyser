@@ -1,3 +1,3 @@
-export { CampoTexto } from './atoms/CampoTexto/CampoTexto';
+export { TextField } from './atoms/TextField/TextField';
 export { Kpi } from './molecules/Kpi/Kpi';
-export { CalculadoraRetorno } from './organisms/CalculadoraRetorno/CalculadoraRetorno';
+export { ReturnCalculator } from './organisms/ReturnCalculator/ReturnCalculator';

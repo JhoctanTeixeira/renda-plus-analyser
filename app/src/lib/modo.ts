@@ -29,5 +29,5 @@ const salvarModo = (modo: Modo) => {
   }
 };
 
-export { lerModo, aplicarModo, salvarModo, MODO_PADRAO };
+export { lerModo, aplicarModo, salvarModo };
 export type { Modo };

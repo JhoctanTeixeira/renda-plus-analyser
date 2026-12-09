@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { Box, Button, Container, Flex, Link, Text } from '@chakra-ui/react';
 import { LuMoon, LuSun } from 'react-icons/lu';
-import { ITENS_MENU } from '../lib/navegacao';
+import { COR_FUNDO } from '../lib/constants';
+import { MENU_ITEMS } from '../lib/navigation';
 import { useModo } from '../lib/useModo';
 
 type LayoutProps = { children: ReactNode };
@@ -11,16 +12,16 @@ const Layout = ({ children }: LayoutProps) => {
   const { modo, alternar } = useModo();
   return (
     <Flex direction="column" minH="100vh">
-      <Box as="nav" position="sticky" top={0} zIndex={10} borderBottomWidth="1px" py={3} backdropFilter="blur(6px)">
-        <Container maxW="1040px">
-          <Flex gap={5} align="center" wrap="wrap">
+      <Box as="nav" position="sticky" top={0} zIndex={10} borderBottomWidth="1px" py={3} bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
+        <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
+          <Flex gap={{ base: 3, md: 5 }} align="center" wrap="wrap">
             <Text fontWeight="bold" mr={2}>Renda Plus Analyser</Text>
-            {ITENS_MENU.map((item) => (
+            {MENU_ITEMS.map((item) => (
               <Link key={item.ancora} href={`#${item.ancora}`} fontWeight="medium" fontSize="sm">
                 {item.rotulo}
               </Link>
             ))}
-            <Button
+            <Button colorPalette="pastelGreen"
               ml="auto"
               size="sm"
               variant="outline"
@@ -34,12 +35,12 @@ const Layout = ({ children }: LayoutProps) => {
         </Container>
       </Box>
 
-      <Container maxW="1040px" py={8} flex="1">
+      <Container maxW={{ base: '1440px', '2xl': '2240px' }} px={4} py={8} flex="1">
         {children}
       </Container>
 
       <Box as="footer" borderTopWidth="1px" py={4}>
-        <Container maxW="1040px">
+        <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
           <Text fontSize="sm" color="fg.muted">
             Conteúdo educacional. Não é recomendação de investimento. Dados digitados ficam salvos só neste navegador.
           </Text>

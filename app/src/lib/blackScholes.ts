@@ -44,7 +44,7 @@ const bs = (tipo: Tipo, S: number, K: number, T: number, vol: number, r: number)
 };
 
 // Volatilidade implícita por bisseção: a que faz o preço teórico igualar o prêmio. null se não houver solução.
-const volatilidadeImplicita = (tipo: Tipo, S: number, K: number, T: number, r: number, premio: number): number | null => {
+const impliedVolatility = (tipo: Tipo, S: number, K: number, T: number, r: number, premio: number): number | null => {
   if (T <= 0 || premio <= 0 || S <= 0 || K <= 0) return null;
   let lo = 0.001;
   let hi = 5;
@@ -57,5 +57,5 @@ const volatilidadeImplicita = (tipo: Tipo, S: number, K: number, T: number, r: n
   return (lo + hi) / 2;
 };
 
-export { bs, normalCDF, volatilidadeImplicita };
+export { bs, normalCDF, impliedVolatility };
 export type { Tipo, Gregas };

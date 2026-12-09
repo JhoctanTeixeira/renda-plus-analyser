@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { windowInterval } from './chartWindow';
+
+const DIA = 86400;
+
+describe('intervaloJanela', () => {
+  const fim = Date.UTC(2026, 5, 15) / 1000;
+
+  it('janela em dias recua a quantidade exata de dias a partir do último candle', () => {
+    expect(windowInterval('1M', fim)).toEqual({ de: fim - 30 * DIA, ate: fim });
+    expect(windowInterval('1A', fim)).toEqual({ de: fim - 365 * DIA, ate: fim });
+  });
+
+  it('YTD começa em 1º de janeiro do ano do último candle', () => {
+    expect(windowInterval('YTD', fim)).toEqual({ de: Date.UTC(2026, 0, 1) / 1000, ate: fim });
+  });
+
+  it('MAX e janela desconhecida mostram tudo (null)', () => {
+    expect(windowInterval('MAX', fim)).toBeNull();
+    expect(windowInterval('XYZ', fim)).toBeNull();
+  });
+});

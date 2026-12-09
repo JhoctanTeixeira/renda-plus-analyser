@@ -2,7 +2,9 @@
 
 Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus. Front-end apenas, sem servidor: os dados digitados ficam no `localStorage` deste navegador.
 
-Idioma da interface, comentários e documentação: **português (pt-BR)**. Código (arquivos, componentes, funções, rotas): **inglês**, exceto nomes já usados na interface. Textos longos com acentos corretos.
+Idioma da interface, comentários e documentação: **português (pt-BR)**. Código (arquivos, componentes, funções, props, variáveis, rotas): **inglês**, sem exceção, inclusive nomes de componentes. Só o texto visível ao usuário fica em português. Textos longos com acentos corretos.
+
+Padrões de engenharia: o código segue **SOLID** e **clean code**. Ver a seção "Princípios de código".
 
 ## Stack
 
@@ -12,6 +14,7 @@ O código fica em `app/` (Vite + React 19 + TypeScript).
 - **Página única**: todas as seções ficam numa só página, em sequência. O menu leva às seções por âncoras (`#guia`, `#grafico` etc.). Sem react-router.
 - **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
 - **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
+- **@chakra-ui/charts** (sobre **Recharts** 3): gráficos de linha, como a evolução do patrimônio. Usa `Chart.Root`, `useChart`, `Chart.Legend` e `Chart.Tooltip`, com cores pelos tokens do tema. O gráfico fica dentro de `ResponsiveContainer`.
 - **Vitest**: testes das fórmulas em `src/lib`. **oxlint**: lint.
 
 Regra: componente de UI é Chakra. Não criar estilos novos com CSS em arquivo. Não usar Tailwind neste projeto.
@@ -40,11 +43,17 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 
 ## Layout e padrões
 
-- Título de seção com `Heading`, texto de apoio em `fg.muted`, largura máxima de 1040px (já no `Layout`).
-- Blocos de explicação com `Explica` (molécula), que sempre traz as fontes da seção quando houver.
-- Botões de escolha única com `Segmentado` (ativo em `solid`, demais em `outline`). Não usar `RadioGroup` direto.
+- Título de seção com `Heading size="lg"` dentro do cartão (`AnchorSection`); subtítulo com `Heading size="md" mb={2}`; texto de apoio em `fg.muted`. Largura máxima de 1440px (já no `Layout`).
+- Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Espaçamento interno `gap={5}`.
+- Ordem dentro do cartão: título e subtítulo → `Explanation` recolhida, logo abaixo do título → campos (agrupados) → resultado (`Kpi`, em destaque) → tabelas e gráficos → ações secundárias (ex.: "Limpar campos", ao lado do seletor de visão).
+- Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
+- Ações: principal em `solid`, secundária em `outline`, ambas `size="sm"`. Só botões de ícone em linha de tabela usam `xs` e `ghost`.
+- Tabelas: `DataTable` de largura total, sem rolagem horizontal.
+- Blocos de explicação com `Explanation` (molécula), que sempre traz as fontes da seção quando houver.
+- Botões de escolha única com `SegmentedControl` (ativo em `solid`, demais em `outline`). Não usar `RadioGroup` direto.
 - Campos obrigatórios marcados com `*` no rótulo e com a legenda "* Campos obrigatórios para calcular o resultado." (ou equivalente) na seção.
-- Números em R$ com `brl()`, percentuais com `pct()` (de `src/lib/numeros.ts`), decimais com vírgula. Entrada aceita "R$ 1.234,56", "1234,56" e "1.20" via `parseBR()`.
+- Números em R$ com `formatBRL()`, percentuais com `formatPercent()` (de `src/lib/numbers.ts`), decimais com vírgula. Entrada aceita "R$ 1.234,56", "1234,56", "1.20" (decimal) e "1.000" (milhar) via `parseBR()`. Quantidades e dias são inteiros: validar com `Number.isInteger`, nunca aceitar decimal. Campos de dinheiro mostram "R$" (`moeda`) e os rótulos não repetem "(R$)". Valores guardados ficam como texto digitado e são lidos com `parseBR()`.
+- Placeholders: valor em R$ "R$ 0,00"; percentual "ex.: 14,5"; quantidade "ex.: 1.000"; dias "ex.: 60"; campo opcional que desliga um cálculo, "vazio = sem ..." (ex.: "vazio = sem recompra"). Campo numérico sem R$ usa "0,00" como exemplo.
 - Campo vazio não é zero: a fórmula só roda quando os campos obrigatórios têm valor válido. Campos opcionais em branco desligam só o cálculo que dependem deles.
 
 ## Estrutura
@@ -52,16 +61,17 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 ```
 app/src/
   components/
-    atoms/        blocos mínimos sem regra de negócio: CampoTexto, Select, Tabela
-    molecules/    pequenos grupos: Explica, Segmentado, Kpi, BarraValor, GraficoLinhas, SecaoAncora
-    organisms/    seções completas com estado: CalculadoraRetorno, GraficoBollinger,
-                  Simulador, SimuladorPosicao, SimuladorCurvas, SimuladorBasket,
-                  Superficie3d, TabelaOperacoes, ResumoGanhos, ProjecaoPatrimonio, GuiaPut
+    atoms/        blocos mínimos sem regra de negócio: TextField, NumberField, Select, DataTable, CheckboxField
+    molecules/    pequenos grupos: Explanation, SegmentedControl, Kpi, ValueBar, LineChart, WealthChart,
+                  AnchorSection, Collapsible
+    organisms/    seções completas com estado: ReturnCalculator, BollingerChart, Simulator,
+                  PositionSimulator, CurvesSimulator, BasketSimulator, Surface3D, OperationsTable,
+                  EarningsSummary, WealthProjection, PutGuide
     templates/    Layout (navbar com âncoras, troca de modo, rodapé) e TemaProvider (modo claro/escuro)
-  pages/          Inicio: a página única, que só monta as seções
-  lib/            lógica pura, testável: numeros, calculadora, bollinger, brapi,
-                  blackScholes, posicao, simulador, operacoes, projecao, usePersistido,
-                  navegacao, modo, modoContexto, useModo, constants
+  pages/          Home: a página única, que só monta as seções
+  lib/            lógica pura, testável: numbers, calculator, bollinger, brapi, blackScholes,
+                  position, simulator, operations, projection, projectionChart, chartWindow,
+                  quote, usePersistido, navigation, modo, modoContexto, useModo, constants
   theme.ts        tema do Chakra (fundo global nos dois modos)
   types/          declarações de módulos sem tipagem
 ```
@@ -70,7 +80,13 @@ Regra de classificação: se só tem um elemento visual, é átomo. Se combina �
 
 ## Componentes do Chakra
 
-Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **não aparecem direto em página ou organismo**. Ficam encapsulados em átomos (`Select`, `Tabela`, `CampoTexto`). Tabelas dentro de átomos podem usar `Table.Header`, `Table.Row`, `Table.Cell` etc.
+Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **não aparecem direto em página ou organismo**. Ficam encapsulados em átomos (`Select`, `DataTable`, `TextField`). Tabelas dentro de átomos podem usar `Table.Header`, `Table.Row`, `Table.Cell` etc.
+
+## Princípios de código
+
+- **SOLID**: cada componente e função tem uma responsabilidade. Componente de UI recebe dados e callbacks por props e não busca nem calcula dados de negócio. Regra de negócio fica em `src/lib`, testável sem React. Quem usa um componente depende da interface dele (props), não da implementação.
+- **Clean code**: nomes que dizem o que a coisa é (`resultadoOperacao`, não `r`); funções pequenas, com um nível de abstração; sem código morto, sem comentário que repete o código; sem duplicação, mas também sem abstração antes da segunda ocorrência; retorno antecipado em vez de aninhamento profundo.
+- Ao tocar em código existente, a mudança fica no escopo pedido. Refatoração ampla vira tarefa separada.
 
 ## Convenções de código
 
@@ -86,7 +102,7 @@ Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **n
 ## Dados e fontes
 
 - Cotações e histórico: API da brapi (`src/lib/brapi.ts`). Token é opcional e vem do próprio usuário; nunca gravar token em código.
-- Selic e referências: Banco Central do Brasil e B3 Bora Investir. Links ficam no próprio `Explica` de cada seção.
+- Selic e referências: Banco Central do Brasil e B3 Bora Investir. Links ficam no próprio `Explanation` de cada seção.
 - **Não inventar dados de mercado, números de operações ou taxas.** Valores de exemplo só entram como dados iniciais explicitados (ex.: `INICIAIS` em `operacoes.ts`) e ficam documentados.
 - Conteúdo educacional. Não dar recomendação de investimento. O aviso fica no rodapé do `Layout`.
 
@@ -113,8 +129,10 @@ O `app/README.md` é o template do Vite e não precisa ser mantido.
 
 ## Pendências conhecidas
 
-1. **Paleta de marca**: hoje, cores padrão do Chakra nos modos claro (off-white) e escuro.
+1. **Paleta de marca**: provisória em verde pastel (`pastelGreen` em `src/theme.ts`), usada em botões principais, seleção, bordas dos cartões e destaques. Os demais tons são os padrões do Chakra. Trocar a paleta muda só `theme.ts`.
 2. **Aviso legal** no rodapé (texto a definir).
 3. **Testes de interface** (hoje só as fórmulas são testadas).
 4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
 5. **Simulador:** os campos de posição não são restaurados ao abrir a página (decisão de origem; revisar se for útil).
+6. **Nomes em português restantes:** a família `modo` (`modo.ts`, `useModo`, `modoContexto`, `MODO_PADRAO`, `CHAVE_MODO`) e as variáveis e props de componentes (`rotulo`, `valor`, `fontes`, `titulo`, `aberto`, `destaque`, `marcado`, `visao`, `estado`...). Renomear em mudança separada, porque esses nomes se misturam com textos da interface.
+7. **SOLID e clean code no código antigo:** feito em `BollingerChart`, `WealthProjection` e `Simulator` (cotação em `lib/quote.ts`). Falta revisar `PositionSimulator`, `CurvesSimulator`, `BasketSimulator`, `OperationsTable`, `EarningsSummary` e `lib/simulator.ts`.

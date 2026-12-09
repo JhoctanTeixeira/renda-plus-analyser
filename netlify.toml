@@ -1,0 +1,8 @@
+# Build do Netlify: o projeto Vite fica na pasta app/
+[build]
+  command = "cd app && npm ci && npm run build"
+  publish = "app/dist"
+
+[build.environment]
+  # Vite 8 exige Node 20.19 ou mais novo
+  NODE_VERSION = "22"

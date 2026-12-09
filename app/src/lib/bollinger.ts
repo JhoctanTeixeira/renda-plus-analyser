@@ -1,12 +1,12 @@
 // Bandas de Bollinger: média móvel simples de N fechamentos ± K desvios padrão (desvio populacional, como a TradingView)
 type Candle = { time: number; open: number; high: number; low: number; close: number };
-type PontoLinha = { time: number; value: number };
-type Bandas = { superior: PontoLinha[]; media: PontoLinha[]; inferior: PontoLinha[] };
+type LinePoint = { time: number; value: number };
+type Bands = { superior: LinePoint[]; media: LinePoint[]; inferior: LinePoint[] };
 
-const calcularBollinger = (dados: Candle[], periodo: number, desvios: number): Bandas => {
-  const superior: PontoLinha[] = [];
-  const media: PontoLinha[] = [];
-  const inferior: PontoLinha[] = [];
+const calculateBollinger = (dados: Candle[], periodo: number, desvios: number): Bands => {
+  const superior: LinePoint[] = [];
+  const media: LinePoint[] = [];
+  const inferior: LinePoint[] = [];
   for (let i = periodo - 1; i < dados.length; i++) {
     const janela = dados.slice(i - periodo + 1, i + 1).map((d) => d.close);
     const m = janela.reduce((soma, v) => soma + v, 0) / periodo;
@@ -20,5 +20,5 @@ const calcularBollinger = (dados: Candle[], periodo: number, desvios: number): B
   return { superior, media, inferior };
 };
 
-export { calcularBollinger };
-export type { Candle, PontoLinha, Bandas };
+export { calculateBollinger };
+export type { Candle, LinePoint, Bands };
