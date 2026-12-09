@@ -1,13 +1,14 @@
 import { DateField } from '../../atoms/DateField/DateField';
 import { corDoValor } from '../../../lib/numbers';
 import { NumericInput } from '../../atoms/NumericInput/NumericInput';
-import { Button, Flex, Heading, Input, Stack, Table, Text } from '@chakra-ui/react';
+import { Button, Flex, Input, Stack, Table, Text } from '@chakra-ui/react';
 import { LuPlus, LuRotateCcw, LuTrash2 } from 'react-icons/lu';
 import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, calculateOperation, type Operacao } from '../../../lib/operations';
 import { usePersistido } from '../../../lib/usePersistido';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { Select } from '../../atoms/Select/Select';
 import { DataTable } from '../../atoms/DataTable/DataTable';
+import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 // chave de armazenamento: ver CHAVE_OPERACOES em lib/operacoes
 
@@ -26,7 +27,7 @@ const OperationsTable = () => {
 
   return (
     <Stack gap={4}>
-      <Heading size="lg">Operações de opções</Heading>
+      <SectionHeader titulo="Operações" subtitulo="Registre suas operações de opções e acompanhe o resultado" />
 
       <Explanation
         fontes={[

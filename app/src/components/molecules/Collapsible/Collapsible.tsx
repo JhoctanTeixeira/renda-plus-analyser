@@ -1,8 +1,10 @@
-import { Accordion, Text } from '@chakra-ui/react';
+import { Accordion, Box, Text } from '@chakra-ui/react';
 import type { ReactNode } from 'react';
 
 type CollapsibleProps = {
   titulo: ReactNode;
+  // Linha curta de apoio abaixo do título, visível mesmo com o bloco recolhido
+  subtitulo?: string;
   children: ReactNode;
   aberto?: boolean;
   destaque?: boolean;
@@ -10,19 +12,26 @@ type CollapsibleProps = {
 
 // Bloco que abre e fecha com o título visível, para textos longos ou opções secundárias.
 // Com `destaque`, o título fica em tamanho de cabeçalho de seção.
-const Collapsible = ({ titulo, children, aberto = false, destaque = false }: CollapsibleProps) => (
+const Collapsible = ({ titulo, subtitulo, children, aberto = false, destaque = false }: CollapsibleProps) => (
   <Accordion.Root collapsible variant="outline" defaultValue={aberto ? ['item'] : []}>
     <Accordion.Item value="item">
       <Accordion.ItemTrigger>
-        <Text
-          as="span"
-          flex="1"
-          fontSize={destaque ? 'xl' : 'sm'}
-          fontWeight={destaque ? 'semibold' : undefined}
-          color={destaque ? 'fg' : 'fg.muted'}
-        >
-          {titulo}
-        </Text>
+        <Box as="span" flex="1" textAlign="left">
+          <Text
+            as="span"
+            display="block"
+            fontSize={destaque ? 'xl' : 'sm'}
+            fontWeight={destaque ? 'semibold' : undefined}
+            color={destaque ? 'fg' : 'fg.muted'}
+          >
+            {titulo}
+          </Text>
+          {subtitulo && (
+            <Text as="span" display="block" fontSize="sm" color="fg.muted">
+              {subtitulo}
+            </Text>
+          )}
+        </Box>
         <Accordion.ItemIndicator />
       </Accordion.ItemTrigger>
       <Accordion.ItemContent>

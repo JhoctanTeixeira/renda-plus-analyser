@@ -95,7 +95,6 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
           opcoes={lista.map((k) => ({ valor: String(k), rotulo: formatNumber(k, 2) }))} />
       </Grid>
       <Text fontSize="sm" color="fg.muted">{mensagem}</Text>
-      <Text fontSize="xs" color="fg.muted">* Campos obrigatórios para ver a cotação da opção.</Text>
       {p && effectiveStrike(lista, estado.strike, S) !== estado.strike && (
         <Text fontSize="xs" color="fg.muted">
           Strike efetivo: {formatBRL(effectiveStrike(lista, estado.strike, S))}

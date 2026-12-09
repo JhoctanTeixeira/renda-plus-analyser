@@ -17,4 +17,13 @@ const COR_VOLUME_ALTA = 'rgba(0, 114, 178, 0.5)';
 const COR_VOLUME_BAIXA = 'rgba(213, 94, 0, 0.5)';
 const COR_BANDA = 'rgba(0, 114, 178, 0.08)';
 
-export { COR_FUNDO, COR_GRAFICO, COR_ALTA, COR_BAIXA, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, COR_BANDA };
+// Autor e links do projeto, mostrados no rodapé. Preencher `linkedin` com a URL do perfil (vazio = não aparece).
+const AUTOR = {
+  nome: 'Jhoctan Teixeira',
+  linkedin: 'https://www.linkedin.com/in/jhoctanteixeira/',
+  github: 'https://github.com/JhoctanTeixeira',
+  projeto: 'https://github.com/JhoctanTeixeira/renda-plus-analyser',
+  site: 'https://rpanalyser.netlify.app',
+} as const;
+
+export { AUTOR, COR_FUNDO, COR_GRAFICO, COR_ALTA, COR_BAIXA, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, COR_BANDA };

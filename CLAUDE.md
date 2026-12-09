@@ -58,7 +58,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 
 ## Layout e padrões
 
-- Título de seção com `Heading size="lg"` dentro do cartão (`AnchorSection`); subtítulo com `Heading size="md" mb={2}`; texto de apoio em `fg.muted`. Largura máxima de 1440px (já no `Layout`).
+- Cabeçalho de cada cartão com `SectionHeader` (`molecules/`): título principal em `Heading size="lg"` e, logo abaixo, um subtítulo curto em `fg.muted`. Títulos compostos com iniciais maiúsculas (ex.: "Simulador de Opções"). Subtítulos de blocos internos do cartão continuam `Heading size="md" mb={2}`. Largura máxima de 1440px (já no `Layout`).
 - Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Espaçamento interno `gap={5}`.
 - Ordem dentro do cartão: título e subtítulo → `Explanation` recolhida, logo abaixo do título → campos (agrupados) → resultado (`Kpi`, em destaque) → tabelas e gráficos → ações secundárias (ex.: "Limpar campos", ao lado do seletor de visão).
 - Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
@@ -66,7 +66,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Tabelas: `DataTable` de largura total, sem rolagem horizontal.
 - Blocos de explicação com `Explanation` (molécula), que sempre traz as fontes da seção quando houver.
 - Botões de escolha única com `SegmentedControl` (ativo em `solid`, demais em `outline`). Não usar `RadioGroup` direto.
-- Campos obrigatórios marcados com `*` no rótulo e com a legenda "* Campos obrigatórios para calcular o resultado." (ou equivalente) na seção.
+- Campos obrigatórios marcados com `*` no rótulo. Legenda extra na seção é opcional e só entra quando o rótulo não basta.
 - Números em R$ com `formatBRL()`, percentuais com `formatPercent()` (de `src/lib/numbers.ts`), decimais com vírgula. Entrada aceita "R$ 1.234,56", "1234,56", "1.20" (decimal) e "1.000" (milhar) via `parseBR()`. Quantidades e dias são inteiros: validar com `Number.isInteger`, nunca aceitar decimal. Campos de dinheiro mostram "R$" (`moeda`) e os rótulos não repetem "(R$)". Valores guardados ficam como texto digitado e são lidos com `parseBR()`.
 - Placeholders: valor em R$ "R$ 0,00"; percentual "ex.: 14,5"; quantidade "ex.: 1.000"; dias "ex.: 60"; campo opcional que desliga um cálculo, "vazio = sem ..." (ex.: "vazio = sem recompra"). Campo numérico sem R$ usa "0,00" como exemplo.
 - Campo vazio não é zero: a fórmula só roda quando os campos obrigatórios têm valor válido. Campos opcionais em branco desligam só o cálculo que dependem deles.
@@ -77,7 +77,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 app/src/
   components/
     atoms/        blocos mínimos sem regra de negócio: TextField, NumberField, Select, DataTable, CheckboxField
-    molecules/    pequenos grupos: Explanation, SegmentedControl, Kpi, ValueBar, LineChart, WealthChart,
+    molecules/    pequenos grupos: Explanation, SectionHeader, SegmentedControl, Kpi, ValueBar, LineChart, WealthChart,
                   AnchorSection, Collapsible
     organisms/    seções completas com estado: ReturnCalculator, BollingerChart, Simulator,
                   PositionSimulator, CurvesSimulator, BasketSimulator, Surface3D, OperationsTable,

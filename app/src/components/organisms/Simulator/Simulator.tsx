@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Button, Flex, Heading, Stack, Text } from '@chakra-ui/react';
+import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { fetchHistory } from '../../../lib/brapi';
 import { formatBRL, formatNumber, parseBR } from '../../../lib/numbers';
 import { summarizeQuote } from '../../../lib/quote';
@@ -19,6 +19,7 @@ import { CurvesSimulator } from '../CurvesSimulator/CurvesSimulator';
 import { BasketSimulator } from '../BasketSimulator/BasketSimulator';
 import { Surface3D } from '../Surface3D/Surface3D';
 import { OptionsImport } from '../OptionsImport/OptionsImport';
+import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 const INITIAL_STATE: SimulatorState = {
   ativo: 'PETR4',
@@ -45,7 +46,7 @@ const Simulator = () => {
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
   const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>('simulador-opcoes-v1', [], sessionStorage);
   const [status, setStatus] = useState('');
-  const [titulo, setTitulo] = useState('Simulador de opções');
+  const [subtitulo, setSubtitulo] = useState('Estimativa de preço e resultado de PUT ou CALL, com curvas e cesta');
 
   const atualizar = (parcial: Partial<SimulatorState>) => setEstado((e) => ({ ...e, ...parcial }));
 
@@ -104,8 +105,8 @@ const Simulator = () => {
     try {
       const { last, changePercent } = summarizeQuote(await fetchHistory(ticker, '5d'));
       atualizar({ ativo: ticker, cotacao: last.toFixed(2), strike: strikeParaCotacao(ticker, last.toFixed(2)) });
-      setTitulo(
-        `Simulador de opções · ${ticker} · ${formatBRL(last)}` +
+      setSubtitulo(
+        `${ticker} · cotação ${formatBRL(last)}` +
           (changePercent !== null ? ` (${changePercent > 0 ? '+' : ''}${formatNumber(changePercent, 2)}%)` : ''),
       );
       setStatus('');
@@ -116,7 +117,7 @@ const Simulator = () => {
 
   return (
     <Stack gap={5}>
-      <Heading size="lg">{titulo}</Heading>
+      <SectionHeader titulo="Simulador de Opções" subtitulo={subtitulo} />
 
       <Explanation
         fontes={[

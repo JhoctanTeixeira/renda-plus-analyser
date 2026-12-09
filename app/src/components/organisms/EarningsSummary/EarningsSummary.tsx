@@ -7,6 +7,7 @@ import { ValueBar } from '../../molecules/ValueBar/ValueBar';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
+import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 type Corte = 'ativo' | 'mes' | 'tipo';
 
@@ -42,7 +43,7 @@ const EarningsSummary = () => {
 
   return (
     <Stack gap={5}>
-      <Heading size="lg">Resumo dos ganhos</Heading>
+      <SectionHeader titulo="Ganhos" subtitulo="Totais calculados sobre as linhas da tabela de operações" />
 
       <Explanation>
         <Text mb={2}>

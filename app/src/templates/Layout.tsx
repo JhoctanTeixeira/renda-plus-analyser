@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import { Box, Button, Container, Flex, Link, Text } from '@chakra-ui/react';
-import { LuMoon, LuSun } from 'react-icons/lu';
-import { COR_FUNDO } from '../lib/constants';
+import { Box, Button, Container, Flex, Grid, Image, Link, Stack, Text } from '@chakra-ui/react';
+import { LuGithub, LuLinkedin, LuMoon, LuSun } from 'react-icons/lu';
+import { AUTOR, COR_FUNDO } from '../lib/constants';
 import { MENU_ITEMS } from '../lib/navigation';
 import { useModo } from '../lib/useModo';
 
 type LayoutProps = { children: ReactNode };
+
+const ANO_ATUAL = new Date().getFullYear();
 
 // Cabeçalho com o menu de âncoras, a troca de modo e o rodapé
 const Layout = ({ children }: LayoutProps) => {
@@ -17,9 +19,12 @@ const Layout = ({ children }: LayoutProps) => {
           {/* Celular: título e modo na primeira linha, menu rolável embaixo. Desktop: tudo numa linha. */}
           <Flex direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} gap={{ base: 2, md: 4 }}>
             <Flex display={{ base: 'flex', md: 'contents' }} justify="space-between" align="center" gap={3} minW={0}>
-              <Text fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }} truncate order={{ md: 0 }}>
-                Renda Plus Analyser
-              </Text>
+              <Flex align="center" gap={2} minW={0} order={{ md: 0 }}>
+                <Image src="/favicon.svg" alt="" boxSize={{ base: 6, md: 7 }} flexShrink={0} />
+                <Text fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }} truncate>
+                  Renda Plus Analyser
+                </Text>
+              </Flex>
               <Button
                 colorPalette="pastelGreen"
                 order={{ md: 2 }}
@@ -63,10 +68,51 @@ const Layout = ({ children }: LayoutProps) => {
         {children}
       </Container>
 
-      <Box as="footer" borderTopWidth="1px" py={4}>
+      <Box as="footer" borderTopWidth="1px" py={8} mt={8}>
         <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
-          <Text fontSize="sm" color="fg.muted" textAlign={{ base: 'center', md: 'left' }}>
-            Conteúdo educacional. Não é recomendação de investimento. Dados digitados ficam salvos só neste navegador.
+          <Grid templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }} gap={8}>
+            <Stack gap={3}>
+              <Flex align="center" gap={2}>
+                <Image src="/favicon.svg" alt="" boxSize={6} />
+                <Text fontWeight="bold">Renda Plus Analyser</Text>
+              </Flex>
+              <Text fontSize="sm" color="fg.muted">
+                Conteúdo educacional. Não é recomendação de investimento. Dados digitados ficam salvos só neste navegador.
+              </Text>
+            </Stack>
+            <Stack gap={2}>
+              <Text fontWeight="semibold" fontSize="sm">Seções</Text>
+              <Stack as="ul" gap={1} listStyleType="none" fontSize="sm">
+                {MENU_ITEMS.map((item) => (
+                  <Box as="li" key={item.ancora}>
+                    <Link href={`#${item.ancora}`} color="fg.muted" _hover={{ color: 'fg' }}>{item.rotulo}</Link>
+                  </Box>
+                ))}
+              </Stack>
+            </Stack>
+            <Stack gap={2}>
+              <Text fontWeight="semibold" fontSize="sm">Autor</Text>
+              <Text fontSize="sm" color="fg.muted">{AUTOR.nome}</Text>
+              <Stack gap={1} fontSize="sm">
+                {AUTOR.linkedin && (
+                  <Link href={AUTOR.linkedin} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2}>
+                    <LuLinkedin /> LinkedIn
+                  </Link>
+                )}
+                <Link href={AUTOR.github} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2}>
+                  <LuGithub /> GitHub
+                </Link>
+                <Link href={AUTOR.projeto} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2}>
+                  <LuGithub /> Código do projeto
+                </Link>
+                <Link href={AUTOR.site} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2}>
+                  Site publicado
+                </Link>
+              </Stack>
+            </Stack>
+          </Grid>
+          <Text mt={8} fontSize="xs" color="fg.muted" textAlign="center">
+            © {ANO_ATUAL} {AUTOR.nome}
           </Text>
         </Container>
       </Box>

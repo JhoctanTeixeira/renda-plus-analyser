@@ -21,7 +21,7 @@ const STEPS = [
 
 // Guia educativo sobre a venda de PUT coberta, recolhido em acordeão e com fontes ao final
 const PutGuide = () => (
-  <Collapsible titulo="Guia: venda de PUT coberta (cash-secured put)" destaque>
+  <Collapsible titulo="Guia da PUT Coberta" subtitulo="Venda de PUT lastreada em caixa (cash-secured put), passo a passo" destaque>
     <Stack gap={5} lineHeight="tall">
       <Text>
         A venda de PUT coberta, também chamada de venda de PUT lastreada em caixa ou <i>cash-secured put</i>, consiste em vender uma opção de venda (PUT)

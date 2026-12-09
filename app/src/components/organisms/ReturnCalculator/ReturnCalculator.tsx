@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { Box, Grid, Heading, Stack, Table, Text } from '@chakra-ui/react';
+import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { calculate } from '../../../lib/calculator';
 import { formatBRL, parseBR, formatPercent } from '../../../lib/numbers';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { DataTable } from '../../atoms/DataTable/DataTable';
+import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 const ReturnCalculator = () => {
   const [premio, setPremio] = useState('');
@@ -48,7 +49,7 @@ const ReturnCalculator = () => {
   return (
     <Stack gap={6}>
       <Box>
-        <Heading size="lg">Calculadora de retorno da PUT vendida</Heading>
+        <SectionHeader titulo="Calculadora de Retorno" subtitulo="Retorno da PUT vendida com a Renda Plus: prêmio, garantia e juros" />
         <Text fontSize="sm" color="fg.muted">* Campos obrigatórios para calcular o resultado.</Text>
       </Box>
 

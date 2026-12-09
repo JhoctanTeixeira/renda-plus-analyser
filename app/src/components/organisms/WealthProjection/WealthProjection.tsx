@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Grid, Heading, Stack, Table, Text } from '@chakra-ui/react';
+import { Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { formatBRL, formatInput, formatNumber, parseBR, corDoValor } from '../../../lib/numbers';
 import { DEFAULT_PROJECTION, simulate, type Projection } from '../../../lib/projection';
 import { usePersistido } from '../../../lib/usePersistido';
@@ -8,6 +8,7 @@ import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { WealthChart } from '../../molecules/WealthChart/WealthChart';
+import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 const PROJECTION_STORAGE_KEY = 'projecao-operacao-v1';
 
@@ -27,7 +28,7 @@ const WealthProjection = () => {
 
   return (
     <Stack gap={5}>
-      <Heading size="lg">Projeção de patrimônio</Heading>
+      <SectionHeader titulo="Projeção" subtitulo="Evolução do patrimônio com a Selic anual convertida para o mês" />
 
       <Explanation
         fontes={[

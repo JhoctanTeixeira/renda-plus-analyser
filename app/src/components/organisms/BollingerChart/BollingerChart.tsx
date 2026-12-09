@@ -11,7 +11,7 @@ import {
   type ISeriesApi,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import { Box, Button, Flex, Heading, Input, List, Stack, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, Input, List, Stack, Text } from '@chakra-ui/react';
 import { fetchHistory, toCandles, toVolumeBars } from '../../../lib/brapi';
 import { BandaPreenchida } from '../../../lib/bandaPreenchida';
 import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
@@ -25,6 +25,7 @@ import { formatarHora, rotuloFuso } from '../../../lib/relogio';
 import { useModo } from '../../../lib/useModo';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
+import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 type Legenda = { sup?: number; med?: number; inf?: number };
 
@@ -200,7 +201,7 @@ const BollingerChart = () => {
   return (
     <Stack gap={4}>
       <Box>
-        <Heading size="lg">Gráfico de bandas de Bollinger</Heading>
+        <SectionHeader titulo="Gráfico" subtitulo="Bandas de Bollinger sobre os candles diários do ativo" />
       </Box>
 
       <Explanation
