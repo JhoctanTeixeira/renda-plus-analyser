@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { calculate } from './calculator';
 import { parseBR, formatBRL } from './numbers';
 
-const base = { premio: 0.76, qtd: 100, strike: 38.73, preco: NaN, recompra: NaN, dias: 30, taxa: 0.1375 };
+const base = { premio: 0.76, qtd: 100, strike: 38.73, garantia: NaN, preco: NaN, recompra: NaN, dias: 30, taxa: 0.1375 };
 
 describe('parseBR', () => {
   it('lê formato brasileiro', () => {
@@ -17,6 +17,11 @@ describe('parseBR', () => {
 });
 
 describe('calculate', () => {
+  it('garantia informada substitui strike × quantidade', () => {
+    const r = calculate({ ...base, garantia: 5000 });
+    expect(r.garantia).toBe(5000);
+    expect(r.retorno).toBeCloseTo((r.resultado / 5000) * 100, 6);
+  });
   it('sem exercício: resultado é o prêmio total, com juros da garantia', () => {
     const r = calculate(base);
     expect(r.garantia).toBeCloseTo(3873, 2);

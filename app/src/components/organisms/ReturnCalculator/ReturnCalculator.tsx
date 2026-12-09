@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useContext, useMemo, useState } from 'react';
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { calculate } from '../../../lib/calculator';
 import { formatBRL, parseBR, formatPercent } from '../../../lib/numbers';
@@ -7,24 +7,38 @@ import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
+import { ContextoValoresSimulacao } from '../../../lib/valoresSimulacao';
 
 const ReturnCalculator = () => {
   const [premio, setPremio] = useState('');
   const [qtd, setQtd] = useState('');
   const [strike, setStrike] = useState('');
+  const [garantiaManual, setGarantiaManual] = useState('');
   const [preco, setPreco] = useState('');
   const [recompra, setRecompra] = useState('');
   const [dias, setDias] = useState('');
   const [taxa, setTaxa] = useState('');
 
+  // Prêmio, quantidade e strike seguem o simulador a cada mudança nele; depois, os campos continuam editáveis
+  const { valores } = useContext(ContextoValoresSimulacao);
+  const [valoresVistos, setValoresVistos] = useState(valores);
+  if (valoresVistos !== valores) {
+    setValoresVistos(valores);
+    setPremio(valores.premio);
+    setQtd(valores.qtd);
+    setStrike(valores.strike);
+  }
+
   const { resultado, valido } = useMemo(() => {
     const p = parseBR(premio);
     const q = parseBR(qtd);
     const k = parseBR(strike);
+    const g = garantiaManual.trim() === '' ? NaN : parseBR(garantiaManual);
     const rc = parseBR(recompra);
     const d = dias.trim() === '' ? NaN : parseBR(dias);
     const valido =
       Number.isFinite(p) && Number.isInteger(q) && q > 0 && Number.isFinite(k) && k > 0 &&
+      (garantiaManual.trim() === '' || (Number.isFinite(g) && g > 0)) &&
       (recompra.trim() === '' || Number.isFinite(rc)) &&
       (dias.trim() === '' || Number.isInteger(d));
     if (!valido) return { resultado: null, valido: false };
@@ -35,13 +49,14 @@ const ReturnCalculator = () => {
         premio: p,
         qtd: q,
         strike: k,
+        garantia: g,
         preco: parseBR(preco),
         recompra: recompra.trim() === '' ? NaN : rc,
         dias: d,
         taxa: t,
       }),
     };
-  }, [premio, qtd, strike, preco, recompra, dias, taxa]);
+  }, [premio, qtd, strike, garantiaManual, preco, recompra, dias, taxa]);
 
   const traco = '-';
   const r = resultado;
@@ -50,13 +65,13 @@ const ReturnCalculator = () => {
     <Stack gap={6}>
       <Box>
         <SectionHeader titulo="Calculadora de Retorno" subtitulo="Retorno da PUT vendida com a Renda Plus: prêmio, garantia e juros" />
-        <Text fontSize="sm" color="fg.muted">* Campos obrigatórios para calcular o resultado.</Text>
       </Box>
 
       <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={4}>
         <NumberField rotulo="Prêmio por opção" valor={premio} onMudar={setPremio} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
         <NumberField rotulo="Quantidade de opções" valor={qtd} onMudar={setQtd} casas={0} obrigatorio placeholder="ex.: 1.000" />
         <NumberField rotulo="Strike" valor={strike} onMudar={setStrike} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
+        <NumberField rotulo="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="vazio = strike × quantidade" />
         <NumberField rotulo="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="vazio = sem exercício" />
         <NumberField rotulo="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="vazio = sem recompra" />
         <NumberField rotulo="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" />
@@ -69,11 +84,11 @@ const ReturnCalculator = () => {
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
         <Kpi rotulo="Garantia usada" valor={r ? formatBRL(r.garantia) : traco} />
-        <Kpi rotulo="Resultado" valor={r ? formatBRL(r.resultado) : traco} />
+        <Kpi rotulo="PREMIO" valor={r ? formatBRL(r.resultado) : traco} />
         <Kpi rotulo="Retorno da operação" valor={r ? formatPercent(r.retorno) : traco} destaque />
         <Kpi rotulo="Anualizado (simples)" valor={r && Number.isFinite(r.anual) ? formatPercent(r.anual) : traco} />
-        <Kpi rotulo="Juros da garantia (Renda Plus)" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : traco} />
-        <Kpi rotulo="Retorno total (com juros)" valor={r && r.juros !== 0 ? formatPercent(r.total) : traco} destaque />
+        <Kpi rotulo="RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : traco} />
+        <Kpi rotulo="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : traco} destaque />
       </Grid>
 
       <Text fontSize="sm" color="fg.muted">Sem dias, não há anualizado nem juros. As fórmulas aparecem nos exemplos.</Text>

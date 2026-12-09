@@ -3,6 +3,7 @@ type CalculatorInput = {
   premio: number;
   qtd: number;
   strike: number;
+  garantia: number; // NaN = não informada: strike × quantidade
   preco: number; // preço da ação no vencimento (NaN = não informado: sem exercício)
   recompra: number; // NaN = sem recompra
   dias: number; // NaN = não informado
@@ -22,7 +23,7 @@ type CalculatorResult = {
 };
 
 const calculate = (e: CalculatorInput): CalculatorResult => {
-  const garantia = e.strike * e.qtd;
+  const garantia = Number.isFinite(e.garantia) ? e.garantia : e.strike * e.qtd;
   const premioTotal = e.premio * e.qtd;
 
   let resultado = premioTotal;

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { fetchHistory } from '../../../lib/brapi';
 import { formatBRL, formatNumber, parseBR } from '../../../lib/numbers';
@@ -20,6 +20,7 @@ import { BasketSimulator } from '../BasketSimulator/BasketSimulator';
 import { Surface3D } from '../Surface3D/Surface3D';
 import { OptionsImport } from '../OptionsImport/OptionsImport';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
+import { ContextoValoresSimulacao, VALORES_VAZIOS } from '../../../lib/valoresSimulacao';
 
 const INITIAL_STATE: SimulatorState = {
   ativo: 'PETR4',
@@ -71,6 +72,11 @@ const Simulator = () => {
     () => (vazio ? null : simulatorParams({ ...estado, entrada: entradaEfetiva, strike: strikeAtual })),
     [estado, entradaEfetiva, strikeAtual, vazio],
   );
+  // Prêmio, quantidade e strike vão para a calculadora de retorno como ponto de partida
+  const { publicar } = useContext(ContextoValoresSimulacao);
+  useEffect(() => {
+    publicar(vazio ? VALORES_VAZIOS : { premio: entradaEfetiva, qtd: estado.qtd, strike: formatNumber(strikeAtual, 2) });
+  }, [publicar, vazio, entradaEfetiva, estado.qtd, strikeAtual]);
   const cotacao = useMemo(() => (p ? cotacaoDaOpcao(p, opcaoSelecionada) : null), [p, opcaoSelecionada]);
 
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
