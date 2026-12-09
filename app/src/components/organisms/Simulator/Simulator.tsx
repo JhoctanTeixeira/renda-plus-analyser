@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { fetchHistory } from '../../../lib/brapi';
 import { formatBRL, formatNumber, parseBR } from '../../../lib/numbers';
@@ -51,6 +51,11 @@ const Simulator = () => {
 
   const atualizar = (parcial: Partial<SimulatorState>) => setEstado((e) => ({ ...e, ...parcial }));
 
+  // Ticker válido (ex.: PETR4, BOVA11) é buscado sozinho depois de uma pausa na digitação
+  const TICKER_VALIDO = /^[A-Za-z]{4}\d{1,2}$/;
+  const timerBusca = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timerBusca.current), []);
+
   const S = parseBR(estado.cotacao) || 40;
   const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
   const lista = useMemo(() => strikesForAsset(estado.ativo, S, strikesImportados), [estado.ativo, S, strikesImportados]);
@@ -82,6 +87,15 @@ const Simulator = () => {
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
   // A cotação só é preenchida se estiver vazia, para não sobrescrever uma cotação atual buscada na brapi.
   const alterarPosicao = (parcial: Partial<SimulatorState>) => {
+    if (parcial.ativo !== undefined) {
+      atualizar(parcial);
+      window.clearTimeout(timerBusca.current);
+      if (TICKER_VALIDO.test(parcial.ativo.trim())) {
+        const ticker = parcial.ativo;
+        timerBusca.current = window.setTimeout(() => void buscarAtivo(ticker), 700);
+      }
+      return;
+    }
     if (parcial.cotacao !== undefined && parcial.cotacao !== estado.cotacao && parcial.strike === undefined) {
       return atualizar({ ...parcial, strike: strikeParaCotacao(estado.ativo, parcial.cotacao) });
     }
@@ -101,8 +115,8 @@ const Simulator = () => {
   };
 
   // Busca o último fechamento do ativo digitado
-  const buscarAtivo = async () => {
-    const ticker = estado.ativo.trim().toUpperCase();
+  const buscarAtivo = async (tickerDigitado: string = estado.ativo) => {
+    const ticker = tickerDigitado.trim().toUpperCase();
     if (!ticker) {
       setStatus('Informe um ticker.');
       return;

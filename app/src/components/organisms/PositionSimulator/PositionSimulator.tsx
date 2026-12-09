@@ -1,4 +1,4 @@
-import { Box, Button, Flex, Grid, Stack, Table, Text } from '@chakra-ui/react';
+import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { TextField } from '../../atoms/TextField/TextField';
 import { formatBRL, formatNumber, signed, parseBR, corDoValor } from '../../../lib/numbers';
@@ -44,6 +44,13 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
 
   return (
     <Stack gap={4}>
+      <TextField
+        rotulo="Ativo"
+        valor={estado.ativo}
+        onChange={(ativo) => onChange({ ativo })}
+        onEnter={onBuscar}
+        modo="text"
+      />
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
         <Select rotulo="C/V" mostrarRotulo obrigatorio largura="100%" value={estado.lado} onChange={(v) => onChange({ lado: v as 'venda' | 'compra' })}
           opcoes={[{ valor: 'venda', rotulo: 'Venda' }, { valor: 'compra', rotulo: 'Compra' }]} />
@@ -59,18 +66,6 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
       </Grid>
 
       <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
-        <Flex gap={2} align="end" gridColumn={{ base: '1 / -1', lg: 'auto' }}>
-          <Box flex="1">
-            <TextField
-              rotulo="Ativo"
-              valor={estado.ativo}
-              onChange={(ativo) => onChange({ ativo })}
-              onEnter={onBuscar}
-              modo="text"
-            />
-          </Box>
-          <Button colorPalette="pastelGreen" size="sm" variant="outline" onClick={onBuscar}>Buscar</Button>
-        </Flex>
         <NumberField
           rotulo="Cotação"
           casas={2}
