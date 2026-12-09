@@ -46,12 +46,13 @@ const OperationsTable = () => {
       </Explanation>
 
       <Flex gap={3} wrap="wrap">
-        <Button colorPalette="pastelGreen" size="sm" onClick={() => setLinhas((a) => [...a, { data: '', ativo: '', strike: '', premio: '', custo: '0', tipo: 'PUT', multiplicador: '200', imposto: '0.85' }])}>
+        <Button colorPalette="pastelGreen" size="sm" w={{ base: '100%', sm: 'auto' }} onClick={() => setLinhas((a) => [...a, { data: '', ativo: '', strike: '', premio: '', custo: '0', tipo: 'PUT', multiplicador: '200', imposto: '0.85' }])}>
           <LuPlus /> Nova operação
         </Button>
         <Button colorPalette="pastelGreen"
           size="sm"
           variant="outline"
+          w={{ base: '100%', sm: 'auto' }}
           onClick={() => {
             if (window.confirm('Substituir os dados atuais pelos da planilha?')) setLinhas(INITIAL_OPERATIONS.map((l) => ({ ...l })));
           }}

@@ -42,7 +42,7 @@ const OptionsImport = ({ quantidade, onImportar }: Props) => {
           <FileField rotulo="Planilha de opções" aceita=".xlsx,.csv" onSelecionar={aoSelecionar} />
         </Box>
         {quantidade > 0 && (
-          <Button size="sm" variant="outline" onClick={remover}>Remover importação</Button>
+          <Button size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={remover}>Remover importação</Button>
         )}
       </Flex>
       {mensagem && <Text fontSize="sm" color="fg.muted">{mensagem}</Text>}

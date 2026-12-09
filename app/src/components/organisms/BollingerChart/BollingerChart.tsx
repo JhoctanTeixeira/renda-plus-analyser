@@ -290,10 +290,10 @@ const BollingerChart = () => {
           onChange={(e) => setTicker(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && void carregar()}
           placeholder="Ticker"
-          width="140px"
+          width={{ base: '100%', sm: '140px' }}
           size="sm"
         />
-        <Button colorPalette="pastelGreen" size="sm" onClick={() => void carregar()}>Carregar</Button>
+        <Button colorPalette="pastelGreen" size="sm" w={{ base: '100%', sm: 'auto' }} onClick={() => void carregar()}>Carregar</Button>
         <Text fontSize="sm" color="fg.muted">{status}</Text>
       </Flex>
 
@@ -315,7 +315,8 @@ const BollingerChart = () => {
             size="xs"
             variant="outline"
             colorPalette="pastelGreen"
-            ml="auto"
+            ml={{ base: 0, sm: 'auto' }}
+            w={{ base: '100%', sm: 'auto' }}
             onClick={alternarTelaCheia}
             aria-label={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
           >

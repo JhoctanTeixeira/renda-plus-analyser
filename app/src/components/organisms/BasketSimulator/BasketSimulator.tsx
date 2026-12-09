@@ -43,7 +43,7 @@ const BasketSimulator = ({ p, pernas, onPernas }: Props) => {
     <Stack gap={4}>
       <Flex gap={3} wrap="wrap" align="center" justify="space-between">
         <Text fontSize="sm" color="fg.muted">Cada perna tem seus próprios valores. O total soma todas.</Text>
-        <Button colorPalette="pastelGreen" size="sm" variant="outline" onClick={() => onPernas([...pernas, PERNA_NOVA])}>
+        <Button colorPalette="pastelGreen" size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={() => onPernas([...pernas, PERNA_NOVA])}>
           <LuPlus /> Adicionar perna
         </Button>
       </Flex>

@@ -46,7 +46,7 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
         <Stack gap={3}>
           <Flex gap={3} wrap="wrap" align="center" justify="space-between">
             <Text fontSize="sm" color="fg.muted">Cada curva mostra um tipo de resultado em uma data.</Text>
-            <Button colorPalette="pastelGreen" size="sm" variant="outline" onClick={adicionar}>
+            <Button colorPalette="pastelGreen" size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={adicionar}>
               <LuPlus /> Adicionar curva
             </Button>
           </Flex>

@@ -181,7 +181,7 @@ const Simulator = () => {
             { valor: 'basket', rotulo: 'Basket' },
           ]}
         />
-        <Button colorPalette="pastelGreen" size="sm" variant="outline" onClick={() => setEstado(INITIAL_STATE)}>
+        <Button colorPalette="pastelGreen" size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={() => setEstado(INITIAL_STATE)}>
           Limpar campos
         </Button>
       </Flex>
