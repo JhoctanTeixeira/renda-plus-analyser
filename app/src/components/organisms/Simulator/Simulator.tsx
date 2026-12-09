@@ -12,7 +12,6 @@ import {
   acharOpcao, estadoDaOpcao, mensagemDaOpcao, type OpcaoImportada,
 } from '../../../lib/planilhaOpcoes';
 import { cotacaoDaOpcao } from '../../../lib/cotacaoOpcao';
-import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { PositionSimulator } from '../PositionSimulator/PositionSimulator';
@@ -43,7 +42,8 @@ const Simulator = () => {
   const [modo, setModo] = useState<SimulatorMode>('datas');
   const [curvas, setCurvas] = usePersistido<SavedCurve[]>('simulador-curvas-v1', DEFAULT_CURVES);
   const [pernas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
-  const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>('simulador-opcoes-v1', []);
+  // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
+  const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>('simulador-opcoes-v1', [], sessionStorage);
   const [status, setStatus] = useState('');
   const [titulo, setTitulo] = useState('Simulador de opções');
 
@@ -173,11 +173,7 @@ const Simulator = () => {
         </Button>
       </Flex>
 
-      {visao === '2d' && p && (
-        <Collapsible titulo="Gráfico e curvas" aberto>
-          <CurvesSimulator p={p} modo={modo} onModo={setModo} curvas={curvas} onCurvas={setCurvas} />
-        </Collapsible>
-      )}
+      {visao === '2d' && p && <CurvesSimulator p={p} modo={modo} onModo={setModo} curvas={curvas} onCurvas={setCurvas} />}
       {visao === '3d' && (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
       {visao === 'basket' && (p ? <BasketSimulator p={p} pernas={pernas} onPernas={setPernas} /> : <Text color="fg.muted">Preencha a cotação do ativo para ver a cesta.</Text>)}
 

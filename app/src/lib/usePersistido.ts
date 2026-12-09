@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'react';
 
-// Estado salvo no localStorage deste navegador. Falhas de leitura ou gravação são ignoradas.
-const usePersistido = <T,>(chave: string, padrao: T): [T, (valor: T | ((anterior: T) => T)) => void] => {
+// Estado salvo no navegador: localStorage por padrão (guarda entre visitas) ou sessionStorage (só até fechar a aba).
+// Falhas de leitura ou gravação são ignoradas.
+const usePersistido = <T,>(
+  chave: string,
+  padrao: T,
+  armazenamento: Storage = localStorage,
+): [T, (valor: T | ((anterior: T) => T)) => void] => {
   const [valor, setValor] = useState<T>(() => {
     try {
-      const salvo = localStorage.getItem(chave);
+      const salvo = armazenamento.getItem(chave);
       return salvo !== null ? (JSON.parse(salvo) as T) : padrao;
     } catch {
       return padrao;
@@ -13,11 +18,11 @@ const usePersistido = <T,>(chave: string, padrao: T): [T, (valor: T | ((anterior
 
   useEffect(() => {
     try {
-      localStorage.setItem(chave, JSON.stringify(valor));
+      armazenamento.setItem(chave, JSON.stringify(valor));
     } catch {
       // armazenamento indisponível: segue só em memória
     }
-  }, [chave, valor]);
+  }, [armazenamento, chave, valor]);
 
   return [valor, setValor];
 };

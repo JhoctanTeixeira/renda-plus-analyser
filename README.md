@@ -37,7 +37,7 @@ Página única em Vite + React + Chakra, com as seções do site (menu leva às 
 - Calculadora de retorno da PUT vendida com Renda Plus (#calculadora)
 - Projeção de patrimônio (#projecao), com SELIC anual convertida para o mês e gráfico com legenda e detalhe ao passar o mouse
 
-A versão anterior em HTML fica em `legacy/` apenas como referência. Dados de operações, projeção e simulador ficam no navegador (localStorage).
+A versão anterior em HTML fica em `legacy/` apenas como referência. Dados de operações, projeção e simulador ficam no navegador (localStorage). A planilha de opções importada fica só na sessão da aba (sessionStorage) e some ao fechá-la.
 
 Ainda não feito: aviso legal no rodapé, paleta de marca definitiva (o verde pastel é provisório), testes automáticos da interface.
 

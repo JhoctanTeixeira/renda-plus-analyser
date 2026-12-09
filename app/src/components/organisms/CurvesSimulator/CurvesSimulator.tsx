@@ -7,6 +7,7 @@ import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedCont
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { Select } from '../../atoms/Select/Select';
+import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 
 type Props = {
   p: PricingParams;
@@ -41,6 +42,7 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
       />
 
       {modo === 'datas' && (
+        <Collapsible titulo="Curvas do gráfico" aberto>
         <Stack gap={3}>
           <Flex gap={3} wrap="wrap" align="center" justify="space-between">
             <Text fontSize="sm" color="fg.muted">Cada curva mostra um tipo de resultado em uma data.</Text>
@@ -77,6 +79,7 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
             </Box>
           ))}
         </Stack>
+        </Collapsible>
       )}
 
       <LineChart curvas={grafico} minS={p.S * 0.6} maxS={p.S * 1.4} precoAtual={p.S} />
