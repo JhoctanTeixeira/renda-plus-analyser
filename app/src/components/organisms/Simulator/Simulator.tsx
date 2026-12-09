@@ -5,7 +5,7 @@ import { formatBRL, formatNumber, parseBR } from '../../../lib/numbers';
 import { summarizeQuote } from '../../../lib/quote';
 import { usePersistido } from '../../../lib/usePersistido';
 import {
-  DEFAULT_CURVES, DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, effectiveStrike, strikesForAsset,
+  DEFAULT_CURVES, DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, effectiveStrike, strikeSugerido, strikesForAsset,
   simulatorParams, type SavedCurve, type SimulatorState, type SimulatorMode, type SavedLeg,
 } from '../../../lib/simulator';
 import {
@@ -53,6 +53,11 @@ const Simulator = () => {
   const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
   const lista = useMemo(() => strikesForAsset(estado.ativo, S, strikesImportados), [estado.ativo, S, strikesImportados]);
   const strikeAtual = effectiveStrike(lista, estado.strike, S);
+  // Quando a cotação chega, o strike vai para o mais próximo de R$ 2,00 abaixo dela
+  const strikeParaCotacao = (ativo: string, cotacaoTexto: string): number => {
+    const cotacaoNumerica = parseBR(cotacaoTexto) || 40;
+    return strikeSugerido(strikesForAsset(ativo, cotacaoNumerica, strikesImportados), cotacaoNumerica);
+  };
   const opcaoSelecionada = useMemo(
     () => acharOpcao(opcoes, { tipo: estado.tipo, strike: strikeAtual, venc: estado.venc }),
     [opcoes, estado.tipo, estado.venc, strikeAtual],
@@ -70,6 +75,9 @@ const Simulator = () => {
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
   // A cotação só é preenchida se estiver vazia, para não sobrescrever uma cotação atual buscada na brapi.
   const alterarPosicao = (parcial: Partial<SimulatorState>) => {
+    if (parcial.cotacao !== undefined && parcial.cotacao !== estado.cotacao && parcial.strike === undefined) {
+      return atualizar({ ...parcial, strike: strikeParaCotacao(estado.ativo, parcial.cotacao) });
+    }
     const mudouOpcao = parcial.strike !== undefined || parcial.venc !== undefined;
     if (!mudouOpcao || opcoes.length === 0) return atualizar(parcial);
     const alvo = { ...estado, ...parcial };
@@ -95,7 +103,7 @@ const Simulator = () => {
     setStatus('Buscando ' + ticker + '...');
     try {
       const { last, changePercent } = summarizeQuote(await fetchHistory(ticker, '5d'));
-      atualizar({ ativo: ticker, cotacao: last.toFixed(2) });
+      atualizar({ ativo: ticker, cotacao: last.toFixed(2), strike: strikeParaCotacao(ticker, last.toFixed(2)) });
       setTitulo(
         `Simulador de opções · ${ticker} · ${formatBRL(last)}` +
           (changePercent !== null ? ` (${changePercent > 0 ? '+' : ''}${formatNumber(changePercent, 2)}%)` : ''),
@@ -128,7 +136,7 @@ const Simulator = () => {
         <Text mb={2}>
           O simulador estima o preço teórico de uma opção com o modelo Black-Scholes, que usa preço do ativo, strike, prazo, juros e volatilidade.
           Os juros são o campo Juros (% a.a.). Se ficar vazio, o modelo usa a Selic meta de {formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}% a.a.
-          A volatilidade é a implícita no prêmio de entrada, salvo se você informar outra. O prazo é contado em dias úteis divididos por 252, entre hoje e o vencimento, contando os dois dias e sem os feriados e dias sem pregão da B3.
+          Quando a cotação chega, o strike sugerido é o mais próximo de R$ 2,00 abaixo dela. A volatilidade é a implícita no prêmio de entrada, salvo se você informar outra. O prazo é contado em dias úteis divididos por 252, entre hoje e o vencimento, contando os dois dias e sem os feriados e dias sem pregão da B3.
         </Text>
         <Text mb={2}>
           Delta mede a variação do preço da opção para R$ 1 no ativo. Gama mede a variação do Delta. Theta mede a perda de valor por dia útil.

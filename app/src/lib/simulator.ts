@@ -34,10 +34,20 @@ const strikesForAsset = (ativo: string, S: number, importados: number[] = []): n
   return strikesBase(ativo, S);
 };
 
-// Strike atual se existir na lista; senão, o mais próximo da cotação
+// Distância, em R$, entre a cotação e o strike sugerido (PUT um pouco fora do dinheiro)
+const DESLOCAMENTO_STRIKE_SUGERIDO = 2;
+
+// Strike da lista mais próximo do alvo
+const strikeMaisProximo = (lista: number[], alvo: number): number =>
+  lista.reduce((a, b) => (Math.abs(b - alvo) < Math.abs(a - alvo) ? b : a));
+
+// Strike sugerido: o da lista mais próximo de R$ 2,00 abaixo da cotação
+const strikeSugerido = (lista: number[], S: number): number => strikeMaisProximo(lista, S - DESLOCAMENTO_STRIKE_SUGERIDO);
+
+// Strike atual se existir na lista; senão, o sugerido
 const effectiveStrike = (lista: number[], atual: number, S: number): number => {
   if (lista.includes(atual)) return atual;
-  return lista.reduce((a, b) => (Math.abs(b - S) < Math.abs(a - S) ? b : a));
+  return strikeSugerido(lista, S);
 };
 
 // Dias úteis de hoje até o vencimento; zero para vencimento fora da lista
@@ -66,7 +76,7 @@ const CURVE_COLORS = ['#2962ff', '#f23645', '#f0b90b', '#089981', '#9c27b0', '#f
 const TYPE_NAMES: Record<SavedCurve['tipo'], string> = { pl: 'Payoff', delta: 'Delta', theta: 'Theta' };
 
 export {
-  EXPIRATIONS, strikesForAsset, effectiveStrike, diasDoVencimento,
+  EXPIRATIONS, strikesForAsset, effectiveStrike, strikeSugerido, diasDoVencimento,
   DEFAULT_CURVES, DEFAULT_LEGS, CURVE_COLORS, TYPE_NAMES,
 };
 export type { SavedCurve, SavedLeg };

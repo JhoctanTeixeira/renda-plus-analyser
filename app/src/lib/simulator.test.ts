@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simulatorParams, strikesForAsset, TAXA_JUROS_REFERENCIA, type SimulatorState } from './simulator';
+import { effectiveStrike, simulatorParams, strikeSugerido, strikesForAsset, TAXA_JUROS_REFERENCIA, type SimulatorState } from './simulator';
 
 const ESTADO: SimulatorState = {
   ativo: 'PETR4', cotacao: '40,59', juros: '13,75', lado: 'venda', tipo: 'put', venc: '19/02/2027',
@@ -35,5 +35,24 @@ describe('simulatorParams', () => {
     const p = simulatorParams(ESTADO);
     expect(p.volImp).not.toBeNull();
     expect(p.vol).toBe(p.volImp);
+  });
+});
+
+describe('strikeSugerido', () => {
+  it('escolhe o strike mais próximo de R$ 2,00 abaixo da cotação', () => {
+    expect(strikeSugerido([36.98, 38.98, 42.98], 40.96)).toBe(38.98);
+  });
+
+  it('com strikes de 0,25 em 0,25, o sugerido cai no strike mais próximo de cotação − 2', () => {
+    const lista = [37.25, 37.5, 37.75, 38, 38.25, 38.5, 39, 40];
+    expect(strikeSugerido(lista, 40.5)).toBe(38.5);
+  });
+
+  it('effectiveStrike mantém o strike escolhido quando ele está na lista', () => {
+    expect(effectiveStrike([36.98, 38.98, 42.98], 42.98, 40.96)).toBe(42.98);
+  });
+
+  it('effectiveStrike usa o sugerido quando o strike escolhido não está na lista', () => {
+    expect(effectiveStrike([36.98, 38.98, 42.98], 40, 40.96)).toBe(38.98);
   });
 });
