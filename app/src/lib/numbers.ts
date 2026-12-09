@@ -13,7 +13,8 @@ const parseBR = (valor: string): number => {
 
 const formatOptions = (casas: number) => ({ minimumFractionDigits: casas, maximumFractionDigits: casas });
 
-const formatBRL = (valor: number): string => 'R$ ' + valor.toLocaleString('pt-BR', formatOptions(2));
+// Valores quase zero (ex.: -0,000001) viram 0, para não sair "R$ -0,00"
+const formatBRL = (valor: number): string => 'R$ ' + (Math.abs(valor) < 0.005 ? 0 : valor).toLocaleString('pt-BR', formatOptions(2));
 
 // Entrada em porcentagem já multiplicada (ex.: 1,96 para 1,96%)
 const formatPercent = (valor: number): string => valor.toLocaleString('pt-BR', formatOptions(2)) + '%';

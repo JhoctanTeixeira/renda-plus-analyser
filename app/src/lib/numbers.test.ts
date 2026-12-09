@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corDoValor, formatCompact, formatInput, parseBR } from './numbers';
+import { corDoValor, formatBRL, formatCompact, formatInput, parseBR } from './numbers';
 
 describe('parseBR', () => {
   it('aceita o padrão brasileiro com vírgula decimal e ponto de milhar', () => {
@@ -61,5 +61,13 @@ describe('corDoValor', () => {
     expect(corDoValor(-5)).toBe('perda.fg');
     expect(corDoValor(0)).toBeUndefined();
     expect(corDoValor(null)).toBeUndefined();
+  });
+});
+
+describe('formatBRL', () => {
+  it('valor quase zero aparece como R$ 0,00, não R$ -0,00', () => {
+    expect(formatBRL(-0.000001)).toBe('R$ 0,00');
+    expect(formatBRL(-0)).toBe('R$ 0,00');
+    expect(formatBRL(-1.5)).toBe('R$ -1,50');
   });
 });

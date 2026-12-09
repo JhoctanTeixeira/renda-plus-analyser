@@ -73,6 +73,7 @@ const WealthProjection = () => {
           rotulo="Operação (% a.m.)"
           casas={3}
           valor={operacaoTxt}
+          placeholder="ex.: 1,5"
           onMudar={(texto) => {
             setOperacaoTxt(texto);
             setProj({ ...proj, operacao: paraNumero(texto) / 100 });
@@ -82,6 +83,7 @@ const WealthProjection = () => {
           rotulo="SELIC (% a.a.)"
           casas={3}
           valor={selicTxt}
+          placeholder="ex.: 13,75"
           onMudar={(texto) => {
             setSelicTxt(texto);
             setProj({ ...proj, selic: paraNumero(texto) / 100 });
