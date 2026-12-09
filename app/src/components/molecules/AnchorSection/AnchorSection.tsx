@@ -13,7 +13,7 @@ const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps
   <Card.Root
     as="section"
     id={id}
-    scrollMarginTop="72px"
+    scrollMarginTop={{ base: "130px", md: "72px" }}
     variant="outline"
     borderTopWidth="3px"
     borderTopColor="pastelGreen.solid"

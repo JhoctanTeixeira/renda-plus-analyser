@@ -12,25 +12,49 @@ const Layout = ({ children }: LayoutProps) => {
   const { modo, alternar } = useModo();
   return (
     <Flex direction="column" minH="100vh">
-      <Box as="nav" position="sticky" top={0} zIndex={10} borderBottomWidth="1px" py={3} bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
+      <Box as="nav" position="sticky" top={0} zIndex={10} borderBottomWidth="1px" py={2} bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
         <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
-          <Flex gap={{ base: 3, md: 5 }} align="center" wrap="wrap">
-            <Text fontWeight="bold" mr={2}>Renda Plus Analyser</Text>
-            {MENU_ITEMS.map((item) => (
-              <Link key={item.ancora} href={`#${item.ancora}`} fontWeight="medium" fontSize="sm">
-                {item.rotulo}
-              </Link>
-            ))}
-            <Button colorPalette="pastelGreen"
-              ml="auto"
-              size="sm"
-              variant="outline"
-              aria-label={modo === 'escuro' ? 'Usar modo claro' : 'Usar modo escuro'}
-              onClick={alternar}
+          {/* Celular: título e modo na primeira linha, menu rolável embaixo. Desktop: tudo numa linha. */}
+          <Flex direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} gap={{ base: 2, md: 4 }}>
+            <Flex display={{ base: 'flex', md: 'contents' }} justify="space-between" align="center" gap={3} minW={0}>
+              <Text fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }} truncate order={{ md: 0 }}>
+                Renda Plus Analyser
+              </Text>
+              <Button
+                colorPalette="pastelGreen"
+                order={{ md: 2 }}
+                flexShrink={0}
+                size="sm"
+                variant="outline"
+                aria-label={modo === 'escuro' ? 'Usar modo claro' : 'Usar modo escuro'}
+                onClick={alternar}
+              >
+                {modo === 'escuro' ? <LuSun /> : <LuMoon />}
+                <Text as="span" hideBelow="sm" ml={1}>
+                  {modo === 'escuro' ? 'Claro' : 'Escuro'}
+                </Text>
+              </Button>
+            </Flex>
+            <Flex
+              as="ul"
+              listStyleType="none"
+              flex="1"
+              minW={0}
+              order={{ md: 1 }}
+              justify={{ md: 'center' }}
+              gap={{ base: 4, md: 5 }}
+              overflowX="auto"
+              whiteSpace="nowrap"
+              css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
             >
-              {modo === 'escuro' ? <LuSun /> : <LuMoon />}
-              {modo === 'escuro' ? 'Claro' : 'Escuro'}
-            </Button>
+              {MENU_ITEMS.map((item) => (
+                <Box as="li" key={item.ancora} flexShrink={0}>
+                  <Link href={`#${item.ancora}`} fontWeight="medium" fontSize="sm" py={1} display="inline-block">
+                    {item.rotulo}
+                  </Link>
+                </Box>
+              ))}
+            </Flex>
           </Flex>
         </Container>
       </Box>
