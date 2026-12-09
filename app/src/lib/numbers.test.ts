@@ -57,8 +57,8 @@ describe('formatCompact', () => {
 
 describe('corDoValor', () => {
   it('positivo é verde, negativo é vermelho, zero e vazio não têm cor', () => {
-    expect(corDoValor(5)).toBe('green.fg');
-    expect(corDoValor(-5)).toBe('red.fg');
+    expect(corDoValor(5)).toBe('ganho.fg');
+    expect(corDoValor(-5)).toBe('perda.fg');
     expect(corDoValor(0)).toBeUndefined();
     expect(corDoValor(null)).toBeUndefined();
   });

@@ -32,7 +32,7 @@ const Surface3D = ({ p }: Props) => {
       const z = dias.map((d) => precos.map((S) => position(positionParams(p), S, vol, d).pl));
       await Plotly.react(
         divRef.current,
-        [{ type: 'surface', x: precos, y: dias, z, colorscale: 'Jet', showscale: false }] as never,
+        [{ type: 'surface', x: precos, y: dias, z, colorscale: 'Viridis', showscale: false }] as never,
         {
           margin: { l: 0, r: 0, t: 0, b: 0 },
           paper_bgcolor: 'rgba(0,0,0,0)',

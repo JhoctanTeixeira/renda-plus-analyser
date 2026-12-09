@@ -41,6 +41,10 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Gráficos leem o modo com `useModo()` e usam `COR_GRAFICO[modo]`.
 - Cor não é o único sinal: o estado sempre aparece escrito (ex.: "Erro", "Sem exercício").
 - Texto sobre fundo com contraste de pelo menos 4,5:1; elementos gráficos com pelo menos 3:1, nos dois modos.
+- **Ganho e perda** usam os tokens `ganho` e `perda` (`fg` para texto, `solid` para barras), definidos em `src/theme.ts` por modo. `corDoValor()` já devolve esses tokens. Não usar `green`/`red` para sinalizar valor.
+- Paleta segura para daltonismo (Okabe-Ito): azul para ganho e vermelhão para perda. Não usar verde e vermelho como par de sinal. A cor nunca é o único sinal: o valor e o estado sempre aparecem escritos.
+- Séries de gráfico usam `COR_SERIES` (`src/lib/constants.ts`), na ordem de uso. Cada cor atende 3:1 nos dois modos. Gráfico 3D usa escala `Viridis`, não `Jet`.
+- Ao escolher uma cor nova, calcular o contraste contra `COR_FUNDO.claro` e `COR_FUNDO.escuro` antes de usar.
 
 ## Tipografia
 

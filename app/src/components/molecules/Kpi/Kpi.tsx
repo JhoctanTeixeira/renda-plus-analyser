@@ -4,7 +4,7 @@ type KpiProps = {
   rotulo: string;
   valor: string;
   destaque?: boolean;
-  // Cor do valor (ex.: "green.fg" ou "red.fg"); o texto do valor sempre está escrito, a cor é reforço
+  // Cor do valor (ex.: "ganho.fg" ou "perda.fg"); o texto do valor sempre está escrito, a cor é reforço
   cor?: string;
 };
 

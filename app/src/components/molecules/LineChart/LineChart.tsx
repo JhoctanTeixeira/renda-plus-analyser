@@ -34,7 +34,7 @@ const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
         <XAxis dataKey="preco" tickFormatter={(v: number) => formatNumber(v, 2)} tickLine={false} axisLine={false} minTickGap={24} />
         <YAxis tickFormatter={(v: number) => formatNumber(v, 2)} tickLine={false} axisLine={false} width="auto" />
         <ReferenceLine y={0} stroke={chart.color('fg.muted')} strokeDasharray="4 4" />
-        <ReferenceLine x={precoAtual} stroke={chart.color('red.solid')} strokeDasharray="2 3" label="Cotação" />
+        <ReferenceLine x={precoAtual} stroke={chart.color('fg.muted')} strokeDasharray="2 3" label="Cotação" />
         <Tooltip
           cursor={{ stroke: chart.color('border.emphasized'), strokeDasharray: '4 4' }}
           animationDuration={100}

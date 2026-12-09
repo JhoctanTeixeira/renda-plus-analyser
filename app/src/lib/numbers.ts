@@ -24,7 +24,7 @@ const signed = (valor: number): string => (valor > 0 ? '+' : '') + valor;
 
 // Cor de token do Chakra para ganho e perda; null ou zero não tem cor
 const corDoValor = (valor: number | null): string | undefined =>
-  valor === null ? undefined : valor > 0 ? 'green.fg' : valor < 0 ? 'red.fg' : undefined;
+  valor === null ? undefined : valor > 0 ? 'ganho.fg' : valor < 0 ? 'perda.fg' : undefined;
 
 // Texto de um campo ao perder o foco: "5000" -> "5.000,00" (ou "R$ 5.000,00" com moeda).
 // Texto que não é número é devolvido como foi digitado, para o usuário corrigir.

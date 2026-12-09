@@ -29,8 +29,8 @@ const BasketSimulator = ({ p, pernas, onPernas }: Props) => {
   // Gráfico: soma das pernas hoje e no vencimento de cada uma
   const somaEm = (dias: (pp: ParamsPerna) => number) => (S: number) =>
     params.reduce((s, pp) => s + position({ tipo: pp.tipo, signed: pp.signed, K: pp.K, qtd: pp.qtd, entrada: pp.entrada, r: pp.r }, S, pp.vol, dias(pp)).pl, 0);
-  const curvasHoje = { cor: '#2962ff', nome: 'Hoje', pontos: [] as { S: number; v: number }[] };
-  const curvasVenc = { cor: '#089981', nome: 'No vencimento de cada perna', pontos: [] as { S: number; v: number }[] };
+  const curvasHoje = { cor: '#0072B2', nome: 'Hoje', pontos: [] as { S: number; v: number }[] };
+  const curvasVenc = { cor: '#009E73', nome: 'No vencimento de cada perna', pontos: [] as { S: number; v: number }[] };
   const minS = p.S * 0.6;
   const maxS = p.S * 1.4;
   for (let i = 0; i <= 80; i++) {

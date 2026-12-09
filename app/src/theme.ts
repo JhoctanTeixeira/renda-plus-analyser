@@ -52,6 +52,15 @@ const config = defineConfig({
     },
     semanticTokens: {
       colors: {
+        // Ganho e perda: azul e vermelhão, com tom claro no modo escuro. Texto com 4,5:1 e barras com 3:1.
+        ganho: {
+          fg: { value: { base: '#0072B2', _dark: '#56B4E9' } },
+          solid: { value: { base: '#0072B2', _dark: '#56B4E9' } },
+        },
+        perda: {
+          fg: { value: { base: '#A03F00', _dark: '#E8793A' } },
+          solid: { value: { base: '#A03F00', _dark: '#E8793A' } },
+        },
         pastelGreen: {
           solid: { value: { base: '{colors.pastelGreen.300}', _dark: '{colors.pastelGreen.600}' } },
           contrast: { value: { base: '{colors.pastelGreen.950}', _dark: '{colors.pastelGreen.950}' } },

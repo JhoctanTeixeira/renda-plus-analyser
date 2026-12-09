@@ -1,4 +1,5 @@
 import { parseBR } from './numbers';
+import { COR_SERIES } from './constants';
 import type { Tipo } from './blackScholes';
 import { diasUteisAte } from './diasUteis';
 
@@ -61,10 +62,10 @@ type SavedCurve = { ver: boolean; cor: string; tipo: 'pl' | 'delta' | 'theta'; d
 type SavedLeg = { cv: 'venda' | 'compra'; qtd: string; tipo: Tipo; venc: string; strike: string; entrada: string; vol: string };
 
 const DEFAULT_CURVES: SavedCurve[] = [
-  { ver: true, cor: '#2962ff', tipo: 'pl', data: 'hoje', vol: '' },
-  { ver: true, cor: '#f23645', tipo: 'delta', data: 'hoje', vol: '' },
-  { ver: true, cor: '#f0b90b', tipo: 'theta', data: 'hoje', vol: '' },
-  { ver: true, cor: '#089981', tipo: 'pl', data: '19/02/2027', vol: '' },
+  { ver: true, cor: '#0072B2', tipo: 'pl', data: 'hoje', vol: '' },
+  { ver: true, cor: '#D55E00', tipo: 'delta', data: 'hoje', vol: '' },
+  { ver: true, cor: '#8C5A00', tipo: 'theta', data: 'hoje', vol: '' },
+  { ver: true, cor: '#009E73', tipo: 'pl', data: '19/02/2027', vol: '' },
 ];
 
 const DEFAULT_LEGS: SavedLeg[] = [
@@ -72,7 +73,7 @@ const DEFAULT_LEGS: SavedLeg[] = [
   { cv: 'compra', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '34,73', entrada: '0,20', vol: '' },
 ];
 
-const CURVE_COLORS = ['#2962ff', '#f23645', '#f0b90b', '#089981', '#9c27b0', '#ff9800', '#00bcd4', '#e91e63'];
+const CURVE_COLORS = COR_SERIES;
 const TYPE_NAMES: Record<SavedCurve['tipo'], string> = { pl: 'Payoff', delta: 'Delta', theta: 'Theta' };
 
 export {
@@ -145,7 +146,7 @@ type SimulatorMode = 'datas' | 'tempo' | 'vol';
 // Curvas do gráfico conforme o modo: datas da tabela, passagem do tempo ou variação da volatilidade
 const curveDefinitions = (modo: SimulatorMode, p: PricingParams, curvas: SavedCurve[]): DefCurva[] => {
   if (modo === 'tempo') {
-    const cores = ['#2962ff', '#00bcd4', '#f0b90b', '#ff9800', '#f23645'];
+    const cores = ['#0072B2', '#009E73', '#8C5A00', '#7B4FB0', '#D55E00'];
     return [0, 0.25, 0.5, 0.75, 1].map((f, i) => {
       const restante = Math.round(p.diasAte * (1 - f));
       const nome = f === 1 ? 'Vencimento' : restante === p.diasAte ? 'Hoje' : restante + ' d.u. restantes';
@@ -153,7 +154,7 @@ const curveDefinitions = (modo: SimulatorMode, p: PricingParams, curvas: SavedCu
     });
   }
   if (modo === 'vol') {
-    const cores = ['#089981', '#00bcd4', '#2962ff', '#ff9800', '#f23645'];
+    const cores = ['#009E73', '#7B4FB0', '#0072B2', '#8C5A00', '#D55E00'];
     return [-10, -5, 0, 5, 10].map((d, i) => {
       const vol = Math.max(0.01, p.vol + d / 100);
       return { cor: cores[i], tipo: 'pl', restante: p.diasAte, vol, nome: 'Vol ' + signed(d) + ' p.p. (' + formatNumber(vol * 100, 1) + '%)' };

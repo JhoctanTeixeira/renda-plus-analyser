@@ -4,13 +4,17 @@ const COR_GRAFICO = {
   claro: { texto: '#4a4f5c', grade: '#e2dfd6', linhaZero: '#8a8f9c' },
   escuro: { texto: '#9aa3b5', grade: '#2a3042', linhaZero: '#9aa3b5' },
 } as const;
-const COR_ALTA = '#089981';
-const COR_BAIXA = '#f23645';
-const COR_MEDIA = '#2962ff';
+// Ganho e perda em azul e vermelhão: distinguíveis com daltonismo (paleta Okabe-Ito). Evitar verde e vermelho juntos.
+const COR_ALTA = '#0072B2';
+const COR_BAIXA = '#D55E00';
+const COR_MEDIA = '#6B6F7B';
+
+// Séries de gráfico (curvas, cestas), na ordem de uso. Cada cor tem pelo menos 3:1 contra o fundo claro e o escuro.
+const COR_SERIES = ['#0072B2', '#D55E00', '#009E73', '#7B4FB0', '#8C5A00', '#6B6F7B'];
 
 // Volume e faixa das bandas no gráfico de candles (tons translúcidos das cores acima)
-const COR_VOLUME_ALTA = 'rgba(8, 153, 129, 0.5)';
-const COR_VOLUME_BAIXA = 'rgba(242, 54, 69, 0.5)';
-const COR_BANDA = 'rgba(41, 98, 255, 0.08)';
+const COR_VOLUME_ALTA = 'rgba(0, 114, 178, 0.5)';
+const COR_VOLUME_BAIXA = 'rgba(213, 94, 0, 0.5)';
+const COR_BANDA = 'rgba(0, 114, 178, 0.08)';
 
-export { COR_FUNDO, COR_GRAFICO, COR_ALTA, COR_BAIXA, COR_MEDIA, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, COR_BANDA };
+export { COR_FUNDO, COR_GRAFICO, COR_ALTA, COR_BAIXA, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, COR_BANDA };
