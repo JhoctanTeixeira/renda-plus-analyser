@@ -304,11 +304,11 @@ const BollingerChart = () => {
         <Flex gap={3} wrap="wrap" align="center" fontSize="sm">
           <Flex as="label" align="center" gap={2}>
             Período
-            <NumericInput valor={periodo} onMudar={setPeriodo} casas={0} placeholder="20" nomeAcessivel="Período" largura="80px" />
+            <NumericInput valor={periodo} onMudar={setPeriodo} casas={0} placeholder="20" nomeAcessivel="Período" largura="72px" />
           </Flex>
           <Flex as="label" align="center" gap={2}>
             Desvios
-            <NumericInput valor={desvios} onMudar={setDesvios} casas={1} placeholder="2" nomeAcessivel="Desvios" largura="80px" />
+            <NumericInput valor={desvios} onMudar={setDesvios} casas={1} placeholder="2" nomeAcessivel="Desvios" largura="72px" />
           </Flex>
           <CheckboxField marcado={logaritmica} onMudar={setLogaritmica} rotulo="Escala log" nomeAcessivel="Escala log" />
         </Flex>
