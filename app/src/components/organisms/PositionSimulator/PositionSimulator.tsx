@@ -44,8 +44,8 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
 
   return (
     <Stack gap={4}>
-      <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
-        <Flex gap={2} align="end">
+      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
+        <Flex gap={2} align="end" gridColumn={{ base: '1 / -1', lg: 'auto' }}>
           <Box flex="1">
             <TextField
               rotulo="Ativo"
@@ -65,21 +65,21 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
           onMudar={(cotacaoDigitada) => onChange({ cotacao: cotacaoDigitada })}
           placeholder="R$ 0,00"
         />
-        <NumberField rotulo="Juros (% a.a.)" casas={2} valor={estado.juros} onMudar={(juros) => onChange({ juros })} placeholder={`vazio = Selic de ${formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}%`} />
+        <NumberField rotulo="Juros (% a.a.)" casas={2} valor={estado.juros} onMudar={(juros) => onChange({ juros })} placeholder={`Selic ${formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}%`} />
         <NumberField
           rotulo="Preço de entrada"
           casas={2}
           moeda
           valor={estado.entrada}
           onMudar={(entrada) => onChange({ entrada })}
-          placeholder="vazio = prêmio da planilha"
+          placeholder="da planilha"
         />
         <NumberField
           rotulo="Volatilidade (%)"
           casas={2}
           valor={estado.vol}
           onMudar={(vol) => onChange({ vol })}
-          placeholder="vazio = implícita do prêmio"
+          placeholder="implícita"
         />
       </Grid>
 
@@ -89,8 +89,10 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
         <NumberField rotulo="Qtd" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
         <Select rotulo="Tipo" mostrarRotulo obrigatorio largura="100%" value={estado.tipo} onChange={(v) => onChange({ tipo: v as 'put' | 'call' })}
           opcoes={[{ valor: 'put', rotulo: 'PUT' }, { valor: 'call', rotulo: 'CALL' }]} />
-        <Select rotulo="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}
-          opcoes={opcoesVencimento()} />
+        <Box gridColumn={{ base: '1 / -1', md: 'auto' }} order={{ base: 5, md: 'initial' }}>
+          <Select rotulo="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}
+            opcoes={opcoesVencimento()} />
+        </Box>
         <Select rotulo="Strike" mostrarRotulo obrigatorio largura="100%" value={String(estado.strike)} onChange={(v) => onChange({ strike: Number(v) })}
           opcoes={lista.map((k) => ({ valor: String(k), rotulo: formatNumber(k, 2) }))} />
       </Grid>
