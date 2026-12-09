@@ -67,13 +67,13 @@ const ReturnCalculator = () => {
         <SectionHeader titulo="Calculadora de Retorno" subtitulo="Retorno da PUT vendida com a Renda Plus: prêmio, garantia e juros" />
       </Box>
 
-      <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={4}>
+      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(2, 1fr)' }} gap={{ base: 3, md: 4 }}>
         <NumberField rotulo="Prêmio por opção" valor={premio} onMudar={setPremio} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
         <NumberField rotulo="Quantidade de opções" valor={qtd} onMudar={setQtd} casas={0} obrigatorio placeholder="ex.: 1.000" />
         <NumberField rotulo="Strike" valor={strike} onMudar={setStrike} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
-        <NumberField rotulo="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="vazio = strike × quantidade" />
-        <NumberField rotulo="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="vazio = sem exercício" />
-        <NumberField rotulo="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="vazio = sem recompra" />
+        <NumberField rotulo="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="strike × qtd" />
+        <NumberField rotulo="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" />
+        <NumberField rotulo="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" />
         <NumberField rotulo="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" />
         <NumberField rotulo="Renda Plus (% a.a.)" valor={taxa} onMudar={setTaxa} casas={2} placeholder="ex.: 14,5" />
       </Grid>
