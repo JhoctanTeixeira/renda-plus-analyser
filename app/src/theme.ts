@@ -23,6 +23,22 @@ const config = defineConfig({
     'html, body': {
       bg: { base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro },
     },
+    // Barra de rolagem em verde da marca, com cantos arredondados e trilha transparente.
+    // Polegar com pelo menos 3:1 contra o fundo nos dois modos.
+    '*::-webkit-scrollbar': { width: '10px', height: '10px' },
+    '*::-webkit-scrollbar-track': { background: 'transparent' },
+    '*::-webkit-scrollbar-corner': { background: 'transparent' },
+    '*::-webkit-scrollbar-thumb': {
+      background: VERDE_PASTEL[700].value,
+      borderRadius: '999px',
+      border: '2px solid transparent',
+      backgroundClip: 'padding-box',
+      _dark: { background: VERDE_PASTEL[600].value },
+    },
+    '*::-webkit-scrollbar-thumb:hover': {
+      background: VERDE_PASTEL[800].value,
+      _dark: { background: VERDE_PASTEL[400].value },
+    },
   },
   theme: {
     tokens: {
