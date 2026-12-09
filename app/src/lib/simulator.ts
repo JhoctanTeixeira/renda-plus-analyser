@@ -27,9 +27,11 @@ const strikesBase = (ativo: string, S: number): number[] => {
   return lista;
 };
 
-// Strikes do ativo mais os strikes de opções importadas de uma planilha, sem repetição e em ordem
-const strikesForAsset = (ativo: string, S: number, importados: number[] = []): number[] =>
-  [...new Set([...strikesBase(ativo, S), ...importados])].sort((a, b) => a - b);
+// Com planilha importada, a lista traz só os strikes dela; sem planilha, os strikes do ativo. Sem repetição e em ordem
+const strikesForAsset = (ativo: string, S: number, importados: number[] = []): number[] => {
+  if (importados.length > 0) return [...new Set(importados)].sort((a, b) => a - b);
+  return strikesBase(ativo, S);
+};
 
 // Strike atual se existir na lista; senão, o mais próximo da cotação
 const effectiveStrike = (lista: number[], atual: number, S: number): number => {
