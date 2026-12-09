@@ -7,10 +7,13 @@ Ferramenta para acompanhar operações com opções da B3 (PUT vendida, com gara
 ## Stack
 
 - Vite + React 19 + TypeScript
-- Chakra UI v3 (componentes e layout)
-- react-router (uma rota por menu)
-- lightweight-charts (gráfico, quando a seção for portada)
+- Chakra UI v3 (componentes, layout e tema; paleta verde pastel em `app/src/theme.ts`)
+- Chakra Charts (`@chakra-ui/charts`, sobre Recharts 3): gráficos de linha (patrimônio e curvas do simulador)
+- lightweight-charts: gráfico de candles com bandas de Bollinger e volume
+- Plotly (`plotly.js-dist-min`, carregado sob demanda): superfície 3D do simulador
 - Vitest (testes das fórmulas) e oxlint (lint)
+- Página única com âncoras; sem react-router
+- Implantação no Netlify, configurada em `netlify.toml` (build dentro de `app/`, Node 22)
 
 ## Comandos
 
@@ -25,17 +28,17 @@ npx vitest run   # testes das fórmulas
 
 ## Status
 
-Página única em Vite + React + Chakra, com as sete seções do site antigo (menu leva às seções). Modo escuro por padrão, com modo claro em off-white:
+Página única em Vite + React + Chakra, com as seções do site (menu leva às seções). Modo escuro por padrão, com modo claro em off-white. Layout responsivo: uma coluna no celular, cards lado a lado em telas médias e, em monitores ultrawide (a partir de 1536px), pares de cards também lado a lado:
 - Guia da PUT coberta (#guia)
 - Gráfico com bandas de Bollinger, dados da brapi (#grafico)
 - Simulador: posição 2D, curvas, 3D (Plotly) e basket (#simulador)
 - Tabela de operações (#operacoes) e resumo dos ganhos (#ganhos)
 - Calculadora de retorno da PUT vendida com Renda Plus (#calculadora)
-- Projeção de patrimônio (#projecao)
+- Projeção de patrimônio (#projecao), com SELIC anual convertida para o mês e gráfico com legenda e detalhe ao passar o mouse
 
 A versão anterior em HTML fica em `legacy/` apenas como referência. Dados de operações, projeção e simulador ficam no navegador (localStorage).
 
-Ainda não feito: aviso legal no rodapé, paleta de cores da marca (padrão do Chakra por enquanto), testes automáticos da interface.
+Ainda não feito: aviso legal no rodapé, paleta de marca definitiva (o verde pastel é provisório), testes automáticos da interface.
 
 ## Fórmulas da calculadora
 
