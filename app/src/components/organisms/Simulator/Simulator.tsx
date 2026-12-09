@@ -140,6 +140,11 @@ const Simulator = () => {
           correspondente. A planilha não traz vencimento: ele vem da letra da série. A cotação do ativo é inferida da coluna Dist. (strike ÷ (1 + Dist.)),
           e o prêmio é o último negócio, que pode ser antigo ou de pouca liquidez.
         </Text>
+        <Text mb={2}>
+          Na tabela de cotação, Simulado mostra o preço teórico de hoje pelo modelo e o total da posição. Último negócio mostra o prêmio e a data do último negócio da planilha,
+          e a volatilidade que esse prêmio implica. Volatilidade e gregas mostra a volatilidade usada e as sensibilidades da opção.
+          A/I/OTM indica se a opção está ITM (dentro do dinheiro), ATM (no dinheiro) ou OTM (fora do dinheiro).
+        </Text>
       </Explanation>
 
       <OptionsImport quantidade={opcoes.length} onImportar={setOpcoes} />

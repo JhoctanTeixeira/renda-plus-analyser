@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Grid, Input, Stack, Text } from '@chakra-ui/react';
 import { LuPlus, LuTrash2 } from 'react-icons/lu';
-import { CURVE_COLORS, TYPE_NAMES, EXPIRATIONS, diasDoVencimento, type SavedCurve } from '../../../lib/simulator';
+import { CURVE_COLORS, TYPE_NAMES, opcoesVencimento, type SavedCurve } from '../../../lib/simulator';
 import { curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
@@ -63,17 +63,10 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
                 </Button>
               </Flex>
               <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }} gap={3} alignItems="end">
-                <Select rotulo="Tipo" mostrarRotulo largura="100%" value={c.tipo} onChange={(v) => alterar(i, { tipo: v as SavedCurve['tipo'] })}>
-                  {Object.entries(TYPE_NAMES).map(([k, v]) => (
-                    <option key={k} value={k}>{v}</option>
-                  ))}
-                </Select>
-                <Select rotulo="Data" mostrarRotulo largura="100%" value={c.data} onChange={(v) => alterar(i, { data: v })}>
-                  <option value="hoje">Hoje</option>
-                  {EXPIRATIONS.map((d) => (
-                    <option key={d} value={d}>{d} · {diasDoVencimento(d)} d.u.</option>
-                  ))}
-                </Select>
+                <Select rotulo="Tipo" mostrarRotulo largura="100%" value={c.tipo} onChange={(v) => alterar(i, { tipo: v as SavedCurve['tipo'] })}
+                  opcoes={Object.entries(TYPE_NAMES).map(([valor, rotulo]) => ({ valor, rotulo }))} />
+                <Select rotulo="Data" mostrarRotulo largura="100%" value={c.data} onChange={(v) => alterar(i, { data: v })}
+                  opcoes={[{ valor: 'hoje', rotulo: 'Hoje' }, ...opcoesVencimento()]} />
                 <NumberField rotulo="Volatilidade (%)" casas={1} valor={c.vol} onMudar={(vol) => alterar(i, { vol })} placeholder="implícita" />
               </Grid>
             </Box>

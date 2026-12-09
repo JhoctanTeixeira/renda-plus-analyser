@@ -96,10 +96,8 @@ const OperationsTable = () => {
                 <Table.Cell color={corDoValor(c.fin)}>{pctOuVazio(c.fin)}</Table.Cell>
                 <Table.Cell>{pctOuVazio(c.finRF)}</Table.Cell>
                 <Table.Cell>
-                  <Select value={l.tipo} largura="72px" onChange={(v) => atualizar(i, 'tipo', v)} rotulo={`Tipo ${i + 1}`}>
-                    <option value="PUT">PUT</option>
-                    <option value="CALL">CALL</option>
-                  </Select>
+                  <Select value={l.tipo} largura="72px" onChange={(v) => atualizar(i, 'tipo', v)} rotulo={`Tipo ${i + 1}`}
+                    opcoes={[{ valor: 'PUT', rotulo: 'PUT' }, { valor: 'CALL', rotulo: 'CALL' }]} />
                 </Table.Cell>
                 <Table.Cell><NumericInput valor={l.multiplicador} onMudar={(v) => atualizar(i, 'multiplicador', v)} casas={0} nomeAcessivel={`Multiplicador ${i + 1}`} largura="72px" /></Table.Cell>
                 <Table.Cell><NumericInput valor={l.imposto} onMudar={(v) => atualizar(i, 'imposto', v)} casas={2} nomeAcessivel={`Imposto ${i + 1}`} largura="72px" /></Table.Cell>

@@ -4,7 +4,7 @@ import { TextField } from '../../atoms/TextField/TextField';
 import { formatBRL, formatNumber, signed, parseBR, corDoValor } from '../../../lib/numbers';
 import { position } from '../../../lib/position';
 import { positionParams, type SimulatorState, type PricingParams } from '../../../lib/simulator';
-import { diasDoVencimento, effectiveStrike, EXPIRATIONS, TAXA_JUROS_REFERENCIA } from '../../../lib/simulator';
+import { effectiveStrike, opcoesVencimento, TAXA_JUROS_REFERENCIA } from '../../../lib/simulator';
 import type { CotacaoOpcao } from '../../../lib/cotacaoOpcao';
 import { Select } from '../../atoms/Select/Select';
 import { DataTable } from '../../atoms/DataTable/DataTable';
@@ -36,25 +36,15 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
   return (
     <Stack gap={4}>
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
-        <Select rotulo="C/V" mostrarRotulo obrigatorio largura="100%" value={estado.lado} onChange={(v) => onChange({ lado: v as 'venda' | 'compra' })}>
-          <option value="venda">Venda</option>
-          <option value="compra">Compra</option>
-        </Select>
+        <Select rotulo="C/V" mostrarRotulo obrigatorio largura="100%" value={estado.lado} onChange={(v) => onChange({ lado: v as 'venda' | 'compra' })}
+          opcoes={[{ valor: 'venda', rotulo: 'Venda' }, { valor: 'compra', rotulo: 'Compra' }]} />
         <NumberField rotulo="Qtd" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
-        <Select rotulo="Tipo" mostrarRotulo obrigatorio largura="100%" value={estado.tipo} onChange={(v) => onChange({ tipo: v as 'put' | 'call' })}>
-          <option value="put">PUT</option>
-          <option value="call">CALL</option>
-        </Select>
-        <Select rotulo="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}>
-          {EXPIRATIONS.map((d) => (
-            <option key={d} value={d}>{d} · {diasDoVencimento(d)} d.u.</option>
-          ))}
-        </Select>
-        <Select rotulo="Strike" mostrarRotulo obrigatorio largura="100%" value={String(estado.strike)} onChange={(v) => onChange({ strike: Number(v) })}>
-          {lista.map((k) => (
-            <option key={k} value={String(k)}>{formatNumber(k, 2)}</option>
-          ))}
-        </Select>
+        <Select rotulo="Tipo" mostrarRotulo obrigatorio largura="100%" value={estado.tipo} onChange={(v) => onChange({ tipo: v as 'put' | 'call' })}
+          opcoes={[{ valor: 'put', rotulo: 'PUT' }, { valor: 'call', rotulo: 'CALL' }]} />
+        <Select rotulo="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}
+          opcoes={opcoesVencimento()} />
+        <Select rotulo="Strike" mostrarRotulo obrigatorio largura="100%" value={String(estado.strike)} onChange={(v) => onChange({ strike: Number(v) })}
+          opcoes={lista.map((k) => ({ valor: String(k), rotulo: formatNumber(k, 2) }))} />
       </Grid>
 
       <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(5, 1fr)' }} gap={3} alignItems="end">

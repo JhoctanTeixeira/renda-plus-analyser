@@ -2,7 +2,7 @@ import { Box, Button, Flex, Grid, Stack, Text } from '@chakra-ui/react';
 import { LuPlus, LuTrash2 } from 'react-icons/lu';
 import { formatBRL, corDoValor } from '../../../lib/numbers';
 import { position } from '../../../lib/position';
-import { EXPIRATIONS, type SavedLeg } from '../../../lib/simulator';
+import { opcoesVencimento, type SavedLeg } from '../../../lib/simulator';
 import { paramsPerna, type PricingParams, type ParamsPerna } from '../../../lib/simulator';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { Kpi } from '../../molecules/Kpi/Kpi';
@@ -64,20 +64,13 @@ const BasketSimulator = ({ p, pernas, onPernas }: Props) => {
                 </Flex>
               </Flex>
               <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }} gap={3} alignItems="end">
-                <Select rotulo="C/V" mostrarRotulo largura="100%" value={g.cv} onChange={(v) => alterar(i, { cv: v as SavedLeg['cv'] })}>
-                  <option value="venda">Venda</option>
-                  <option value="compra">Compra</option>
-                </Select>
+                <Select rotulo="C/V" mostrarRotulo largura="100%" value={g.cv} onChange={(v) => alterar(i, { cv: v as SavedLeg['cv'] })}
+                  opcoes={[{ valor: 'venda', rotulo: 'Venda' }, { valor: 'compra', rotulo: 'Compra' }]} />
                 <NumberField rotulo="Quantidade" casas={0} valor={g.qtd} onMudar={(qtd) => alterar(i, { qtd })} placeholder="ex.: 1.000" />
-                <Select rotulo="Tipo" mostrarRotulo largura="100%" value={g.tipo} onChange={(v) => alterar(i, { tipo: v as SavedLeg['tipo'] })}>
-                  <option value="put">PUT</option>
-                  <option value="call">CALL</option>
-                </Select>
-                <Select rotulo="Vencimento" mostrarRotulo largura="100%" value={g.venc} onChange={(v) => alterar(i, { venc: v })}>
-                  {EXPIRATIONS.map(([d, du]) => (
-                    <option key={d} value={d}>{d} · {du} d.u.</option>
-                  ))}
-                </Select>
+                <Select rotulo="Tipo" mostrarRotulo largura="100%" value={g.tipo} onChange={(v) => alterar(i, { tipo: v as SavedLeg['tipo'] })}
+                  opcoes={[{ valor: 'put', rotulo: 'PUT' }, { valor: 'call', rotulo: 'CALL' }]} />
+                <Select rotulo="Vencimento" mostrarRotulo largura="100%" value={g.venc} onChange={(v) => alterar(i, { venc: v })}
+                  opcoes={opcoesVencimento()} />
                 <NumberField rotulo="Strike" casas={2} valor={g.strike} onMudar={(strike) => alterar(i, { strike })} />
                 <NumberField rotulo="Preço de entrada" casas={2} moeda valor={g.entrada} onMudar={(entrada) => alterar(i, { entrada })} />
                 <NumberField rotulo="Volatilidade (%)" casas={1} valor={g.vol} onMudar={(vol) => alterar(i, { vol })} placeholder="implícita" />

@@ -1,6 +1,5 @@
-import { Stack, Table, Text } from '@chakra-ui/react';
+import { Stack, Table } from '@chakra-ui/react';
 import { DataTable } from '../../atoms/DataTable/DataTable';
-import { Explanation } from '../../molecules/Explanation/Explanation';
 import { formatNumber } from '../../../lib/numbers';
 import type { CotacaoOpcao } from '../../../lib/cotacaoOpcao';
 
@@ -60,14 +59,6 @@ const OptionQuote = ({ cotacao }: Props) => {
           </Table.Row>
         </Table.Body>
       </DataTable>
-      <Explanation>
-        <Stack gap={1}>
-          <Text><Text as="span" fontWeight="semibold">Simulado:</Text> preço teórico de hoje pelo modelo e o total da posição.</Text>
-          <Text><Text as="span" fontWeight="semibold">Último negócio:</Text> prêmio e data do último negócio da planilha, e a volatilidade que esse prêmio implica.</Text>
-          <Text><Text as="span" fontWeight="semibold">Volatilidade e gregas:</Text> volatilidade usada e as sensibilidades de uma opção.</Text>
-          <Text><Text as="span" fontWeight="semibold">A/I/OTM:</Text> ITM (dentro do dinheiro), ATM (no dinheiro) e OTM (fora do dinheiro).</Text>
-        </Stack>
-      </Explanation>
     </Stack>
   );
 };
