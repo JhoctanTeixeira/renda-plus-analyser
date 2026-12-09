@@ -100,8 +100,8 @@ const WealthProjection = () => {
               <Table.ColumnHeader>Prazo</Table.ColumnHeader>
               <Table.ColumnHeader>Sem aporte</Table.ColumnHeader>
               <Table.ColumnHeader>Com aporte</Table.ColumnHeader>
-              <Table.ColumnHeader>Reinvestindo</Table.ColumnHeader>
-              <Table.ColumnHeader>Lucro RF + OP (mês)</Table.ColumnHeader>
+              <Table.ColumnHeader display={{ base: 'none', md: 'table-cell' }}>Reinvestindo</Table.ColumnHeader>
+              <Table.ColumnHeader display={{ base: 'none', md: 'table-cell' }}>Lucro RF + OP (mês)</Table.ColumnHeader>
             </Table.Row>
           </Table.Header>
           <Table.Body>
@@ -113,8 +113,8 @@ const WealthProjection = () => {
                   <Table.Cell>{m} meses</Table.Cell>
                   <Table.Cell>{formatBRL(r.B - r.extra - proj.aporteMensal * m)}</Table.Cell>
                   <Table.Cell>{formatBRL(r.B - r.extra)}</Table.Cell>
-                  <Table.Cell>{formatBRL(r.C)}</Table.Cell>
-                  <Table.Cell color={corDoValor(r.F)}>{formatBRL(r.F)}</Table.Cell>
+                  <Table.Cell display={{ base: 'none', md: 'table-cell' }}>{formatBRL(r.C)}</Table.Cell>
+                  <Table.Cell display={{ base: 'none', md: 'table-cell' }} color={corDoValor(r.F)}>{formatBRL(r.F)}</Table.Cell>
                 </Table.Row>
               );
             })}

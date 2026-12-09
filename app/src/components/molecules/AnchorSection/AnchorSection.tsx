@@ -15,6 +15,8 @@ const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps
     id={id}
     scrollMarginTop={{ base: "130px", md: "72px" }}
     variant="outline"
+    borderTopWidth="3px"
+    borderTopColor="pastelGreen.solid"
     minW={0}
     gridColumn={{
       base: '1 / -1',

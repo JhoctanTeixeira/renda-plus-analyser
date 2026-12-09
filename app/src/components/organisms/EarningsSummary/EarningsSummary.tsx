@@ -61,11 +61,11 @@ const EarningsSummary = () => {
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }} gap={3}>
         <Kpi rotulo="Total de ganhos" valor={formatBRL(total)} destaque />
-        <Kpi rotulo="Operações" valor={String(itens.length)} />
-        <Kpi rotulo="Ganho médio" valor={itens.length ? formatBRL(total / itens.length) : '-'} />
+        <Box display={{ base: 'none', md: 'block' }}><Kpi rotulo="Operações" valor={String(itens.length)} /></Box>
+        <Box display={{ base: 'none', md: 'block' }}><Kpi rotulo="Ganho médio" valor={itens.length ? formatBRL(total / itens.length) : '-'} /></Box>
         <Kpi rotulo="Melhor operação" valor={ordenado[0] ? `${ordenado[0].ativo || '-'} (${formatBRL(ordenado[0].lote)})` : '-'} />
         <Kpi rotulo="Pior operação" valor={ordenado.length ? `${ordenado[ordenado.length - 1].ativo || '-'} (${formatBRL(ordenado[ordenado.length - 1].lote)})` : '-'} />
-        <Kpi rotulo="% final médio c/ opções" valor={finMedio !== null ? formatPercent(finMedio * 100) : '-'} />
+        <Box display={{ base: 'none', md: 'block' }}><Kpi rotulo="% final médio c/ opções" valor={finMedio !== null ? formatPercent(finMedio * 100) : '-'} /></Box>
         <Kpi rotulo="% final médio c/ RF" valor={finMedioRF !== null ? formatPercent(finMedioRF * 100) : '-'} />
       </Grid>
 
