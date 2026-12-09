@@ -8,15 +8,13 @@ type KpiProps = {
   cor?: string;
 };
 
-// Resultado em bloco preenchido, feito com o Stat do Chakra. Destaque ganha barra verde à esquerda.
+// Resultado em bloco preenchido, feito com o Stat do Chakra. Destaque aumenta o valor, sem barra colorida.
 const Kpi = ({ rotulo, valor, destaque = false, cor }: KpiProps) => (
   <Stat.Root
     bg="bg.muted"
     rounded="md"
     px={4}
     py={3}
-    borderLeftWidth={destaque ? '4px' : '0'}
-    borderLeftColor={destaque ? 'pastelGreen.solid' : undefined}
   >
     <Stat.Label fontSize="xs" fontWeight="medium" color="fg.muted" textTransform="uppercase" letterSpacing="wide">
       {rotulo}

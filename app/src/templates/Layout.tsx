@@ -80,7 +80,7 @@ const Layout = ({ children }: LayoutProps) => {
                 Conteúdo educacional. Não é recomendação de investimento. Dados digitados ficam salvos só neste navegador.
               </Text>
             </Stack>
-            <Stack gap={2}>
+            <Stack gap={2} display={{ base: 'none', md: 'flex' }}>
               <Text fontWeight="semibold" fontSize="sm">Seções</Text>
               <Stack as="ul" gap={1} listStyleType="none" fontSize="sm">
                 {MENU_ITEMS.map((item) => (

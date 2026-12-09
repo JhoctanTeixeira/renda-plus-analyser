@@ -15,8 +15,6 @@ const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps
     id={id}
     scrollMarginTop={{ base: "130px", md: "72px" }}
     variant="outline"
-    borderTopWidth="3px"
-    borderTopColor="pastelGreen.solid"
     minW={0}
     gridColumn={{
       base: '1 / -1',
@@ -24,7 +22,7 @@ const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps
       '2xl': largura === 'inteira' ? '1 / -1' : 'auto',
     }}
   >
-    <Card.Body gap={5} p={{ base: 4, md: 6 }}>
+    <Card.Body gap={{ base: 4, md: 5 }} p={{ base: 4, md: 6 }}>
       {children}
     </Card.Body>
   </Card.Root>
