@@ -32,6 +32,9 @@ const OptionsImport = ({ quantidade, onImportar }: Props) => {
     setStatus('');
   };
 
+  // Depois de recarregar a página, a importação continua salva: a mensagem vem da quantidade guardada
+  const mensagem = status || (quantidade > 0 ? `${quantidade} opções importadas.` : '');
+
   return (
     <>
       <Flex gap={3} wrap="wrap" align="flex-end">
@@ -42,7 +45,7 @@ const OptionsImport = ({ quantidade, onImportar }: Props) => {
           <Button size="sm" variant="outline" onClick={remover}>Remover importação</Button>
         )}
       </Flex>
-      {status && <Text fontSize="sm" color="fg.muted">{status}</Text>}
+      {mensagem && <Text fontSize="sm" color="fg.muted">{mensagem}</Text>}
     </>
   );
 };
