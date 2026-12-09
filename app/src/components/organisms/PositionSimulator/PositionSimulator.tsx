@@ -49,6 +49,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
         valor={estado.ativo}
         onChange={(ativo) => onChange({ ativo })}
         onEnter={onBuscar}
+        onBlur={onBuscar}
         modo="text"
       />
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
