@@ -1,5 +1,5 @@
 import { Chart, useChart } from '@chakra-ui/charts';
-import { CartesianGrid, Legend, LineChart as RechartsLineChart, Line, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
+import { CartesianGrid, Legend, LineChart as RechartsLineChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Text } from '@chakra-ui/react';
 import { formatNumber } from '../../../lib/numbers';
 
@@ -28,6 +28,7 @@ const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
     <Text fontSize="sm" color="fg.muted">Marque ao menos uma curva para ver o gráfico.</Text>
   ) : (
     <Chart.Root maxH="sm" chart={chart}>
+      <ResponsiveContainer width="100%" height={320}>
       <RechartsLineChart data={chart.data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
         <CartesianGrid stroke={chart.color('border')} vertical={false} />
         <XAxis dataKey="preco" tickFormatter={(v: number) => formatNumber(v, 2)} tickLine={false} axisLine={false} minTickGap={24} />
@@ -53,6 +54,7 @@ const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
           />
         ))}
       </RechartsLineChart>
+      </ResponsiveContainer>
     </Chart.Root>
   );
 };

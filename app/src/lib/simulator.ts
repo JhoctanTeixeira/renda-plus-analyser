@@ -1,12 +1,13 @@
 import { parseBR } from './numbers';
 import type { Tipo } from './blackScholes';
+import { diasUteisAte } from './diasUteis';
 
-// Vencimentos com dias úteis até o vencimento (d.u.), como na plataforma
-const EXPIRATIONS: [string, number][] = [
-  ['11/12/2026', 3], ['18/12/2026', 8], ['23/12/2026', 11], ['30/12/2026', 14], ['08/01/2027', 19],
-  ['15/01/2027', 24], ['22/01/2027', 29], ['19/02/2027', 47], ['19/03/2027', 67], ['16/04/2027', 86],
-  ['21/05/2027', 110], ['18/06/2027', 129], ['16/07/2027', 149], ['20/08/2027', 174], ['17/09/2027', 193],
-  ['15/10/2027', 212], ['19/11/2027', 235],
+// Vencimentos da plataforma; os dias úteis até cada um são contados a partir de hoje (diasUteis.ts)
+const EXPIRATIONS: string[] = [
+  '11/12/2026', '18/12/2026', '23/12/2026', '30/12/2026', '08/01/2027',
+  '15/01/2027', '22/01/2027', '19/02/2027', '19/03/2027', '16/04/2027',
+  '21/05/2027', '18/06/2027', '16/07/2027', '20/08/2027', '17/09/2027',
+  '15/10/2027', '19/11/2027',
 ];
 
 // Strikes reais conhecidos (PETR4: lista visível na plataforma). Demais ativos recebem strikes ao redor da cotação.
@@ -39,7 +40,8 @@ const effectiveStrike = (lista: number[], atual: number, S: number): number => {
   return lista.reduce((a, b) => (Math.abs(b - S) < Math.abs(a - S) ? b : a));
 };
 
-const diasDoVencimento = (venc: string): number => EXPIRATIONS.find(([d]) => d === venc)?.[1] ?? 0;
+// Dias úteis de hoje até o vencimento; zero para vencimento fora da lista
+const diasDoVencimento = (venc: string): number => (EXPIRATIONS.includes(venc) ? diasUteisAte(venc) : 0);
 
 type SavedCurve = { ver: boolean; cor: string; tipo: 'pl' | 'delta' | 'theta'; data: string; vol: string };
 type SavedLeg = { cv: 'venda' | 'compra'; qtd: string; tipo: Tipo; venc: string; strike: string; entrada: string; vol: string };

@@ -12,6 +12,7 @@ import {
   acharOpcao, estadoDaOpcao, mensagemDaOpcao, type OpcaoImportada,
 } from '../../../lib/planilhaOpcoes';
 import { cotacaoDaOpcao } from '../../../lib/cotacaoOpcao';
+import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { PositionSimulator } from '../PositionSimulator/PositionSimulator';
@@ -119,13 +120,15 @@ const Simulator = () => {
           { rotulo: 'Plotly (superfície 3D)', url: 'https://plotly.com/javascript/3d-surface-plots/' },
           { rotulo: 'brapi (letras do código: A a L são calls, M a X são puts)', url: 'https://brapi.dev/mercado/opcoes' },
           { rotulo: 'B3 (vencimento na 3ª sexta-feira do mês)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
+          { rotulo: 'B3 (feriados e dias sem pregão de 2027)', url: 'https://www.b3.com.br/data/files/30/44/54/98/ECAE1A108E6A2C1AAC094EA8/OC%20057-2026-VNC%20CALENDARIO%20DE%20FERIADOS%20EM%202027%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2010022027%20QUARTAFEIRA%20DE%20CINZAS_PT.pdf' },
+          { rotulo: 'B3 (funcionamento no Natal e Ano-Novo de 2026)', url: 'https://www.b3.com.br/pt_br/noticias/confira-o-funcionamento-da-b3-nos-feriados-de-natal-e-ano-novo.htm' },
           { rotulo: 'Banco Central (taxa Selic, usada como juros do modelo)', url: 'https://www.bcb.gov.br/controleinflacao/taxaselic' },
         ]}
       >
         <Text mb={2}>
           O simulador estima o preço teórico de uma opção com o modelo Black-Scholes, que usa preço do ativo, strike, prazo, juros e volatilidade.
           Os juros são o campo Juros (% a.a.). Se ficar vazio, o modelo usa a Selic meta de {formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}% a.a.
-          A volatilidade é a implícita no prêmio de entrada, salvo se você informar outra. O prazo é contado em dias úteis divididos por 252.
+          A volatilidade é a implícita no prêmio de entrada, salvo se você informar outra. O prazo é contado em dias úteis divididos por 252, entre hoje e o vencimento, contando os dois dias e sem os feriados e dias sem pregão da B3.
         </Text>
         <Text mb={2}>
           Delta mede a variação do preço da opção para R$ 1 no ativo. Gama mede a variação do Delta. Theta mede a perda de valor por dia útil.
@@ -170,7 +173,11 @@ const Simulator = () => {
         </Button>
       </Flex>
 
-      {visao === '2d' && p && <CurvesSimulator p={p} modo={modo} onModo={setModo} curvas={curvas} onCurvas={setCurvas} />}
+      {visao === '2d' && p && (
+        <Collapsible titulo="Gráfico e curvas" aberto>
+          <CurvesSimulator p={p} modo={modo} onModo={setModo} curvas={curvas} onCurvas={setCurvas} />
+        </Collapsible>
+      )}
       {visao === '3d' && (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
       {visao === 'basket' && (p ? <BasketSimulator p={p} pernas={pernas} onPernas={setPernas} /> : <Text color="fg.muted">Preencha a cotação do ativo para ver a cesta.</Text>)}
 

@@ -12,7 +12,7 @@ const CABECALHO = [
 const LINHA_PETRN40 = ['PETRN40', null, 'E', 37.98, 'OTM', -0.0643, 0.83, 0.2769, null, 7, 14666, 0.3244, -0.2329, 0.0538];
 
 const OPCAO: OpcaoImportada = {
-  ticker: 'PETRN40', tipo: 'put', mes: 2, strike: 37.98, premio: 0.83, volImplicita: 0.3244,
+  ticker: 'PETRN40', tipo: 'put', mes: 2, strike: 37.98, situacao: 'OTM', premio: 0.83, volImplicita: 0.3244,
   negocios: 7, precoAcao: 40.59, dataUltimoNegocio: '07/12/2026',
 };
 
@@ -45,6 +45,19 @@ describe('lerOpcoesPlanilha', () => {
     expect(opcoes[0]).toMatchObject({ ticker: 'PETRN40', tipo: 'put', mes: 2, strike: 37.98, premio: 0.83, negocios: 7 });
     expect(opcoes[0].volImplicita).toBeCloseTo(0.3244, 4);
     expect(opcoes[0].precoAcao).toBeCloseTo(40.59, 2);
+  });
+
+  it('lê a situação ITM, ATM ou OTM da coluna A/I/OTM', () => {
+    const linhaAtm = ['PETRN43', null, 'E', 39.98, 'atm', -0.015, 1.45];
+    const [otm, atm] = lerOpcoesPlanilha([CABECALHO, LINHA_PETRN40, linhaAtm]).opcoes;
+    expect(otm.situacao).toBe('OTM');
+    expect(atm.situacao).toBe('ATM');
+  });
+
+  it('deixa a situação em branco quando a célula não é ITM, ATM ou OTM', () => {
+    const linhaSemSituacao = ['PETRN43', null, 'E', 39.98, '', -0.015, 1.45];
+    const [opcao] = lerOpcoesPlanilha([CABECALHO, linhaSemSituacao]).opcoes;
+    expect(opcao.situacao).toBeNull();
   });
 
   it('lê a data do último negócio, mesmo como data do Excel ou como texto', () => {

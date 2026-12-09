@@ -21,6 +21,7 @@ const OptionQuote = ({ cotacao }: Props) => {
       <Table.Header>
         <Table.Row>
           <Table.ColumnHeader rowSpan={2}>Código</Table.ColumnHeader>
+          <Table.ColumnHeader rowSpan={2}>A/I/OTM</Table.ColumnHeader>
           <Table.ColumnHeader colSpan={2} textAlign="center">Simulado</Table.ColumnHeader>
           <Table.ColumnHeader colSpan={3} textAlign="center">Último negócio</Table.ColumnHeader>
           <Table.ColumnHeader colSpan={6} textAlign="center">Volatilidade e gregas</Table.ColumnHeader>
@@ -42,6 +43,7 @@ const OptionQuote = ({ cotacao }: Props) => {
       <Table.Body>
         <Table.Row>
           <Table.Cell>{linha.codigo}</Table.Cell>
+          <Table.Cell>{linha.situacao ?? SEM_VALOR}</Table.Cell>
           <Table.Cell>{formatNumber(linha.precoSimulado, 2)}</Table.Cell>
           <Table.Cell>{formatNumber(totalSimulado, 2)}</Table.Cell>
           <Table.Cell>{numeroOuTraco(linha.premioUltimo, 2)}</Table.Cell>

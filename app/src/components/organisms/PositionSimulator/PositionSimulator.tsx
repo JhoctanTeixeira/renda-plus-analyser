@@ -4,7 +4,7 @@ import { TextField } from '../../atoms/TextField/TextField';
 import { formatBRL, formatNumber, signed, parseBR, corDoValor } from '../../../lib/numbers';
 import { position } from '../../../lib/position';
 import { positionParams, type SimulatorState, type PricingParams } from '../../../lib/simulator';
-import { effectiveStrike, EXPIRATIONS, TAXA_JUROS_REFERENCIA } from '../../../lib/simulator';
+import { diasDoVencimento, effectiveStrike, EXPIRATIONS, TAXA_JUROS_REFERENCIA } from '../../../lib/simulator';
 import type { CotacaoOpcao } from '../../../lib/cotacaoOpcao';
 import { Select } from '../../atoms/Select/Select';
 import { DataTable } from '../../atoms/DataTable/DataTable';
@@ -46,8 +46,8 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
           <option value="call">CALL</option>
         </Select>
         <Select rotulo="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}>
-          {EXPIRATIONS.map(([d, du]) => (
-            <option key={d} value={d}>{d} · {du} d.u.</option>
+          {EXPIRATIONS.map((d) => (
+            <option key={d} value={d}>{d} · {diasDoVencimento(d)} d.u.</option>
           ))}
         </Select>
         <Select rotulo="Strike" mostrarRotulo obrigatorio largura="100%" value={String(estado.strike)} onChange={(v) => onChange({ strike: Number(v) })}>

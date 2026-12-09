@@ -2,12 +2,17 @@ import type { Tipo } from './blackScholes';
 import { formatBRL, formatNumber, parseBR } from './numbers';
 import { EXPIRATIONS, type SimulatorState } from './simulator';
 
+// Situação do strike em relação ao preço do ativo, como vem da coluna A/I/OTM da planilha
+type Situacao = 'ITM' | 'ATM' | 'OTM';
+const SITUACOES: Situacao[] = ['ITM', 'ATM', 'OTM'];
+
 // Opção lida de uma planilha de cotações da B3, já convertida para números
 type OpcaoImportada = {
   ticker: string;
   tipo: Tipo;
   mes: number;
   strike: number;
+  situacao: Situacao | null;
   premio: number | null;
   volImplicita: number | null;
   negocios: number | null;
@@ -25,6 +30,7 @@ const COLUNAS_OBRIGATORIAS = ['ticker', 'strike'] as const;
 type IndicesColunas = {
   ticker: number;
   strike: number;
+  situacao: number;
   premio: number;
   vol: number;
   dist: number;
@@ -83,7 +89,7 @@ const interpretarTicker = (ticker: string): { tipo: Tipo; mes: number } | null =
 
 // Vencimento da lista da plataforma no mês da série. Prefere a 3ª sexta-feira (dia 15 a 21), que é o vencimento mensal da B3.
 const mesDoVencimento = (mes: number): string | null => {
-  const datas = EXPIRATIONS.map(([data]) => data).filter((data) => Number(data.slice(3, 5)) === mes);
+  const datas = EXPIRATIONS.filter((data) => Number(data.slice(3, 5)) === mes);
   if (datas.length === 0) return null;
   const terceiraSexta = datas.find((data) => {
     const dia = Number(data.slice(0, 2));
@@ -98,6 +104,7 @@ const acharColunas = (cabecalho: string[]): IndicesColunas => {
   const colunas: IndicesColunas = {
     ticker: indice('ticker'),
     strike: indice('strike'),
+    situacao: indice('a/i/otm'),
     premio: indice('ultimo'),
     vol: indice('vol. impl. (%)'),
     dist: indice('dist. (%) do strike'),
@@ -113,6 +120,12 @@ const acharColunas = (cabecalho: string[]): IndicesColunas => {
 
 const celula = (linha: unknown[], indice: number): unknown => (indice < 0 ? null : linha[indice]);
 
+// ITM, ATM ou OTM da célula; qualquer outro texto vira null
+const situacaoDaCelula = (valor: unknown): Situacao | null => {
+  const texto = textoDaCelula(valor).toUpperCase();
+  return SITUACOES.find((situacao) => situacao === texto) ?? null;
+};
+
 const opcaoDaLinha = (linha: unknown[], colunas: IndicesColunas): OpcaoImportada | null => {
   const ticker = textoDaCelula(linha[colunas.ticker]).toUpperCase();
   const serie = interpretarTicker(ticker);
@@ -124,6 +137,7 @@ const opcaoDaLinha = (linha: unknown[], colunas: IndicesColunas): OpcaoImportada
     tipo: serie.tipo,
     mes: serie.mes,
     strike,
+    situacao: situacaoDaCelula(celula(linha, colunas.situacao)),
     premio: numeroDaCelula(celula(linha, colunas.premio)),
     volImplicita: fracaoDoPercentual(numeroDaCelula(celula(linha, colunas.vol))),
     negocios: numeroDaCelula(celula(linha, colunas.negocios)),
@@ -188,4 +202,4 @@ const mensagemDaOpcao = (opcao: OpcaoImportada): string => {
 export {
   interpretarTicker, lerOpcoesPlanilha, mesDoVencimento, acharOpcao, estadoDaOpcao, mensagemDaOpcao,
 };
-export type { OpcaoImportada, ResultadoImportacao };
+export type { OpcaoImportada, ResultadoImportacao, Situacao };

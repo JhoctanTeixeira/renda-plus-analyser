@@ -10,7 +10,7 @@ const ESTADO: SimulatorState = {
 };
 
 const OPCAO: OpcaoImportada = {
-  ticker: 'PETRN389', tipo: 'put', mes: 2, strike: 37.73, premio: 0.65, volImplicita: 0.3171,
+  ticker: 'PETRN389', tipo: 'put', mes: 2, strike: 37.73, situacao: 'OTM', premio: 0.65, volImplicita: 0.3171,
   negocios: 1, precoAcao: 40.59, dataUltimoNegocio: '07/12/2026',
 };
 
@@ -41,9 +41,14 @@ describe('cotacaoDaOpcao', () => {
     expect(l.tetaPct).toBeCloseTo(1.66, 1);
   });
 
+  it('traz a situação ITM, ATM ou OTM da planilha', () => {
+    expect(linha().linha.situacao).toBe('OTM');
+  });
+
   it('sem opção da planilha, deixa o último negócio em branco', () => {
     const { linha: l } = cotacaoDaOpcao(simulatorParams(ESTADO), null);
     expect(l.codigo).toBe('—');
+    expect(l.situacao).toBeNull();
     expect(l.premioUltimo).toBeNull();
     expect(l.volUltimo).toBeNull();
     expect(l.dataUltimo).toBeNull();

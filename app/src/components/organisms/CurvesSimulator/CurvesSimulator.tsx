@@ -1,6 +1,6 @@
 import { Box, Button, Flex, Grid, Input, Stack, Text } from '@chakra-ui/react';
 import { LuPlus, LuTrash2 } from 'react-icons/lu';
-import { CURVE_COLORS, TYPE_NAMES, EXPIRATIONS, type SavedCurve } from '../../../lib/simulator';
+import { CURVE_COLORS, TYPE_NAMES, EXPIRATIONS, diasDoVencimento, type SavedCurve } from '../../../lib/simulator';
 import { curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
@@ -68,8 +68,8 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
                 </Select>
                 <Select rotulo="Data" mostrarRotulo largura="100%" value={c.data} onChange={(v) => alterar(i, { data: v })}>
                   <option value="hoje">Hoje</option>
-                  {EXPIRATIONS.map(([d, du]) => (
-                    <option key={d} value={d}>{d} · {du} d.u.</option>
+                  {EXPIRATIONS.map((d) => (
+                    <option key={d} value={d}>{d} · {diasDoVencimento(d)} d.u.</option>
                   ))}
                 </Select>
                 <NumberField rotulo="Volatilidade (%)" casas={1} valor={c.vol} onMudar={(vol) => alterar(i, { vol })} placeholder="implícita" />
