@@ -4,28 +4,61 @@ import { TextField } from '../../atoms/TextField/TextField';
 import { formatBRL, formatNumber, signed, parseBR, corDoValor } from '../../../lib/numbers';
 import { position } from '../../../lib/position';
 import { positionParams, type SimulatorState, type PricingParams } from '../../../lib/simulator';
-import { effectiveStrike, EXPIRATIONS } from '../../../lib/simulator';
+import { effectiveStrike, EXPIRATIONS, TAXA_JUROS_REFERENCIA } from '../../../lib/simulator';
+import type { CotacaoOpcao } from '../../../lib/cotacaoOpcao';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { Select } from '../../atoms/Select/Select';
 import { DataTable } from '../../atoms/DataTable/DataTable';
+import { OptionQuote } from '../OptionQuote/OptionQuote';
 
 type Props = {
   estado: SimulatorState;
   onChange: (parcial: Partial<SimulatorState>) => void;
   p: PricingParams | null;
+  cotacao: CotacaoOpcao | null;
+  temEntrada: boolean;
   lista: number[];
   status: string;
   onBuscar: () => void;
 };
 
-// Posição (lado, quantidade, strike, vencimento, entrada e volatilidade), gregas e cenários de preço e volatilidade
-const PositionSimulator = ({ estado, onChange, p, lista, status, onBuscar }: Props) => {
+// Campos do lançamento (C/V, quantidade, tipo, vencimento e strike), dados do ativo, cotação da opção e cenários
+const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, status, onBuscar }: Props) => {
   const S = parseBR(estado.cotacao) || 40;
-  const vazio = estado.cotacao.trim() === '' || estado.qtd.trim() === '' || estado.entrada.trim() === '';
+  const faltaCotacao = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
+  const mensagem =
+    status ||
+    (faltaCotacao
+      ? 'Informe a quantidade e a cotação do ativo para ver a cotação da opção.'
+      : temEntrada
+        ? ''
+        : 'Informe o preço de entrada ou importe a planilha para ver o resultado.');
 
   return (
     <Stack gap={4}>
-      <Grid templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }} gap={3} alignItems="end">
+      <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
+        <Select rotulo="C/V" mostrarRotulo obrigatorio largura="100%" value={estado.lado} onChange={(v) => onChange({ lado: v as 'venda' | 'compra' })}>
+          <option value="venda">Venda</option>
+          <option value="compra">Compra</option>
+        </Select>
+        <NumberField rotulo="Qtd" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
+        <Select rotulo="Tipo" mostrarRotulo obrigatorio largura="100%" value={estado.tipo} onChange={(v) => onChange({ tipo: v as 'put' | 'call' })}>
+          <option value="put">PUT</option>
+          <option value="call">CALL</option>
+        </Select>
+        <Select rotulo="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}>
+          {EXPIRATIONS.map(([d, du]) => (
+            <option key={d} value={d}>{d} · {du} d.u.</option>
+          ))}
+        </Select>
+        <Select rotulo="Strike" mostrarRotulo obrigatorio largura="100%" value={String(estado.strike)} onChange={(v) => onChange({ strike: Number(v) })}>
+          {lista.map((k) => (
+            <option key={k} value={String(k)}>{formatNumber(k, 2)}</option>
+          ))}
+        </Select>
+      </Grid>
+
+      <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
         <Flex gap={2} align="end">
           <Box flex="1">
             <TextField
@@ -43,73 +76,45 @@ const PositionSimulator = ({ estado, onChange, p, lista, status, onBuscar }: Pro
           casas={2}
           moeda
           valor={estado.cotacao}
-          onMudar={(cotacao) => onChange({ cotacao })}
-          obrigatorio
+          onMudar={(cotacaoDigitada) => onChange({ cotacao: cotacaoDigitada })}
+          placeholder="R$ 0,00"
+        />
+        <NumberField rotulo="Juros (% a.a.)" casas={2} valor={estado.juros} onMudar={(juros) => onChange({ juros })} placeholder={`vazio = Selic de ${formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}%`} />
+        <NumberField
+          rotulo="Preço de entrada"
+          casas={2}
+          moeda
+          valor={estado.entrada}
+          onMudar={(entrada) => onChange({ entrada })}
+          placeholder="vazio = prêmio da planilha"
         />
         <NumberField
-          rotulo="Juros (% a.a.)"
+          rotulo="Volatilidade (%)"
           casas={2}
-          valor={estado.juros}
-          onMudar={(juros) => onChange({ juros })}
+          valor={estado.vol}
+          onMudar={(vol) => onChange({ vol })}
+          placeholder="vazio = implícita do prêmio"
         />
       </Grid>
-      <Text fontSize="sm" color="fg.muted">{status || (vazio ? 'Preencha cotação, quantidade e preço de entrada para ver o resultado.' : '')}</Text>
-
-      <Grid templateColumns={{ base: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }} gap={3} alignItems="end">
-        <Select rotulo="Lado" mostrarRotulo largura="100%" value={estado.lado} onChange={(v) => onChange({ lado: v as 'venda' | 'compra' })}>
-          <option value="venda">Venda</option>
-          <option value="compra">Compra</option>
-        </Select>
-        <NumberField rotulo="Quantidade de opções" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
-        <Select rotulo="Tipo" mostrarRotulo largura="100%" value={estado.tipo} onChange={(v) => onChange({ tipo: v as 'put' | 'call' })}>
-          <option value="put">PUT</option>
-          <option value="call">CALL</option>
-        </Select>
-        <Select rotulo="Vencimento" mostrarRotulo largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}>
-          {EXPIRATIONS.map(([d, du]) => (
-            <option key={d} value={d}>{d} · {du} d.u.</option>
-          ))}
-        </Select>
-        <Select rotulo="Strike" mostrarRotulo largura="100%" value={String(estado.strike)} onChange={(v) => onChange({ strike: Number(v) })}>
-          {lista.map((k) => (
-            <option key={k} value={String(k)}>{formatNumber(k, 2)}</option>
-          ))}
-        </Select>
-        <NumberField rotulo="Preço de entrada" casas={2} moeda obrigatorio valor={estado.entrada} onMudar={(entrada) => onChange({ entrada })} placeholder="R$ 0,00" />
-        <NumberField rotulo="Volatilidade (%)" casas={2} valor={estado.vol} onMudar={(vol) => onChange({ vol })} placeholder="vazio = implícita do prêmio" />
-      </Grid>
+      <Text fontSize="sm" color="fg.muted">{mensagem}</Text>
+      <Text fontSize="xs" color="fg.muted">* Campos obrigatórios para ver a cotação da opção.</Text>
       {p && effectiveStrike(lista, estado.strike, S) !== estado.strike && (
         <Text fontSize="xs" color="fg.muted">
           Strike efetivo: {formatBRL(effectiveStrike(lista, estado.strike, S))}
         </Text>
       )}
 
-      {p && !vazio && (() => {
-        const hoje = position(positionParams(p), p.S, p.vol, p.diasAte);
-        return (
-          <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
-            <Kpi rotulo="Volatilidade usada" valor={formatNumber(p.vol * 100, 1) + '%'} />
-            <Kpi rotulo="Volatilidade implícita do prêmio" valor={p.volImp !== null ? formatNumber(p.volImp * 100, 1) + '%' : '—'} />
-            <Kpi rotulo="Preço simulado (por opção)" valor={formatBRL(hoje.preco)} />
-            <Kpi rotulo="Entrada total" valor={formatBRL(p.entrada * Math.abs(p.qtd))} />
-            <Kpi rotulo="Valor simulado total" valor={formatBRL(hoje.preco * Math.abs(p.qtd))} />
-            <Kpi rotulo="Resultado (P&L) hoje" valor={formatBRL(hoje.pl)} destaque cor={corDoValor(hoje.pl)} />
-          </Grid>
-        );
-      })()}
-      {p && !vazio && (() => {
-        const hoje = position(positionParams(p), p.S, p.vol, p.diasAte);
-        return (
-          <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }} gap={3}>
-            <Kpi rotulo="Delta" valor={formatNumber(hoje.delta, 2)} />
-            <Kpi rotulo="Gama" valor={formatNumber(hoje.gama, 4)} />
-            <Kpi rotulo="Theta por dia útil" valor={formatBRL(hoje.teta)} />
-            <Kpi rotulo="Vega (por 1 p.p.)" valor={formatBRL(hoje.vega)} />
-          </Grid>
-        );
-      })()}
+      {cotacao && <OptionQuote cotacao={cotacao} />}
 
-      {p && !vazio && (
+      {p && cotacao && temEntrada && (
+        <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
+          <Kpi rotulo="Entrada total" valor={formatBRL(p.entrada * Math.abs(p.qtd))} />
+          <Kpi rotulo="Valor simulado total" valor={formatBRL(cotacao.totais.totalSimulado)} />
+          <Kpi rotulo="Resultado (P&L) hoje" valor={formatBRL(cotacao.totais.pl)} destaque cor={corDoValor(cotacao.totais.pl)} />
+        </Grid>
+      )}
+
+      {p && temEntrada && (
         <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={6}>
           <Stack gap={2}>
             <Text fontWeight="semibold">Preço do ativo × tempo</Text>

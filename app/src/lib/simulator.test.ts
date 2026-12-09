@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { simulatorParams, strikesForAsset, type SimulatorState } from './simulator';
+import { simulatorParams, strikesForAsset, TAXA_JUROS_REFERENCIA, type SimulatorState } from './simulator';
 
 const ESTADO: SimulatorState = {
   ativo: 'PETR4', cotacao: '40,59', juros: '13,75', lado: 'venda', tipo: 'put', venc: '19/02/2027',
@@ -27,6 +27,11 @@ describe('simulatorParams', () => {
     const p = simulatorParams({ ...ESTADO, vol: '31,71' });
     expect(p.vol).toBeCloseTo(0.3171, 4);
     expect(p.volImp).not.toBeNull();
+  });
+
+  it('usa os juros digitados, e a Selic de referência quando o campo está vazio', () => {
+    expect(simulatorParams(ESTADO).r).toBeCloseTo(0.1375, 6);
+    expect(simulatorParams({ ...ESTADO, juros: '' }).r).toBe(TAXA_JUROS_REFERENCIA);
   });
 
   it('usa a volatilidade implícita do prêmio quando o campo está vazio', () => {

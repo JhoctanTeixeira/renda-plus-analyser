@@ -9,9 +9,10 @@ type SelectProps = {
   // Mostra o rótulo acima do campo, como nos demais campos de formulário
   mostrarRotulo?: boolean;
   largura?: string;
+  obrigatorio?: boolean;
 };
 
-const Select = ({ value, onChange, children, rotulo, mostrarRotulo = false, largura }: SelectProps) => {
+const Select = ({ value, onChange, children, rotulo, mostrarRotulo = false, largura, obrigatorio = false }: SelectProps) => {
   const seletor = (
     <NativeSelect.Root size="sm" width={largura ?? 'auto'}>
       <NativeSelect.Field bg="pastelGreen.subtle" borderColor="pastelGreen.solid"
@@ -26,8 +27,11 @@ const Select = ({ value, onChange, children, rotulo, mostrarRotulo = false, larg
   );
   if (!mostrarRotulo || !rotulo) return seletor;
   return (
-    <Field.Root>
-      <Field.Label>{rotulo}</Field.Label>
+    <Field.Root required={obrigatorio}>
+      <Field.Label>
+        {rotulo}
+        {obrigatorio && <Field.RequiredIndicator />}
+      </Field.Label>
       {seletor}
     </Field.Root>
   );

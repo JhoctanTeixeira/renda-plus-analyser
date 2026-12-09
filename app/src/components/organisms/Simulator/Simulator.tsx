@@ -5,12 +5,13 @@ import { formatBRL, formatNumber, parseBR } from '../../../lib/numbers';
 import { summarizeQuote } from '../../../lib/quote';
 import { usePersistido } from '../../../lib/usePersistido';
 import {
-  DEFAULT_CURVES, DEFAULT_LEGS, effectiveStrike, strikesForAsset,
+  DEFAULT_CURVES, DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, effectiveStrike, strikesForAsset,
   simulatorParams, type SavedCurve, type SimulatorState, type SimulatorMode, type SavedLeg,
 } from '../../../lib/simulator';
 import {
   acharOpcao, estadoDaOpcao, mensagemDaOpcao, type OpcaoImportada,
 } from '../../../lib/planilhaOpcoes';
+import { cotacaoDaOpcao } from '../../../lib/cotacaoOpcao';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { PositionSimulator } from '../PositionSimulator/PositionSimulator';
@@ -51,8 +52,19 @@ const Simulator = () => {
   const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
   const lista = useMemo(() => strikesForAsset(estado.ativo, S, strikesImportados), [estado.ativo, S, strikesImportados]);
   const strikeAtual = effectiveStrike(lista, estado.strike, S);
-  const vazio = estado.cotacao.trim() === '' || estado.qtd.trim() === '' || estado.entrada.trim() === '';
-  const p = useMemo(() => (vazio ? null : simulatorParams({ ...estado, strike: strikeAtual })), [estado, strikeAtual, vazio]);
+  const opcaoSelecionada = useMemo(
+    () => acharOpcao(opcoes, { tipo: estado.tipo, strike: strikeAtual, venc: estado.venc }),
+    [opcoes, estado.tipo, estado.venc, strikeAtual],
+  );
+  // Preço de entrada digitado tem prioridade; vazio, usa o prêmio da opção da planilha
+  const entradaEfetiva = estado.entrada.trim() !== '' ? estado.entrada : opcaoSelecionada?.premio != null ? formatNumber(opcaoSelecionada.premio, 2) : '';
+  const temEntrada = entradaEfetiva !== '';
+  const vazio = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
+  const p = useMemo(
+    () => (vazio ? null : simulatorParams({ ...estado, entrada: entradaEfetiva, strike: strikeAtual })),
+    [estado, entradaEfetiva, strikeAtual, vazio],
+  );
+  const cotacao = useMemo(() => (p ? cotacaoDaOpcao(p, opcaoSelecionada) : null), [p, opcaoSelecionada]);
 
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
   // A cotação só é preenchida se estiver vazia, para não sobrescrever uma cotação atual buscada na brapi.
@@ -107,16 +119,18 @@ const Simulator = () => {
           { rotulo: 'Plotly (superfície 3D)', url: 'https://plotly.com/javascript/3d-surface-plots/' },
           { rotulo: 'brapi (letras do código: A a L são calls, M a X são puts)', url: 'https://brapi.dev/mercado/opcoes' },
           { rotulo: 'B3 (vencimento na 3ª sexta-feira do mês)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
+          { rotulo: 'Banco Central (taxa Selic, usada como juros do modelo)', url: 'https://www.bcb.gov.br/controleinflacao/taxaselic' },
         ]}
       >
         <Text mb={2}>
           O simulador estima o preço teórico de uma opção com o modelo Black-Scholes, que usa preço do ativo, strike, prazo, juros e volatilidade.
+          Os juros são o campo Juros (% a.a.). Se ficar vazio, o modelo usa a Selic meta de {formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}% a.a.
           A volatilidade é a implícita no prêmio de entrada, salvo se você informar outra. O prazo é contado em dias úteis divididos por 252.
         </Text>
         <Text mb={2}>
-          Delta mede a variação do preço da opção para R$ 1 no ativo. Gama mede a variação do Delta. Theta mede a perda de valor com a passagem do
-          tempo. Vega mede a sensibilidade à volatilidade, por 1 ponto percentual. O modelo trata a opção como europeia, então o preço pode diferir da
-          corretora.
+          Delta mede a variação do preço da opção para R$ 1 no ativo. Gama mede a variação do Delta. Theta mede a perda de valor por dia útil.
+          Vega mede a variação do preço para cada 1,00 de volatilidade (100 pontos percentuais), como na corretora. Os valores seguem o lado escolhido:
+          na venda, o sinal é invertido. O modelo trata a opção como europeia, então o preço pode diferir da corretora.
         </Text>
         <Text mb={2}>
           Com uma planilha de opções da B3 importada (.xlsx ou .csv), trocar o strike ou o vencimento traz o prêmio e a volatilidade da opção
@@ -149,6 +163,8 @@ const Simulator = () => {
             estado={{ ...estado, strike: strikeAtual }}
             onChange={alterarPosicao}
             p={p}
+            cotacao={cotacao}
+            temEntrada={temEntrada}
             lista={lista}
             status={status}
             onBuscar={() => void buscarAtivo()}

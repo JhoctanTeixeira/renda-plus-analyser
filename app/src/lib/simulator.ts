@@ -68,6 +68,9 @@ import { impliedVolatility } from './blackScholes';
 import { position, type ParamsPosicao, type ResultadoPosicao } from './position';
 import { formatNumber, signed } from './numbers';
 
+// Taxa livre de risco do modelo: Selic meta de 13,75% a.a., vigente após o Copom de 4/11/2026
+const TAXA_JUROS_REFERENCIA = 0.1375;
+
 type SimulatorState = {
   ativo: string;
   cotacao: string;
@@ -97,7 +100,8 @@ type PricingParams = {
 const simulatorParams = (e: SimulatorState): PricingParams => {
   const S = parseBR(e.cotacao) || 0;
   const K = e.strike;
-  const r = (parseBR(e.juros) || 0) / 100;
+  // Juros digitados (% a.a.); campo vazio usa a Selic de referência
+  const r = e.juros.trim() === '' ? TAXA_JUROS_REFERENCIA : parseBR(e.juros) / 100;
   const entrada = parseBR(e.entrada) || 0;
   const diasAte = diasDoVencimento(e.venc);
   const volImp = impliedVolatility(e.tipo, S, K, diasAte / 252, r, entrada);
@@ -179,6 +183,6 @@ const paramsPerna = (g: SavedLeg, S: number, r: number): ParamsPerna => {
 };
 
 export {
-  simulatorParams, positionParams, curveDefinitions, curvePoints, paramsPerna,
+  simulatorParams, positionParams, curveDefinitions, curvePoints, paramsPerna, TAXA_JUROS_REFERENCIA,
 };
 export type { SimulatorState, PricingParams, DefCurva, SimulatorMode, ParamsPerna };
