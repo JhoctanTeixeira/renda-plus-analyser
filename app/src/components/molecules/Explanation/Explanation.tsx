@@ -11,7 +11,7 @@ type ExplanationProps = {
 
 // Bloco recolhível com a explicação e as fontes da seção
 const Explanation = ({ children, fontes }: ExplanationProps) => (
-  <Collapsible titulo="Entenda este bloco e as fontes">
+  <Collapsible titulo={fontes && fontes.length > 0 ? 'Entenda este bloco e as fontes' : 'Entenda este bloco'}>
     {children}
     {fontes && fontes.length > 0 && (
       <Text mt={2} fontSize="xs" color="fg.muted">

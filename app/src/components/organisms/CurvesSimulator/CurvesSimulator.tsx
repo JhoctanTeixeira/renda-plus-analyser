@@ -42,7 +42,7 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
       />
 
       {modo === 'datas' && (
-        <Collapsible titulo="Curvas do gráfico" aberto>
+        <Collapsible titulo="Curvas do gráfico">
         <Stack gap={3}>
           <Flex gap={3} wrap="wrap" align="center" justify="space-between">
             <Text fontSize="sm" color="fg.muted">Cada curva mostra um tipo de resultado em uma data.</Text>
