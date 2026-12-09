@@ -141,6 +141,19 @@ const Simulator = () => {
 
       <OptionsImport quantidade={opcoes.length} onImportar={setOpcoes} />
 
+      {visao === '2d' && (
+        <PositionSimulator
+          estado={{ ...estado, strike: strikeAtual }}
+          onChange={alterarPosicao}
+          p={p}
+          cotacao={cotacao}
+          temEntrada={temEntrada}
+          lista={lista}
+          status={status}
+          onBuscar={() => void buscarAtivo()}
+        />
+      )}
+
       <Flex gap={3} wrap="wrap" align="flex-end" justify="space-between">
         <SegmentedControl
           rotulo="Visão do simulador"
@@ -157,21 +170,7 @@ const Simulator = () => {
         </Button>
       </Flex>
 
-      {visao === '2d' && (
-        <>
-          <PositionSimulator
-            estado={{ ...estado, strike: strikeAtual }}
-            onChange={alterarPosicao}
-            p={p}
-            cotacao={cotacao}
-            temEntrada={temEntrada}
-            lista={lista}
-            status={status}
-            onBuscar={() => void buscarAtivo()}
-          />
-          {p && <CurvesSimulator p={p} modo={modo} onModo={setModo} curvas={curvas} onCurvas={setCurvas} />}
-        </>
-      )}
+      {visao === '2d' && p && <CurvesSimulator p={p} modo={modo} onModo={setModo} curvas={curvas} onCurvas={setCurvas} />}
       {visao === '3d' && (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
       {visao === 'basket' && (p ? <BasketSimulator p={p} pernas={pernas} onPernas={setPernas} /> : <Text color="fg.muted">Preencha a cotação do ativo para ver a cesta.</Text>)}
 

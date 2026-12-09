@@ -12,9 +12,9 @@ const SEM_VALOR = '—';
 const numeroOuTraco = (valor: number | null, casas: number): string =>
   valor === null ? SEM_VALOR : formatNumber(valor, casas);
 
-// Cotação da opção no formato da corretora: preço simulado, último negócio, volatilidade e gregas, com a linha de totais da posição
+// Cotação da opção no formato da corretora: preço simulado, último negócio, volatilidade e gregas de uma opção
 const OptionQuote = ({ cotacao }: Props) => {
-  const { linha, totais } = cotacao;
+  const { linha, totalSimulado } = cotacao;
   const volUltimoPct = linha.volUltimo === null ? null : linha.volUltimo * 100;
   return (
     <DataTable>
@@ -43,7 +43,7 @@ const OptionQuote = ({ cotacao }: Props) => {
         <Table.Row>
           <Table.Cell>{linha.codigo}</Table.Cell>
           <Table.Cell>{formatNumber(linha.precoSimulado, 2)}</Table.Cell>
-          <Table.Cell>{formatNumber(totais.totalSimulado, 2)}</Table.Cell>
+          <Table.Cell>{formatNumber(totalSimulado, 2)}</Table.Cell>
           <Table.Cell>{numeroOuTraco(linha.premioUltimo, 2)}</Table.Cell>
           <Table.Cell>{numeroOuTraco(volUltimoPct, 1)}</Table.Cell>
           <Table.Cell>{linha.dataUltimo ?? SEM_VALOR}</Table.Cell>
@@ -55,22 +55,6 @@ const OptionQuote = ({ cotacao }: Props) => {
           <Table.Cell>{formatNumber(linha.vega, 4)}</Table.Cell>
         </Table.Row>
       </Table.Body>
-      <Table.Footer>
-        <Table.Row>
-          <Table.Cell>Total</Table.Cell>
-          <Table.Cell />
-          <Table.Cell>{formatNumber(totais.totalSimulado, 2)}</Table.Cell>
-          <Table.Cell />
-          <Table.Cell />
-          <Table.Cell />
-          <Table.Cell />
-          <Table.Cell>{formatNumber(totais.delta, 2)}</Table.Cell>
-          <Table.Cell>{formatNumber(totais.gama, 2)}</Table.Cell>
-          <Table.Cell>{formatNumber(totais.tetaDia, 2)}</Table.Cell>
-          <Table.Cell />
-          <Table.Cell>{formatNumber(totais.vega, 2)}</Table.Cell>
-        </Table.Row>
-      </Table.Footer>
     </DataTable>
   );
 };

@@ -6,7 +6,6 @@ import { position } from '../../../lib/position';
 import { positionParams, type SimulatorState, type PricingParams } from '../../../lib/simulator';
 import { effectiveStrike, EXPIRATIONS, TAXA_JUROS_REFERENCIA } from '../../../lib/simulator';
 import type { CotacaoOpcao } from '../../../lib/cotacaoOpcao';
-import { Kpi } from '../../molecules/Kpi/Kpi';
 import { Select } from '../../atoms/Select/Select';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { OptionQuote } from '../OptionQuote/OptionQuote';
@@ -105,14 +104,6 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
       )}
 
       {cotacao && <OptionQuote cotacao={cotacao} />}
-
-      {p && cotacao && temEntrada && (
-        <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
-          <Kpi rotulo="Entrada total" valor={formatBRL(p.entrada * Math.abs(p.qtd))} />
-          <Kpi rotulo="Valor simulado total" valor={formatBRL(cotacao.totais.totalSimulado)} />
-          <Kpi rotulo="Resultado (P&L) hoje" valor={formatBRL(cotacao.totais.pl)} destaque cor={corDoValor(cotacao.totais.pl)} />
-        </Grid>
-      )}
 
       {p && temEntrada && (
         <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={6}>

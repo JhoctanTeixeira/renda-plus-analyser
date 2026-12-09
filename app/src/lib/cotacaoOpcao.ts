@@ -18,17 +18,8 @@ type LinhaCotacao = {
   vega: number;
 };
 
-// Totais da posição: preço total e gregas multiplicados pela quantidade
-type TotaisCotacao = {
-  totalSimulado: number;
-  pl: number;
-  delta: number;
-  gama: number;
-  tetaDia: number;
-  vega: number;
-};
-
-type CotacaoOpcao = { linha: LinhaCotacao; totais: TotaisCotacao };
+// Cotação da opção: a linha da tabela e o preço total simulado da position (preço × quantidade)
+type CotacaoOpcao = { linha: LinhaCotacao; totalSimulado: number };
 
 // Preço de negociação da B3 tem tick de R$ 0,01: o preço simulado é mostrado arredondado para centavos
 const arredondarCentavos = (valor: number): number => Math.round(valor * 100) / 100;
@@ -54,17 +45,9 @@ const cotacaoDaOpcao = (p: PricingParams, opcao: OpcaoImportada | null): Cotacao
       tetaPct: precoSimulado > 0 ? (porOpcao.teta / precoSimulado) * 100 : 0,
       vega,
     },
-    totais: {
-      totalSimulado: precoSimulado * p.qtd,
-      // P&L com o mesmo preço mostrado na tabela, para a conta bater com a tela
-      pl: p.signed * (precoSimulado - p.entrada) * p.qtd,
-      delta: porOpcao.delta * p.qtd,
-      gama: porOpcao.gama * p.qtd,
-      tetaDia: porOpcao.teta * p.qtd,
-      vega: vega * p.qtd,
-    },
+    totalSimulado: precoSimulado * p.qtd,
   };
 };
 
 export { cotacaoDaOpcao };
-export type { CotacaoOpcao, LinhaCotacao, TotaisCotacao };
+export type { CotacaoOpcao, LinhaCotacao };

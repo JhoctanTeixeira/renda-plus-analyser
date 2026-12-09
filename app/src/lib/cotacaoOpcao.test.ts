@@ -19,7 +19,7 @@ describe('cotacaoDaOpcao', () => {
 
   it('arredonda o preço simulado para centavos, como a corretora (0,73)', () => {
     expect(linha().linha.precoSimulado).toBe(0.73);
-    expect(linha().totais.totalSimulado).toBeCloseTo(146, 2);
+    expect(linha().totalSimulado).toBeCloseTo(146, 2);
   });
 
   it('traz o último negócio da planilha e a volatilidade que ele implica', () => {
@@ -39,12 +39,6 @@ describe('cotacaoDaOpcao', () => {
     expect(l.tetaDia).toBeCloseTo(0.0121, 3);
     expect(l.vega).toBeCloseTo(-5.12, 1);
     expect(l.tetaPct).toBeCloseTo(1.66, 1);
-  });
-
-  it('multiplica as gregas e o total pela quantidade na linha de totais', () => {
-    const { linha: l, totais } = linha();
-    expect(totais.delta).toBeCloseTo(l.delta * 200, 6);
-    expect(totais.vega).toBeCloseTo(l.vega * 200, 6);
   });
 
   it('sem opção da planilha, deixa o último negócio em branco', () => {
