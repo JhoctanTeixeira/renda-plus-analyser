@@ -1,5 +1,6 @@
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
+import { LuBox, LuChartLine, LuEraser, LuLayers, LuCalculator } from 'react-icons/lu';
 import { fetchHistory } from '../../../lib/brapi';
 import { formatBRL, formatNumber, parseBR } from '../../../lib/numbers';
 import { summarizeQuote } from '../../../lib/quote';
@@ -137,7 +138,7 @@ const Simulator = () => {
 
   return (
     <Stack gap={5}>
-      <SectionHeader titulo="Simulador de Opções" subtitulo={subtitulo} />
+      <SectionHeader titulo="Simulador de Opções" icone={<LuCalculator />} subtitulo={subtitulo} />
 
       <Explanation
         fontes={[
@@ -197,13 +198,13 @@ const Simulator = () => {
           valor={visao}
           onChange={setVisao}
           opcoes={[
-            { valor: '2d', rotulo: '2D' },
-            { valor: '3d', rotulo: '3D' },
-            { valor: 'basket', rotulo: 'Basket' },
+            { valor: '2d', rotulo: '2D', icone: <LuChartLine /> },
+            { valor: '3d', rotulo: '3D', icone: <LuBox /> },
+            { valor: 'basket', rotulo: 'Basket', icone: <LuLayers /> },
           ]}
         />
         <Button colorPalette="pastelGreen" size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={() => setEstado(INITIAL_STATE)}>
-          Limpar campos
+          <LuEraser /> Limpar campos
         </Button>
       </Flex>
 

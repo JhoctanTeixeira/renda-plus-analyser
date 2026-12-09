@@ -3,6 +3,7 @@ import { Box, Button, Flex, Text } from '@chakra-ui/react';
 import { FileField } from '../../atoms/FileField/FileField';
 import { importarPlanilha } from '../../../lib/importarPlanilha';
 import type { OpcaoImportada } from '../../../lib/planilhaOpcoes';
+import { LuTrash2 } from 'react-icons/lu';
 
 type Props = {
   quantidade: number;
@@ -42,7 +43,7 @@ const OptionsImport = ({ quantidade, onImportar }: Props) => {
           <FileField rotulo="Planilha de opções" aceita=".xlsx,.csv" onSelecionar={aoSelecionar} />
         </Box>
         {quantidade > 0 && (
-          <Button size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={remover}>Remover importação</Button>
+          <Button size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={remover}><LuTrash2 /> Remover importação</Button>
         )}
       </Flex>
       {mensagem && <Text fontSize="sm" color="fg.muted">{mensagem}</Text>}

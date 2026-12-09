@@ -1,5 +1,5 @@
 import { Box, Button, Flex, Grid, Input, Stack, Text } from '@chakra-ui/react';
-import { LuPlus, LuTrash2 } from 'react-icons/lu';
+import { LuActivity, LuCalendarDays, LuClock, LuPlus, LuTrash2 } from 'react-icons/lu';
 import { CURVE_COLORS, TYPE_NAMES, opcoesVencimento, type SavedCurve } from '../../../lib/simulator';
 import { curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
 import { LineChart } from '../../molecules/LineChart/LineChart';
@@ -35,9 +35,9 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
         valor={modo}
         onChange={onModo}
         opcoes={[
-          { valor: 'datas', rotulo: 'Datas relevantes' },
-          { valor: 'tempo', rotulo: 'Passagem do tempo' },
-          { valor: 'vol', rotulo: 'Variação da volatilidade' },
+          { valor: 'datas', rotulo: 'Datas relevantes', icone: <LuCalendarDays /> },
+          { valor: 'tempo', rotulo: 'Passagem do tempo', icone: <LuClock /> },
+          { valor: 'vol', rotulo: 'Variação da volatilidade', icone: <LuActivity /> },
         ]}
       />
 

@@ -18,7 +18,7 @@ import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { calculateBollinger, type Candle } from '../../../lib/bollinger';
 import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
-import { LuMaximize, LuMinimize } from 'react-icons/lu';
+import { LuDownload, LuMaximize, LuMinimize, LuChartCandlestick } from 'react-icons/lu';
 import { formatNumber, parseBR } from '../../../lib/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/chartWindow';
 import { formatarHora, rotuloFuso } from '../../../lib/relogio';
@@ -201,7 +201,7 @@ const BollingerChart = () => {
   return (
     <Stack gap={4}>
       <Box>
-        <SectionHeader titulo="Gráfico" subtitulo="Bandas de Bollinger sobre os candles diários do ativo" />
+        <SectionHeader titulo="Gráfico" icone={<LuChartCandlestick />} subtitulo="Bandas de Bollinger sobre os candles diários do ativo" />
       </Box>
 
       <Explanation
@@ -294,7 +294,7 @@ const BollingerChart = () => {
           width={{ base: '100%', sm: '140px' }}
           size="sm"
         />
-        <Button colorPalette="pastelGreen" size="sm" w={{ base: '100%', sm: 'auto' }} onClick={() => void carregar()}>Carregar</Button>
+        <Button colorPalette="pastelGreen" size="sm" w={{ base: '100%', sm: 'auto' }} onClick={() => void carregar()}><LuDownload /> Carregar</Button>
         <Text fontSize="sm" color="fg.muted">{status}</Text>
       </Flex>
 

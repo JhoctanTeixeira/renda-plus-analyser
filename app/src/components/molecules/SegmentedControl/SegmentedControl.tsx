@@ -1,6 +1,8 @@
-import { SegmentGroup } from '@chakra-ui/react';
+import type { ReactNode } from 'react';
+import { Flex, SegmentGroup } from '@chakra-ui/react';
 
-type Opcao<T extends string> = { valor: T; rotulo: string };
+// `icone` é opcional: aparece antes do rótulo
+type Opcao<T extends string> = { valor: T; rotulo: string; icone?: ReactNode };
 
 type SegmentedControlProps<T extends string> = {
   opcoes: Opcao<T>[];
@@ -25,7 +27,17 @@ const SegmentedControl = <T extends string>({ opcoes, valor, onChange, rotulo }:
     }}
   >
     <SegmentGroup.Indicator bg="pastelGreen.solid" />
-    <SegmentGroup.Items items={opcoes.map((o) => ({ value: o.valor, label: o.rotulo }))} />
+    {opcoes.map((o) => (
+      <SegmentGroup.Item key={o.valor} value={o.valor}>
+        <SegmentGroup.ItemText>
+          <Flex as="span" align="center" justify="center" gap={1.5}>
+            {o.icone}
+            {o.rotulo}
+          </Flex>
+        </SegmentGroup.ItemText>
+        <SegmentGroup.ItemHiddenInput />
+      </SegmentGroup.Item>
+    ))}
   </SegmentGroup.Root>
 );
 

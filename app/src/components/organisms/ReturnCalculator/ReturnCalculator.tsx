@@ -1,4 +1,5 @@
 import { useContext, useMemo, useState } from 'react';
+import { LuPercent, LuLock, LuCoins, LuCalendarClock, LuLandmark, LuTrendingUp } from 'react-icons/lu';
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { calculate } from '../../../lib/calculator';
 import { formatBRL, parseBR, formatPercent } from '../../../lib/numbers';
@@ -64,7 +65,7 @@ const ReturnCalculator = () => {
   return (
     <Stack gap={6}>
       <Box>
-        <SectionHeader titulo="Calculadora de Retorno" subtitulo="Retorno da PUT vendida com a Renda Plus: prêmio, garantia e juros" />
+        <SectionHeader titulo="Calculadora de Retorno" icone={<LuPercent />} subtitulo="Retorno da PUT vendida com a Renda Plus: prêmio, garantia e juros" />
       </Box>
 
       <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(2, 1fr)' }} gap={{ base: 3, md: 4 }}>
@@ -83,12 +84,12 @@ const ReturnCalculator = () => {
       )}
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
-        <Kpi rotulo="Garantia usada" valor={r ? formatBRL(r.garantia) : traco} />
-        <Kpi rotulo="PREMIO" valor={r ? formatBRL(r.resultado) : traco} />
-        <Kpi rotulo="Retorno da operação" valor={r ? formatPercent(r.retorno) : traco} destaque />
-        <Kpi rotulo="Anualizado (simples)" valor={r && Number.isFinite(r.anual) ? formatPercent(r.anual) : traco} />
-        <Kpi rotulo="RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : traco} />
-        <Kpi rotulo="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : traco} destaque />
+        <Kpi icone={<LuLock />} rotulo="Garantia usada" valor={r ? formatBRL(r.garantia) : traco} />
+        <Kpi icone={<LuCoins />} rotulo="PREMIO" valor={r ? formatBRL(r.resultado) : traco} />
+        <Kpi icone={<LuPercent />} rotulo="Retorno da operação" valor={r ? formatPercent(r.retorno) : traco} destaque />
+        <Kpi icone={<LuCalendarClock />} rotulo="Anualizado (simples)" valor={r && Number.isFinite(r.anual) ? formatPercent(r.anual) : traco} />
+        <Kpi icone={<LuLandmark />} rotulo="RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : traco} />
+        <Kpi icone={<LuTrendingUp />} rotulo="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : traco} destaque />
       </Grid>
 
       <Text fontSize="sm" color="fg.muted">Sem dias, não há anualizado nem juros. As fórmulas aparecem nos exemplos.</Text>

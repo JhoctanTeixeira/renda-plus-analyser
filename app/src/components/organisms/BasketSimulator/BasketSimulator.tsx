@@ -1,5 +1,5 @@
 import { Box, Button, Flex, Grid, Stack, Text } from '@chakra-ui/react';
-import { LuPlus, LuTrash2 } from 'react-icons/lu';
+import { LuPlus, LuTrash2, LuSigma } from 'react-icons/lu';
 import { formatBRL, corDoValor } from '../../../lib/numbers';
 import { position } from '../../../lib/position';
 import { opcoesVencimento, type SavedLeg } from '../../../lib/simulator';
@@ -77,7 +77,7 @@ const BasketSimulator = ({ p, pernas, onPernas }: Props) => {
               </Grid>
             </Box>
           ))}
-          <Kpi rotulo="Total hoje (todas as pernas)" valor={formatBRL(total)} destaque cor={corDoValor(total)} />
+          <Kpi icone={<LuSigma />} rotulo="Total hoje (todas as pernas)" valor={formatBRL(total)} destaque cor={corDoValor(total)} />
         </Stack>
       )}
 

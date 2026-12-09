@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { LuTrendingUp } from 'react-icons/lu';
 import { Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { formatBRL, formatInput, formatNumber, parseBR, corDoValor } from '../../../lib/numbers';
 import { DEFAULT_PROJECTION, simulate, type Projection } from '../../../lib/projection';
@@ -28,7 +29,7 @@ const WealthProjection = () => {
 
   return (
     <Stack gap={5}>
-      <SectionHeader titulo="Projeção" subtitulo="Evolução do patrimônio com a Selic anual convertida para o mês" />
+      <SectionHeader titulo="Projeção" icone={<LuTrendingUp />} subtitulo="Evolução do patrimônio com a Selic anual convertida para o mês" />
 
       <Explanation
         fontes={[

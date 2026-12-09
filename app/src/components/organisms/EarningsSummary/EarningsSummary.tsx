@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Box, Grid, Heading, Stack, Text } from '@chakra-ui/react';
+import { LuCalendar, LuTags, LuTarget, LuWallet, LuCoins, LuList, LuSigma, LuTrophy, LuTrendingDown, LuPercent } from 'react-icons/lu';
 import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, agrupar, calculateOperation, type Operacao } from '../../../lib/operations';
 import { formatBRL, formatPercent } from '../../../lib/numbers';
 import { usePersistido } from '../../../lib/usePersistido';
@@ -43,7 +44,7 @@ const EarningsSummary = () => {
 
   return (
     <Stack gap={5}>
-      <SectionHeader titulo="Ganhos" subtitulo="Totais calculados sobre as linhas da tabela de operações" />
+      <SectionHeader titulo="Ganhos" icone={<LuWallet />} subtitulo="Totais calculados sobre as linhas da tabela de operações" />
 
       <Explanation>
         <Text mb={2}>
@@ -60,13 +61,13 @@ const EarningsSummary = () => {
       </Text>
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }} gap={3}>
-        <Kpi rotulo="Total de ganhos" valor={formatBRL(total)} destaque />
-        <Box display={{ base: 'none', md: 'block' }}><Kpi rotulo="Operações" valor={String(itens.length)} /></Box>
-        <Box display={{ base: 'none', md: 'block' }}><Kpi rotulo="Ganho médio" valor={itens.length ? formatBRL(total / itens.length) : '-'} /></Box>
-        <Kpi rotulo="Melhor operação" valor={ordenado[0] ? `${ordenado[0].ativo || '-'} (${formatBRL(ordenado[0].lote)})` : '-'} />
-        <Kpi rotulo="Pior operação" valor={ordenado.length ? `${ordenado[ordenado.length - 1].ativo || '-'} (${formatBRL(ordenado[ordenado.length - 1].lote)})` : '-'} />
-        <Box display={{ base: 'none', md: 'block' }}><Kpi rotulo="% final médio c/ opções" valor={finMedio !== null ? formatPercent(finMedio * 100) : '-'} /></Box>
-        <Kpi rotulo="% final médio c/ RF" valor={finMedioRF !== null ? formatPercent(finMedioRF * 100) : '-'} />
+        <Kpi icone={<LuCoins />} rotulo="Total de ganhos" valor={formatBRL(total)} destaque />
+        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuList />} rotulo="Operações" valor={String(itens.length)} /></Box>
+        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuSigma />} rotulo="Ganho médio" valor={itens.length ? formatBRL(total / itens.length) : '-'} /></Box>
+        <Kpi icone={<LuTrophy />} rotulo="Melhor operação" valor={ordenado[0] ? `${ordenado[0].ativo || '-'} (${formatBRL(ordenado[0].lote)})` : '-'} />
+        <Kpi icone={<LuTrendingDown />} rotulo="Pior operação" valor={ordenado.length ? `${ordenado[ordenado.length - 1].ativo || '-'} (${formatBRL(ordenado[ordenado.length - 1].lote)})` : '-'} />
+        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuPercent />} rotulo="% final médio c/ opções" valor={finMedio !== null ? formatPercent(finMedio * 100) : '-'} /></Box>
+        <Kpi icone={<LuPercent />} rotulo="% final médio c/ RF" valor={finMedioRF !== null ? formatPercent(finMedioRF * 100) : '-'} />
       </Grid>
 
       <Stack gap={3}>
@@ -76,9 +77,9 @@ const EarningsSummary = () => {
           valor={corte}
           onChange={setCorte}
           opcoes={[
-            { valor: 'ativo', rotulo: 'Ativo' },
-            { valor: 'mes', rotulo: 'Mês' },
-            { valor: 'tipo', rotulo: 'Tipo' },
+            { valor: 'ativo', rotulo: 'Ativo', icone: <LuTarget /> },
+            { valor: 'mes', rotulo: 'Mês', icone: <LuCalendar /> },
+            { valor: 'tipo', rotulo: 'Tipo', icone: <LuTags /> },
           ]}
         />
         <Box borderWidth="1px" rounded="md" p={4}>
