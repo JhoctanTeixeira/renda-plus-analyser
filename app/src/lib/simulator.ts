@@ -14,7 +14,7 @@ const STRIKES_REAIS: Record<string, number[]> = {
   PETR4: [32.23, 32.48, 32.73, 32.98, 33.23, 33.73, 34.23, 34.73, 34.98, 35.23, 35.48, 35.73, 35.98, 36.48, 36.73, 36.98, 37.23, 37.48],
 };
 
-const strikesForAsset = (ativo: string, S: number): number[] => {
+const strikesBase = (ativo: string, S: number): number[] => {
   const reais = STRIKES_REAIS[ativo];
   if (reais) return reais;
   const passo = S < 10 ? 0.25 : S < 50 ? 0.5 : 1;
@@ -26,6 +26,10 @@ const strikesForAsset = (ativo: string, S: number): number[] => {
   }
   return lista;
 };
+
+// Strikes do ativo mais os strikes de opções importadas de uma planilha, sem repetição e em ordem
+const strikesForAsset = (ativo: string, S: number, importados: number[] = []): number[] =>
+  [...new Set([...strikesBase(ativo, S), ...importados])].sort((a, b) => a - b);
 
 // Strike atual se existir na lista; senão, o mais próximo da cotação
 const effectiveStrike = (lista: number[], atual: number, S: number): number => {
@@ -74,6 +78,7 @@ type SimulatorState = {
   strike: number;
   qtd: string;
   entrada: string;
+  vol: string;
 };
 
 type PricingParams = {
@@ -96,12 +101,14 @@ const simulatorParams = (e: SimulatorState): PricingParams => {
   const entrada = parseBR(e.entrada) || 0;
   const diasAte = diasDoVencimento(e.venc);
   const volImp = impliedVolatility(e.tipo, S, K, diasAte / 252, r, entrada);
+  // Volatilidade digitada (ou da planilha) tem prioridade; vazia, usa a implícita no prêmio
+  const volDigitada = parseBR(e.vol) / 100;
   return {
     tipo: e.tipo, S, K, r, entrada, diasAte,
     qtd: parseBR(e.qtd) || 0,
     signed: e.lado === 'venda' ? -1 : 1,
     volImp,
-    vol: volImp ?? 0.32,
+    vol: volDigitada > 0 ? volDigitada : (volImp ?? 0.32),
   };
 };
 

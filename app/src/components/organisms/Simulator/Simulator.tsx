@@ -8,12 +8,16 @@ import {
   DEFAULT_CURVES, DEFAULT_LEGS, effectiveStrike, strikesForAsset,
   simulatorParams, type SavedCurve, type SimulatorState, type SimulatorMode, type SavedLeg,
 } from '../../../lib/simulator';
+import {
+  estadoDaOpcao, linhasImportadas, type OpcaoImportada,
+} from '../../../lib/planilhaOpcoes';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { PositionSimulator } from '../PositionSimulator/PositionSimulator';
 import { CurvesSimulator } from '../CurvesSimulator/CurvesSimulator';
 import { BasketSimulator } from '../BasketSimulator/BasketSimulator';
 import { Surface3D } from '../Surface3D/Surface3D';
+import { OptionsImport } from '../OptionsImport/OptionsImport';
 
 const INITIAL_STATE: SimulatorState = {
   ativo: 'PETR4',
@@ -25,6 +29,7 @@ const INITIAL_STATE: SimulatorState = {
   strike: 37.48,
   qtd: '',
   entrada: '',
+  vol: '',
 };
 
 type View = '2d' | '3d' | 'basket';
@@ -36,15 +41,27 @@ const Simulator = () => {
   const [modo, setModo] = useState<SimulatorMode>('datas');
   const [curvas, setCurvas] = usePersistido<SavedCurve[]>('simulador-curvas-v1', DEFAULT_CURVES);
   const [pernas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
+  const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>('simulador-opcoes-v1', []);
   const [status, setStatus] = useState('');
   const [titulo, setTitulo] = useState('Simulador de opções');
 
   const atualizar = (parcial: Partial<SimulatorState>) => setEstado((e) => ({ ...e, ...parcial }));
 
   const S = parseBR(estado.cotacao) || 40;
-  const strikeAtual = effectiveStrike(strikesForAsset(estado.ativo, S), estado.strike, S);
+  const jurosInformado = parseBR(estado.juros);
+  const juros = Number.isFinite(jurosInformado) ? jurosInformado / 100 : null;
+  const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
+  const lista = useMemo(() => strikesForAsset(estado.ativo, S, strikesImportados), [estado.ativo, S, strikesImportados]);
+  const linhas = useMemo(() => linhasImportadas(opcoes, juros), [opcoes, juros]);
+  const strikeAtual = effectiveStrike(lista, estado.strike, S);
   const vazio = estado.cotacao.trim() === '' || estado.qtd.trim() === '' || estado.entrada.trim() === '';
   const p = useMemo(() => (vazio ? null : simulatorParams({ ...estado, strike: strikeAtual })), [estado, strikeAtual, vazio]);
+
+  // Preenche a simulação com uma opção da planilha; a quantidade fica com o usuário
+  const usarOpcao = (opcao: OpcaoImportada) => {
+    atualizar(estadoDaOpcao(opcao));
+    setStatus('Opção ' + opcao.ticker + ' carregada. Informe a quantidade.');
+  };
 
   // Busca o último fechamento do ativo digitado
   const buscarAtivo = async () => {
@@ -92,6 +109,11 @@ const Simulator = () => {
         </Text>
       </Explanation>
 
+      <Stack gap={3}>
+        <Heading size="md">Opções de uma planilha</Heading>
+        <OptionsImport linhas={linhas} onImportar={setOpcoes} onUsar={usarOpcao} />
+      </Stack>
+
       <Flex gap={3} wrap="wrap" align="flex-end" justify="space-between">
         <SegmentedControl
           rotulo="Visão do simulador"
@@ -114,6 +136,7 @@ const Simulator = () => {
             estado={{ ...estado, strike: strikeAtual }}
             onChange={atualizar}
             p={p}
+            lista={lista}
             status={status}
             onBuscar={() => void buscarAtivo()}
           />

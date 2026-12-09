@@ -2,7 +2,7 @@
 
 Ferramenta para acompanhar operações com opções da B3 (PUT vendida, com garantia na renda fixa) e calcular o retorno com juros da garantia na Renda Plus.
 
-Última atualização: 2026-12-08
+Última atualização: 2026-12-09
 
 ## Stack
 
@@ -11,6 +11,7 @@ Ferramenta para acompanhar operações com opções da B3 (PUT vendida, com gara
 - Chakra Charts (`@chakra-ui/charts`, sobre Recharts 3): gráficos de linha (patrimônio e curvas do simulador)
 - lightweight-charts: gráfico de candles com bandas de Bollinger e volume
 - Plotly (`plotly.js-dist-min`, carregado sob demanda): superfície 3D do simulador
+- read-excel-file (carregado sob demanda): leitura da planilha de opções em .xlsx; .csv é lido sem biblioteca
 - Vitest (testes das fórmulas) e oxlint (lint)
 - Página única com âncoras; sem react-router
 - Implantação no Netlify, configurada em `netlify.toml` (build dentro de `app/`, Node 22)
@@ -31,7 +32,7 @@ npx vitest run   # testes das fórmulas
 Página única em Vite + React + Chakra, com as seções do site (menu leva às seções). Modo escuro por padrão, com modo claro em off-white. Layout responsivo: uma coluna no celular, cards lado a lado em telas médias e, em monitores ultrawide (a partir de 1536px), pares de cards também lado a lado:
 - Guia da PUT coberta (#guia)
 - Gráfico com bandas de Bollinger, dados da brapi (#grafico)
-- Simulador: posição 2D, curvas, 3D (Plotly) e basket (#simulador)
+- Simulador: importação de opções de uma planilha da B3 (.xlsx ou .csv), posição 2D com volatilidade editável, curvas, 3D (Plotly) e basket (#simulador)
 - Tabela de operações (#operacoes) e resumo dos ganhos (#ganhos)
 - Calculadora de retorno da PUT vendida com Renda Plus (#calculadora)
 - Projeção de patrimônio (#projecao), com SELIC anual convertida para o mês e gráfico com legenda e detalhe ao passar o mouse
@@ -57,7 +58,9 @@ Obrigatórios: prêmio, quantidade e strike. Dias são opcionais: sem eles, não
 
 ## Dados e privacidade
 
-Por enquanto, não há servidor: o que você digita fica só neste navegador. Cotações e histórico virão da [brapi.dev](https://brapi.dev); a Selic, do [Banco Central do Brasil](https://dadosabertos.bcb.gov.br).
+Por enquanto, não há servidor: o que você digita fica só neste navegador, e a planilha de opções é lida aqui, sem envio. Cotações e histórico virão da [brapi.dev](https://brapi.dev); a Selic, do [Banco Central do Brasil](https://dadosabertos.bcb.gov.br).
+
+Na planilha de opções, a letra da série indica tipo e mês (A a L são calls, M a X são puts, de janeiro a dezembro), conforme a [brapi](https://brapi.dev/mercado/opcoes). O vencimento mensal cai na [3ª sexta-feira do mês, segundo a B3](https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm). A cotação do ativo é inferida da coluna Dist. (strike ÷ (1 + Dist.)). O prêmio é o último negócio.
 
 ## Aviso
 

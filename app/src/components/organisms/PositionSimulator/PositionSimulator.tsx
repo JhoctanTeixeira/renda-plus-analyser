@@ -4,7 +4,7 @@ import { TextField } from '../../atoms/TextField/TextField';
 import { formatBRL, formatNumber, signed, parseBR, corDoValor } from '../../../lib/numbers';
 import { position } from '../../../lib/position';
 import { positionParams, type SimulatorState, type PricingParams } from '../../../lib/simulator';
-import { strikesForAsset, effectiveStrike, EXPIRATIONS } from '../../../lib/simulator';
+import { effectiveStrike, EXPIRATIONS } from '../../../lib/simulator';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { Select } from '../../atoms/Select/Select';
 import { DataTable } from '../../atoms/DataTable/DataTable';
@@ -13,14 +13,14 @@ type Props = {
   estado: SimulatorState;
   onChange: (parcial: Partial<SimulatorState>) => void;
   p: PricingParams | null;
+  lista: number[];
   status: string;
   onBuscar: () => void;
 };
 
-// Posição (lado, quantidade, strike, vencimento e entrada), gregas e cenários de preço e volatilidade
-const PositionSimulator = ({ estado, onChange, p, status, onBuscar }: Props) => {
+// Posição (lado, quantidade, strike, vencimento, entrada e volatilidade), gregas e cenários de preço e volatilidade
+const PositionSimulator = ({ estado, onChange, p, lista, status, onBuscar }: Props) => {
   const S = parseBR(estado.cotacao) || 40;
-  const lista = strikesForAsset(estado.ativo, S);
   const vazio = estado.cotacao.trim() === '' || estado.qtd.trim() === '' || estado.entrada.trim() === '';
 
   return (
@@ -76,6 +76,7 @@ const PositionSimulator = ({ estado, onChange, p, status, onBuscar }: Props) => 
           ))}
         </Select>
         <NumberField rotulo="Preço de entrada" casas={2} moeda obrigatorio valor={estado.entrada} onMudar={(entrada) => onChange({ entrada })} placeholder="R$ 0,00" />
+        <NumberField rotulo="Volatilidade (%)" casas={2} valor={estado.vol} onMudar={(vol) => onChange({ vol })} placeholder="vazio = implícita do prêmio" />
       </Grid>
       {p && effectiveStrike(lista, estado.strike, S) !== estado.strike && (
         <Text fontSize="xs" color="fg.muted">
@@ -87,7 +88,8 @@ const PositionSimulator = ({ estado, onChange, p, status, onBuscar }: Props) => 
         const hoje = position(positionParams(p), p.S, p.vol, p.diasAte);
         return (
           <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
-            <Kpi rotulo="Volatilidade implícita" valor={p.volImp !== null ? formatNumber(p.volImp * 100, 1) + '%' : '—'} />
+            <Kpi rotulo="Volatilidade usada" valor={formatNumber(p.vol * 100, 1) + '%'} />
+            <Kpi rotulo="Volatilidade implícita do prêmio" valor={p.volImp !== null ? formatNumber(p.volImp * 100, 1) + '%' : '—'} />
             <Kpi rotulo="Preço simulado (por opção)" valor={formatBRL(hoje.preco)} />
             <Kpi rotulo="Entrada total" valor={formatBRL(p.entrada * Math.abs(p.qtd))} />
             <Kpi rotulo="Valor simulado total" valor={formatBRL(hoje.preco * Math.abs(p.qtd))} />
