@@ -16,7 +16,9 @@ const SegmentedControl = <T extends string>({ opcoes, valor, onChange, rotulo }:
     colorPalette="pastelGreen"
     size={{ base: 'xs', md: 'sm' }}
     maxW="100%"
+    width={{ base: '100%', md: 'auto' }}
     overflowX="auto"
+    css={{ '& [data-part=item]': { flex: '1 1 0', justifyContent: 'center' } }}
     value={valor}
     onValueChange={(d) => {
       if (d.value !== null) onChange(d.value as T);

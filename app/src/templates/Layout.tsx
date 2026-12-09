@@ -65,7 +65,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <Box as="footer" borderTopWidth="1px" py={4}>
         <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
-          <Text fontSize="sm" color="fg.muted">
+          <Text fontSize="sm" color="fg.muted" textAlign={{ base: 'center', md: 'left' }}>
             Conteúdo educacional. Não é recomendação de investimento. Dados digitados ficam salvos só neste navegador.
           </Text>
         </Container>

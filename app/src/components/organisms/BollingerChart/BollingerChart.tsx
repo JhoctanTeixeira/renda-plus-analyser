@@ -344,9 +344,9 @@ const BollingerChart = () => {
         </Box>
         <Box ref={divRef} w="100%" h={telaCheia ? 'calc(100vh - 120px)' : { base: '300px', md: '480px' }} />
       </Box>
-      <Flex px={3} py={2} borderTopWidth="1px" align="center" justify="space-between" gap={3} wrap="wrap" bg="bg.subtle">
+      <Flex px={3} py={2} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.subtle">
         <SegmentedControl opcoes={CHART_WINDOWS.map((j) => ({ valor: j.valor, rotulo: j.rotulo }))} valor={janela} onChange={escolherJanela} rotulo="Período do gráfico" />
-        <Text fontSize="sm" color="fg.muted" whiteSpace="nowrap">{formatarHora(agora)} {rotuloFuso(agora)}</Text>
+        <Text fontSize="sm" color="fg.muted" whiteSpace="nowrap" textAlign={{ base: 'center', md: 'left' }}>{formatarHora(agora)} {rotuloFuso(agora)}</Text>
       </Flex>
       </Box>
 
