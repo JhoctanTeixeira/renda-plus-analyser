@@ -19,7 +19,7 @@ const Kpi = ({ rotulo, valor, destaque = false, cor }: KpiProps) => (
     <Stat.Label fontSize="xs" fontWeight="medium" color="fg.muted" textTransform="uppercase" letterSpacing="wide">
       {rotulo}
     </Stat.Label>
-    <Stat.ValueText fontSize={destaque ? '2xl' : 'xl'} fontWeight="bold" color={cor ?? 'fg'}>
+    <Stat.ValueText fontSize={destaque ? { base: 'lg', md: '2xl' } : { base: 'md', md: 'xl' }} fontWeight="bold" color={cor ?? 'fg'}>
       {valor}
     </Stat.ValueText>
   </Stat.Root>
