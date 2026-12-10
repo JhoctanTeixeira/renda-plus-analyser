@@ -21,7 +21,6 @@ import { BasketSimulator } from '../BasketSimulator/BasketSimulator';
 import { Surface3D } from '../Surface3D/Surface3D';
 import { OptionsImport } from '../OptionsImport/OptionsImport';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
-import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ContextoValoresSimulacao, VALORES_VAZIOS } from '../../../lib/valoresSimulacao';
 
 const INITIAL_STATE: SimulatorState = {
@@ -124,7 +123,6 @@ const Simulator = () => {
   return (
     <Stack gap={5}>
       <SectionHeader titulo="Simulador de Opções" icone={<LuCalculator />} subtitulo="Estimativa de preço e resultado de PUT ou CALL, com curvas e cesta" />
-      {cotacaoAtual && <QuoteHeader cotacao={cotacaoAtual} />}
 
       <Explanation
         fontes={[
