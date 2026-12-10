@@ -5,11 +5,11 @@ import '@fontsource-variable/fira-code';
 import { App } from './App';
 
 // Cache das consultas à brapi (cotação e histórico); não refaz a busca ao trocar de janela
-const clienteConsultas = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
+const CLIENTE_CONSULTAS = new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } });
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={clienteConsultas}>
+    <QueryClientProvider client={CLIENTE_CONSULTAS}>
       <App />
     </QueryClientProvider>
   </StrictMode>,

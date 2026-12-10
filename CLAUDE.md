@@ -2,7 +2,7 @@
 
 Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus. Front-end apenas, sem servidor: os dados digitados ficam no `localStorage` deste navegador.
 
-Idioma da interface, comentários e documentação: **português (pt-BR)**. Código (arquivos, componentes, funções, props, variáveis, rotas): **inglês**, sem exceção, inclusive nomes de componentes. Só o texto visível ao usuário fica em português. Textos longos com acentos corretos.
+Idioma da interface, comentários e documentação: **português (pt-BR)**. Nomes no código (arquivos, componentes, funções, props, variáveis, rotas) podem ficar em português ou em inglês, como já está no projeto (mesma regra da LaKaza). Só o texto visível ao usuário fica em português. Textos longos com acentos corretos.
 
 Padrões de engenharia: o código segue **SOLID** e **clean code**. Ver a seção "Princípios de código".
 
@@ -11,6 +11,7 @@ Padrões de engenharia: o código segue **SOLID** e **clean code**. Ver a seçã
 O código fica em `app/` (Vite + React 19 + TypeScript).
 
 - **Chakra UI v3**: sistema principal de componentes (`Box`, `Flex`, `Grid`, `Stack`, `Button`, `Input`, `Heading`, `Text`).
+- **next-themes**: guarda e aplica o modo claro e escuro (classe `dark` ou `light` no `<html>`), como o Chakra v3 recomenda.
 - **Rotas (react-router)**: a Home (`/`) reúne barra de mercado, gráfico, simulador e calculadora. Cada outra página tem rota própria: Guia PUT (`/guia`), Operações com ganhos (`/operacoes`), Opções importadas (`/opcoes`) e Patrimônio (`/projecao`). O menu mostra só páginas; seções como Simulador, Calculadora e Ganhos não têm item próprio. O Netlify manda todo endereço para o `index.html` (`netlify.toml`).
 - **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
 - **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
@@ -38,10 +39,10 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 
 ## Cores e modo
 
-- Dois modos: **escuro** (padrão) e **claro** (fundo off-white, `COR_FUNDO.claro`). A troca fica no cabeçalho e é lembrada no navegador (`src/lib/modo.ts`).
+- Dois modos: **escuro** (padrão) e **claro** (fundo off-white, `COR_FUNDO.claro`). A troca fica no cabeçalho e é lembrada no navegador pelo `next-themes` (`src/providers/TemaProvider`, chave `renda-plus-tema`).
 - Os tokens do Chakra (`fg`, `fg.muted`, `bg.muted`, `green.fg`, `red.fg`) já trocam de cor com o modo. Usar sempre eles.
 - **Nunca escrever hex solto no componente.** Cores fixas ficam em `src/lib/constants.ts`; o fundo global fica em `src/theme.ts`.
-- Gráficos leem o modo com `useColorMode()` (`src/lib/useColorMode.ts`) e usam `COR_GRAFICO[modo]`.
+- Gráficos leem o modo com `useColorMode()` (`src/lib/tema/hooks/useColorMode.ts`, que lê o `next-themes`) e usam `COR_GRAFICO[modo]`.
 - Cor não é o único sinal: o estado sempre aparece escrito (ex.: "Erro", "Sem exercício").
 - Texto sobre fundo com contraste de pelo menos 4,5:1; elementos gráficos com pelo menos 3:1, nos dois modos.
 - **Ganho e perda** usam os tokens `ganho` e `perda` (`fg` para texto, `solid` para barras), definidos em `src/theme.ts` por modo. `corDoValor()` já devolve esses tokens. Não usar `green`/`red` para sinalizar valor.
@@ -64,7 +65,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Cabeçalho de cada cartão com `SectionHeader` (`molecules/`): título principal em `Heading size="lg"` e, logo abaixo, um subtítulo curto em `fg.muted`. Títulos compostos com iniciais maiúsculas (ex.: "Simulador de Opções"). Subtítulos de blocos internos do cartão continuam `Heading size="md" mb={2}`. Largura máxima de 1440px (já no `Layout`).
 - Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Espaçamento interno `gap={5}`.
 - Ordem dentro do cartão: título e subtítulo → `Explanation` recolhida, logo abaixo do título → campos (agrupados) → resultado (`Kpi`, em destaque) → tabelas e gráficos → ações secundárias (ex.: "Limpar campos", ao lado do seletor de visão).
-- Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
+- Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Texto sem rótulo em tabela: `TextInput`. Cor sem rótulo: `ColorInput`. Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
 - **Espaçamento em escala**: só os valores 1, 2, 3, 4 e 5 do Chakra (`gap`, `p`, `m`), sem `px` e sem valores soltos. Papel de cada um:
   - `5`: entre cartões na página e entre blocos grandes do cartão;
   - `4`: entre blocos dentro do cartão (título → conteúdo) e entre grupos de campos;
@@ -114,7 +115,7 @@ Regra de classificação: se só tem um elemento visual, é átomo. Se combina �
 
 ## Componentes do Chakra
 
-Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **não aparecem direto em página ou organismo**. Ficam encapsulados em átomos (`Select`, `DataTable`, `TextField`). Tabelas dentro de átomos podem usar `Table.Header`, `Table.Row`, `Table.Cell` etc.
+Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **não aparecem direto em página ou organismo**. Ficam encapsulados em átomos (`Select`, `DataTable`, `TextField`, `Lista`, `ItemLista`, `Dialogo`, `Acordeao`). Tabelas dentro de átomos podem usar `Table.Header`, `Table.Row`, `Table.Cell` etc.
 
 ## Princípios de código
 
@@ -145,7 +146,10 @@ Padrões de arquitetura para lógica de tela e de dados, válidos para qualquer 
 - Um componente por arquivo, com o mesmo nome do arquivo. Não exportar função e componente no mesmo arquivo de componente.
 - Lógica de negócio (fórmulas, formatação, busca de dados) fica em `src/lib`, fora dos componentes. Toda fórmula nova em `src/lib` ganha teste em `*.test.ts`.
 - Hooks com `use` em camelCase. Hooks de um assunto ficam em `lib/<assunto>/hooks/`, e os de uma tela em `components/organisms/<Nome>/hooks/`. Constantes de valor fixo em UPPER_SNAKE.
-- Props em inglês (`label`, `value`, `title`). Rótulos visíveis continuam em português, no texto da interface.
+- Nomes de props podem ficar em português ou inglês, como já está no projeto (`label`, `valor`, `titulo`). Rótulos visíveis continuam em português, no texto da interface.
+- **Nomes de componente**: PascalCase, com o mesmo nome do arquivo.
+- **Constantes**: valor fixo em UPPER_SNAKE (`INITIAL_STATE`, `DESCRICAO_DA_TABELA`). Constantes de chave do navegador começam com `CHAVE_` (`CHAVE_TAXA_BASE`, `CHAVE_OPERACOES`, `CHAVE_PROJECAO`).
+- **Chaves do navegador**: chaves novas com prefixo `renda-plus-` e sufixo de versão (`-v1`). Chaves existentes são mantidas, para não perder dados salvos. Para guardar estado novo, usar `usePersistido`.
 - Páginas que não são a inicial carregam com `lazy` e `Suspense`. Gráficos e simulador da Home também carregam sob demanda.
 - Formulários: os campos do simulador são controles ligados ao estado, sem `<form>` nem envio. O resultado é recalculado a cada mudança.
 - Estado salvo no navegador: usar `usePersistido(chave, padrao)` (`src/lib/usePersistido.ts`), não `localStorage` direto nos componentes. Chaves existentes devem ser mantidas para não perder dados.
@@ -212,6 +216,5 @@ A pasta `docs/` documenta arquitetura, cálculos, dados e desenvolvimento. Ao en
 3. **Testes de interface**: há um teste de componente (`Explanation`) com Testing Library. Falta cobrir os fluxos principais do simulador e da barra de mercado.
 4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
 5. **Simulador:** os campos de posição não são restaurados ao abrir a página (decisão de origem; revisar se for útil).
-6. **Nomes em português restantes:** props `valor`, `titulo`, `aberto`, `destaque` e outras ainda estão em português. A família `modo` e a prop `rotulo` já foram renomeadas.
-7. **SOLID e clean code**: já separados em `lib` e hooks o simulador, a cesta, as curvas, os cenários, os ganhos, a projeção, a tabela de opções importadas, a superfície 3D, a calculadora e o gráfico (relógio e tela cheia). Falta separar a lógica de `BollingerChart` (ciclo de vida do gráfico) e de `PutGuide`, e os tipos e constantes que ainda declaram tipos em `lib`.
-8. **Projeção:** a soma das taxas (operação e SELIC) não é composta, por decisão registrada em `docs/calculos.md`. Mudar isso muda os números e exige definir cada coluna.
+6. **SOLID e clean code**: já separados em `lib` e hooks o simulador, a cesta, as curvas, os cenários, os ganhos, a projeção, a tabela de opções importadas, a superfície 3D, a calculadora e o gráfico (relógio e tela cheia). Falta separar a lógica de `BollingerChart` (ciclo de vida do gráfico) e de `PutGuide`, e os tipos e constantes que ainda declaram tipos em `lib`.
+7. **Projeção:** a soma das taxas (operação e SELIC) não é composta, por decisão registrada em `docs/calculos.md`. Mudar isso muda os números e exige definir cada coluna.

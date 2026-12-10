@@ -6,9 +6,6 @@ import { CHAVE_TAXA_BASE, TAXA_BASE_INICIAL, TICKER_INICIAL } from './types/Merc
 import { erroDaConsulta } from './utils/erroDaConsulta';
 import { useConsultasMercado } from './hooks/useConsultasMercado';
 
-// Validade no cache: a cotação muda durante o pregão (a brapi já a atrasa em 15 a 30 minutos);
-// o histórico diário quase não muda, então fica guardado por um dia
-
 // Cotação e histórico do ticker consultado, globais para toda a aplicação: duas consultas, com validades diferentes
 const MercadoProvider = ({ children }: { children: ReactNode }) => {
   const [ticker, setTicker] = useState(TICKER_INICIAL);

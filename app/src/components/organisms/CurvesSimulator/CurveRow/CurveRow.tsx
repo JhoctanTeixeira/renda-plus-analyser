@@ -1,10 +1,11 @@
-import { Box, Button, Flex, Grid, Input, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, Grid, Text } from '@chakra-ui/react';
 import { LuTrash2 } from 'react-icons/lu';
 import { DATA_DO_CONTROLE, TYPE_NAMES, type SavedCurve } from '../../../../lib/simulador/curvas';
 import { opcoesVencimento } from '../../../../lib/simulador/vencimentos';
 import { CheckboxField } from '../../../atoms/CheckboxField/CheckboxField';
 import { NumberField } from '../../../atoms/NumberField/NumberField';
 import { Select } from '../../../atoms/Select/Select';
+import { ColorInput } from '../../../atoms/ColorInput/ColorInput';
 import type { CurveRowProps } from './types/CurveRow.types';
 
 // Uma linha da tabela de curvas: mostrar no gráfico, cor, tipo, data e volatilidade
@@ -15,7 +16,7 @@ const CurveRow = ({ numero, curva: c, modo, onAlterar, onRemover }: CurveRowProp
           <Flex gap={3} align="center">
             <Text fontWeight="semibold">Curva {numero}</Text>
             <CheckboxField marcado={c.ver} onMudar={(ver) => onAlterar({ ver })} label="Mostrar no gráfico" nomeAcessivel={`Ver curva ${numero}`} />
-            <Input type="color" size="sm" w="40px" h="28px" p={0} value={c.cor} onChange={(e) => onAlterar({ cor: e.target.value })} aria-label={`Cor da curva ${numero}`} />
+            <ColorInput valor={c.cor} onMudar={(cor) => onAlterar({ cor })} nomeAcessivel={`Cor da curva ${numero}`} />
           </Flex>
           <Button size="xs" variant="ghost" colorPalette="red" aria-label={`Remover curva ${numero}`} onClick={onRemover}>
             <LuTrash2 />

@@ -13,7 +13,7 @@ const ReturnCalculator = () => {
     premio, setPremio, qtd, setQtd, strike, setStrike, garantiaManual, setGarantiaManual,
     preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, setTaxaBase, resultado, valido,
   } = useCalculadoraRetorno();
-  const traco = '-';
+  const TRACO = '-';
   const r = resultado;
 
   return (
@@ -38,12 +38,12 @@ const ReturnCalculator = () => {
       )}
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
-        <Kpi icone={<LuLock />} label="Garantia usada" valor={r ? formatBRL(r.garantia) : traco} />
-        <Kpi icone={<LuCoins />} label="PREMIO" valor={r ? formatBRL(r.resultado) : traco} />
-        <Kpi icone={<LuPercent />} label="Retorno da operação" valor={r ? formatPercent(r.retorno) : traco} destaque />
-        <Kpi icone={<LuCalendarClock />} label="Anualizado (simples)" valor={r && Number.isFinite(r.anual) ? formatPercent(r.anual) : traco} />
-        <Kpi icone={<LuLandmark />} label="RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : traco} />
-        <Kpi icone={<LuTrendingUp />} label="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : traco} destaque />
+        <Kpi icone={<LuLock />} label="Garantia usada" valor={r ? formatBRL(r.garantia) : TRACO} />
+        <Kpi icone={<LuCoins />} label="PREMIO" valor={r ? formatBRL(r.resultado) : TRACO} />
+        <Kpi icone={<LuPercent />} label="Retorno da operação" valor={r ? formatPercent(r.retorno) : TRACO} destaque />
+        <Kpi icone={<LuCalendarClock />} label="Anualizado (simples)" valor={r && Number.isFinite(r.anual) ? formatPercent(r.anual) : TRACO} />
+        <Kpi icone={<LuLandmark />} label="RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : TRACO} />
+        <Kpi icone={<LuTrendingUp />} label="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : TRACO} destaque />
       </Grid>
 
       <Text fontSize="sm" color="fg.muted">Sem dias, não há anualizado nem juros. As fórmulas aparecem nos exemplos.</Text>

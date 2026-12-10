@@ -187,7 +187,7 @@ A dica do gráfico de linhas (`CotacaoTooltip`) mostra a data de hoje, a cotaç�
 
 ## 🌗 Tema e modo claro/escuro
 
-- Modo escuro é o padrão. A escolha fica em `localStorage` (chave `renda-plus-modo`). `aplicarModo` (em `lib/modo.ts`) põe a classe `dark` ou `light` no `<html>`.
+- Modo escuro é o padrão. O `next-themes` (em `providers/TemaProvider`) guarda a escolha em `localStorage` (chave `renda-plus-tema`) e põe a classe `dark` ou `light` no `<html>`. O hook `useColorMode` (em `lib/tema/hooks/`) expõe `modo` e `alternar`.
 - Cores fixas ficam em `lib/constants.ts`. Componentes usam tokens do Chakra ou a paleta `pastelGreen` do `theme.ts`.
 - Gráficos leem o modo com `useModo()` e escolhem as cores de `COR_GRAFICO[modo]`.
 

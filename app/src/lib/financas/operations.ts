@@ -63,5 +63,5 @@ export type { Operacao, Calculo };
 // Premissa em aberto: as colunas "c/ RF" somam 1 ponto percentual ao percentual das opções. A origem do valor não está documentada; ver docs/calculos.md
 const PREMISSA_RF_PONTOS = 0.01;
 
-const OPERATIONS_STORAGE_KEY = 'controle-opcoes-v1';
-export { OPERATIONS_STORAGE_KEY };
+const CHAVE_OPERACOES = 'controle-opcoes-v1';
+export { CHAVE_OPERACOES };

@@ -42,7 +42,7 @@ import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
 import { ParametrosPopover } from '../../molecules/ParametrosPopover/ParametrosPopover';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
-import { INITIAL_OPERATIONS, OPERATIONS_STORAGE_KEY, type Operacao } from '../../../lib/financas/operations';
+import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao, type Nivel } from '../../../lib/graficos/graficoRecursos';
 import type { VelaLegenda, Legenda, TipoGrafico, EscalaPreco, SeriePreco } from './types/BollingerChart.types';
@@ -154,7 +154,7 @@ const BollingerChart = () => {
   const marcadoresRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const marcaRef = useRef<ITextWatermarkPluginApi<Time> | null>(null);
   const niveisRef = useRef<Nivel[]>([]);
-  const [operacoes] = usePersistido<Operacao[]>(OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS);
+  const [operacoes] = usePersistido<Operacao[]>(CHAVE_OPERACOES, INITIAL_OPERATIONS);
   const { valores } = useContext(ContextoValoresSimulacao);
   // Strike e prêmio do simulador valem para o gráfico só quando o ativo do simulador é o que está no gráfico
   const niveis = useMemo(() => {

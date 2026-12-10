@@ -34,7 +34,7 @@ Os estados que sobrevivem ao recarregamento passam por `usePersistido` (`app/src
 | `taxa-base-juros-v1` | `localStorage` | Taxa base de juros (% a.a.) da barra de mercado | `MercadoProvider.tsx` |
 | `simulador-curvas-v1` | `localStorage` | Curvas salvas no simulador | `Simulator.tsx` |
 | `simulador-basket-v1` | `localStorage` | Opções da cesta | `Simulator.tsx` |
-| `renda-plus-modo` | `localStorage` | Modo claro ou escuro | `lib/modo.ts` |
+| `renda-plus-tema` | `localStorage` | Modo claro ou escuro (gravado pelo `next-themes`) | `providers/TemaProvider` |
 | `simulador-opcoes-v1` | `sessionStorage` | Opções importadas de planilha (só nesta sessão) | `planilhaOpcoes.ts` |
 
 Regras:

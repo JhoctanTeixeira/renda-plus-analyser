@@ -1,9 +1,10 @@
 import { DateField } from '../../atoms/DateField/DateField';
 import { brlOuVazio, corDoValor, numOuVazio, pctOuVazio } from '../../../lib/formatacao/numbers';
 import { NumericInput } from '../../atoms/NumericInput/NumericInput';
-import { Button, Flex, Input, Stack, Table, Text } from '@chakra-ui/react';
+import { TextInput } from '../../atoms/TextInput/TextInput';
+import { Button, Flex, Stack, Table, Text } from '@chakra-ui/react';
 import { LuPlus, LuRotateCcw, LuShieldCheck, LuTable, LuTrash2 } from 'react-icons/lu';
-import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, calculateOperation, type Operacao } from '../../../lib/financas/operations';
+import { CHAVE_OPERACOES, INITIAL_OPERATIONS, calculateOperation, type Operacao } from '../../../lib/financas/operations';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
@@ -12,7 +13,7 @@ import { DataTable } from '../../atoms/DataTable/DataTable';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 const OperationsTable = () => {
-  const [linhas, setLinhas] = usePersistido<Operacao[]>(OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS);
+  const [linhas, setLinhas] = usePersistido<Operacao[]>(CHAVE_OPERACOES, INITIAL_OPERATIONS);
 
   const atualizar = (i: number, campo: keyof Operacao, valor: string) =>
     setLinhas((atual) => atual.map((l, idx) => (idx === i ? { ...l, [campo]: valor } : l)));
@@ -86,7 +87,7 @@ const OperationsTable = () => {
             return (
               <Table.Row key={i}>
                 <Table.Cell><DateField valor={l.data} onMudar={(v) => atualizar(i, 'data', v)} nomeAcessivel={`Data ${i + 1}`} largura="130px" /></Table.Cell>
-                <Table.Cell><Input bg="pastelGreen.subtle" borderColor="pastelGreen.solid"  size="sm" width="104px" value={l.ativo} onChange={(e) => atualizar(i, 'ativo', e.target.value)} aria-label={`Ativo ${i + 1}`} /></Table.Cell>
+                <Table.Cell><TextInput valor={l.ativo} onMudar={(v) => atualizar(i, 'ativo', v)} nomeAcessivel={`Ativo ${i + 1}`} largura="104px" /></Table.Cell>
                 <Table.Cell><NumericInput valor={l.strike} onMudar={(v) => atualizar(i, 'strike', v)} casas={2} nomeAcessivel={`Strike ${i + 1}`} largura="72px" /></Table.Cell>
                 <Table.Cell>{numOuVazio(c.sp)}</Table.Cell>
                 <Table.Cell><NumericInput valor={l.premio} onMudar={(v) => atualizar(i, 'premio', v)} casas={2} nomeAcessivel={`Prêmio ${i + 1}`} largura="72px" /></Table.Cell>

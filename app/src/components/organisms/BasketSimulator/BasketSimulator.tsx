@@ -1,6 +1,7 @@
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuPlus, LuSigma } from 'react-icons/lu';
 import { formatBRL, corDoValor } from '../../../lib/formatacao/numbers';
+import { COR_SERIES } from '../../../lib/constants';
 import { curvasDaCesta, PERNA_NOVA, pernaDaOpcao, paramsDaCesta, resultadoDaOpcao } from '../../../lib/simulador/cesta';
 import type { SavedLeg } from '../../../lib/simulador/simulator';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
@@ -53,8 +54,8 @@ const BasketSimulator = ({ p, pernas, onPernas }: BasketSimulatorProps) => {
       {pernas.length > 0 && (
         <LineChart
           curvas={[
-            { cor: '#0072B2', nome: 'Hoje', pontos: curvas.hoje },
-            { cor: '#009E73', nome: 'No vencimento de cada opção', pontos: curvas.vencimento },
+            { cor: COR_SERIES[0], nome: 'Hoje', pontos: curvas.hoje },
+            { cor: COR_SERIES[2], nome: 'No vencimento de cada opção', pontos: curvas.vencimento },
           ]}
           minS={p.S * 0.6}
           maxS={p.S * 1.4}
