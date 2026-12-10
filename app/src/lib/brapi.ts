@@ -1,5 +1,17 @@
-// Cotações históricas da brapi (https://brapi.dev/docs)
+import type { RespostaCotacao } from './quote';
+
+// Cotações e histórico da brapi (https://brapi.dev/docs)
 type PriceHistory = { date: number; open: number; high: number; low: number; close: number; volume?: number };
+
+// Cotação atual de um ativo (nome, logo, preço e variação). O token, se houver, vai no header de autorização.
+const fetchQuote = async (ticker: string, token?: string): Promise<RespostaCotacao> => {
+  const url = new URL('https://brapi.dev/api/v2/stocks/quote');
+  url.searchParams.set('symbols', ticker);
+  const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+  const res = await fetch(url.toString(), { headers });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return (await res.json()) as RespostaCotacao;
+};
 
 type RespostaHistorico = {
   results?: { data?: { historicalDataPrice?: PriceHistory[] } }[];
@@ -44,5 +56,5 @@ const toVolumeBars = (precos: PriceHistory[], corAlta: string, corBaixa: string)
     .sort((a, b) => a.time - b.time)
     .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);
 
-export { fetchHistory, toCandles, toVolumeBars };
+export { fetchHistory, fetchQuote, toCandles, toVolumeBars };
 export type { PriceHistory };

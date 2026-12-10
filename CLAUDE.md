@@ -11,7 +11,7 @@ Padrões de engenharia: o código segue **SOLID** e **clean code**. Ver a seçã
 O código fica em `app/` (Vite + React 19 + TypeScript).
 
 - **Chakra UI v3**: sistema principal de componentes (`Box`, `Flex`, `Grid`, `Stack`, `Button`, `Input`, `Heading`, `Text`).
-- **Página única**: todas as seções ficam numa só página, em sequência. O menu leva às seções por âncoras (`#guia`, `#grafico` etc.). Sem react-router.
+- **Rotas (react-router)**: a Home (`/`) reúne guia, gráfico, simulador e calculadora em sequência, e o menu leva a essas seções por âncoras (`/#guia`, `/#grafico` etc.). Operações (`/operacoes`), ganhos (`/ganhos`) e projeção (`/projecao`) têm páginas próprias. O Netlify manda todo endereço para o `index.html` (`netlify.toml`).
 - **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
 - **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
 - **@chakra-ui/charts** (sobre **Recharts** 3): gráficos de linha, como a evolução do patrimônio. Usa `Chart.Root`, `useChart`, `Chart.Legend` e `Chart.Tooltip`, com cores pelos tokens do tema. O gráfico fica dentro de `ResponsiveContainer`.
@@ -78,12 +78,13 @@ app/src/
   components/
     atoms/        blocos mínimos sem regra de negócio: TextField, NumberField, Select, DataTable, CheckboxField
     molecules/    pequenos grupos: Explanation, SectionHeader, SegmentedControl, Kpi, ValueBar, LineChart, WealthChart,
-                  AnchorSection, Collapsible
+                  AnchorSection, Collapsible, MenuLink
     organisms/    seções completas com estado: ReturnCalculator, BollingerChart, Simulator,
                   PositionSimulator, CurvesSimulator, BasketSimulator, Surface3D, OperationsTable,
                   EarningsSummary, WealthProjection, PutGuide
-    templates/    Layout (navbar com âncoras, troca de modo, rodapé) e TemaProvider (modo claro/escuro)
-  pages/          Home: a página única, que só monta as seções
+    templates/    Layout (menu com páginas e âncoras, troca de modo, rodapé) e TemaProvider (modo claro/escuro)
+  pages/          Home (guia, gráfico, simulador, calculadora) e OperationsPage, EarningsPage, ProjectionPage;
+                  cada página só monta os cards
   lib/            lógica pura, testável: numbers, calculator, bollinger, brapi, blackScholes,
                   position, simulator, operations, projection, projectionChart, chartWindow,
                   quote, usePersistido, navigation, modo, modoContexto, useModo, constants

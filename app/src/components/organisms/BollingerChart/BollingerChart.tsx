@@ -24,7 +24,8 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { Box, Button, Flex, IconButton, Input, List, Stack, Text } from '@chakra-ui/react';
-import { fetchHistory, toCandles, toVolumeBars } from '../../../lib/brapi';
+import { fetchHistory, fetchQuote, toCandles, toVolumeBars } from '../../../lib/brapi';
+import { toQuote, type Cotacao } from '../../../lib/quote';
 import { BandaPreenchida } from '../../../lib/bandaPreenchida';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { calculateBollinger, type Candle } from '../../../lib/bollinger';
@@ -37,6 +38,7 @@ import { useModo } from '../../../lib/useModo';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
+import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { usePersistido } from '../../../lib/usePersistido';
 import { INITIAL_OPERATIONS, OPERATIONS_STORAGE_KEY, type Operacao } from '../../../lib/operations';
 import { ContextoValoresSimulacao } from '../../../lib/valoresSimulacao';
@@ -146,6 +148,7 @@ const BollingerChart = () => {
   const [janela, setJanela] = useState('6M');
   const [dados, setDados] = useState<Candle[]>([]);
   const [status, setStatus] = useState('');
+  const [cotacao, setCotacao] = useState<Cotacao | null>(null);
   const [legenda, setLegenda] = useState<Legenda>({});
   const [agora, setAgora] = useState(() => new Date());
   const molduraRef = useRef<HTMLDivElement>(null);
@@ -335,9 +338,15 @@ const BollingerChart = () => {
     }
     setStatus('Buscando ' + simbolo + '...');
     try {
-      const precos = await fetchHistory(simbolo, '5y', token.trim() || undefined);
+      const chave = token.trim() || undefined;
+      // Se a cotação falhar, o gráfico continua; só o cabeçalho deixa de aparecer
+      const [precos, cotacaoDoAtivo] = await Promise.all([
+        fetchHistory(simbolo, '5y', chave),
+        fetchQuote(simbolo, chave).then(toQuote).catch(() => null),
+      ]);
       const lista = toCandles(precos) as Candle[];
       setSimbolo(simbolo);
+      setCotacao(cotacaoDoAtivo);
       fixadoRef.current = false;
       setFixado(false);
       seriesRef.current.volume?.setData(toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) as never);
@@ -346,6 +355,7 @@ const BollingerChart = () => {
       aplicarJanela('6M', lista);
       setStatus(simbolo + ': ' + lista.length + ' candles diários');
     } catch (e) {
+      setCotacao(null);
       setStatus('Erro: ' + (e instanceof Error ? e.message : String(e)));
     }
   };
@@ -477,6 +487,7 @@ const BollingerChart = () => {
         <Text fontSize="sm" color="fg.muted">{status}</Text>
       </Flex>
 
+      {cotacao && <QuoteHeader cotacao={cotacao} />}
 
       <Box ref={molduraRef} borderWidth="1px" rounded="md" overflow="hidden" bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
         <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="flex-end" bg="bg.subtle" fontSize="sm">

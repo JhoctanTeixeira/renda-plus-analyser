@@ -14,7 +14,7 @@ Ferramenta para acompanhar operações com opções da B3 (PUT vendida, com gara
 - read-excel-file (carregado sob demanda): leitura da planilha de opções em .xlsx; .csv é lido sem biblioteca
 - Fira Code (`@fontsource-variable/fira-code`): fonte única do site
 - Vitest (testes das fórmulas) e oxlint (lint)
-- Página única com âncoras; sem react-router
+- react-router: a Home (`/`) traz as seções em âncoras; operações (`/operacoes`), ganhos (`/ganhos`) e projeção (`/projecao`) têm páginas próprias. O Netlify redireciona todo endereço para o `index.html` (`netlify.toml`)
 - Implantação no Netlify, configurada em `netlify.toml` (build dentro de `app/`, Node 22)
 
 ## Comandos
@@ -30,13 +30,14 @@ npx vitest run   # testes das fórmulas
 
 ## Status
 
-Página única em Vite + React + Chakra, com as seções do site (menu leva às seções). Modo escuro por padrão, com modo claro em off-white. Layout responsivo: uma coluna no celular, cards lado a lado em telas médias e, em monitores ultrawide (a partir de 1536px), pares de cards também lado a lado:
-- Guia da PUT coberta (#guia)
-- Gráfico com bandas de Bollinger, dados da brapi (#grafico)
-- Simulador: importação de planilha de opções da B3 (.xlsx ou .csv); ao trocar strike ou vencimento, traz prêmio e volatilidade da opção correspondente; com planilha, a lista de strikes mostra só os dela; ao chegar a cotação, o strike vai para o mais próximo de R$ 2,00 abaixo dela; campo de juros (% a.a.), que usa a Selic de 13,75% a.a. quando fica vazio; posição 2D com volatilidade editável, curvas, 3D (Plotly) e basket (#simulador)
-- Tabela de operações (#operacoes) e resumo dos ganhos (#ganhos)
-- Calculadora de retorno da PUT vendida com Renda Plus (#calculadora)
-- Projeção de patrimônio (#projecao), com SELIC anual convertida para o mês e gráfico com legenda e detalhe ao passar o mouse
+Site em Vite + React + Chakra. A página inicial (`/`) reúne o guia e as ferramentas, e o menu leva às seções por âncora; operações, ganhos e projeção têm páginas próprias. Modo escuro por padrão, com modo claro em off-white. Layout responsivo: uma coluna no celular, cards lado a lado em telas médias e, em monitores ultrawide (a partir de 1536px), pares de cards também lado a lado:
+- Guia da PUT coberta (`/#guia`)
+- Gráfico com bandas de Bollinger, dados da brapi, e cabeçalho com logo, nome da empresa, preço e variação do dia (`/#grafico`)
+- Simulador: ao buscar o ativo, mostra logo, nome da empresa, preço e variação da cotação da brapi; importação de planilha de opções da B3 (.xlsx ou .csv); ao trocar strike ou vencimento, traz prêmio e volatilidade da opção correspondente; com planilha, a lista de strikes mostra só os dela; ao chegar a cotação, o strike vai para o mais próximo de R$ 2,00 abaixo dela; campo de juros (% a.a.), que usa a Selic de 13,75% a.a. quando fica vazio; posição 2D com volatilidade editável, curvas, 3D (Plotly) e basket (`/#simulador`)
+- Calculadora de retorno da PUT vendida com Renda Plus (`/#calculadora`)
+- Tabela de operações (`/operacoes`)
+- Resumo dos ganhos (`/ganhos`)
+- Projeção de patrimônio (`/projecao`), com SELIC anual convertida para o mês e gráfico com legenda e detalhe ao passar o mouse
 
 A versão anterior em HTML fica em `legacy/` apenas como referência. Dados de operações, projeção e simulador ficam no navegador (localStorage). A planilha de opções importada fica só na sessão da aba (sessionStorage) e some ao fechá-la.
 

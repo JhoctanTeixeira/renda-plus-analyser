@@ -1,17 +1,39 @@
-type HistoryPoint = { date: number; close: number };
-
-type QuoteSummary = { last: number; changePercent: number | null };
-
-// Último fechamento e variação percentual em relação ao fechamento anterior.
-// A variação é null quando o histórico tem só um pregão.
-const summarizeQuote = (points: HistoryPoint[]): QuoteSummary => {
-  if (points.length === 0) throw new Error('Sem cotações para este ativo.');
-  const sorted = points.slice().sort((a, b) => a.date - b.date);
-  const last = sorted[sorted.length - 1].close;
-  const previous = sorted.length > 1 ? sorted[sorted.length - 2].close : null;
-  const changePercent = previous ? (last / previous - 1) * 100 : null;
-  return { last, changePercent };
+// Resposta do endpoint de cotação da brapi (só os campos que o site usa)
+type RespostaCotacao = {
+  results?: {
+    symbol?: string;
+    shortName?: string;
+    longName?: string;
+    logourl?: string;
+    regularMarketPrice?: number;
+    regularMarketChange?: number;
+    regularMarketChangePercent?: number;
+  }[];
 };
 
-export { summarizeQuote };
-export type { HistoryPoint, QuoteSummary };
+// Cotação do ativo para o cabeçalho: preço atual e variação do dia
+type Cotacao = {
+  ticker: string;
+  nome: string;
+  logo: string | null;
+  preco: number;
+  variacao: number | null;
+  variacaoPercentual: number | null;
+};
+
+// Converte a resposta da brapi em cotação. Sem preço, avisa em vez de devolver valor inventado.
+const toQuote = (resposta: RespostaCotacao): Cotacao => {
+  const ativo = resposta.results?.[0];
+  if (!ativo || typeof ativo.regularMarketPrice !== 'number') throw new Error('Sem cotação para este ativo.');
+  return {
+    ticker: ativo.symbol ?? '',
+    nome: ativo.longName ?? ativo.shortName ?? ativo.symbol ?? '',
+    logo: ativo.logourl ?? null,
+    preco: ativo.regularMarketPrice,
+    variacao: ativo.regularMarketChange ?? null,
+    variacaoPercentual: ativo.regularMarketChangePercent ?? null,
+  };
+};
+
+export { toQuote };
+export type { Cotacao, RespostaCotacao };

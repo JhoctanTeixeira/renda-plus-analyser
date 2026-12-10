@@ -1,9 +1,9 @@
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuBox, LuChartLine, LuEraser, LuLayers, LuCalculator } from 'react-icons/lu';
-import { fetchHistory } from '../../../lib/brapi';
-import { formatBRL, formatNumber, parseBR } from '../../../lib/numbers';
-import { summarizeQuote } from '../../../lib/quote';
+import { fetchQuote } from '../../../lib/brapi';
+import { formatNumber, parseBR } from '../../../lib/numbers';
+import { toQuote, type Cotacao } from '../../../lib/quote';
 import { usePersistido } from '../../../lib/usePersistido';
 import {
   DEFAULT_CURVES, DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, effectiveStrike, strikeSugerido, strikesForAsset,
@@ -21,6 +21,7 @@ import { BasketSimulator } from '../BasketSimulator/BasketSimulator';
 import { Surface3D } from '../Surface3D/Surface3D';
 import { OptionsImport } from '../OptionsImport/OptionsImport';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
+import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ContextoValoresSimulacao, VALORES_VAZIOS } from '../../../lib/valoresSimulacao';
 
 const INITIAL_STATE: SimulatorState = {
@@ -48,7 +49,7 @@ const Simulator = () => {
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
   const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>('simulador-opcoes-v1', [], sessionStorage);
   const [status, setStatus] = useState('');
-  const [subtitulo, setSubtitulo] = useState('Estimativa de preço e resultado de PUT ou CALL, com curvas e cesta');
+  const [cotacaoAtual, setCotacaoAtual] = useState<Cotacao | null>(null);
 
   const atualizar = (parcial: Partial<SimulatorState>) => setEstado((e) => ({ ...e, ...parcial }));
 
@@ -114,14 +115,13 @@ const Simulator = () => {
     }
     setStatus('Buscando ' + ticker + '...');
     try {
-      const { last, changePercent } = summarizeQuote(await fetchHistory(ticker, '5d'));
-      atualizar({ ativo: ticker, cotacao: last.toFixed(2), strike: strikeParaCotacao(ticker, last.toFixed(2)) });
-      setSubtitulo(
-        `${ticker} · cotação ${formatBRL(last)}` +
-          (changePercent !== null ? ` (${changePercent > 0 ? '+' : ''}${formatNumber(changePercent, 2)}%)` : ''),
-      );
+      const nova = toQuote(await fetchQuote(ticker));
+      const preco = nova.preco.toFixed(2);
+      atualizar({ ativo: ticker, cotacao: preco, strike: strikeParaCotacao(ticker, preco) });
+      setCotacaoAtual(nova);
       setStatus('');
     } catch (e) {
+      setCotacaoAtual(null);
       setStatus('Erro: ' + (e instanceof Error ? e.message : String(e)));
     }
   };
@@ -139,7 +139,8 @@ const Simulator = () => {
 
   return (
     <Stack gap={5}>
-      <SectionHeader titulo="Simulador de Opções" icone={<LuCalculator />} subtitulo={subtitulo} />
+      <SectionHeader titulo="Simulador de Opções" icone={<LuCalculator />} subtitulo="Estimativa de preço e resultado de PUT ou CALL, com curvas e cesta" />
+      {cotacaoAtual && <QuoteHeader cotacao={cotacaoAtual} />}
 
       <Explanation
         fontes={[

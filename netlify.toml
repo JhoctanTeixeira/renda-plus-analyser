@@ -6,3 +6,9 @@
 [build.environment]
   # Vite 8 exige Node 20.19 ou mais novo
   NODE_VERSION = "22"
+
+# Rotas do react-router: qualquer endereço (ex.: /operacoes) é servido pelo index.html
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

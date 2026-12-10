@@ -1,12 +1,12 @@
-// Itens do menu: cada um leva a uma seção da página única, na mesma ordem em que aparecem
+// Itens do menu, na ordem em que aparecem. Âncoras levam a seções da Home; os demais levam a páginas próprias
 const MENU_ITEMS = [
-  { ancora: 'guia', rotulo: 'Guia PUT' },
-  { ancora: 'grafico', rotulo: 'Gráfico' },
-  { ancora: 'simulador', rotulo: 'Simulador' },
-  { ancora: 'calculadora', rotulo: 'Calculadora' },
-  { ancora: 'operacoes', rotulo: 'Operações' },
-  { ancora: 'ganhos', rotulo: 'Ganhos' },
-  { ancora: 'projecao', rotulo: 'Projeção' },
+  { caminho: '/#guia', rotulo: 'Guia PUT' },
+  { caminho: '/#grafico', rotulo: 'Gráfico' },
+  { caminho: '/#simulador', rotulo: 'Simulador' },
+  { caminho: '/#calculadora', rotulo: 'Calculadora' },
+  { caminho: '/operacoes', rotulo: 'Operações' },
+  { caminho: '/ganhos', rotulo: 'Ganhos' },
+  { caminho: '/projecao', rotulo: 'Projeção' },
 ] as const;
 
 export { MENU_ITEMS };

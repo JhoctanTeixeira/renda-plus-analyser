@@ -1,6 +1,8 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Box, Button, Container, Flex, Grid, Image, Link, Stack, Text } from '@chakra-ui/react';
+import { useLocation } from 'react-router';
 import { LuGithub, LuLinkedin, LuMoon, LuSun } from 'react-icons/lu';
+import { MenuLink } from '../components/molecules/MenuLink/MenuLink';
 import { AUTOR, COR_FUNDO } from '../lib/constants';
 import { MENU_ITEMS } from '../lib/navigation';
 import { useModo } from '../lib/useModo';
@@ -9,9 +11,22 @@ type LayoutProps = { children: ReactNode };
 
 const ANO_ATUAL = new Date().getFullYear();
 
-// Cabeçalho com o menu de âncoras, a troca de modo e o rodapé
+// Cabeçalho com o menu, a troca de modo e o rodapé
 const Layout = ({ children }: LayoutProps) => {
   const { modo, alternar } = useModo();
+  const { pathname, hash } = useLocation();
+
+  // Ao trocar de página, volta ao topo; ao ir para uma âncora da Home, rola até a seção
+  useEffect(() => {
+    const id = window.setTimeout(() => {
+      if (hash) {
+        document.getElementById(hash.slice(1))?.scrollIntoView();
+        return;
+      }
+      window.scrollTo({ top: 0 });
+    }, 0);
+    return () => window.clearTimeout(id);
+  }, [pathname, hash]);
   return (
     <Flex direction="column" minH="100vh">
       <Box as="nav" position="sticky" top={0} zIndex={10} borderBottomWidth="1px" py={2} bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
@@ -53,10 +68,10 @@ const Layout = ({ children }: LayoutProps) => {
               css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
             >
               {MENU_ITEMS.map((item) => (
-                <Box as="li" key={item.ancora} flexShrink={0}>
-                  <Link href={`#${item.ancora}`} fontWeight="medium" fontSize="sm" py={1} display="inline-block">
+                <Box as="li" key={item.caminho} flexShrink={0}>
+                  <MenuLink caminho={item.caminho} fontWeight="medium" fontSize="sm" py={1} display="inline-block">
                     {item.rotulo}
-                  </Link>
+                  </MenuLink>
                 </Box>
               ))}
             </Flex>
@@ -84,8 +99,8 @@ const Layout = ({ children }: LayoutProps) => {
               <Text fontWeight="semibold" fontSize="sm">Seções</Text>
               <Stack as="ul" gap={1} listStyleType="none" fontSize="sm">
                 {MENU_ITEMS.map((item) => (
-                  <Box as="li" key={item.ancora}>
-                    <Link href={`#${item.ancora}`} color="fg.muted" _hover={{ color: 'fg' }}>{item.rotulo}</Link>
+                  <Box as="li" key={item.caminho}>
+                    <MenuLink caminho={item.caminho} color="fg.muted" _hover={{ color: 'fg' }}>{item.rotulo}</MenuLink>
                   </Box>
                 ))}
               </Stack>
