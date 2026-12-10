@@ -36,9 +36,9 @@ const WealthProjection = () => {
         explicacao={
             <Explanation titulo="Projeção"
             fontes={[
-            { rotulo: 'Banco Central (Selic meta)', url: 'https://dadosabertos.bcb.gov.br/dataset/groups/432-taxa-de-juros---meta-selic-definida-pelo-copom' },
-            { rotulo: 'B3 Bora Investir (Selic)', url: 'https://borainvestir.b3.com.br/glossario/taxa-selic/' },
-            { rotulo: 'B3 Bora Investir (reuniões do Copom)', url: 'https://borainvestir.b3.com.br/objetivos-financeiros/o-que-e-taxa-selic-entenda-como-ela-afeta-seu-dinheiro' },
+            { label: 'Banco Central (Selic meta)', url: 'https://dadosabertos.bcb.gov.br/dataset/groups/432-taxa-de-juros---meta-selic-definida-pelo-copom' },
+            { label: 'B3 Bora Investir (Selic)', url: 'https://borainvestir.b3.com.br/glossario/taxa-selic/' },
+            { label: 'B3 Bora Investir (reuniões do Copom)', url: 'https://borainvestir.b3.com.br/objetivos-financeiros/o-que-e-taxa-selic-entenda-como-ela-afeta-seu-dinheiro' },
             ]}
             >
             <ExplanationItem icone={<LuTrendingUp />}>
@@ -58,7 +58,7 @@ const WealthProjection = () => {
 
       <Grid templateColumns={{ base: '1fr 1fr', md: 'repeat(4, 1fr)' }} gap={3}>
         <NumberField
-          rotulo="Aporte inicial"
+          label="Aporte inicial"
           casas={2}
           moeda
           placeholder="R$ 0,00"
@@ -69,7 +69,7 @@ const WealthProjection = () => {
           }}
         />
         <NumberField
-          rotulo="Aporte mensal"
+          label="Aporte mensal"
           casas={2}
           moeda
           placeholder="R$ 0,00"
@@ -80,7 +80,7 @@ const WealthProjection = () => {
           }}
         />
         <NumberField
-          rotulo="Operação (% a.m.)"
+          label="Operação (% a.m.)"
           casas={3}
           valor={operacaoTxt}
           placeholder="ex.: 1,5"
@@ -89,7 +89,7 @@ const WealthProjection = () => {
             setProj({ ...proj, operacao: paraNumero(texto) / 100 });
           }}
         />
-        <NumberField rotulo="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} placeholder="ex.: 13,75" onMudar={setTaxaBase} />
+        <NumberField label="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} placeholder="ex.: 13,75" onMudar={setTaxaBase} />
       </Grid>
       <Text fontSize="sm" color="fg.muted">
         Cada mês soma o aporte mensal ao saldo e rende a operação e a SELIC.

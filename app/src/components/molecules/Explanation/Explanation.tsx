@@ -3,7 +3,7 @@ import { CloseButton, Dialog, IconButton, Link, Portal, Stack, Text } from '@cha
 import { LuInfo, LuLink } from 'react-icons/lu';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
 
-type Fonte = { rotulo: string; url: string };
+type Fonte = { label: string; url: string };
 
 type ExplanationProps = {
   // Nome do cartão, usado no título do diálogo
@@ -41,7 +41,7 @@ const Explanation = ({ titulo, children, fontes }: ExplanationProps) => {
                       <Fragment key={f.url}>
                         {i > 0 && ' · '}
                         <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info">
-                          {f.rotulo}
+                          {f.label}
                         </Link>
                       </Fragment>
                     ))}

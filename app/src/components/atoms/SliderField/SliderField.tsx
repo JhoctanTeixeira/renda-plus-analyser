@@ -6,12 +6,12 @@ type SliderFieldProps = {
   min: number;
   max: number;
   step: number;
-  rotulo: string;
+  label: string;
   largura?: string;
 };
 
 // Controle deslizante do Chakra com o rótulo visível acima
-const SliderField = ({ valor, onMudar, min, max, step, rotulo, largura }: SliderFieldProps) => (
+const SliderField = ({ valor, onMudar, min, max, step, label, largura }: SliderFieldProps) => (
   <Slider.Root
     size="sm"
     min={min}
@@ -21,7 +21,7 @@ const SliderField = ({ valor, onMudar, min, max, step, rotulo, largura }: Slider
     value={[valor]}
     onValueChange={(d) => onMudar(d.value[0])}
   >
-    <Slider.Label>{rotulo}</Slider.Label>
+    <Slider.Label>{label}</Slider.Label>
     <Slider.Control>
       <Slider.Track>
         <Slider.Range />

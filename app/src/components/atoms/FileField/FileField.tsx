@@ -5,14 +5,14 @@ import { LuUpload } from 'react-icons/lu';
 type FileAccept = Record<string, string[]>;
 
 type FileFieldProps = {
-  rotulo: string;
+  label: string;
   aceita: FileAccept;
   ajuda?: string;
   onSelecionar: (arquivo: File) => void;
 };
 
 // Escolha de um arquivo do computador com o FileUpload do Chakra: um arquivo por vez, com nome e tamanho à vista
-const FileField = ({ rotulo, aceita, ajuda, onSelecionar }: FileFieldProps) => {
+const FileField = ({ label, aceita, ajuda, onSelecionar }: FileFieldProps) => {
   // Nome do arquivo escolhido, mostrado em texto só quando existe (sem item vazio no espaçamento)
   const [nomeEscolhido, setNomeEscolhido] = useState('');
   return (
@@ -27,7 +27,7 @@ const FileField = ({ rotulo, aceita, ajuda, onSelecionar }: FileFieldProps) => {
         onSelecionar(arquivo);
       }}
     >
-      <FileUpload.Label>{rotulo}</FileUpload.Label>
+      <FileUpload.Label>{label}</FileUpload.Label>
       <FileUpload.HiddenInput />
       <FileUpload.Trigger asChild>
         <Button variant="outline" size="sm" colorPalette="pastelGreen">

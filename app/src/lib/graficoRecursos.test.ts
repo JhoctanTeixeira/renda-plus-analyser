@@ -8,14 +8,14 @@ const DIA_2 = Date.UTC(2025, 6, 4) / 1000;
 describe('niveisDaOpcao', () => {
   it('mostra strike e equilíbrio (strike menos prêmio)', () => {
     const niveis = niveisDaOpcao(37.48, 1.2);
-    expect(niveis.map((n) => [n.rotulo, Number(n.preco.toFixed(2))])).toEqual([
+    expect(niveis.map((n) => [n.label, Number(n.preco.toFixed(2))])).toEqual([
       ['Strike', 37.48],
       ['Equilíbrio', 36.28],
     ]);
   });
 
   it('sem prêmio, mostra só o strike', () => {
-    expect(niveisDaOpcao(37.48, 0).map((n) => n.rotulo)).toEqual(['Strike']);
+    expect(niveisDaOpcao(37.48, 0).map((n) => n.label)).toEqual(['Strike']);
   });
 
   it('sem strike, não mostra níveis', () => {

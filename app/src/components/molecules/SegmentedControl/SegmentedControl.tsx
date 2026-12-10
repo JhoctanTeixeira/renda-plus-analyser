@@ -2,21 +2,21 @@ import type { ReactNode } from 'react';
 import { Box, Flex, SegmentGroup } from '@chakra-ui/react';
 
 // `icone` é opcional: aparece antes do rótulo
-type Opcao<T extends string> = { valor: T; rotulo: string; icone?: ReactNode };
+type Opcao<T extends string> = { valor: T; label: string; icone?: ReactNode };
 
 type SegmentedControlProps<T extends string> = {
   opcoes: Opcao<T>[];
   valor: T;
   onChange: (valor: T) => void;
-  rotulo: string;
+  label: string;
   // Em telas pequenas mostra só o ícone; o rótulo continua acessível e aparece como dica
   somenteIconeNoMobile?: boolean;
 };
 
 // Escolha única com o SegmentGroup do Chakra: a opção ativa fica destacada em verde pastel
-const SegmentedControl = <T extends string>({ opcoes, valor, onChange, rotulo, somenteIconeNoMobile = false }: SegmentedControlProps<T>) => (
+const SegmentedControl = <T extends string>({ opcoes, valor, onChange, label, somenteIconeNoMobile = false }: SegmentedControlProps<T>) => (
   <SegmentGroup.Root
-    aria-label={rotulo}
+    aria-label={label}
     colorPalette="pastelGreen"
     size={{ base: 'xs', md: 'sm' }}
     maxW="100%"
@@ -34,16 +34,16 @@ const SegmentedControl = <T extends string>({ opcoes, valor, onChange, rotulo, s
       <SegmentGroup.Item
         key={o.valor}
         value={o.valor}
-        aria-label={somenteIconeNoMobile ? o.rotulo : undefined}
-        title={somenteIconeNoMobile ? o.rotulo : undefined}
+        aria-label={somenteIconeNoMobile ? o.label : undefined}
+        title={somenteIconeNoMobile ? o.label : undefined}
       >
         <SegmentGroup.ItemText>
           <Flex as="span" align="center" justify="center" gap={1.5} whiteSpace="nowrap">
             {o.icone}
             {somenteIconeNoMobile ? (
-              <Box as="span" display={{ base: 'none', md: 'inline' }}>{o.rotulo}</Box>
+              <Box as="span" display={{ base: 'none', md: 'inline' }}>{o.label}</Box>
             ) : (
-              o.rotulo
+              o.label
             )}
           </Flex>
         </SegmentGroup.ItemText>

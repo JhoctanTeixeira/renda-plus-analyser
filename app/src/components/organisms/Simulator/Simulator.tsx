@@ -128,17 +128,17 @@ const Simulator = () => {
         explicacao={
             <Explanation titulo="Simulador de Opções"
             fontes={[
-            { rotulo: 'Serasa (modelo Black-Scholes)', url: 'https://www.serasa.com.br/blog/modelo-black-scholes/' },
-            { rotulo: 'B3 (Manual de apreçamento: prazo em dias úteis / 252)', url: 'https://www.b3.com.br/data/files/2C/81/C4/29/8842B9105B12E5A9AC094EA8/Manual%20de%20Aprecamento%20-%20Opcoes%20v24.pdf' },
-            { rotulo: 'brapi (gregas e volatilidade implícita)', url: 'https://brapi.dev/docs/opcoes/analytics.mdx' },
-            { rotulo: 'EBC (gregas das opções)', url: 'https://www.ebc.com/pt/forex/explicacao-das-matrizes-gregas-das-opcoes-delta-gama-theta-vega-e-rho' },
-            { rotulo: 'Serasa (volatilidade implícita)', url: 'https://www.serasa.com.br/blog/volatilidade-implicita/' },
-            { rotulo: 'Plotly (superfície 3D)', url: 'https://plotly.com/javascript/3d-surface-plots/' },
-            { rotulo: 'brapi (letras do código: A a L são calls, M a X são puts)', url: 'https://brapi.dev/mercado/opcoes' },
-            { rotulo: 'B3 (vencimento na 3ª sexta-feira do mês)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
-            { rotulo: 'B3 (feriados e dias sem pregão de 2027)', url: 'https://www.b3.com.br/data/files/30/44/54/98/ECAE1A108E6A2C1AAC094EA8/OC%20057-2026-VNC%20CALENDARIO%20DE%20FERIADOS%20EM%202027%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2010022027%20QUARTAFEIRA%20DE%20CINZAS_PT.pdf' },
-            { rotulo: 'B3 (funcionamento no Natal e Ano-Novo de 2026)', url: 'https://www.b3.com.br/pt_br/noticias/confira-o-funcionamento-da-b3-nos-feriados-de-natal-e-ano-novo.htm' },
-            { rotulo: 'Banco Central (taxa Selic, usada como juros do modelo)', url: 'https://www.bcb.gov.br/controleinflacao/taxaselic' },
+            { label: 'Serasa (modelo Black-Scholes)', url: 'https://www.serasa.com.br/blog/modelo-black-scholes/' },
+            { label: 'B3 (Manual de apreçamento: prazo em dias úteis / 252)', url: 'https://www.b3.com.br/data/files/2C/81/C4/29/8842B9105B12E5A9AC094EA8/Manual%20de%20Aprecamento%20-%20Opcoes%20v24.pdf' },
+            { label: 'brapi (gregas e volatilidade implícita)', url: 'https://brapi.dev/docs/opcoes/analytics.mdx' },
+            { label: 'EBC (gregas das opções)', url: 'https://www.ebc.com/pt/forex/explicacao-das-matrizes-gregas-das-opcoes-delta-gama-theta-vega-e-rho' },
+            { label: 'Serasa (volatilidade implícita)', url: 'https://www.serasa.com.br/blog/volatilidade-implicita/' },
+            { label: 'Plotly (superfície 3D)', url: 'https://plotly.com/javascript/3d-surface-plots/' },
+            { label: 'brapi (letras do código: A a L são calls, M a X são puts)', url: 'https://brapi.dev/mercado/opcoes' },
+            { label: 'B3 (vencimento na 3ª sexta-feira do mês)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
+            { label: 'B3 (feriados e dias sem pregão de 2027)', url: 'https://www.b3.com.br/data/files/30/44/54/98/ECAE1A108E6A2C1AAC094EA8/OC%20057-2026-VNC%20CALENDARIO%20DE%20FERIADOS%20EM%202027%20E%20FUNCIONAMENTO%20DA%20B3%20EM%2010022027%20QUARTAFEIRA%20DE%20CINZAS_PT.pdf' },
+            { label: 'B3 (funcionamento no Natal e Ano-Novo de 2026)', url: 'https://www.b3.com.br/pt_br/noticias/confira-o-funcionamento-da-b3-nos-feriados-de-natal-e-ano-novo.htm' },
+            { label: 'Banco Central (taxa Selic, usada como juros do modelo)', url: 'https://www.bcb.gov.br/controleinflacao/taxaselic' },
             ]}
             >
             <ExplanationItem icone={<LuCalculator />}>
@@ -186,13 +186,13 @@ const Simulator = () => {
       <Stack gap={4} borderWidth="1px" borderColor="pastelGreen.solid" rounded="md" p={3} bg="bg.subtle">
         <Flex gap={2} wrap="wrap" align="center">
           <SegmentedControl
-            rotulo="Visão do simulador"
+            label="Visão do simulador"
             valor={visao ?? ''}
             onChange={(v) => setVisao(v as View)}
             opcoes={[
-              { valor: '2d', rotulo: '2D', icone: <LuChartLine /> },
-              { valor: '3d', rotulo: '3D', icone: <LuBox /> },
-              { valor: 'basket', rotulo: 'Basket', icone: <LuLayers /> },
+              { valor: '2d', label: '2D', icone: <LuChartLine /> },
+              { valor: '3d', label: '3D', icone: <LuBox /> },
+              { valor: 'basket', label: 'Basket', icone: <LuLayers /> },
             ]}
           />
           <ViewExplanation visao={visao} />

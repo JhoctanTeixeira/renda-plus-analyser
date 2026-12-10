@@ -5,7 +5,7 @@ import { LuGithub, LuLinkedin, LuMoon, LuSun } from 'react-icons/lu';
 import { MenuLink } from '../components/molecules/MenuLink/MenuLink';
 import { AUTOR, COR_FUNDO } from '../lib/constants';
 import { MENU_ITEMS } from '../lib/navigation';
-import { useModo } from '../lib/useModo';
+import { useColorMode } from '../lib/useColorMode';
 
 type LayoutProps = { children: ReactNode };
 
@@ -13,7 +13,7 @@ const ANO_ATUAL = new Date().getFullYear();
 
 // Cabeçalho com o menu, a troca de modo e o rodapé
 const Layout = ({ children }: LayoutProps) => {
-  const { modo, alternar } = useModo();
+  const { modo, alternar } = useColorMode();
   const { pathname, hash } = useLocation();
 
   // Ao trocar de página, volta ao topo; ao ir para uma âncora da Home, rola até a seção
@@ -70,7 +70,7 @@ const Layout = ({ children }: LayoutProps) => {
               {MENU_ITEMS.map((item) => (
                 <Box as="li" key={item.caminho} flexShrink={0}>
                   <MenuLink caminho={item.caminho} fontWeight="medium" fontSize="sm" py={1} display="inline-block">
-                    {item.rotulo}
+                    {item.label}
                   </MenuLink>
                 </Box>
               ))}
@@ -100,7 +100,7 @@ const Layout = ({ children }: LayoutProps) => {
               <Stack as="ul" gap={1} listStyleType="none" fontSize="sm">
                 {MENU_ITEMS.map((item) => (
                   <Box as="li" key={item.caminho}>
-                    <MenuLink caminho={item.caminho} color="fg.muted" _hover={{ color: 'fg' }}>{item.rotulo}</MenuLink>
+                    <MenuLink caminho={item.caminho} color="fg.muted" _hover={{ color: 'fg' }}>{item.label}</MenuLink>
                   </Box>
                 ))}
               </Stack>

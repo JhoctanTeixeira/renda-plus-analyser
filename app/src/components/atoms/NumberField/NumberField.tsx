@@ -2,7 +2,7 @@ import { Field } from '@chakra-ui/react';
 import { NumericInput } from '../NumericInput/NumericInput';
 
 type NumberFieldProps = {
-  rotulo: string;
+  label: string;
   valor: string;
   onMudar: (texto: string) => void;
   casas: number;
@@ -12,10 +12,10 @@ type NumberFieldProps = {
 };
 
 // Campo numérico com rótulo acima, formatado ao sair (ex.: "5.000,00" ou "R$ 5.000,00")
-const NumberField = ({ rotulo, valor, onMudar, casas, moeda = false, placeholder, obrigatorio = false }: NumberFieldProps) => (
+const NumberField = ({ label, valor, onMudar, casas, moeda = false, placeholder, obrigatorio = false }: NumberFieldProps) => (
   <Field.Root required={obrigatorio}>
     <Field.Label>
-      {rotulo}
+      {label}
       {obrigatorio && <Field.RequiredIndicator />}
     </Field.Label>
     <NumericInput valor={valor} onMudar={onMudar} casas={casas} moeda={moeda} placeholder={placeholder} />

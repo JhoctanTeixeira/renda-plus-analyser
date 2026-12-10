@@ -2,13 +2,13 @@ import { createListCollection, Field, Portal, Select as ChakraSelect } from '@ch
 import { useMemo } from 'react';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
 
-type OpcaoSelect = { valor: string; rotulo: string };
+type OpcaoSelect = { valor: string; label: string };
 
 type SelectProps = {
   value: string;
   onChange: (valor: string) => void;
   opcoes: OpcaoSelect[];
-  rotulo?: string;
+  label?: string;
   // Mostra o rótulo acima do campo, como nos demais campos de formulário
   mostrarRotulo?: boolean;
   largura?: string;
@@ -16,9 +16,9 @@ type SelectProps = {
 };
 
 // Seletor com a aparência do app: gatilho com a cor da marca e lista suspensa própria, no lugar do seletor nativo
-const Select = ({ value, onChange, opcoes, rotulo, mostrarRotulo = false, largura, obrigatorio = false }: SelectProps) => {
+const Select = ({ value, onChange, opcoes, label, mostrarRotulo = false, largura, obrigatorio = false }: SelectProps) => {
   const colecao = useMemo(
-    () => createListCollection({ items: opcoes.map((o) => ({ label: o.rotulo, value: o.valor })) }),
+    () => createListCollection({ items: opcoes.map((o) => ({ label: o.label, value: o.valor })) }),
     [opcoes],
   );
 
@@ -36,7 +36,7 @@ const Select = ({ value, onChange, opcoes, rotulo, mostrarRotulo = false, largur
     >
       <ChakraSelect.Control>
         <ChakraSelect.Trigger
-          aria-label={rotulo}
+          aria-label={label}
           bg="pastelGreen.subtle"
           borderColor="pastelGreen.solid"
           _hover={{ borderColor: 'pastelGreen.emphasized' }}
@@ -85,11 +85,11 @@ const Select = ({ value, onChange, opcoes, rotulo, mostrarRotulo = false, largur
     </ChakraSelect.Root>
   );
 
-  if (!mostrarRotulo || !rotulo) return seletor;
+  if (!mostrarRotulo || !label) return seletor;
   return (
     <Field.Root required={obrigatorio}>
       <Field.Label>
-        {rotulo}
+        {label}
         {obrigatorio && <Field.RequiredIndicator />}
       </Field.Label>
       {seletor}

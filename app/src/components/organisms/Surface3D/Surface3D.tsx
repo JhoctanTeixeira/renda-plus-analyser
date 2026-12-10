@@ -5,7 +5,7 @@ import { position } from '../../../lib/position';
 import { formatNumber } from '../../../lib/numbers';
 import { positionParams, type PricingParams } from '../../../lib/simulator';
 import { COR_GRAFICO } from '../../../lib/constants';
-import { useModo } from '../../../lib/useModo';
+import { useColorMode } from '../../../lib/useColorMode';
 
 type Props = { p: PricingParams };
 
@@ -14,7 +14,7 @@ const Surface3D = ({ p }: Props) => {
   const divRef = useRef<HTMLDivElement>(null);
   const [volPct, setVolPct] = useState<number | null>(null);
   const volAtual = volPct ?? Math.round(p.vol * 100);
-  const { modo } = useModo();
+  const { modo } = useColorMode();
 
   useEffect(() => {
     let cancelado = false;
@@ -58,7 +58,7 @@ const Surface3D = ({ p }: Props) => {
       <Text fontSize="sm">
         Volatilidade do gráfico: <b>{formatNumber(volAtual, 1)}%</b>
       </Text>
-      <SliderField valor={volAtual} onMudar={setVolPct} min={5} max={80} step={1} rotulo="Volatilidade do gráfico 3D" largura="360px" />
+      <SliderField valor={volAtual} onMudar={setVolPct} min={5} max={80} step={1} label="Volatilidade do gráfico 3D" largura="360px" />
       <Box ref={divRef} h="460px" w="100%" />
     </Stack>
   );

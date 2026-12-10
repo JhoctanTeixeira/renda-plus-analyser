@@ -1,16 +1,16 @@
 // Janelas de tempo do gráfico de candles: quantos dias mostrar a partir do último candle
-type ChartWindow = { valor: string; rotulo: string; dias: number | 'ytd' | 'max' };
+type ChartWindow = { valor: string; label: string; dias: number | 'ytd' | 'max' };
 
 type WindowInterval = { de: number; ate: number };
 
 const CHART_WINDOWS: ChartWindow[] = [
-  { valor: '1M', rotulo: '1M', dias: 30 },
-  { valor: '3M', rotulo: '3M', dias: 91 },
-  { valor: '6M', rotulo: '6M', dias: 182 },
-  { valor: 'YTD', rotulo: 'YTD', dias: 'ytd' },
-  { valor: '1A', rotulo: '1A', dias: 365 },
-  { valor: '5A', rotulo: '5A', dias: 5 * 365 },
-  { valor: 'MAX', rotulo: 'Máx', dias: 'max' },
+  { valor: '1M', label: '1M', dias: 30 },
+  { valor: '3M', label: '3M', dias: 91 },
+  { valor: '6M', label: '6M', dias: 182 },
+  { valor: 'YTD', label: 'YTD', dias: 'ytd' },
+  { valor: '1A', label: '1A', dias: 365 },
+  { valor: '5A', label: '5A', dias: 5 * 365 },
+  { valor: 'MAX', label: 'Máx', dias: 'max' },
 ];
 
 const SECONDS_PER_DAY = 86400;

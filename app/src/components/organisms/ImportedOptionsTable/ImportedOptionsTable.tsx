@@ -83,35 +83,35 @@ const ImportedOptionsTable = ({ opcoes }: Props) => {
     <Stack gap={3}>
       <Flex gap={3} wrap="wrap" align="flex-end">
         <TextField
-          rotulo="Buscar código"
+          label="Buscar código"
           valor={valorDoFiltro('ticker')}
           onChange={(v) => definirFiltro('ticker', v)}
           modo="text"
           placeholder="ex.: PETRA"
         />
         <Select
-          rotulo="Tipo"
+          label="Tipo"
           mostrarRotulo
           largura="140px"
           value={valorDoFiltro('tipo') || 'todos'}
           onChange={(v) => definirFiltro('tipo', v === 'todos' ? '' : v)}
           opcoes={[
-            { valor: 'todos', rotulo: 'Todos' },
-            { valor: 'put', rotulo: 'PUT' },
-            { valor: 'call', rotulo: 'CALL' },
+            { valor: 'todos', label: 'Todos' },
+            { valor: 'put', label: 'PUT' },
+            { valor: 'call', label: 'CALL' },
           ]}
         />
         <Select
-          rotulo="Situação"
+          label="Situação"
           mostrarRotulo
           largura="140px"
           value={valorDoFiltro('situacao') || 'todas'}
           onChange={(v) => definirFiltro('situacao', v === 'todas' ? '' : v)}
           opcoes={[
-            { valor: 'todas', rotulo: 'Todas' },
-            { valor: 'ITM', rotulo: 'ITM' },
-            { valor: 'ATM', rotulo: 'ATM' },
-            { valor: 'OTM', rotulo: 'OTM' },
+            { valor: 'todas', label: 'Todas' },
+            { valor: 'ITM', label: 'ITM' },
+            { valor: 'ATM', label: 'ATM' },
+            { valor: 'OTM', label: 'OTM' },
           ]}
         />
         <Text fontSize="sm" color="fg.muted">{linhas.length} de {opcoes.length} opções</Text>

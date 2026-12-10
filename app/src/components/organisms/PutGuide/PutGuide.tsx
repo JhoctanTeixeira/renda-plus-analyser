@@ -5,10 +5,10 @@ import { DataTable } from '../../atoms/DataTable/DataTable';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 const SOURCES = [
-  { rotulo: 'B3 Bora Investir (opção de venda)', url: 'https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/' },
-  { rotulo: 'InfoMoney (garantias e códigos)', url: 'https://www.infomoney.com.br/?p=1983023' },
-  { rotulo: 'PUC-Rio (venda colateralizada de put)', url: 'https://www.maxwell.vrac.puc-rio.br/75002/75002.PDF' },
-  { rotulo: 'B3 (exercício de opções sobre ações)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
+  { label: 'B3 Bora Investir (opção de venda)', url: 'https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/' },
+  { label: 'InfoMoney (garantias e códigos)', url: 'https://www.infomoney.com.br/?p=1983023' },
+  { label: 'PUC-Rio (venda colateralizada de put)', url: 'https://www.maxwell.vrac.puc-rio.br/75002/75002.PDF' },
+  { label: 'B3 (exercício de opções sobre ações)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
 ];
 
 const STEPS = [
@@ -131,7 +131,7 @@ const PutGuide = () => (
         {SOURCES.map((f, i) => (
           <Fragment key={f.url}>
             {i > 0 && ' · '}
-            <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info">{f.rotulo}</Link>
+            <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info">{f.label}</Link>
           </Fragment>
         ))}
       </Text>

@@ -44,4 +44,12 @@ const formatCompact = (valor: number): string => {
   return formatNumber(valor, 0);
 };
 
-export { parseBR, formatBRL, formatPercent, formatNumber, formatCompact, formatInput, signed, corDoValor };
+// Valores que podem não existir: vazio quando faltam, para a tabela ficar limpa
+const brlOuVazio = (valor: number | null): string =>
+  valor === null ? '' : (Math.abs(valor) < 0.005 ? 0 : valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const pctOuVazio = (valor: number | null): string =>
+  valor === null ? '' : (valor * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
+const numOuVazio = (valor: number | null): string =>
+  valor === null ? '' : valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export { brlOuVazio, pctOuVazio, numOuVazio, parseBR, formatBRL, formatPercent, formatNumber, formatCompact, formatInput, signed, corDoValor };

@@ -3,12 +3,12 @@ import { Checkbox } from '@chakra-ui/react';
 type CheckboxFieldProps = {
   marcado: boolean;
   onMudar: (marcado: boolean) => void;
-  rotulo?: string;
+  label?: string;
   nomeAcessivel: string;
 };
 
 // Caixa de marcação com o rótulo ao lado (ou só o nome acessível, quando não há rótulo visível)
-const CheckboxField = ({ marcado, onMudar, rotulo, nomeAcessivel }: CheckboxFieldProps) => (
+const CheckboxField = ({ marcado, onMudar, label, nomeAcessivel }: CheckboxFieldProps) => (
   <Checkbox.Root
     checked={marcado}
     onCheckedChange={(d) => onMudar(d.checked === true)}
@@ -16,7 +16,7 @@ const CheckboxField = ({ marcado, onMudar, rotulo, nomeAcessivel }: CheckboxFiel
   >
     <Checkbox.HiddenInput aria-label={nomeAcessivel} />
     <Checkbox.Control />
-    {rotulo && <Checkbox.Label>{rotulo}</Checkbox.Label>}
+    {label && <Checkbox.Label>{label}</Checkbox.Label>}
   </Checkbox.Root>
 );
 

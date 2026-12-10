@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Box, Grid, Heading, Stack, Text } from '@chakra-ui/react';
 import { LuCalendar, LuCoins, LuList, LuPercent, LuSigma, LuTags, LuTarget, LuTrendingDown, LuTrophy, LuWallet } from 'react-icons/lu';
-import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, agrupar, calculateOperation, type Operacao } from '../../../lib/operations';
+import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, type Operacao } from '../../../lib/operations';
 import { formatBRL, formatPercent } from '../../../lib/numbers';
+import { ganhosDasOperacoes, ganhosPorCorte, indicadoresDeGanhos, type Corte } from '../../../lib/ganhos';
 import { usePersistido } from '../../../lib/usePersistido';
 import { ValueBar } from '../../molecules/ValueBar/ValueBar';
 import { Explanation } from '../../molecules/Explanation/Explanation';
@@ -11,37 +12,17 @@ import { Kpi } from '../../molecules/Kpi/Kpi';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
-type Corte = 'ativo' | 'mes' | 'tipo';
+const nomeDaOperacao = (operacao: { ativo: string } | null): string => (operacao?.ativo || '-');
 
-const media = (arr: number[]) => (arr.length ? arr.reduce((s, v) => s + v, 0) / arr.length : null);
-
-// Indicadores, ganhos por corte (um de cada vez) e exemplos do cálculo, sobre as linhas da aba de operações
+// Indicadores de ganhos, ganhos por corte (ativo, mês ou tipo) e exemplo do cálculo, sobre as linhas da aba de operações
 const EarningsSummary = () => {
   const [linhas] = usePersistido<Operacao[]>(OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS);
   const [corte, setCorte] = useState<Corte>('ativo');
 
-  const itens = linhas
-    .map((l) => ({ l, c: calculateOperation(l) }))
-    .filter((x) => x.c.lote !== null)
-    .map((x) => ({ ativo: x.l.ativo, data: x.l.data, tipo: x.l.tipo, lote: x.c.lote as number, c: x.c }));
-  const total = itens.reduce((s, x) => s + x.lote, 0);
-  const ordenado = [...itens].sort((a, b) => b.lote - a.lote);
-  const maximoAbs = (entradas: [string, number][]) => Math.max(...entradas.map(([, v]) => Math.abs(v)), 1);
-
-  const porAtivo = Object.entries(agrupar(itens, (x) => x.ativo)).sort((a, b) => b[1] - a[1]);
-  const porMes = agrupar(itens, (x) => (x.data ? x.data.slice(0, 7) : ''));
-  const entradasMes = Object.keys(porMes)
-    .sort()
-    .map((k) => [k === '' ? 'Sem informação' : `${k.slice(5, 7)}/${k.slice(0, 4)}`, porMes[k]] as [string, number]);
-  const porTipo = Object.entries(agrupar(itens, (x) => x.tipo));
-
-  const fins = itens.map((x) => x.c.fin).filter((v): v is number => v !== null);
-  const finsRF = itens.map((x) => x.c.finRF).filter((v): v is number => v !== null);
-  const finMedio = media(fins);
-  const finMedioRF = media(finsRF);
-
-  const listaDoCorte: [string, number][] = corte === 'ativo' ? porAtivo : corte === 'mes' ? entradasMes : porTipo;
-  const maximo = maximoAbs(listaDoCorte);
+  const itens = ganhosDasOperacoes(linhas);
+  const indicadores = indicadoresDeGanhos(itens);
+  const listaDoCorte = ganhosPorCorte(itens, corte);
+  const maximo = Math.max(...listaDoCorte.map(([, v]) => Math.abs(v)), 1);
 
   return (
     <Stack gap={5}>
@@ -68,25 +49,25 @@ const EarningsSummary = () => {
       </Text>
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }} gap={3}>
-        <Kpi icone={<LuCoins />} rotulo="Total de ganhos" valor={formatBRL(total)} destaque />
-        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuList />} rotulo="Operações" valor={String(itens.length)} /></Box>
-        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuSigma />} rotulo="Ganho médio" valor={itens.length ? formatBRL(total / itens.length) : '-'} /></Box>
-        <Kpi icone={<LuTrophy />} rotulo="Melhor operação" valor={ordenado[0] ? `${ordenado[0].ativo || '-'} (${formatBRL(ordenado[0].lote)})` : '-'} />
-        <Kpi icone={<LuTrendingDown />} rotulo="Pior operação" valor={ordenado.length ? `${ordenado[ordenado.length - 1].ativo || '-'} (${formatBRL(ordenado[ordenado.length - 1].lote)})` : '-'} />
-        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuPercent />} rotulo="% final médio c/ opções" valor={finMedio !== null ? formatPercent(finMedio * 100) : '-'} /></Box>
-        <Kpi icone={<LuPercent />} rotulo="% final médio c/ RF" valor={finMedioRF !== null ? formatPercent(finMedioRF * 100) : '-'} />
+        <Kpi icone={<LuCoins />} label="Total de ganhos" valor={formatBRL(indicadores.total)} destaque />
+        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuList />} label="Operações" valor={String(indicadores.quantidade)} /></Box>
+        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuSigma />} label="Ganho médio" valor={indicadores.ganhoMedio !== null ? formatBRL(indicadores.ganhoMedio) : '-'} /></Box>
+        <Kpi icone={<LuTrophy />} label="Melhor operação" valor={indicadores.melhor ? `${nomeDaOperacao(indicadores.melhor)} (${formatBRL(indicadores.melhor.lote)})` : '-'} />
+        <Kpi icone={<LuTrendingDown />} label="Pior operação" valor={indicadores.pior ? `${nomeDaOperacao(indicadores.pior)} (${formatBRL(indicadores.pior.lote)})` : '-'} />
+        <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuPercent />} label="% final médio c/ opções" valor={indicadores.finMedio !== null ? formatPercent(indicadores.finMedio * 100) : '-'} /></Box>
+        <Kpi icone={<LuPercent />} label="% final médio c/ RF" valor={indicadores.finMedioRF !== null ? formatPercent(indicadores.finMedioRF * 100) : '-'} />
       </Grid>
 
       <Stack gap={3}>
         <Heading size="md" mb={2}>Ganhos por</Heading>
         <SegmentedControl
-          rotulo="Ver ganhos por"
+          label="Ver ganhos por"
           valor={corte}
           onChange={setCorte}
           opcoes={[
-            { valor: 'ativo', rotulo: 'Ativo', icone: <LuTarget /> },
-            { valor: 'mes', rotulo: 'Mês', icone: <LuCalendar /> },
-            { valor: 'tipo', rotulo: 'Tipo', icone: <LuTags /> },
+            { valor: 'ativo', label: 'Ativo', icone: <LuTarget /> },
+            { valor: 'mes', label: 'Mês', icone: <LuCalendar /> },
+            { valor: 'tipo', label: 'Tipo', icone: <LuTags /> },
           ]}
         />
         <Box borderWidth="1px" rounded="md" p={4}>
@@ -95,13 +76,12 @@ const EarningsSummary = () => {
           ) : (
             <Stack gap={2}>
               {listaDoCorte.map(([nome, v]) => (
-                <ValueBar key={nome} rotulo={nome} valor={v} maximo={maximo} textoValor={formatBRL(v)} />
+                <ValueBar key={nome} label={nome} valor={v} maximo={maximo} textoValor={formatBRL(v)} />
               ))}
             </Stack>
           )}
         </Box>
       </Stack>
-
     </Stack>
   );
 };

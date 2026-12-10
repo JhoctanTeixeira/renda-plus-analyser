@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
-import { ContextoModoApp } from '../lib/modoContexto';
-import { aplicarModo, lerModo, salvarModo, type Modo } from '../lib/modo';
+import { ColorModeContext } from '../lib/colorModeContext';
+import { aplicarModo, lerModo, salvarModo, type Modo } from '../lib/colorMode';
 
 type TemaProviderProps = { children: ReactNode };
 
@@ -18,7 +18,7 @@ const TemaProvider = ({ children }: TemaProviderProps) => {
     [modo],
   );
 
-  return <ContextoModoApp.Provider value={valor}>{children}</ContextoModoApp.Provider>;
+  return <ColorModeContext.Provider value={valor}>{children}</ColorModeContext.Provider>;
 };
 
 export { TemaProvider };

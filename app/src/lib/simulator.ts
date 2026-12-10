@@ -55,8 +55,8 @@ const effectiveStrike = (lista: number[], atual: number, S: number): number => {
 const diasDoVencimento = (venc: string): number => (EXPIRATIONS.includes(venc) ? diasUteisAte(venc) : 0);
 
 // Vencimentos no formato dos seletores: "dd/mm/aaaa · N d.u."
-const opcoesVencimento = (): { valor: string; rotulo: string }[] =>
-  EXPIRATIONS.map((d) => ({ valor: d, rotulo: `${d} · ${diasDoVencimento(d)} d.u.` }));
+const opcoesVencimento = (): { valor: string; label: string }[] =>
+  EXPIRATIONS.map((d) => ({ valor: d, label: `${d} · ${diasDoVencimento(d)} d.u.` }));
 
 type SavedCurve = { ver: boolean; cor: string; tipo: 'pl' | 'delta' | 'theta'; data: string; vol: string };
 type SavedLeg = { cv: 'venda' | 'compra'; qtd: string; tipo: Tipo; venc: string; strike: string; entrada: string; vol: string };

@@ -15,7 +15,7 @@ const BarraMercado = () => {
     <Flex gap={3} wrap="wrap" align="flex-start" justify="space-between" borderWidth="1px" rounded="md" p={3} bg="bg.subtle">
       <Flex gap={3} align="flex-end" wrap="wrap">
         <Box w={{ base: '100%', sm: '40' }}>
-          <TextField rotulo="Ticker" valor={ticker} onChange={setTicker} onEnter={buscar} placeholder="PETR4" modo="text" />
+          <TextField label="Ticker" valor={ticker} onChange={setTicker} onEnter={buscar} placeholder="PETR4" modo="text" />
         </Box>
         <Button colorPalette="pastelGreen" size="sm" w={{ base: '100%', sm: 'auto' }} onClick={buscar}>
           <LuDownload /> Carregar
@@ -25,7 +25,7 @@ const BarraMercado = () => {
         )}
       </Flex>
       <Box w={{ base: '100%', sm: 'xs' }}>
-        <NumberField rotulo="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} onMudar={setTaxaBase} placeholder="ex.: 13,75" />
+        <NumberField label="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} onMudar={setTaxaBase} placeholder="ex.: 13,75" />
         {selic && (
           <Text fontSize="xs" color="fg.muted" mt={1}>
             Selic meta (Banco Central, {selic.data}): {String(selic.taxa).replace('.', ',')}% a.a.{' '}

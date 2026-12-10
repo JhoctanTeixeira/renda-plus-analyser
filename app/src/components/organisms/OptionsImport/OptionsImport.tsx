@@ -42,7 +42,7 @@ const OptionsImport = ({ quantidade, onImportar }: Props) => {
   return (
     <Flex gap={3} wrap="nowrap" align="flex-end">
       <Box flexShrink={0}>
-        <FileField rotulo="Planilha de opções" aceita={PLANILHA_ACEITA} onSelecionar={aoSelecionar} />
+        <FileField label="Planilha de opções" aceita={PLANILHA_ACEITA} onSelecionar={aoSelecionar} />
       </Box>
       {quantidade > 0 && (
         <IconButton size="sm" variant="outline" colorPalette="red" aria-label="Remover importação" title="Remover importação" onClick={remover}><LuTrash2 /></IconButton>

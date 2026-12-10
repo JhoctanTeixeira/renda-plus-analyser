@@ -1,16 +1,14 @@
 import { useState } from 'react';
-import { Box, Button, Flex, Grid, Input, Stack, Text } from '@chakra-ui/react';
-import { LuActivity, LuCalendarDays, LuClock, LuPlus, LuTrash2 } from 'react-icons/lu';
-import { CURVE_COLORS, TYPE_NAMES, opcoesVencimento, type SavedCurve } from '../../../lib/simulator';
-import { DATA_DO_CONTROLE, curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
+import { Button, Flex, Stack, Text } from '@chakra-ui/react';
+import { LuActivity, LuCalendarDays, LuClock, LuPlus } from 'react-icons/lu';
+import { CURVE_COLORS, type SavedCurve } from '../../../lib/simulator';
+import { curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
 import { diasCorridosEntre, diasUteisEntre, somarDiasCorridos } from '../../../lib/diasUteis';
 import { SliderField } from '../../atoms/SliderField/SliderField';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
-import { NumberField } from '../../atoms/NumberField/NumberField';
-import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
-import { Select } from '../../atoms/Select/Select';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
+import { CurveRow } from './CurveRow';
 
 // Texto da tabela de curvas, conforme o modo, para explicar o que cada linha faz
 const DESCRICAO_DA_TABELA: Record<SimulatorMode, string> = {
@@ -52,22 +50,22 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc 
   return (
     <Stack gap={4}>
       <SegmentedControl
-        rotulo="Modo do gráfico"
+        label="Modo do gráfico"
         valor={modo}
         onChange={onModo}
         somenteIconeNoMobile
         opcoes={[
-          { valor: 'datas', rotulo: 'Datas relevantes', icone: <LuCalendarDays /> },
-          { valor: 'tempo', rotulo: 'Passagem do tempo', icone: <LuClock /> },
-          { valor: 'vol', rotulo: 'Variação da volatilidade', icone: <LuActivity /> },
+          { valor: 'datas', label: 'Datas relevantes', icone: <LuCalendarDays /> },
+          { valor: 'tempo', label: 'Passagem do tempo', icone: <LuClock /> },
+          { valor: 'vol', label: 'Variação da volatilidade', icone: <LuActivity /> },
         ]}
       />
 
       {modo === 'vol' && (
-        <SliderField valor={volPct} onMudar={setVolEscolhidaPct} min={5} max={80} step={1} rotulo={`Volatilidade escolhida: ${volPct}%`} />
+        <SliderField valor={volPct} onMudar={setVolEscolhidaPct} min={5} max={80} step={1} label={`Volatilidade escolhida: ${volPct}%`} />
       )}
       {modo === 'tempo' && (
-        <SliderField valor={Math.min(deslocamento, totalDias)} onMudar={setDeslocamento} min={0} max={totalDias} step={1} rotulo={`Data simulada: ${dataEscolhida}`} />
+        <SliderField valor={Math.min(deslocamento, totalDias)} onMudar={setDeslocamento} min={0} max={totalDias} step={1} label={`Data simulada: ${dataEscolhida}`} />
       )}
 
       <Collapsible titulo="Curvas do gráfico" destaque>
@@ -79,25 +77,14 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc 
             </Button>
           </Flex>
           {curvas.map((c, i) => (
-            <Box key={i} borderWidth="1px" rounded="md" p={3}>
-              <Flex justify="space-between" align="center" mb={3} gap={3}>
-                <Flex gap={3} align="center">
-                  <Text fontWeight="semibold">Curva {i + 1}</Text>
-                  <CheckboxField marcado={c.ver} onMudar={(ver) => alterar(i, { ver })} rotulo="Mostrar no gráfico" nomeAcessivel={`Ver curva ${i + 1}`} />
-                  <Input type="color" size="sm" w="40px" h="28px" p={0} value={c.cor} onChange={(e) => alterar(i, { cor: e.target.value })} aria-label={`Cor da curva ${i + 1}`} />
-                </Flex>
-                <Button size="xs" variant="ghost" colorPalette="red" aria-label={`Remover curva ${i + 1}`} onClick={() => onCurvas(curvas.filter((_, idx) => idx !== i))}>
-                  <LuTrash2 />
-                </Button>
-              </Flex>
-              <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }} gap={3} alignItems="end">
-                <Select rotulo="Tipo" mostrarRotulo largura="100%" value={c.tipo} onChange={(v) => alterar(i, { tipo: v as SavedCurve['tipo'] })}
-                  opcoes={Object.entries(TYPE_NAMES).map(([valor, rotulo]) => ({ valor, rotulo }))} />
-                <Select rotulo="Data" mostrarRotulo largura="100%" value={c.data} onChange={(v) => alterar(i, { data: v })}
-                  opcoes={[{ valor: 'hoje', rotulo: 'Hoje' }, { valor: DATA_DO_CONTROLE, rotulo: 'Data do controle (passagem do tempo)' }, ...opcoesVencimento()]} />
-                <NumberField rotulo="Volatilidade (%)" casas={1} valor={c.vol} onMudar={(vol) => alterar(i, { vol })} placeholder={modo === 'vol' ? 'do controle' : 'implícita'} />
-              </Grid>
-            </Box>
+            <CurveRow
+              key={i}
+              numero={i + 1}
+              curva={c}
+              modo={modo}
+              onAlterar={(parcial) => alterar(i, parcial)}
+              onRemover={() => onCurvas(curvas.filter((_, idx) => idx !== i))}
+            />
           ))}
         </Stack>
       </Collapsible>

@@ -71,14 +71,14 @@ const ReturnCalculator = () => {
       </Box>
 
       <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(2, 1fr)' }} gap={{ base: 3, md: 4 }}>
-        <NumberField rotulo="Prêmio por opção" valor={premio} onMudar={setPremio} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
-        <NumberField rotulo="Quantidade de opções" valor={qtd} onMudar={setQtd} casas={0} obrigatorio placeholder="ex.: 1.000" />
-        <NumberField rotulo="Strike" valor={strike} onMudar={setStrike} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
-        <NumberField rotulo="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="strike × qtd" />
-        <NumberField rotulo="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" />
-        <NumberField rotulo="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" />
-        <NumberField rotulo="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" />
-        <NumberField rotulo="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 14,5" />
+        <NumberField label="Prêmio por opção" valor={premio} onMudar={setPremio} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
+        <NumberField label="Quantidade de opções" valor={qtd} onMudar={setQtd} casas={0} obrigatorio placeholder="ex.: 1.000" />
+        <NumberField label="Strike" valor={strike} onMudar={setStrike} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
+        <NumberField label="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="strike × qtd" />
+        <NumberField label="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" />
+        <NumberField label="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" />
+        <NumberField label="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" />
+        <NumberField label="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 14,5" />
       </Grid>
 
       {!valido && (
@@ -86,12 +86,12 @@ const ReturnCalculator = () => {
       )}
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
-        <Kpi icone={<LuLock />} rotulo="Garantia usada" valor={r ? formatBRL(r.garantia) : traco} />
-        <Kpi icone={<LuCoins />} rotulo="PREMIO" valor={r ? formatBRL(r.resultado) : traco} />
-        <Kpi icone={<LuPercent />} rotulo="Retorno da operação" valor={r ? formatPercent(r.retorno) : traco} destaque />
-        <Kpi icone={<LuCalendarClock />} rotulo="Anualizado (simples)" valor={r && Number.isFinite(r.anual) ? formatPercent(r.anual) : traco} />
-        <Kpi icone={<LuLandmark />} rotulo="RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : traco} />
-        <Kpi icone={<LuTrendingUp />} rotulo="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : traco} destaque />
+        <Kpi icone={<LuLock />} label="Garantia usada" valor={r ? formatBRL(r.garantia) : traco} />
+        <Kpi icone={<LuCoins />} label="PREMIO" valor={r ? formatBRL(r.resultado) : traco} />
+        <Kpi icone={<LuPercent />} label="Retorno da operação" valor={r ? formatPercent(r.retorno) : traco} destaque />
+        <Kpi icone={<LuCalendarClock />} label="Anualizado (simples)" valor={r && Number.isFinite(r.anual) ? formatPercent(r.anual) : traco} />
+        <Kpi icone={<LuLandmark />} label="RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : traco} />
+        <Kpi icone={<LuTrendingUp />} label="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : traco} destaque />
       </Grid>
 
       <Text fontSize="sm" color="fg.muted">Sem dias, não há anualizado nem juros. As fórmulas aparecem nos exemplos.</Text>

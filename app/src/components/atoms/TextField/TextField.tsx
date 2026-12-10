@@ -1,7 +1,7 @@
 import { Field, Input } from '@chakra-ui/react';
 
 type TextFieldProps = {
-  rotulo: string;
+  label: string;
   valor: string;
   onChange: (valor: string) => void;
   onBlur?: () => void;
@@ -13,7 +13,7 @@ type TextFieldProps = {
 
 // Campo de texto com rótulo acima, no mesmo estilo de todos os campos do site
 const TextField = ({
-  rotulo,
+  label,
   valor,
   onChange,
   onBlur,
@@ -24,7 +24,7 @@ const TextField = ({
 }: TextFieldProps) => (
   <Field.Root required={obrigatorio}>
     <Field.Label>
-      {rotulo}
+      {label}
       {obrigatorio && <Field.RequiredIndicator />}
     </Field.Label>
     <Input bg="pastelGreen.subtle" borderColor="pastelGreen.solid"

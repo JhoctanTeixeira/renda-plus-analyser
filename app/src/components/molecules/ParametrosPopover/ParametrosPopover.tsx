@@ -24,8 +24,8 @@ const ParametrosPopover = ({ aberto, onAbertoChange, periodo, onPeriodo, desvios
         <Popover.Content w="auto">
           <Popover.Body>
             <Flex gap={3}>
-              <NumberField rotulo="Período" valor={periodo} onMudar={onPeriodo} casas={0} placeholder="20" />
-              <NumberField rotulo="Desvios" valor={desvios} onMudar={onDesvios} casas={1} placeholder="2" />
+              <NumberField label="Período" valor={periodo} onMudar={onPeriodo} casas={0} placeholder="20" />
+              <NumberField label="Desvios" valor={desvios} onMudar={onDesvios} casas={1} placeholder="2" />
             </Flex>
           </Popover.Body>
         </Popover.Content>

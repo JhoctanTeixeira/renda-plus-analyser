@@ -1,15 +1,15 @@
 // Modo de cor: claro (off-white) ou escuro. O escuro é o padrão.
 type Modo = 'claro' | 'escuro';
 
-const MODO_PADRAO: Modo = 'escuro';
-const CHAVE_MODO = 'renda-plus-modo';
+const DEFAULT_COLOR_MODE: Modo = 'escuro';
+const COLOR_MODE_STORAGE_KEY = 'renda-plus-modo';
 
 const lerModo = (): Modo => {
   try {
-    const salvo = localStorage.getItem(CHAVE_MODO);
-    return salvo === 'claro' || salvo === 'escuro' ? salvo : MODO_PADRAO;
+    const salvo = localStorage.getItem(COLOR_MODE_STORAGE_KEY);
+    return salvo === 'claro' || salvo === 'escuro' ? salvo : DEFAULT_COLOR_MODE;
   } catch {
-    return MODO_PADRAO;
+    return DEFAULT_COLOR_MODE;
   }
 };
 
@@ -23,7 +23,7 @@ const aplicarModo = (modo: Modo) => {
 
 const salvarModo = (modo: Modo) => {
   try {
-    localStorage.setItem(CHAVE_MODO, modo);
+    localStorage.setItem(COLOR_MODE_STORAGE_KEY, modo);
   } catch {
     // sem armazenamento: vale só nesta visita
   }

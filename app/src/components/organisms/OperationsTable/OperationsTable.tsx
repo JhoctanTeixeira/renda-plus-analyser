@@ -1,5 +1,5 @@
 import { DateField } from '../../atoms/DateField/DateField';
-import { corDoValor } from '../../../lib/numbers';
+import { brlOuVazio, corDoValor, numOuVazio, pctOuVazio } from '../../../lib/numbers';
 import { NumericInput } from '../../atoms/NumericInput/NumericInput';
 import { Button, Flex, Input, Stack, Table, Text } from '@chakra-ui/react';
 import { LuPlus, LuRotateCcw, LuShieldCheck, LuTable, LuTrash2 } from 'react-icons/lu';
@@ -11,14 +11,6 @@ import { Select } from '../../atoms/Select/Select';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
-// chave de armazenamento: ver CHAVE_OPERACOES em lib/operacoes
-
-const brlOuVazio = (v: number | null) =>
-  v === null ? '' : (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-const pctOuVazio = (v: number | null) =>
-  v === null ? '' : (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '%';
-const numOuVazio = (v: number | null) =>
-  v === null ? '' : v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const OperationsTable = () => {
   const [linhas, setLinhas] = usePersistido<Operacao[]>(OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS);
 
@@ -31,9 +23,9 @@ const OperationsTable = () => {
         explicacao={
             <Explanation titulo="Operações"
             fontes={[
-            { rotulo: 'InfoMoney (garantias e códigos)', url: 'https://www.infomoney.com.br/?p=1983023' },
-            { rotulo: 'B3 (exercício de opções sobre ações)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
-            { rotulo: 'B3 Bora Investir (opção de venda)', url: 'https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/' },
+            { label: 'InfoMoney (garantias e códigos)', url: 'https://www.infomoney.com.br/?p=1983023' },
+            { label: 'B3 (exercício de opções sobre ações)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
+            { label: 'B3 Bora Investir (opção de venda)', url: 'https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/' },
             ]}
             >
             <ExplanationItem icone={<LuTable />}>
@@ -104,8 +96,8 @@ const OperationsTable = () => {
                 <Table.Cell color={corDoValor(c.fin)}>{pctOuVazio(c.fin)}</Table.Cell>
                 <Table.Cell>{pctOuVazio(c.finRF)}</Table.Cell>
                 <Table.Cell>
-                  <Select value={l.tipo} largura="72px" onChange={(v) => atualizar(i, 'tipo', v)} rotulo={`Tipo ${i + 1}`}
-                    opcoes={[{ valor: 'PUT', rotulo: 'PUT' }, { valor: 'CALL', rotulo: 'CALL' }]} />
+                  <Select value={l.tipo} largura="72px" onChange={(v) => atualizar(i, 'tipo', v)} label={`Tipo ${i + 1}`}
+                    opcoes={[{ valor: 'PUT', label: 'PUT' }, { valor: 'CALL', label: 'CALL' }]} />
                 </Table.Cell>
                 <Table.Cell><NumericInput valor={l.multiplicador} onMudar={(v) => atualizar(i, 'multiplicador', v)} casas={0} nomeAcessivel={`Multiplicador ${i + 1}`} largura="72px" /></Table.Cell>
                 <Table.Cell><NumericInput valor={l.imposto} onMudar={(v) => atualizar(i, 'imposto', v)} casas={2} nomeAcessivel={`Imposto ${i + 1}`} largura="72px" /></Table.Cell>

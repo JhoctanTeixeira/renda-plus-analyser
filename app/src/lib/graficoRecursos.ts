@@ -1,16 +1,16 @@
 import { COR_SERIES } from './constants';
 import { formatNumber } from './numbers';
 
-type Nivel = { preco: number; rotulo: string; cor: string; estilo: 'solid' | 'dashed' };
+type Nivel = { preco: number; label: string; cor: string; estilo: 'solid' | 'dashed' };
 type MarcadorOperacao = { time: number; texto: string };
 type OperacaoMarcada = { data: string; ativo: string; strike: string; tipo: string };
 
 // Níveis de uma PUT vendida: o strike e o ponto de equilíbrio (strike menos o prêmio)
 const niveisDaOpcao = (strike: number, premio: number): Nivel[] => {
   if (!(strike > 0)) return [];
-  const niveis: Nivel[] = [{ preco: strike, rotulo: 'Strike', cor: COR_SERIES[3], estilo: 'solid' }];
+  const niveis: Nivel[] = [{ preco: strike, label: 'Strike', cor: COR_SERIES[3], estilo: 'solid' }];
   const equilibrio = strike - premio;
-  if (premio > 0 && equilibrio > 0) niveis.push({ preco: equilibrio, rotulo: 'Equilíbrio', cor: COR_SERIES[4], estilo: 'dashed' });
+  if (premio > 0 && equilibrio > 0) niveis.push({ preco: equilibrio, label: 'Equilíbrio', cor: COR_SERIES[4], estilo: 'dashed' });
   return niveis;
 };
 

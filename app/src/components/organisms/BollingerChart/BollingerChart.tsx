@@ -32,7 +32,7 @@ import { LuCamera, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCo
 import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/chartWindow';
 import { formatarHora, rotuloFuso } from '../../../lib/relogio';
-import { useModo } from '../../../lib/useModo';
+import { useColorMode } from '../../../lib/useColorMode';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
@@ -51,19 +51,19 @@ type TipoGrafico = 'candles' | 'barras' | 'linha' | 'area' | 'baseline';
 type EscalaPreco = 'normal' | 'log' | 'percentual' | 'indexado';
 type SeriePreco = ISeriesApi<'Candlestick' | 'Bar' | 'Line' | 'Area' | 'Baseline'>;
 
-const TIPOS_GRAFICO: { valor: TipoGrafico; rotulo: string; icone: ReactNode }[] = [
-  { valor: 'candles', rotulo: 'Candles', icone: <LuChartCandlestick /> },
-  { valor: 'barras', rotulo: 'Barras', icone: <LuChartNoAxesCombined /> },
-  { valor: 'linha', rotulo: 'Linha', icone: <LuChartLine /> },
-  { valor: 'area', rotulo: 'Área', icone: <LuChartArea /> },
-  { valor: 'baseline', rotulo: 'Strike', icone: <LuScale /> },
+const TIPOS_GRAFICO: { valor: TipoGrafico; label: string; icone: ReactNode }[] = [
+  { valor: 'candles', label: 'Candles', icone: <LuChartCandlestick /> },
+  { valor: 'barras', label: 'Barras', icone: <LuChartNoAxesCombined /> },
+  { valor: 'linha', label: 'Linha', icone: <LuChartLine /> },
+  { valor: 'area', label: 'Área', icone: <LuChartArea /> },
+  { valor: 'baseline', label: 'Strike', icone: <LuScale /> },
 ];
 
-const ESCALAS: { valor: EscalaPreco; rotulo: string }[] = [
-  { valor: 'normal', rotulo: 'Linear' },
-  { valor: 'log', rotulo: 'Log' },
-  { valor: 'percentual', rotulo: '%' },
-  { valor: 'indexado', rotulo: 'Base 100' },
+const ESCALAS: { valor: EscalaPreco; label: string }[] = [
+  { valor: 'normal', label: 'Linear' },
+  { valor: 'log', label: 'Log' },
+  { valor: 'percentual', label: '%' },
+  { valor: 'indexado', label: 'Base 100' },
 ];
 
 const MODO_ESCALA: Record<EscalaPreco, PriceScaleMode> = {
@@ -142,7 +142,7 @@ const BollingerChart = () => {
     banda?: BandaPreenchida;
   }>({});
 
-  const { modo } = useModo();
+  const { modo } = useColorMode();
   const { simbolo, historico, cotacao } = useMercado();
   const precos = historico.dados;
   const dados = useMemo(() => (precos ? (toCandles(precos) as Candle[]) : []), [precos]);
@@ -282,7 +282,7 @@ const BollingerChart = () => {
         lineWidth: 1,
         lineStyle: n.estilo === 'dashed' ? LineStyle.Dashed : LineStyle.Solid,
         axisLabelVisible: true,
-        title: n.rotulo,
+        title: n.label,
       }),
     );
     if (tipo === 'baseline') {
@@ -389,10 +389,10 @@ const BollingerChart = () => {
           explicacao={
               <Explanation titulo="Gráfico"
               fontes={[
-              { rotulo: 'MetaTrader 5 (fórmula)', url: 'https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb' },
-              { rotulo: 'InfoMoney (Bandas de Bollinger)', url: 'https://www.infomoney.com.br/?p=400898' },
-              { rotulo: 'brapi (histórico)', url: 'https://brapi.dev/docs/acoes/historico' },
-              { rotulo: 'Lightweight Charts (TradingView)', url: 'https://tradingview.github.io/lightweight-charts/docs' },
+              { label: 'MetaTrader 5 (fórmula)', url: 'https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb' },
+              { label: 'InfoMoney (Bandas de Bollinger)', url: 'https://www.infomoney.com.br/?p=400898' },
+              { label: 'brapi (histórico)', url: 'https://brapi.dev/docs/acoes/historico' },
+              { label: 'Lightweight Charts (TradingView)', url: 'https://tradingview.github.io/lightweight-charts/docs' },
               ]}
               >
               <ExplanationItem icone={<LuChartLine />}>
@@ -513,13 +513,13 @@ const BollingerChart = () => {
                 acoes={
                   <ChartMenu
                   grupos={[
-                    { rotulo: 'Tipo de gráfico', valor: tipo, opcoes: TIPOS_GRAFICO.map((t) => ({ valor: t.valor, rotulo: t.rotulo })), onChange: (v) => setTipo(v as TipoGrafico) },
-                    { rotulo: 'Escala de preço', valor: escala, opcoes: ESCALAS.map((e) => ({ valor: e.valor, rotulo: e.rotulo })), onChange: (v) => setEscala(v as EscalaPreco) },
+                    { label: 'Tipo de gráfico', valor: tipo, opcoes: TIPOS_GRAFICO.map((t) => ({ valor: t.valor, label: t.label })), onChange: (v) => setTipo(v as TipoGrafico) },
+                    { label: 'Escala de preço', valor: escala, opcoes: ESCALAS.map((e) => ({ valor: e.valor, label: e.label })), onChange: (v) => setEscala(v as EscalaPreco) },
                   ]}
                   acoes={[
-                    { valor: 'imagem', rotulo: 'Baixar imagem', icone: <LuCamera />, onSelecionar: baixarImagem },
-                    { valor: 'telaCheia', rotulo: telaCheia ? 'Sair da tela cheia' : 'Tela cheia', icone: telaCheia ? <LuMinimize /> : <LuMaximize />, onSelecionar: alternarTelaCheia },
-                    { valor: 'parametros', rotulo: 'Período e desvios…', icone: <LuSlidersHorizontal />, onSelecionar: () => setPainelParametrosAberto(true) },
+                    { valor: 'imagem', label: 'Baixar imagem', icone: <LuCamera />, onSelecionar: baixarImagem },
+                    { valor: 'telaCheia', label: telaCheia ? 'Sair da tela cheia' : 'Tela cheia', icone: telaCheia ? <LuMinimize /> : <LuMaximize />, onSelecionar: alternarTelaCheia },
+                    { valor: 'parametros', label: 'Período e desvios…', icone: <LuSlidersHorizontal />, onSelecionar: () => setPainelParametrosAberto(true) },
                   ]}
                   />
                 }
@@ -567,7 +567,7 @@ const BollingerChart = () => {
                 aria-pressed={ativo}
                 onClick={() => escolherJanela(j.valor)}
               >
-                {j.rotulo}
+                {j.label}
               </Button>
             );
           })}
