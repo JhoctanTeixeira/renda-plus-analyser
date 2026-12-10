@@ -23,16 +23,14 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import { Box, Button, Flex, IconButton, Input, List, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, IconButton, Input, List, Stack, Text } from '@chakra-ui/react';
 import { toCandles, toVolumeBars } from '../../../lib/brapi';
-import { useQueryClient } from '@tanstack/react-query';
-import { buscarCotacao, buscarHistorico } from '../../../lib/consultasBrapi';
-import { toQuote, type Cotacao } from '../../../lib/quote';
+import { useMercado } from '../../../lib/useMercado';
 import { BandaPreenchida } from '../../../lib/bandaPreenchida';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { calculateBollinger, type Candle } from '../../../lib/bollinger';
 import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
-import { LuCamera, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuDownload, LuMaximize, LuMinimize, LuScale } from 'react-icons/lu';
+import { LuCamera, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuMaximize, LuMinimize, LuScale } from 'react-icons/lu';
 import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/chartWindow';
 import { formatarHora, rotuloFuso } from '../../../lib/relogio';
@@ -145,13 +143,13 @@ const BollingerChart = () => {
   }>({});
 
   const { modo } = useModo();
-  const [ticker, setTicker] = useState('PETR4');
-  const [token, setToken] = useState('');
+  const { token, setToken, simbolo, historico, cotacao } = useMercado();
+  const precos = historico.dados;
+  const dados = useMemo(() => (precos ? (toCandles(precos) as Candle[]) : []), [precos]);
   const [periodo, setPeriodo] = useState('');
   const [desvios, setDesvios] = useState('');
   const [tipo, setTipo] = useState<TipoGrafico>('candles');
   const [escala, setEscala] = useState<EscalaPreco>('normal');
-  const [simbolo, setSimbolo] = useState('');
   const [fixado, setFixado] = useState(false);
   const fixadoRef = useRef(false);
   const linhasRef = useRef<IPriceLine[]>([]);
@@ -166,13 +164,9 @@ const BollingerChart = () => {
     return niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio));
   }, [simbolo, valores]);
   const [janela, setJanela] = useState('6M');
-  const [dados, setDados] = useState<Candle[]>([]);
-  const [status, setStatus] = useState('');
-  const [cotacao, setCotacao] = useState<Cotacao | null>(null);
   const [legenda, setLegenda] = useState<Legenda>({});
   const [agora, setAgora] = useState(() => new Date());
   const molduraRef = useRef<HTMLDivElement>(null);
-  const clienteConsultas = useQueryClient();
   const [telaCheia, setTelaCheia] = useState(false);
 
   // Tela cheia do navegador aplicada à moldura do gráfico; acompanha também a tecla Esc
@@ -357,42 +351,15 @@ const BollingerChart = () => {
     chart.timeScale().setVisibleRange({ from: intervalo.de as UTCTimestamp, to: intervalo.ate as UTCTimestamp });
   };
 
-  const carregar = async () => {
-    const simbolo = ticker.trim().toUpperCase();
-    if (!simbolo) {
-      setStatus('Informe um ticker.');
-      return;
-    }
-    setStatus('Buscando ' + simbolo + '...');
-    try {
-      const chave = token.trim() || undefined;
-      // Se a cotação falhar, o gráfico continua; só o cabeçalho deixa de aparecer
-      const [precos, cotacaoDoAtivo] = await Promise.all([
-        buscarHistorico(clienteConsultas, simbolo, '5y', chave),
-        buscarCotacao(clienteConsultas, simbolo, chave).then(toQuote).catch(() => null),
-      ]);
-      const lista = toCandles(precos) as Candle[];
-      setSimbolo(simbolo);
-      setCotacao(cotacaoDoAtivo);
-      fixadoRef.current = false;
-      setFixado(false);
-      seriesRef.current.volume?.setData(toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) as never);
-      setDados(lista);
-      setJanela('6M');
-      aplicarJanela('6M', lista);
-      setStatus(simbolo + ': ' + lista.length + ' candles diários');
-    } catch (e) {
-      setCotacao(null);
-      setStatus('Erro: ' + (e instanceof Error ? e.message : String(e)));
-    }
-  };
-
-  // Carrega ao abrir a página (adiado para depois da renderização inicial)
+  // Dados globais novos: atualiza candles, volume e a janela visível
   useEffect(() => {
-    const t = window.setTimeout(() => void carregar(), 0);
-    return () => window.clearTimeout(t);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    const serie = seriesRef.current;
+    if (!precos) return;
+    fixadoRef.current = false;
+    serie.candles?.setData(dados as never);
+    serie.volume?.setData(toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) as never);
+    aplicarJanela('6M', dados);
+  }, [precos, dados]);
 
   // Baixa a imagem do gráfico com a marca d'água e os níveis visíveis
   const baixarImagem = () => {
@@ -499,20 +466,6 @@ const BollingerChart = () => {
           o delta da opção e com a disposição real de comprar a ação no strike.
         </Text>
       </Explanation>
-
-      <Flex gap={3} wrap="wrap" align="center">
-        <Input bg="pastelGreen.subtle" borderColor="pastelGreen.solid"
-          aria-label="Ticker"
-          value={ticker}
-          onChange={(e) => setTicker(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && void carregar()}
-          placeholder="Ticker"
-          width={{ base: '100%', sm: '140px' }}
-          size="sm"
-        />
-        <Button colorPalette="pastelGreen" size="sm" w={{ base: '100%', sm: 'auto' }} onClick={() => void carregar()}><LuDownload /> Carregar</Button>
-        <Text fontSize="sm" color="fg.muted">{status}</Text>
-      </Flex>
 
       <Box
         ref={molduraRef}

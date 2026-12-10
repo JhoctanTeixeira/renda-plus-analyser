@@ -1,14 +1,12 @@
-import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuBox, LuChartLine, LuEraser, LuLayers, LuCalculator } from 'react-icons/lu';
-import { useQueryClient } from '@tanstack/react-query';
-import { buscarCotacao } from '../../../lib/consultasBrapi';
 import { ImportedOptionsTable } from '../ImportedOptionsTable/ImportedOptionsTable';
 import { formatNumber, parseBR } from '../../../lib/numbers';
-import { toQuote, type Cotacao } from '../../../lib/quote';
+import { useMercado } from '../../../lib/useMercado';
 import { usePersistido } from '../../../lib/usePersistido';
 import {
-  DEFAULT_CURVES, DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, effectiveStrike, strikeSugerido, strikesForAsset,
+  DEFAULT_CURVES, DEFAULT_LEGS, effectiveStrike, strikeSugerido, strikesForAsset,
   simulatorParams, type SavedCurve, type SimulatorState, type SimulatorMode, type SavedLeg,
 } from '../../../lib/simulator';
 import {
@@ -51,12 +49,11 @@ const Simulator = () => {
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
   const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>('simulador-opcoes-v1', [], sessionStorage);
   const [status, setStatus] = useState('');
-  const [cotacaoAtual, setCotacaoAtual] = useState<Cotacao | null>(null);
+  // Ativo, cotação e juros vêm do estado global, alimentado pela consulta do gráfico
+  const { simbolo, cotacao: cotacaoAtual, taxaBase, setTaxaBase } = useMercado();
 
   const atualizar = (parcial: Partial<SimulatorState>) => setEstado((e) => ({ ...e, ...parcial }));
 
-  // Ticker válido (ex.: PETR4, BOVA11) é consultado ao abrir a página e ao sair do campo Ativo
-  const TICKER_VALIDO = /^[A-Za-z]{4}\d{1,2}$/;
 
   const S = parseBR(estado.cotacao) || 40;
   const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
@@ -67,6 +64,7 @@ const Simulator = () => {
     const cotacaoNumerica = parseBR(cotacaoTexto) || 40;
     return strikeSugerido(strikesForAsset(ativo, cotacaoNumerica, strikesImportados), cotacaoNumerica);
   };
+  const estadoGlobal = useMemo(() => ({ ...estado, ativo: simbolo || estado.ativo, juros: taxaBase }), [estado, simbolo, taxaBase]);
   const opcaoSelecionada = useMemo(
     () => acharOpcao(opcoes, { tipo: estado.tipo, strike: strikeAtual, venc: estado.venc }),
     [opcoes, estado.tipo, estado.venc, strikeAtual],
@@ -76,8 +74,8 @@ const Simulator = () => {
   const temEntrada = entradaEfetiva !== '';
   const vazio = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
   const p = useMemo(
-    () => (vazio ? null : simulatorParams({ ...estado, entrada: entradaEfetiva, strike: strikeAtual })),
-    [estado, entradaEfetiva, strikeAtual, vazio],
+    () => (vazio ? null : simulatorParams({ ...estadoGlobal, entrada: entradaEfetiva, strike: strikeAtual })),
+    [estadoGlobal, entradaEfetiva, strikeAtual, vazio],
   );
   // Prêmio, quantidade e strike vão para a calculadora de retorno como ponto de partida
   const { publicar } = useContext(ContextoValoresSimulacao);
@@ -108,38 +106,20 @@ const Simulator = () => {
     setStatus(mensagemDaOpcao(opcao));
   };
 
-  const clienteConsultas = useQueryClient();
+  // Ativo e juros vêm do estado global na própria renderização; a cotação nova atualiza preço e strike sugerido
+  const chaveCotacao = cotacaoAtual && simbolo ? `${simbolo}|${cotacaoAtual.preco}` : '';
+  const [chaveSincronizada, setChaveSincronizada] = useState('');
+  if (chaveCotacao && chaveCotacao !== chaveSincronizada && cotacaoAtual) {
+    const preco = cotacaoAtual.preco.toFixed(2);
+    setChaveSincronizada(chaveCotacao);
+    setEstado((e) => ({ ...e, cotacao: preco, strike: strikeParaCotacao(simbolo, preco) }));
+  }
 
-  // Busca o último fechamento do ativo digitado, se for um ticker válido
-  const buscarAtivo = async () => {
-    const ticker = estado.ativo.trim().toUpperCase();
-    if (!ticker) {
-      setStatus('Informe um ticker.');
-      return;
-    }
-    setStatus('Buscando ' + ticker + '...');
-    try {
-      const nova = toQuote(await buscarCotacao(clienteConsultas, ticker));
-      const preco = nova.preco.toFixed(2);
-      atualizar({ ativo: ticker, cotacao: preco, strike: strikeParaCotacao(ticker, preco) });
-      setCotacaoAtual(nova);
-      setStatus('');
-    } catch (e) {
-      setCotacaoAtual(null);
-      setStatus('Erro: ' + (e instanceof Error ? e.message : String(e)));
-    }
+  // Juros do simulador é a taxa base global
+  const aoMudarPosicao = (parcial: Partial<SimulatorState>) => {
+    if (parcial.juros !== undefined) return setTaxaBase(parcial.juros);
+    return alterarPosicao(parcial);
   };
-
-  const buscarSeValido = () => {
-    if (TICKER_VALIDO.test(estado.ativo.trim())) void buscarAtivo();
-  };
-
-  // Ao abrir a página, consulta o ticker inicial (adiado um instante, após a primeira pintura)
-  const consultarAoAbrir = useEffectEvent(() => buscarSeValido());
-  useEffect(() => {
-    const id = window.setTimeout(consultarAoAbrir, 0);
-    return () => window.clearTimeout(id);
-  }, []);
 
   return (
     <Stack gap={5}>
@@ -163,7 +143,7 @@ const Simulator = () => {
       >
         <Text mb={2}>
           O simulador estima o preço teórico de uma opção com o modelo Black-Scholes, que usa preço do ativo, strike, prazo, juros e volatilidade.
-          Os juros são o campo Juros (% a.a.). Se ficar vazio, o modelo usa a Selic meta de {formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}% a.a.
+          Os juros vêm da taxa base de juros informada no topo da página.
           Quando a cotação chega, o strike sugerido é o mais próximo de R$ 2,00 abaixo dela. A volatilidade é a implícita no prêmio de entrada, salvo se você informar outra. O prazo é contado em dias úteis divididos por 252, entre hoje e o vencimento, contando os dois dias e sem os feriados e dias sem pregão da B3.
         </Text>
         <Text mb={2}>
@@ -188,14 +168,13 @@ const Simulator = () => {
 
       {visao === '2d' && (
         <PositionSimulator
-          estado={{ ...estado, strike: strikeAtual }}
-          onChange={alterarPosicao}
+          estado={{ ...estadoGlobal, strike: strikeAtual }}
+          onChange={aoMudarPosicao}
           p={p}
           cotacao={cotacao}
           temEntrada={temEntrada}
           lista={lista}
           status={status}
-          onBuscar={() => void buscarSeValido()}
         />
       )}
 

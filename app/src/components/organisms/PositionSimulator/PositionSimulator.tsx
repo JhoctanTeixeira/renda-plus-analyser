@@ -1,6 +1,5 @@
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
-import { TextField } from '../../atoms/TextField/TextField';
 import { formatBRL, formatNumber, signed, parseBR, corDoValor } from '../../../lib/numbers';
 import { position } from '../../../lib/position';
 import { positionParams, type SimulatorState, type PricingParams } from '../../../lib/simulator';
@@ -19,7 +18,6 @@ type Props = {
   temEntrada: boolean;
   lista: number[];
   status: string;
-  onBuscar: () => void;
 };
 
 // Campos do lançamento (C/V, quantidade, tipo, vencimento e strike), dados do ativo, cotação da opção e cenários
@@ -31,7 +29,7 @@ const AJUDA_CENARIO = {
   noVencimento: 'Resultado da posição no vencimento, sem tempo restante.',
 };
 
-const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, status, onBuscar }: Props) => {
+const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, status }: Props) => {
   const S = parseBR(estado.cotacao) || 40;
   const faltaCotacao = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
   const mensagem =
@@ -44,14 +42,6 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
 
   return (
     <Stack gap={4}>
-      <TextField
-        rotulo="Ativo"
-        valor={estado.ativo}
-        onChange={(ativo) => onChange({ ativo })}
-        onEnter={onBuscar}
-        onBlur={onBuscar}
-        modo="text"
-      />
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
         <Select rotulo="C/V" mostrarRotulo obrigatorio largura="100%" value={estado.lado} onChange={(v) => onChange({ lado: v as 'venda' | 'compra' })}
           opcoes={[{ valor: 'venda', rotulo: 'Venda' }, { valor: 'compra', rotulo: 'Compra' }]} />

@@ -5,6 +5,7 @@ import { formatBRL, formatInput, formatNumber, parseBR, corDoValor } from '../..
 import { DEFAULT_PROJECTION, simulate, type Projection } from '../../../lib/projection';
 import { usePersistido } from '../../../lib/usePersistido';
 import { DataTable } from '../../atoms/DataTable/DataTable';
+import { useMercado } from '../../../lib/useMercado';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Explanation } from '../../molecules/Explanation/Explanation';
@@ -21,11 +22,12 @@ const paraNumero = (texto: string) => parseBR(texto) || 0;
 const WealthProjection = () => {
   const [proj, setProj] = usePersistido<Projection>(PROJECTION_STORAGE_KEY, DEFAULT_PROJECTION);
   const [operacaoTxt, setOperacaoTxt] = useState(proj.operacao ? formatNumber(proj.operacao * 100, 3) : '');
-  const [selicTxt, setSelicTxt] = useState(proj.selic ? formatNumber(proj.selic * 100, 3) : '');
+  // SELIC da projeção é a taxa base global, convertida para o mês pelo modelo
+  const { taxaBase, setTaxaBase } = useMercado();
   const [aporteIniTxt, setAporteIniTxt] = useState(proj.aporteInicial ? formatInput(String(proj.aporteInicial), 2, true) : '');
   const [aporteMensalTxt, setAporteMensalTxt] = useState(proj.aporteMensal ? formatInput(String(proj.aporteMensal), 2, true) : '');
 
-  const meses = simulate(proj);
+  const meses = simulate({ ...proj, selic: parseBR(taxaBase) / 100 });
 
   return (
     <Stack gap={5}>
@@ -80,16 +82,7 @@ const WealthProjection = () => {
             setProj({ ...proj, operacao: paraNumero(texto) / 100 });
           }}
         />
-        <NumberField
-          rotulo="SELIC (% a.a.)"
-          casas={3}
-          valor={selicTxt}
-          placeholder="ex.: 13,75"
-          onMudar={(texto) => {
-            setSelicTxt(texto);
-            setProj({ ...proj, selic: paraNumero(texto) / 100 });
-          }}
-        />
+        <NumberField rotulo="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} placeholder="ex.: 13,75" onMudar={setTaxaBase} />
       </Grid>
       <Text fontSize="sm" color="fg.muted">
         Cada mês soma o aporte mensal ao saldo e rende a operação e a SELIC.

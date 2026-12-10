@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { BarraMercado } from '../components/organisms/BarraMercado/BarraMercado';
 import { Flex, Grid } from '@chakra-ui/react';
 import { AnchorSection } from '../components/molecules/AnchorSection/AnchorSection';
 import { PutGuide } from '../components/organisms/PutGuide/PutGuide';
@@ -14,6 +15,7 @@ const Home = () => {
   return (
     <ContextoValoresSimulacao.Provider value={{ valores, publicar: setValores }}>
       <Flex direction="column" gap={5}>
+        <BarraMercado />
         <AnchorSection id="guia"><PutGuide /></AnchorSection>
         <Grid templateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }} gap={5}>
           <AnchorSection id="grafico" largura="ultrawide"><BollingerChart /></AnchorSection>

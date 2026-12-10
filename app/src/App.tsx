@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { sistema } from './theme';
 import { Layout } from './templates/Layout';
 import { TemaProvider } from './templates/TemaProvider';
+import { MercadoProvider } from './templates/MercadoProvider';
 import { Home } from './pages/Home';
 import { OperationsPage } from './pages/OperationsPage';
 import { ProjectionPage } from './pages/ProjectionPage';
@@ -10,6 +11,7 @@ import { ProjectionPage } from './pages/ProjectionPage';
 const App = () => (
   <ChakraProvider value={sistema}>
     <TemaProvider>
+      <MercadoProvider>
       <BrowserRouter>
         <Layout>
           <Routes>
@@ -20,6 +22,7 @@ const App = () => (
           </Routes>
         </Layout>
       </BrowserRouter>
+      </MercadoProvider>
     </TemaProvider>
   </ChakraProvider>
 );

@@ -3,6 +3,7 @@ import { LuPercent, LuLock, LuCoins, LuCalendarClock, LuLandmark, LuTrendingUp }
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { calculate } from '../../../lib/calculator';
 import { formatBRL, parseBR, formatPercent } from '../../../lib/numbers';
+import { useMercado } from '../../../lib/useMercado';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Kpi } from '../../molecules/Kpi/Kpi';
@@ -18,7 +19,8 @@ const ReturnCalculator = () => {
   const [preco, setPreco] = useState('');
   const [recompra, setRecompra] = useState('');
   const [dias, setDias] = useState('');
-  const [taxa, setTaxa] = useState('');
+  // Taxa da Renda Plus é a taxa base de juros global (campo no topo da página)
+  const { taxaBase, setTaxaBase } = useMercado();
 
   // Prêmio, quantidade e strike seguem o simulador a cada mudança nele; depois, os campos continuam editáveis
   const { valores } = useContext(ContextoValoresSimulacao);
@@ -43,7 +45,7 @@ const ReturnCalculator = () => {
       (recompra.trim() === '' || Number.isFinite(rc)) &&
       (dias.trim() === '' || Number.isInteger(d));
     if (!valido) return { resultado: null, valido: false };
-    const t = taxa.trim() === '' ? NaN : parseBR(taxa) / 100;
+    const t = taxaBase.trim() === '' ? NaN : parseBR(taxaBase) / 100;
     return {
       valido: true,
       resultado: calculate({
@@ -57,7 +59,7 @@ const ReturnCalculator = () => {
         taxa: t,
       }),
     };
-  }, [premio, qtd, strike, garantiaManual, preco, recompra, dias, taxa]);
+  }, [premio, qtd, strike, garantiaManual, preco, recompra, dias, taxaBase]);
 
   const traco = '-';
   const r = resultado;
@@ -76,7 +78,7 @@ const ReturnCalculator = () => {
         <NumberField rotulo="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" />
         <NumberField rotulo="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" />
         <NumberField rotulo="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" />
-        <NumberField rotulo="Renda Plus (% a.a.)" valor={taxa} onMudar={setTaxa} casas={2} placeholder="ex.: 14,5" />
+        <NumberField rotulo="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 14,5" />
       </Grid>
 
       {!valido && (
