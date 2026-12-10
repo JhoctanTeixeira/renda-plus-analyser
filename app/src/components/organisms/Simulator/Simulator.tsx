@@ -161,8 +161,6 @@ const Simulator = () => {
         </Text>
       </Explanation>
 
-      <OptionsImport quantidade={opcoes.length} onImportar={setOpcoes} />
-      {opcoes.length > 0 && <ImportedOptionsTable opcoes={opcoes} />}
 
       {visao === '2d' && (
         <PositionSimulator
@@ -196,6 +194,9 @@ const Simulator = () => {
       {visao === '3d' && (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
       {visao === 'basket' && (p ? <BasketSimulator p={p} pernas={pernas} onPernas={setPernas} /> : <Text color="fg.muted">Preencha a cotação do ativo para ver a cesta.</Text>)}
 
+
+      <OptionsImport quantidade={opcoes.length} onImportar={setOpcoes} />
+      {opcoes.length > 0 && <ImportedOptionsTable opcoes={opcoes} />}
     </Stack>
   );
 };

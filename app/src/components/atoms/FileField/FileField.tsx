@@ -1,29 +1,36 @@
-import { Field, Input } from '@chakra-ui/react';
+import { Button, FileUpload, Text } from '@chakra-ui/react';
+import { LuUpload } from 'react-icons/lu';
+
+type FileAccept = Record<string, string[]>;
 
 type FileFieldProps = {
   rotulo: string;
-  aceita: string;
+  aceita: FileAccept;
   ajuda?: string;
   onSelecionar: (arquivo: File) => void;
 };
 
-// Campo para escolher um arquivo do computador, com rótulo acima. Escolher o mesmo arquivo de novo também dispara.
+// Escolha de um arquivo do computador com o FileUpload do Chakra: um arquivo por vez, com nome e tamanho à vista
 const FileField = ({ rotulo, aceita, ajuda, onSelecionar }: FileFieldProps) => (
-  <Field.Root>
-    <Field.Label>{rotulo}</Field.Label>
-    <Input
-      type="file"
-      accept={aceita}
-      p={1}
-      onChange={(evento) => {
-        const arquivo = evento.target.files?.[0];
-        evento.target.value = '';
-        if (arquivo) onSelecionar(arquivo);
-      }}
-    />
-    {ajuda && <Field.HelperText>{ajuda}</Field.HelperText>}
-  </Field.Root>
+  <FileUpload.Root
+    maxFiles={1}
+    accept={aceita}
+    onFileChange={({ acceptedFiles }) => {
+      const arquivo = acceptedFiles[0];
+      if (arquivo) onSelecionar(arquivo);
+    }}
+  >
+    <FileUpload.Label>{rotulo}</FileUpload.Label>
+    <FileUpload.HiddenInput />
+    <FileUpload.Trigger asChild>
+      <Button variant="outline" size="sm" colorPalette="pastelGreen">
+        <LuUpload /> Escolher arquivo
+      </Button>
+    </FileUpload.Trigger>
+    <FileUpload.List showSize />
+    {ajuda && <Text fontSize="xs" color="fg.muted">{ajuda}</Text>}
+  </FileUpload.Root>
 );
 
 export { FileField };
-export type { FileFieldProps };
+export type { FileAccept, FileFieldProps };
