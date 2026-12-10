@@ -1,4 +1,4 @@
-import { formatNumber, parseBR } from '../../utils/numbers';
+import { formatNumber, parseBR } from '../formatacao/numbers';
 import { position } from '../financas/position';
 import { acharOpcao, estadoDaOpcao, mesDoVencimento, type OpcaoImportada } from '../planilha/planilhaOpcoes';
 import { paramsPerna, type ParamsPerna, type PricingParams, type SavedLeg } from './simulator';

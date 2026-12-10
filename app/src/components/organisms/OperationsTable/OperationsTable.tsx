@@ -1,5 +1,5 @@
 import { DateField } from '../../atoms/DateField/DateField';
-import { brlOuVazio, corDoValor, numOuVazio, pctOuVazio } from '../../../utils/numbers';
+import { brlOuVazio, corDoValor, numOuVazio, pctOuVazio } from '../../../lib/formatacao/numbers';
 import { NumericInput } from '../../atoms/NumericInput/NumericInput';
 import { Button, Flex, Input, Stack, Table, Text } from '@chakra-ui/react';
 import { LuPlus, LuRotateCcw, LuShieldCheck, LuTable, LuTrash2 } from 'react-icons/lu';

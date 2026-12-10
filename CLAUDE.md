@@ -29,6 +29,8 @@ Rodar dentro de `app/`:
 npm run dev      # servidor de desenvolvimento
 npm run build    # type-check (tsc -b) + build de produção
 npm run lint     # oxlint: deve ficar sem avisos
+npm run format       # Prettier: formata todo o projeto (configuração em app/.prettierrc.json)
+npm run format:check # confere a formatação sem alterar arquivos
 npx vitest run   # testes das fórmulas
 ```
 
@@ -75,7 +77,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Blocos de explicação com `Explanation` (molécula), que sempre traz as fontes da seção quando houver.
 - Botões de escolha única com `SegmentedControl` (ativo em `solid`, demais em `outline`). Não usar `RadioGroup` direto.
 - Campos obrigatórios marcados com `*` no rótulo. Legenda extra na seção é opcional e só entra quando o rótulo não basta.
-- Números em R$ com `formatBRL()`, percentuais com `formatPercent()` (de `src/lib/numbers.ts`), decimais com vírgula. Entrada aceita "R$ 1.234,56", "1234,56", "1.20" (decimal) e "1.000" (milhar) via `parseBR()`. Quantidades e dias são inteiros: validar com `Number.isInteger`, nunca aceitar decimal. Campos de dinheiro mostram "R$" (`moeda`) e os rótulos não repetem "(R$)". Valores guardados ficam como texto digitado e são lidos com `parseBR()`.
+- Números em R$ com `formatBRL()`, percentuais com `formatPercent()` (de `src/lib/formatacao/numbers.ts`), decimais com vírgula. Entrada aceita "R$ 1.234,56", "1234,56", "1.20" (decimal) e "1.000" (milhar) via `parseBR()`. Quantidades e dias são inteiros: validar com `Number.isInteger`, nunca aceitar decimal. Campos de dinheiro mostram "R$" (`moeda`) e os rótulos não repetem "(R$)". Valores guardados ficam como texto digitado e são lidos com `parseBR()`.
 - Placeholders: valor em R$ "R$ 0,00"; percentual "ex.: 14,5"; quantidade "ex.: 1.000"; dias "ex.: 60"; campo opcional que desliga um cálculo, "vazio = sem ..." (ex.: "vazio = sem recompra"). Campo numérico sem R$ usa "0,00" como exemplo.
 - Campo vazio não é zero: a fórmula só roda quando os campos obrigatórios têm valor válido. Campos opcionais em branco desligam só o cálculo que dependem deles.
 
@@ -91,7 +93,8 @@ app/src/
                           types/    props, tipos e constantes de texto (ex.: Simulator/types/Simulator.types.ts)
                           schema/   regras de formulário: validação dos campos (ex.: ReturnCalculator/schema/entradasValidas.ts)
                           utils/    funções puras usadas só por esse componente
-    templates/          Layout/, MercadoProvider/ (estado de mercado) e TemaProvider/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
+    templates/          Layout/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
+    providers/          estado global, cada provedor em sua pasta: MercadoProvider/ (mercado), TemaProvider/ (modo claro e escuro) e ValoresSimulacaoProvider/ (valores compartilhados entre simulador e calculadora), com types/, hooks/ e utils/ quando tiver
 
   pages/                uma página por rota, só monta as seções. As que não são a Home carregam sob demanda (`lazy`)
   lib/                  regras de negócio puras e testáveis, organizadas por assunto. Cada assunto pode ter hooks/
@@ -99,14 +102,12 @@ app/src/
                         simulador/ (simulador, curvas, strikes, vencimentos, cesta), graficos/ (Bollinger, janelas,
                         marcadores), mercado/ (brapi, quote, selic, contexto e hook de mercado), planilha/ (CSV e
                         planilha de opções), datas/ (dias úteis e relógio), tema/ (modo claro e escuro),
-                        persistencia/ (estado salvo no navegador), navegacao/, http/ (cliente HTTP genérico)
+                        persistencia/ (estado salvo no navegador), navegacao/, formatacao/ (números em R$ e %), http/ (cliente HTTP genérico)
                         e constants.ts, compartilhado
-  utils/                funções puras compartilhadas por toda a aplicação: formatação de números (numbers) e de hora (relogio)
-  types/                tipos compartilhados entre módulos e declarações sem tipagem (plotly)
   theme.ts              tema do Chakra (fundo global nos dois modos)
 ```
 
-Tipos, hooks, validação e utilitários de um componente ficam na pasta dele, como `types/`, `hooks/`, `schema/` e `utils/`. Só o que é usado por toda a aplicação fica em `src/utils`, `src/lib` ou `src/types`. Pastas que não têm conteúdo não são criadas.
+Tipos, hooks, validação e utilitários de um componente ficam na pasta dele, como `types/`, `hooks/`, `schema/` e `utils/`. Só o que é usado por toda a aplicação fica em `src/lib`, dentro do assunto a que pertence. Pastas que não têm conteúdo não são criadas.
 
 Regra de classificação: se só tem um elemento visual, é átomo. Se combina átomos sem estado de negócio, é molécula. Se tem estado, dados ou comportamento de página, é organismo. Páginas não contêm JSX de UI reutilizável.
 
@@ -127,13 +128,13 @@ Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **n
 
 Padrões de arquitetura para lógica de tela e de dados, válidos para qualquer nova tela ou organismo:
 - **Hook de tela só orquestra.** O hook junta estado e chama funções puras de `src/lib`. Regra de cálculo, filtro, ordenação ou texto não fica dentro do hook nem do componente, e sim numa função de `lib` com teste.
-- **Hook global de contexto** fica em `src/lib/use<Nome>.ts` e só lê o contexto (ex.: `useMercado`). O provedor fica em `templates/`.
+- **Hook global de contexto** fica em `src/lib/use<Nome>.ts` e só lê o contexto (ex.: `useMercado`). O provedor fica em `providers/`.
 - **Nome de hook**: começa com `use`, em camelCase, e cada arquivo exporta um hook.
 - **Efeito não atualiza estado de forma síncrona.** O valor inicial vem de `useState(() => ...)`. Atualização vem de evento ou de callback de navegador (ex.: `scroll`, `IntersectionObserver`).
 - **Data e hora**: não chamar `new Date()` no corpo da renderização. Guardar no estado (`useState(() => new Date())`) ou passar por parâmetro.
 - **Dependência de efeito completa**: não omitir dependências. Quando o setter muda a cada render, guardar em `useRef` e atualizar num efeito separado.
 - **Tipos por componente**: cada componente com tipos próprios tem `<Pasta>/types/<Nome>.types.ts`, com as props (`<Nome>Props`) e os tipos internos. Constantes de texto (ajuda, descrições) desse componente também ficam nesse arquivo de tipos. O mesmo vale para os hooks da pasta `hooks/`: tipos e constantes do hook (ex.: estado inicial) ficam em `<Pasta>/types/use<Nome>.types.ts`, e o hook importa de lá. O componente importa de `./types/<Nome>.types`. Tipos de domínio compartilhados continuam em `lib`, junto da regra que os usa.
-- **Utilitários**: funções de formatação usadas em toda a aplicação ficam em `src/utils` (`numbers`, `relogio`). Função usada só por um componente fica em `<Pasta>/utils/<nome>.ts`.
+- **Utilitários**: formatação usada em toda a aplicação fica em `src/lib/formatacao/` (`numbers`) e `src/lib/datas/` (`relogio`). Função usada só por um componente fica em `<Pasta>/utils/<nome>.ts`.
 - **Schema (regras de formulário)**: validação dos campos de um formulário fica em `<Pasta>/schema/`, como função pura, com teste ao lado. O componente só chama a função. Tipos dos campos ficam em `types/`.
 - **Lint sem avisos**: um aviso de regra do React é sinal de problema real.
 
@@ -212,5 +213,5 @@ A pasta `docs/` documenta arquitetura, cálculos, dados e desenvolvimento. Ao en
 4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
 5. **Simulador:** os campos de posição não são restaurados ao abrir a página (decisão de origem; revisar se for útil).
 6. **Nomes em português restantes:** props `valor`, `titulo`, `aberto`, `destaque` e outras ainda estão em português. A família `modo` e a prop `rotulo` já foram renomeadas.
-7. **SOLID e clean code**: já separados em `lib` e hooks o simulador, a cesta, as curvas, os cenários, os ganhos e o gráfico (relógio e tela cheia). Falta separar a lógica de `BollingerChart` (ciclo de vida do gráfico), `WealthProjection`, `ImportedOptionsTable` e `PutGuide`, e os tipos e constantes de `lib/simulator`, `lib/planilhaOpcoes` e demais módulos que ainda declaram tipos.
+7. **SOLID e clean code**: já separados em `lib` e hooks o simulador, a cesta, as curvas, os cenários, os ganhos, a projeção, a tabela de opções importadas, a superfície 3D, a calculadora e o gráfico (relógio e tela cheia). Falta separar a lógica de `BollingerChart` (ciclo de vida do gráfico) e de `PutGuide`, e os tipos e constantes que ainda declaram tipos em `lib`.
 8. **Projeção:** a soma das taxas (operação e SELIC) não é composta, por decisão registrada em `docs/calculos.md`. Mudar isso muda os números e exige definir cada coluna.

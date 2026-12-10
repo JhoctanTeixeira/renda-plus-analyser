@@ -1,4 +1,4 @@
-import { parseBR } from '../../utils/numbers';
+import { parseBR } from '../formatacao/numbers';
 import type { Tipo } from '../financas/blackScholes';
 import { diasDoVencimento } from './vencimentos';
 import { impliedVolatility } from '../financas/blackScholes';

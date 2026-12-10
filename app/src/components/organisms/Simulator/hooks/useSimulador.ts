@@ -1,7 +1,7 @@
 import type { View } from '../types/Simulator.types';
 import { INITIAL_STATE } from '../types/useSimulador.types';
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { formatNumber, parseBR } from '../../../../utils/numbers';
+import { formatNumber, parseBR } from '../../../../lib/formatacao/numbers';
 import { camposMinimosPreenchidos } from '../schema/camposMinimosPreenchidos';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';

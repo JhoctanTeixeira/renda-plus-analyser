@@ -1,10 +1,10 @@
 import { Box, Button, Flex, Grid, Input, Text } from '@chakra-ui/react';
 import { LuTrash2 } from 'react-icons/lu';
-import { DATA_DO_CONTROLE, TYPE_NAMES, type SavedCurve } from '../../../lib/simulador/curvas';
-import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
-import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
-import { NumberField } from '../../atoms/NumberField/NumberField';
-import { Select } from '../../atoms/Select/Select';
+import { DATA_DO_CONTROLE, TYPE_NAMES, type SavedCurve } from '../../../../lib/simulador/curvas';
+import { opcoesVencimento } from '../../../../lib/simulador/vencimentos';
+import { CheckboxField } from '../../../atoms/CheckboxField/CheckboxField';
+import { NumberField } from '../../../atoms/NumberField/NumberField';
+import { Select } from '../../../atoms/Select/Select';
 import type { CurveRowProps } from './types/CurveRow.types';
 
 // Uma linha da tabela de curvas: mostrar no gráfico, cor, tipo, data e volatilidade

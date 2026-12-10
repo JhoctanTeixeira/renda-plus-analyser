@@ -1,43 +1,13 @@
-import { useState } from 'react';
 import { Box, Flex, IconButton, Text } from '@chakra-ui/react';
-import { FileField, type FileAccept } from '../../atoms/FileField/FileField';
-import { importarPlanilha } from '../../../lib/planilha/importarPlanilha';
-import type { OpcaoImportada } from '../../../lib/planilha/planilhaOpcoes';
+import { FileField } from '../../atoms/FileField/FileField';
 import { LuTrash2 } from 'react-icons/lu';
-
-type Props = {
-  quantidade: number;
-  onImportar: (opcoes: OpcaoImportada[]) => void;
-};
+import { PLANILHA_ACEITA, type OptionsImportProps } from './types/OptionsImport.types';
+import { useImportacaoOpcoes } from './hooks/useImportacaoOpcoes';
 
 // Escolha da planilha de opções da B3 e remoção da importação. A explicação fica no bloco do simulador.
-// Planilhas da B3 em CSV ou Excel
-const PLANILHA_ACEITA: FileAccept = {
-  'text/csv': ['.csv'],
-  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': ['.xlsx'],
-};
-
-const OptionsImport = ({ quantidade, onImportar }: Props) => {
-  const [status, setStatus] = useState('');
-
-  const aoSelecionar = async (arquivo: File) => {
-    setStatus('Lendo ' + arquivo.name + '...');
-    try {
-      const { opcoes, ignoradas } = await importarPlanilha(arquivo);
-      onImportar(opcoes);
-      setStatus(ignoradas > 0 ? `${ignoradas} linhas ignoradas (sem série ou strike válido).` : '');
-    } catch (e) {
-      setStatus('Erro: ' + (e instanceof Error ? e.message : String(e)));
-    }
-  };
-
-  const remover = () => {
-    onImportar([]);
-    setStatus('');
-  };
-
-  // Só erros e avisos aparecem; a quantidade importada já aparece na tabela de opções
-  const mensagem = status.startsWith('Erro') || status.includes('ignoradas') ? status : '';
+const OptionsImport = (props: OptionsImportProps) => {
+  const { quantidade } = props;
+  const { aoSelecionar, remover, mensagem } = useImportacaoOpcoes(props);
 
   return (
     <Flex gap={3} wrap="nowrap" align="flex-end">

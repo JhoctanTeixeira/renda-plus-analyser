@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Chart, useChart } from '@chakra-ui/charts';
 import { CartesianGrid, Legend, LineChart as RechartsLineChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Text } from '@chakra-ui/react';
-import { formatNumber } from '../../../utils/numbers';
+import { formatNumber } from '../../../lib/formatacao/numbers';
 import { CotacaoTooltip } from '../CotacaoTooltip/CotacaoTooltip';
 import type { LineChartProps } from './types/LineChart.types';
 

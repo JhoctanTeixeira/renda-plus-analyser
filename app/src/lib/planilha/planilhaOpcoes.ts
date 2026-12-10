@@ -1,5 +1,5 @@
 import type { Tipo } from '../financas/blackScholes';
-import { formatBRL, formatNumber, parseBR } from '../../utils/numbers';
+import { formatBRL, formatNumber, parseBR } from '../formatacao/numbers';
 import { type SimulatorState } from '../simulador/simulator';
 import { EXPIRATIONS } from '../simulador/vencimentos';
 

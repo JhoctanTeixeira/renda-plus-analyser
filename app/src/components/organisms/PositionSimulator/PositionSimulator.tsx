@@ -1,13 +1,13 @@
 import { Grid, Stack, Text } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
-import { formatBRL, formatNumber, signed, parseBR } from '../../../utils/numbers';
+import { formatBRL, formatNumber, signed, parseBR } from '../../../lib/formatacao/numbers';
 import { cenariosDeVolatilidade, cenariosDoAtivo } from '../../../lib/financas/cenarios';
 import { TAXA_JUROS_REFERENCIA } from '../../../lib/simulador/simulator';
 import { effectiveStrike } from '../../../lib/simulador/strikes';
 import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
 import { AJUDA_CENARIO } from './types/PositionSimulator.types';
 import { Select } from '../../atoms/Select/Select';
-import { ScenarioTable } from './ScenarioTable';
+import { ScenarioTable } from './ScenarioTable/ScenarioTable';
 import { OptionQuote } from '../OptionQuote/OptionQuote';
 import type { PositionSimulatorProps } from './types/PositionSimulator.types';
 

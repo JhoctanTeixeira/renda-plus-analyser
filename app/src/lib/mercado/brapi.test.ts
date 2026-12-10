@@ -37,3 +37,14 @@ describe('toVolumeBars', () => {
     expect(barras).toEqual([]);
   });
 });
+
+describe('candles', () => {
+  it('converte milissegundos, ordena e remove datas repetidas', () => {
+    const c = toCandles([
+      { date: 2000000000000, open: 2, high: 2, low: 2, close: 2 },
+      { date: 1000000000500, open: 1, high: 1, low: 1, close: 1 },
+      { date: 1000000000900, open: 1, high: 1, low: 1, close: 1 },
+    ]);
+    expect(c.map((x) => x.time)).toEqual([1000000000, 2000000000]);
+  });
+});

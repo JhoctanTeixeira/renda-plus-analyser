@@ -1,28 +1,18 @@
-import { useState } from 'react';
 import { Box, Grid, Heading, Stack, Text } from '@chakra-ui/react';
 import { LuCalendar, LuCoins, LuList, LuPercent, LuSigma, LuTags, LuTarget, LuTrendingDown, LuTrophy, LuWallet } from 'react-icons/lu';
-import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, type Operacao } from '../../../lib/financas/operations';
-import { formatBRL, formatPercent } from '../../../utils/numbers';
-import { ganhosDasOperacoes, ganhosPorCorte, indicadoresDeGanhos, type Corte } from '../../../lib/financas/ganhos';
-import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
+import { formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import { ValueBar } from '../../molecules/ValueBar/ValueBar';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
-
-const nomeDaOperacao = (operacao: { ativo: string } | null): string => (operacao?.ativo || '-');
+import { useResumoGanhos } from './hooks/useResumoGanhos';
+import { nomeDaOperacao } from './utils/nomeDaOperacao';
 
 // Indicadores de ganhos, ganhos por corte (ativo, mês ou tipo) e exemplo do cálculo, sobre as linhas da aba de operações
 const EarningsSummary = () => {
-  const [linhas] = usePersistido<Operacao[]>(OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS);
-  const [corte, setCorte] = useState<Corte>('ativo');
-
-  const itens = ganhosDasOperacoes(linhas);
-  const indicadores = indicadoresDeGanhos(itens);
-  const listaDoCorte = ganhosPorCorte(itens, corte);
-  const maximo = Math.max(...listaDoCorte.map(([, v]) => Math.abs(v)), 1);
+  const { corte, setCorte, indicadores, listaDoCorte, maximo } = useResumoGanhos();
 
   return (
     <Stack gap={5}>

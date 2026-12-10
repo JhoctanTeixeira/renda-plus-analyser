@@ -50,12 +50,11 @@ app/src/
                     types/    props, tipos e constantes de texto
                     schema/   regras de formulário: validação dos campos
                     utils/    funções puras usadas só por ela
-    templates/    Layout/, MercadoProvider/ (estado de mercado) e TemaProvider/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
+    templates/    Layout/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
+    providers/    estado global, cada provedor em sua pasta: MercadoProvider/ (mercado), TemaProvider/ (modo claro e escuro) e ValoresSimulacaoProvider/ (valores compartilhados entre simulador e calculadora)
   pages/          uma página por rota: Home, GuidePage, OperationsPage, OptionsPage, ProjectionPage
   lib/            regras de negócio puras e testáveis, por assunto (financas, simulador, graficos, mercado,
                   planilha, datas, tema, persistencia, navegacao), cada um com hooks/ quando tiver hooks; http/ (cliente HTTP)
-  utils/          formatação de números e de hora, usada em toda a aplicação
-  types/          tipos compartilhados entre módulos e declarações sem tipagem (plotly)
   theme.ts        tema do Chakra
 ```
 
@@ -146,10 +145,10 @@ flowchart TB
 
 ## 🔄 Fluxo de dados
 
-1. **Campos:** cada campo guarda texto e, quando precisa de número, converte com `parseBR` (`lib/numbers.ts`).
+1. **Campos:** cada campo guarda texto e, quando precisa de número, converte com `parseBR` (`lib/formatacao/numbers.ts`).
 2. **Persistência:** o que precisa sobreviver ao recarregamento passa por `usePersistido` (`lib/usePersistido.ts`), em `localStorage` ou `sessionStorage` (veja [dados-e-armazenamento.md](dados-e-armazenamento.md)).
 3. **Fórmulas:** ficam em `lib/` como funções puras. Os componentes só chamam essas funções e mostram o resultado.
-4. **Mercado global:** `MercadoProvider` (em `templates/`, acima das rotas) guarda o ticker, a cotação, o histórico, a taxa base de juros e as opções importadas. A barra do topo da Home (`BarraMercado`) controla ticker, taxa e planilha; o gráfico e o simulador só leem esse estado.
+4. **Mercado global:** `MercadoProvider` (em `providers/`, acima das rotas) guarda o ticker, a cotação, o histórico, a taxa base de juros e as opções importadas. A barra do topo da Home (`BarraMercado`) controla ticker, taxa e planilha; o gráfico e o simulador só leem esse estado.
 
 ```mermaid
 sequenceDiagram

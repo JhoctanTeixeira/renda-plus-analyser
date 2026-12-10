@@ -1,12 +1,12 @@
 import { Box, Flex, Grid, IconButton, Text } from '@chakra-ui/react';
 import { LuTrash2 } from 'react-icons/lu';
-import { formatBRL, corDoValor } from '../../../utils/numbers';
-import { indiceDaOpcao, rotuloDaOpcao } from '../../../lib/simulador/cesta';
-import { type SavedLeg } from '../../../lib/simulador/simulator';
-import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
-import { Collapsible } from '../../molecules/Collapsible/Collapsible';
-import { NumberField } from '../../atoms/NumberField/NumberField';
-import { Select } from '../../atoms/Select/Select';
+import { formatBRL, corDoValor } from '../../../../lib/formatacao/numbers';
+import { indiceDaOpcao, rotuloDaOpcao } from '../../../../lib/simulador/cesta';
+import { type SavedLeg } from '../../../../lib/simulador/simulator';
+import { opcoesVencimento } from '../../../../lib/simulador/vencimentos';
+import { Collapsible } from '../../../molecules/Collapsible/Collapsible';
+import { NumberField } from '../../../atoms/NumberField/NumberField';
+import { Select } from '../../../atoms/Select/Select';
 import type { BasketLegProps } from './types/BasketLeg.types';
 
 const SEM_IMPORTADA = 'manual';

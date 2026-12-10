@@ -1,12 +1,12 @@
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuPlus, LuSigma } from 'react-icons/lu';
-import { formatBRL, corDoValor } from '../../../utils/numbers';
+import { formatBRL, corDoValor } from '../../../lib/formatacao/numbers';
 import { curvasDaCesta, PERNA_NOVA, pernaDaOpcao, paramsDaCesta, resultadoDaOpcao } from '../../../lib/simulador/cesta';
 import type { SavedLeg } from '../../../lib/simulador/simulator';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { Kpi } from '../../molecules/Kpi/Kpi';
-import { BasketLeg } from './BasketLeg';
+import { BasketLeg } from './BasketLeg/BasketLeg';
 import type { BasketSimulatorProps } from './types/BasketSimulator.types';
 
 // Cesta de opções: cada opção tem seus valores, e o total soma todas. O gráfico mostra a soma hoje e no vencimento

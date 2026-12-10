@@ -1,5 +1,5 @@
-import type { OpcaoImportada } from '../../../../lib/planilha/planilhaOpcoes';
-import type { SavedLeg } from '../../../../lib/simulador/simulator';
+import type { OpcaoImportada } from '../../../../../lib/planilha/planilhaOpcoes';
+import type { SavedLeg } from '../../../../../lib/simulador/simulator';
 
 export type BasketLegProps = {
   numero: number;

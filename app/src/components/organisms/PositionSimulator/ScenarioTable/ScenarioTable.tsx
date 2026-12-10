@@ -1,7 +1,7 @@
 import { Stack, Table, Text } from '@chakra-ui/react';
-import { formatBRL, corDoValor } from '../../../utils/numbers';
-import { DataTable } from '../../atoms/DataTable/DataTable';
-import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
+import { formatBRL, corDoValor } from '../../../../lib/formatacao/numbers';
+import { DataTable } from '../../../atoms/DataTable/DataTable';
+import { InfoTooltip } from '../../../atoms/InfoTooltip/InfoTooltip';
 import { AJUDA_COLUNAS } from './types/ScenarioTable.types';
 import type { ScenarioTableProps, } from './types/ScenarioTable.types';
 

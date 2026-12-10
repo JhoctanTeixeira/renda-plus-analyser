@@ -1,4 +1,4 @@
-import type { SavedCurve, SimulatorMode } from '../../../../lib/simulador/curvas';
+import type { SavedCurve, SimulatorMode } from '../../../../../lib/simulador/curvas';
 
 export type CurveRowProps = {
   numero: number;

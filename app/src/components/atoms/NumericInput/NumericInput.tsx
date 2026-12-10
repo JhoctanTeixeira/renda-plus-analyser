@@ -1,5 +1,5 @@
 import { Input } from '@chakra-ui/react';
-import { formatInput } from '../../../utils/numbers';
+import { formatInput } from '../../../lib/formatacao/numbers';
 import type { NumericInputProps } from './types/NumericInput.types';
 
 // Campo de número em texto: aceita vírgula e ponto como digitado e formata ao sair do campo

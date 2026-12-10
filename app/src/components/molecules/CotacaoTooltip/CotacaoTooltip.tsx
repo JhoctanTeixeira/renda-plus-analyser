@@ -1,5 +1,5 @@
 import { Box, Text } from '@chakra-ui/react';
-import { corDoValor, formatBRL, formatPercent } from '../../../utils/numbers';
+import { corDoValor, formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import type { CotacaoTooltipProps } from './types/CotacaoTooltip.types';
 
 // Dica do gráfico: data de hoje, cotação de referência, cotação sob o cursor e resultado de cada curva nesse preço

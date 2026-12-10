@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { calculate } from './calculator';
-import { parseBR, formatBRL } from '../../utils/numbers';
+import { parseBR, formatBRL } from '../formatacao/numbers';
 
 const base = { premio: 0.76, qtd: 100, strike: 38.73, garantia: NaN, preco: NaN, recompra: NaN, dias: 30, taxa: 0.1375 };
 

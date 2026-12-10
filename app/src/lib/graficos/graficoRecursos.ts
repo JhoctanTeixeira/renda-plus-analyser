@@ -1,5 +1,5 @@
 import { COR_SERIES } from '../constants';
-import { formatNumber } from '../../utils/numbers';
+import { formatNumber } from '../formatacao/numbers';
 
 type Nivel = { preco: number; label: string; cor: string; estilo: 'solid' | 'dashed' };
 type MarcadorOperacao = { time: number; texto: string };

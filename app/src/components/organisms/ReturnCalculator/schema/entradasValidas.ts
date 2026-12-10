@@ -1,4 +1,4 @@
-import { parseBR } from '../../../../utils/numbers';
+import { parseBR } from '../../../../lib/formatacao/numbers';
 import type { CamposCalculadora } from '../types/ReturnCalculator.types';
 
 // Regra de entrada: prêmio e strike são números, quantidade e dias são inteiros, e os campos opcionais, se preenchidos, têm valor válido

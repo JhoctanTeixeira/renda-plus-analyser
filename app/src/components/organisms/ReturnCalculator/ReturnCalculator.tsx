@@ -1,63 +1,18 @@
-import { entradasValidas } from './schema/entradasValidas';
-import { useContext, useMemo, useState } from 'react';
 import { LuPercent, LuLock, LuCoins, LuCalendarClock, LuLandmark, LuTrendingUp } from 'react-icons/lu';
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
-import { calculate } from '../../../lib/financas/calculator';
-import { formatBRL, parseBR, formatPercent } from '../../../utils/numbers';
-import { useMercado } from '../../../lib/mercado/hooks/useMercado';
+import { formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
+import { useCalculadoraRetorno } from './hooks/useCalculadoraRetorno';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
-import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 
 const ReturnCalculator = () => {
-  const [premio, setPremio] = useState('');
-  const [qtd, setQtd] = useState('');
-  const [strike, setStrike] = useState('');
-  const [garantiaManual, setGarantiaManual] = useState('');
-  const [preco, setPreco] = useState('');
-  const [recompra, setRecompra] = useState('');
-  const [dias, setDias] = useState('');
-  // Taxa da Renda Plus é a taxa base de juros global (campo no topo da página)
-  const { taxaBase, setTaxaBase } = useMercado();
-
-  // Prêmio, quantidade e strike seguem o simulador a cada mudança nele; depois, os campos continuam editáveis
-  const { valores } = useContext(ContextoValoresSimulacao);
-  const [valoresVistos, setValoresVistos] = useState(valores);
-  if (valoresVistos !== valores) {
-    setValoresVistos(valores);
-    setPremio(valores.premio);
-    setQtd(valores.qtd);
-    setStrike(valores.strike);
-  }
-
-  const { resultado, valido } = useMemo(() => {
-    const valido = entradasValidas({ premio, qtd, strike, garantiaManual, recompra, dias });
-    if (!valido) return { resultado: null, valido: false };
-    const p = parseBR(premio);
-    const q = parseBR(qtd);
-    const k = parseBR(strike);
-    const g = garantiaManual.trim() === '' ? NaN : parseBR(garantiaManual);
-    const rc = parseBR(recompra);
-    const d = dias.trim() === '' ? NaN : parseBR(dias);
-    const t = taxaBase.trim() === '' ? NaN : parseBR(taxaBase) / 100;
-    return {
-      valido: true,
-      resultado: calculate({
-        premio: p,
-        qtd: q,
-        strike: k,
-        garantia: g,
-        preco: parseBR(preco),
-        recompra: recompra.trim() === '' ? NaN : rc,
-        dias: d,
-        taxa: t,
-      }),
-    };
-  }, [premio, qtd, strike, garantiaManual, preco, recompra, dias, taxaBase]);
-
+  const {
+    premio, setPremio, qtd, setQtd, strike, setStrike, garantiaManual, setGarantiaManual,
+    preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, setTaxaBase, resultado, valido,
+  } = useCalculadoraRetorno();
   const traco = '-';
   const r = resultado;
 

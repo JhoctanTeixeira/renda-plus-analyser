@@ -1,5 +1,5 @@
 import { COR_SERIES } from '../constants';
-import { formatNumber, parseBR } from '../../utils/numbers';
+import { formatNumber, parseBR } from '../formatacao/numbers';
 import { position, type ResultadoPosicao } from '../financas/position';
 import { diasDoVencimento } from './vencimentos';
 import { positionParams, type PricingParams } from './simulator';

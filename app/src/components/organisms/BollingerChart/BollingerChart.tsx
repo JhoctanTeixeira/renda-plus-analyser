@@ -29,9 +29,9 @@ import { BandaPreenchida } from '../../../lib/graficos/bandaPreenchida';
 import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger';
 import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
 import { LuCamera, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuSlidersHorizontal, LuTriangleAlert } from 'react-icons/lu';
-import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../utils/numbers';
+import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/graficos/chartWindow';
-import { formatarHora, rotuloFuso } from '../../../utils/relogio';
+import { formatarHora, rotuloFuso } from '../../../lib/datas/relogio';
 import { useAgora } from '../../../lib/datas/hooks/useAgora';
 import { useTelaCheia } from './hooks/useTelaCheia';
 import { useColorMode } from '../../../lib/tema/hooks/useColorMode';
@@ -45,13 +45,9 @@ import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { INITIAL_OPERATIONS, OPERATIONS_STORAGE_KEY, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao, type Nivel } from '../../../lib/graficos/graficoRecursos';
+import type { VelaLegenda, Legenda, TipoGrafico, EscalaPreco, SeriePreco } from './types/BollingerChart.types';
 
 // Candle sob o cursor (ou o último), com a variação em relação ao fechamento anterior
-type VelaLegenda = { open: number; high: number; low: number; close: number; variacao?: number; variacaoPercentual?: number };
-type Legenda = { sup?: number; med?: number; inf?: number; vela?: VelaLegenda };
-type TipoGrafico = 'candles' | 'barras' | 'linha' | 'area' | 'baseline';
-type EscalaPreco = 'normal' | 'log' | 'percentual' | 'indexado';
-type SeriePreco = ISeriesApi<'Candlestick' | 'Bar' | 'Line' | 'Area' | 'Baseline'>;
 
 const TIPOS_GRAFICO: { valor: TipoGrafico; label: string; icone: ReactNode }[] = [
   { valor: 'candles', label: 'Candles', icone: <LuChartCandlestick /> },

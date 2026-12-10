@@ -1,34 +1,19 @@
-import { useState } from 'react';
 import { LuPercent, LuTrendingUp } from 'react-icons/lu';
 import { Grid, Stack, Table, Text } from '@chakra-ui/react';
-import { formatBRL, formatInput, formatNumber, parseBR, corDoValor } from '../../../utils/numbers';
-import { DEFAULT_PROJECTION, simulate, type Projection } from '../../../lib/financas/projection';
-import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
+import { formatBRL, corDoValor } from '../../../lib/formatacao/numbers';
 import { DataTable } from '../../atoms/DataTable/DataTable';
-import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { WealthChart } from '../../molecules/WealthChart/WealthChart';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
-
-const PROJECTION_STORAGE_KEY = 'projecao-operacao-v1';
-
-const TERMS = [12, 24, 36, 48];
-
-const paraNumero = (texto: string) => parseBR(texto) || 0;
+import { TERMS } from './types/WealthProjection.types';
+import { useProjecaoPatrimonio } from './hooks/useProjecaoPatrimonio';
 
 // Evolução do patrimônio: aporte inicial, aporte mensal, operação e SELIC (ao mês)
 const WealthProjection = () => {
-  const [proj, setProj] = usePersistido<Projection>(PROJECTION_STORAGE_KEY, DEFAULT_PROJECTION);
-  const [operacaoTxt, setOperacaoTxt] = useState(proj.operacao ? formatNumber(proj.operacao * 100, 3) : '');
-  // SELIC da projeção é a taxa base global, convertida para o mês pelo modelo
-  const { taxaBase, setTaxaBase } = useMercado();
-  const [aporteIniTxt, setAporteIniTxt] = useState(proj.aporteInicial ? formatInput(String(proj.aporteInicial), 2, true) : '');
-  const [aporteMensalTxt, setAporteMensalTxt] = useState(proj.aporteMensal ? formatInput(String(proj.aporteMensal), 2, true) : '');
-
-  const meses = simulate({ ...proj, selic: parseBR(taxaBase) / 100 });
+  const { proj, operacaoTxt, aporteIniTxt, aporteMensalTxt, taxaBase, setTaxaBase, meses, alterarAporteInicial, alterarAporteMensal, alterarOperacao } = useProjecaoPatrimonio();
 
   return (
     <Stack gap={5}>
@@ -63,10 +48,7 @@ const WealthProjection = () => {
           moeda
           placeholder="R$ 0,00"
           valor={aporteIniTxt}
-          onMudar={(texto) => {
-            setAporteIniTxt(texto);
-            setProj({ ...proj, aporteInicial: paraNumero(texto) });
-          }}
+          onMudar={alterarAporteInicial}
         />
         <NumberField
           label="Aporte mensal"
@@ -74,20 +56,14 @@ const WealthProjection = () => {
           moeda
           placeholder="R$ 0,00"
           valor={aporteMensalTxt}
-          onMudar={(texto) => {
-            setAporteMensalTxt(texto);
-            setProj({ ...proj, aporteMensal: paraNumero(texto) });
-          }}
+          onMudar={alterarAporteMensal}
         />
         <NumberField
           label="Operação (% a.m.)"
           casas={3}
           valor={operacaoTxt}
           placeholder="ex.: 1,5"
-          onMudar={(texto) => {
-            setOperacaoTxt(texto);
-            setProj({ ...proj, operacao: paraNumero(texto) / 100 });
-          }}
+          onMudar={alterarOperacao}
         />
         <NumberField label="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} placeholder="ex.: 13,75" onMudar={setTaxaBase} />
       </Grid>

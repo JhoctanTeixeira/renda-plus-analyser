@@ -1,35 +1,18 @@
-import { useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuActivity, LuCalendarDays, LuClock, LuPlus } from 'react-icons/lu';
-import { CURVE_COLORS, type SavedCurve } from '../../../lib/simulador/curvas';
-import { curveDefinitions, curvePoints } from '../../../lib/simulador/curvas';
-import { diasCorridosEntre, diasUteisEntre, somarDiasCorridos } from '../../../lib/datas/diasUteis';
 import { SliderField } from '../../atoms/SliderField/SliderField';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
-import { CurveRow } from './CurveRow';
+import { CurveRow } from './CurveRow/CurveRow';
 import { DESCRICAO_DA_TABELA, type CurvesSimulatorProps } from './types/CurvesSimulator.types';
+import { useCurvesSimulator } from './hooks/useCurvesSimulator';
 
 
 // Gráfico de curvas (payoff, delta, theta), com as curvas editáveis em cartões, como no simulador original
-const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc }: CurvesSimulatorProps) => {
-  // Dias corridos depois da data inicial, escolhidos no controle de tempo
-  const [deslocamento, setDeslocamento] = useState(0);
-  const totalDias = diasCorridosEntre(dataInicial, venc);
-  const dataEscolhida = somarDiasCorridos(dataInicial, Math.min(deslocamento, totalDias));
-  const restanteEscolhido = diasUteisEntre(dataEscolhida, venc);
-  // Volatilidade escolhida no controle de volatilidade, começando na volatilidade atual da posição
-  const [volEscolhidaPct, setVolEscolhidaPct] = useState<number | null>(null);
-  const volPct = volEscolhidaPct ?? Math.round(p.vol * 100);
-  const defs = curveDefinitions(modo, p, curvas, restanteEscolhido, volPct / 100);
-  const grafico = defs.map((d) => ({ cor: d.cor, nome: d.nome, pontos: curvePoints(p, d) }));
-
-  const alterar = (i: number, parcial: Partial<SavedCurve>) =>
-    onCurvas(curvas.map((c, idx) => (idx === i ? { ...c, ...parcial } : c)));
-
-  const adicionar = () =>
-    onCurvas([...curvas, { ver: true, cor: CURVE_COLORS[curvas.length % CURVE_COLORS.length], tipo: 'pl', data: 'hoje', vol: '' }]);
+const CurvesSimulator = (props: CurvesSimulatorProps) => {
+  const { p, modo, onModo, curvas } = props;
+  const { deslocamento, setDeslocamento, totalDias, dataEscolhida, volPct, setVolEscolhidaPct, grafico, alterar, adicionar, remover } = useCurvesSimulator(props);
 
   return (
     <Stack gap={4}>
@@ -67,7 +50,7 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc 
               curva={c}
               modo={modo}
               onAlterar={(parcial) => alterar(i, parcial)}
-              onRemover={() => onCurvas(curvas.filter((_, idx) => idx !== i))}
+              onRemover={() => remover(i)}
             />
           ))}
         </Stack>

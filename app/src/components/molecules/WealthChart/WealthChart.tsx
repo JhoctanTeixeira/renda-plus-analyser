@@ -1,6 +1,6 @@
 import { Chart, useChart } from '@chakra-ui/charts';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatBRL, formatCompact } from '../../../utils/numbers';
+import { formatBRL, formatCompact } from '../../../lib/formatacao/numbers';
 import type { WealthChartProps } from './types/WealthChart.types';
 
 // Evolução do patrimônio: valor investido e total com juros por mês, com legenda e detalhe ao passar o mouse

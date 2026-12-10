@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Flex, Image, Text } from '@chakra-ui/react';
-import { corDoValor, formatBRL, formatNumber, formatPercent } from '../../../utils/numbers';
+import { corDoValor, formatBRL, formatNumber, formatPercent } from '../../../lib/formatacao/numbers';
 import type { QuoteHeaderProps } from './types/QuoteHeader.types';
 
 const comSinal = (valor: number, texto: string) => (valor > 0 ? '+' : '') + texto;
