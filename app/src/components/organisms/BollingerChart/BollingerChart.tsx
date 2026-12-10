@@ -519,7 +519,7 @@ const BollingerChart = () => {
         bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}
         display={telaCheia ? 'flex' : 'block'}
         flexDirection="column"
-        h={telaCheia ? '100%' : undefined}
+        h={telaCheia ? '100dvh' : undefined}
       >
         <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="flex-end" bg="bg.subtle" fontSize="sm" flexShrink={0}>
           {/* Em tela cheia no celular, período e desvios saem para ganhar espaço ao gráfico */}
@@ -564,7 +564,7 @@ const BollingerChart = () => {
             <SegmentedControl opcoes={ESCALAS} valor={escala} onChange={setEscala} rotulo="Escala de preço" />
           </Box>
         </Flex>
-      <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined}>
+      <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow={telaCheia ? 'hidden' : 'visible'}>
         <Stack position="absolute" top={2} left={3} zIndex={2} gap={1} maxW="75%" pointerEvents="none">
           {cotacao && <QuoteHeader cotacao={cotacao} compacto />}
         {legenda.vela && (
@@ -591,7 +591,7 @@ const BollingerChart = () => {
           </Box>
         )}
         </Stack>
-        <Box ref={divRef} w="100%" h={telaCheia ? undefined : { base: '300px', md: '480px' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} />
+        <Box ref={divRef} w="100%" h={telaCheia ? undefined : { base: '300px', md: '480px' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
       </Box>
       <Flex px={3} py={2} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.subtle" flexShrink={0}>
         <SegmentedControl opcoes={CHART_WINDOWS.map((j) => ({ valor: j.valor, rotulo: j.rotulo }))} valor={janela} onChange={escolherJanela} rotulo="Período do gráfico" />
