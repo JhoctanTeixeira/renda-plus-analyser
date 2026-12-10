@@ -1,0 +1,54 @@
+# Changelog
+
+Registro das mudanças mais recentes da branch `develop`, da mais nova para a mais antiga. Cada linha traz o hash do commit.
+
+## Simulador e planilha da B3
+
+- `ea5cc89` (2026-12-09) Importa opções de planilha da B3 no simulador
+- `9fe9c92` (2026-12-09) Traz prêmio e volatilidade da planilha ao trocar strike ou vencimento
+- `2db0876` (2026-12-09) Tabela de cotação no formato da corretora e campos obrigatórios marcados
+- `78a5779` (2026-12-09) Lista de strikes mostra só os da planilha importada
+- `dbe8356` (2026-12-09) Dias úteis calculados a partir de hoje, coluna A/I/OTM e gráfico em accordion
+- `da1f63b` (2026-12-09) Planilha só na sessão, accordion das curvas e tooltips na tabela de cotação
+- `95d5e62` (2026-12-09) Tira tooltips da cotação, legenda em "Entenda este bloco" e curvas começam fechadas
+- `7b852f1` (2026-12-09) Seletor próprio no lugar do nativo, legenda única na seção do simulador
+- `6fa4c3b` (2026-12-09) Strike sugerido perto de R$ 2,00 abaixo da cotação e campos de ativo no topo do card
+- `1d5a48f` (2026-12-09) Ativo no topo do simulador e busca automática da cotação
+- `48305d2` (2026-12-09) Cotação do ativo consultada ao abrir a página e ao sair do campo
+- `e1327e0` (2026-12-09) Campos obrigatórios no topo do simulador e ajustes nos formulários
+- `7c2c550` (2026-12-09) Calculadora de retorno preenchida pelo simulador e garantia opcional
+- `9672391` (2026-12-09) Tira KPIs e linha de total, e leva seletor de visão para perto dos gráficos
+
+## Gráfico de candles (Bollinger)
+
+- `5783231` (2026-12-09) Recursos da lightweight-charts no gráfico
+- `97e53de` (2026-12-09) Ajusta controles do gráfico e seletores para mobile
+- `e930690` (2026-12-09) Controles do gráfico mais compactos no celular
+- `43f5d03` (2026-12-09) Barra de período e rodapé ajustados para o celular
+- `ccab8ee` (2026-12-09) Tooltips nos cabeçalhos da cotação e mensagem de importação após recarregar
+- `0e72720` (2026-12-10) Cabeçalho da cotação sobre o gráfico e tolerância a preços vazios
+- `fccb17f` (2026-12-10) Cotação lê os dados aninhados da brapi; linha do candle no gráfico
+- `ec82f37` (2026-12-10) Sobreposição do gráfico sem fundo e cabeçalho compacto
+- `3ed7e9b` (2026-12-10) Gráfico mostra valores só ao passar o cursor, como no TradingView
+- `a58a94c` (2026-12-10) Tela cheia do gráfico ocupa a tela inteira no celular
+- `9257dbd` (2026-12-10) Tela cheia do gráfico: contêiner e área do gráfico cortam o excesso
+
+## Páginas, layout e mobile
+
+- `32e7c51` (2026-12-08) Ajusta o cabeçalho para celular
+- `dd9bd40` (2026-12-09) Layout mais limpo, com menos ruído visual no mobile
+- `2a85c14` (2026-12-09) Campos da calculadora de retorno em duas colunas no celular
+- `4b2bedc` (2026-12-09) Campos do simulador em duas colunas no celular
+- `0a3d4d3` (2026-12-09) Valores dos KPIs menores no celular
+- `3b3948c` (2026-12-09) Menos colunas e indicadores no celular em Projeção e Ganhos
+- `7676649` (2026-12-09) Botões de ação ocupam a largura toda no celular
+- `9270a36` (2026-12-09) Páginas próprias para operações, ganhos e projeção; cotação com logo e nome
+- `fa6fb58` (2026-12-10) Operações e ganhos numa única página
+- `f9db712` (2026-12-09) Cabeçalho com subtítulo nos cards, logo na navbar e rodapé com autor
+
+## Identidade visual
+
+- `fa14d0c` (2026-12-09) Ícones em títulos de seções, KPIs, abas e botões
+- `2ac41c8` (2026-12-09) Barra de rolagem customizada em verde da marca
+- `94de454` (2026-12-09) Paleta segura para daltonismo e tokens de ganho e perda por modo
+- `2b3695e` (2026-12-09) Fonte Fira Code, ícone RP e título da aba
