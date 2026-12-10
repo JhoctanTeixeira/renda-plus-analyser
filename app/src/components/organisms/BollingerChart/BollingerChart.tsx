@@ -556,13 +556,9 @@ const BollingerChart = () => {
         </Flex>
       <Box position="relative">
         <Stack position="absolute" top={2} left={3} zIndex={2} gap={1} maxW="75%" pointerEvents="none">
-          {cotacao && (
-            <Box bg="bg.subtle" px={2} py={1} rounded="sm">
-              <QuoteHeader cotacao={cotacao} />
-            </Box>
-          )}
+          {cotacao && <QuoteHeader cotacao={cotacao} compacto />}
         {legenda.vela && (
-          <Box alignSelf="flex-start" fontSize="xs" bg="bg.subtle" px={2} py={1} rounded="sm">
+          <Box alignSelf="flex-start" fontSize="xs">
             <Text as="span" color="fg.muted">Abr </Text>{fmt(legenda.vela.open)}{' '}
             <Text as="span" color="fg.muted">Máx. </Text>{fmt(legenda.vela.high)}{' '}
             <Text as="span" color="fg.muted">Mín. </Text>{fmt(legenda.vela.low)}{' '}
@@ -575,14 +571,7 @@ const BollingerChart = () => {
             )}
           </Box>
         )}
-        <Box
-          alignSelf="flex-start"
-          fontSize="xs"
-          bg="bg.subtle"
-          px={2}
-          py={1}
-          rounded="sm"
-        >
+        <Box alignSelf="flex-start" fontSize="xs">
           <Text as="b" display={{ base: 'none', md: 'inline' }}>BB {periodo || 20} SMA close {desvios || 2}</Text>{' '}
           <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
           <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
