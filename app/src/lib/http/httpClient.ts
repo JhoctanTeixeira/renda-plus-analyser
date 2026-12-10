@@ -8,8 +8,6 @@ type HttpClientOptions = {
 
 type RequestOptions = {
   params?: Record<string, string | number>;
-  // Token de autorização: vai no header "Authorization", nunca na URL
-  token?: string;
   // Sinal de cancelamento (o TanStack Query envia um quando a consulta é descartada)
   signal?: AbortSignal;
 };
@@ -36,7 +34,6 @@ const createHttpClient = ({ baseURL, timeoutMs = 15_000 }: HttpClientOptions) =>
       const { data } = await instance.get<T>(url, {
         params: options.params,
         signal: options.signal,
-        headers: options.token ? { Authorization: `Bearer ${options.token}` } : undefined,
       });
       return data;
     },

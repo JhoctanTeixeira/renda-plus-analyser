@@ -2,6 +2,21 @@
 
 Registro das mudanças mais recentes da branch `develop`, da mais nova para a mais antiga. Cada linha traz o hash do commit.
 
+## Alterações ainda não commitadas
+
+Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
+
+- Página inicial (`/`) com barra de mercado, gráfico, simulador e calculadora; menu com Guia PUT, Home, Operações, Opções e Patrimônio
+- Nova página **Opções** (`/opcoes`) com as opções importadas da planilha, com busca, filtros e ordenação
+- Guia da PUT coberta em página própria (`/guia`), sempre aberto
+- Simulador: visão escondida até a escolha (2D, 3D ou Basket), com aviso; moldura única; controles de data (passagem do tempo) e de volatilidade
+- Cesta: opções em acordeão, com seletor de opção importada que preenche os campos
+- Explicações: ícone de informação no cabeçalho de cada cartão, com diálogo; ícone em cada parágrafo
+- Dica do gráfico com data, cotação de referência, variação e resultado
+- Planilha importada na barra do topo, sem texto de contagem; só erros aparecem
+- Token da brapi removido da interface
+- Regras de espaçamento, distribuição e responsividade no `CLAUDE.md`
+
 ## Simulador e planilha da B3
 
 - `ea5cc89` (2026-12-09) Importa opções de planilha da B3 no simulador

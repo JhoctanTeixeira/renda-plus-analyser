@@ -2,7 +2,7 @@ import { Fragment } from 'react';
 import { LuBookOpen } from 'react-icons/lu';
 import { Box, Code, Heading, Link, List, Stack, Text, Table } from '@chakra-ui/react';
 import { DataTable } from '../../atoms/DataTable/DataTable';
-import { Collapsible } from '../../molecules/Collapsible/Collapsible';
+import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 const SOURCES = [
   { rotulo: 'B3 Bora Investir (opção de venda)', url: 'https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/' },
@@ -22,7 +22,8 @@ const STEPS = [
 
 // Guia educativo sobre a venda de PUT coberta, recolhido em acordeão e com fontes ao final
 const PutGuide = () => (
-  <Collapsible titulo={<><LuBookOpen /> Guia da PUT Coberta</>} subtitulo="Venda de PUT lastreada em caixa (cash-secured put), passo a passo" destaque>
+  <Stack gap={5}>
+    <SectionHeader titulo="Guia da PUT Coberta" icone={<LuBookOpen />} subtitulo="Venda de PUT lastreada em caixa (cash-secured put), passo a passo" />
     <Stack gap={5} lineHeight="tall">
       <Text>
         A venda de PUT coberta, também chamada de venda de PUT lastreada em caixa ou <i>cash-secured put</i>, consiste em vender uma opção de venda (PUT)
@@ -135,7 +136,7 @@ const PutGuide = () => (
         ))}
       </Text>
     </Stack>
-  </Collapsible>
+  </Stack>
 );
 
 export { PutGuide };

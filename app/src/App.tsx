@@ -5,6 +5,8 @@ import { Layout } from './templates/Layout';
 import { TemaProvider } from './templates/TemaProvider';
 import { MercadoProvider } from './templates/MercadoProvider';
 import { Home } from './pages/Home';
+import { GuidePage } from './pages/GuidePage';
+import { OptionsPage } from './pages/OptionsPage';
 import { OperationsPage } from './pages/OperationsPage';
 import { ProjectionPage } from './pages/ProjectionPage';
 
@@ -16,7 +18,9 @@ const App = () => (
         <Layout>
           <Routes>
             <Route path="/" element={<Home />} />
+            <Route path="/guia" element={<GuidePage />} />
             <Route path="/operacoes" element={<OperationsPage />} />
+            <Route path="/opcoes" element={<OptionsPage />} />
             <Route path="/projecao" element={<ProjectionPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

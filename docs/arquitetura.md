@@ -1,101 +1,199 @@
-# Arquitetura técnica
+# 🏗️ Arquitetura técnica
 
 Última atualização: 2026-12-10
 
-## Visão geral
+## 🧭 Visão geral
 
-Aplicação somente de front-end, sem servidor. Os dados digitados ficam no navegador. A cotação e o histórico vêm da API pública da brapi, e a Selic é citada com link ao Banco Central, sem consumo de API.
+Aplicação somente de front-end, sem servidor. Os dados digitados ficam no navegador. A cotação e o histórico vêm da API pública da [brapi](https://brapi.dev), e a Selic é citada com link ao Banco Central, sem consumo de API.
 
-## Stack
+```mermaid
+flowchart LR
+    U(["👤 Usuário"]):::user --> APP["⚛️ React 19 + Vite"]:::app
+    APP --> STORE[("💾 localStorage / sessionStorage")]:::store
+    APP --> BRAPI["📡 brapi.dev<br/>cotação e histórico"]:::ext
+    APP --> XLS["📄 Planilha da B3<br/>lida no navegador"]:::ext
+
+    classDef user fill:#facc15,stroke:#a16207,color:#111,stroke-width:2px
+    classDef app fill:#1d4ed8,stroke:#1e3a8a,color:#fff,stroke-width:2px
+    classDef store fill:#7c3aed,stroke:#4c1d95,color:#fff,stroke-width:2px
+    classDef ext fill:#ea580c,stroke:#9a3412,color:#fff,stroke-width:2px
+```
+
+## 🧰 Stack
 
 | Área | Tecnologia |
 | --- | --- |
-| Build e dev server | Vite 8 e TypeScript (`tsc -b` no build) |
-| Interface | React 19, Chakra UI v3 |
-| Roteamento | react-router (`BrowserRouter`) |
-| Gráfico de candles e bandas | lightweight-charts 5 |
-| Gráfico de linhas (patrimônio e curvas) | `@chakra-ui/charts` (sobre Recharts 3) |
-| Superfície 3D | Plotly (`plotly.js-dist-min`), carregado sob demanda com `import()` |
-| Ícones | react-icons, conjunto Lucide (`react-icons/lu`) |
-| Fonte | Fira Code (`@fontsource-variable/fira-code`) |
-| Datas | `@internationalized/date` (usada pelo calendário do Chakra) |
-| Leitura de planilha | `read-excel-file` |
-| Requisições HTTP | axios, pela camada genérica `app/src/lib/http/`: cliente por API (`createHttpClient`), erro padronizado (`HttpError`) e política de nova tentativa (`shouldRetry`, `retryDelay`) |
-| Cache de consultas à brapi | TanStack Query 5 (`@tanstack/react-query`), com `QueryClient` em `main.tsx` |
-| Tabelas com ordenação e filtros | TanStack Table 8 (`@tanstack/react-table`). A v9 exige configuração de features e não foi adotada por enquanto |
-| Testes e lint | Vitest (fórmulas em `src/lib`) e oxlint |
+| ⚡ Build e dev server | Vite 8 e TypeScript (`tsc -b` no build) |
+| 🎨 Interface | React 19, Chakra UI v3 |
+| 🧭 Roteamento | react-router (`BrowserRouter`) |
+| 🕯️ Candles e bandas | lightweight-charts 5 |
+| 📈 Linhas (patrimônio e simulador) | `@chakra-ui/charts` (sobre Recharts 3) |
+| 🧊 Superfície 3D | Plotly (`plotly.js-dist-min`), carregado sob demanda com `import()` |
+| 🔣 Ícones | react-icons, conjunto Lucide (`react-icons/lu`) |
+| 🔤 Fonte | Fira Code (`@fontsource-variable/fira-code`) |
+| 📅 Datas | `@internationalized/date` (calendário do Chakra) |
+| 📄 Planilha | `read-excel-file` (.xlsx); .csv lido sem biblioteca |
+| 🌐 HTTP | axios, pela camada genérica `app/src/lib/http/` (`createHttpClient`, `HttpError`, `shouldRetry`, `retryDelay`) |
+| 🗄️ Cache de consultas | TanStack Query 5, com `QueryClient` em `main.tsx` |
+| 📋 Tabelas | TanStack Table 8 (ordenação e filtros). A v9 exige configuração de features e não foi adotada |
+| 🧪 Testes e lint | Vitest (101 testes da lógica) e oxlint |
 
-## Estrutura de pastas
+## 🗂️ Estrutura de pastas
 
 ```
 app/src/
-  main.tsx              ponto de entrada (StrictMode, fonte, App)
-  App.tsx               ChakraProvider, TemaProvider, BrowserRouter e rotas
-  theme.ts              tema do Chakra: fundo global e paleta verde pastel
-  index.css             estilos globais mínimos
-  pages/                uma página por rota
-    Home.tsx            "/" — guia, gráfico, simulador, calculadora, ganhos e projeção
-    OperationsPage.tsx  "/operacoes"
-    ProjectionPage.tsx  "/projecao"
-  templates/            Layout (navbar, troca de modo, rodapé) e TemaProvider
+  main.tsx                 ponto de entrada (StrictMode, fonte, App)
+  App.tsx                  ChakraProvider, TemaProvider, BrowserRouter e rotas
+  theme.ts                 tema do Chakra: fundo global e paleta verde pastel
+  pages/                   uma página por rota, só monta os cartões
+    Home.tsx               "/"          barra de mercado, gráfico, simulador e calculadora
+    GuidePage.tsx          "/guia"      guia da PUT coberta
+    OperationsPage.tsx     "/operacoes" operações e resumo dos ganhos
+    OptionsPage.tsx        "/opcoes"    opções importadas da planilha
+    ProjectionPage.tsx     "/projecao"  patrimônio (aba "Patrimônio" no menu)
+  templates/               Layout (menu, modo, rodapé), TemaProvider, MercadoProvider
   components/
-    atoms/              blocos mínimos sem regra de negócio
-    molecules/          pequenos grupos de átomos, sem estado de negócio
-    organisms/          seções completas, com estado e dados
-  lib/                  lógica pura e testável (fórmulas, formatação, persistência)
-  types/                declarações de módulos sem tipagem (Plotly)
+    atoms/                 blocos sem regra de negócio (TextField, NumberField, Select, DataTable, FileField...)
+    molecules/             pequenos grupos sem estado de negócio (Explanation, SectionHeader, Collapsible, LineChart...)
+    organisms/             seções com estado e dados (BollingerChart, Simulator, OperationsTable...)
+  lib/                     lógica pura e testável (fórmulas, formatação, datas, persistência)
 ```
 
-## Camadas de componentes
+## 🧱 Camadas de componentes
 
-As regras de classificação estão no `CLAUDE.md`. Na prática:
+```mermaid
+flowchart TB
+    P["📄 Páginas<br/>pages/"]:::page --> O["🧩 Organismos<br/>com estado e dados"]:::org
+    O --> M["🔹 Moléculas<br/>sem regra de negócio"]:::mol
+    M --> A["⚛️ Átomos<br/>blocos mínimos"]:::atom
+    A --> C["🎨 Chakra UI v3 e bibliotecas de gráfico"]:::lib
+    O --> L["📐 lib/<br/>fórmulas e dados puros"]:::logic
+    P -. "só monta" .-> P
 
-- **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select` usa `NativeSelect`, `DataTable` usa `Table`, `NumberField` usa `Field`). Páginas e organismos não usam `.Root` diretamente.
-- **Moléculas** combinam átomos sem regra de negócio: `Kpi` (Stat do Chakra), `SegmentedControl` (SegmentGroup), `ValueBar` (Progress), `LineChart` e `WealthChart` (gráficos de linha), `AnchorSection` (Card), `Collapsible` (Accordion) e `Explanation`.
-- **Organismos** têm estado e dados: as seções do site, como `BollingerChart`, `Simulator`, `OperationsTable`, `ReturnCalculator`, `WealthProjection` e `EarningsSummary`.
+    classDef page fill:#1d4ed8,stroke:#1e3a8a,color:#fff,stroke-width:2px
+    classDef org fill:#7c3aed,stroke:#4c1d95,color:#fff,stroke-width:2px
+    classDef mol fill:#0891b2,stroke:#155e75,color:#fff,stroke-width:2px
+    classDef atom fill:#16a34a,stroke:#14532d,color:#fff,stroke-width:2px
+    classDef lib fill:#525252,stroke:#262626,color:#fff,stroke-width:2px
+    classDef logic fill:#ea580c,stroke:#9a3412,color:#fff,stroke-width:2px
+```
 
-Na `Home`, o simulador publica prêmio, quantidade e strike num contexto (`lib/valoresSimulacao.ts`), e a calculadora de retorno usa esses valores como ponto de partida. A calculadora continua editável.
+- **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select`, `DataTable`, `NumberField`, `FileField`). Páginas e organismos não usam `.Root` diretamente.
+- **Moléculas** combinam átomos sem regra de negócio: `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `ParametrosPopover`, `CotacaoTooltip`, `ViewExplanation`.
+- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `BarraMercado`, `OptionsImport`.
 
-Componentes de dados compartilhados: `NumberField` e `NumericInput` (números formatados ao sair do campo), `TextField`, `DateField` (calendário do Chakra), `SliderField` (slider do Chakra) e `CheckboxField`.
+Regras completas de classificação e de interface estão no `CLAUDE.md`.
 
-## Rotas
+## 🧭 Rotas e menu
+
+```mermaid
+flowchart LR
+    MENU["🧭 Menu"]:::menu --> G["📘 Guia PUT<br/>/guia"]:::page
+    MENU --> H["🏠 Home<br/>/"]:::page
+    MENU --> OP["📒 Operações<br/>/operacoes"]:::page
+    MENU --> OPC["📋 Opções<br/>/opcoes"]:::page
+    MENU --> PAT["💰 Patrimônio<br/>/projecao"]:::page
+    H --> HG["📈 Gráfico"]:::sec
+    H --> HS["🧮 Simulador"]:::sec
+    H --> HC["🧾 Calculadora"]:::sec
+    OP --> OG["🏆 Ganhos"]:::sec
+    X["❓ Qualquer outro endereço"]:::warn --> H
+
+    classDef menu fill:#facc15,stroke:#a16207,color:#111,stroke-width:2px
+    classDef page fill:#1d4ed8,stroke:#1e3a8a,color:#fff,stroke-width:2px
+    classDef sec fill:#0891b2,stroke:#155e75,color:#fff,stroke-width:2px
+    classDef warn fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:2px
+```
 
 | Caminho | Página | Conteúdo |
 | --- | --- | --- |
-| `/` | `Home` | Guia PUT (topo), gráfico de Bollinger, simulador e calculadora de retorno |
-| `/operacoes` | `OperationsPage` | Tabela de operações e, logo abaixo, o resumo dos ganhos (âncora `#ganhos`) |
-| `/projecao` | `ProjectionPage` | Projeção de patrimônio |
+| `/` | `Home` | Barra de mercado, gráfico de Bollinger, simulador e calculadora de retorno |
+| `/guia` | `GuidePage` | Guia da PUT coberta, passo a passo |
+| `/operacoes` | `OperationsPage` | Tabela de operações e, logo abaixo, os ganhos (âncora `#ganhos`) |
+| `/opcoes` | `OptionsPage` | Opções importadas da planilha, com busca, filtros e ordenação |
+| `/projecao` | `ProjectionPage` | Patrimônio: projeção mês a mês |
 | qualquer outro | redireciona para `/` | |
 
-A regra de rotas está no `CLAUDE.md`. O menu leva às seções da Home por âncoras (`/#guia`, `/#grafico` etc.), e o `netlify.toml` envia todo endereço para o `index.html`, para que o acesso direto a `/operacoes` e `/projecao` funcione no site publicado.
+O menu mostra só páginas. Seções dentro de uma página (Simulador, Calculadora e Ganhos) não aparecem nele. A regra de rotas está no `CLAUDE.md`, e o `netlify.toml` envia todo endereço para o `index.html`.
 
-## Layout e largura
+## 🧮 Simulador de opções
+
+Dentro da Home, o simulador tem uma moldura única que envolve as visões, os controles e o gráfico.
+
+```mermaid
+flowchart TB
+    CAMPOS["📝 Campos de posição<br/>sempre visíveis"]:::input --> PAR["📐 lib/simulator<br/>parâmetros da posição"]:::logic
+    PAR --> VIS{"👆 Visão escolhida?"}:::decide
+    VIS -- "nenhuma" --> AVISO["⚠️ Aviso: escolha 2D, 3D ou Basket"]:::warn
+    VIS -- "2D" --> CURVAS["📈 CurvesSimulator"]:::view
+    VIS -- "3D" --> SUP["🧊 Surface3D (Plotly)"]:::view
+    VIS -- "Basket" --> CESTA["🧺 BasketSimulator"]:::view
+    CURVAS --> MODO{"🎛️ Modo"}:::decide
+    MODO -- "Datas relevantes" --> DAT["📅 Curvas da tabela"]:::mode
+    MODO -- "Passagem do tempo" --> TEMPO["⏱️ Slider de data<br/>último negócio → vencimento"]:::mode
+    MODO -- "Variação da volatilidade" --> VOL["📉 Slider de volatilidade"]:::mode
+    CESTA --> PERNA["🧾 Opções da cesta<br/>acordeões"]:::input
+    PERNA --> IMP["📄 Opção importada<br/>preenche campos"]:::data
+
+    classDef input fill:#16a34a,stroke:#14532d,color:#fff,stroke-width:2px
+    classDef logic fill:#ea580c,stroke:#9a3412,color:#fff,stroke-width:2px
+    classDef decide fill:#facc15,stroke:#a16207,color:#111,stroke-width:2px
+    classDef warn fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:2px
+    classDef view fill:#1d4ed8,stroke:#1e3a8a,color:#fff,stroke-width:2px
+    classDef mode fill:#7c3aed,stroke:#4c1d95,color:#fff,stroke-width:2px
+    classDef data fill:#0891b2,stroke:#155e75,color:#fff,stroke-width:2px
+```
+
+## 🔄 Fluxo de dados
+
+1. **Campos:** cada campo guarda texto e, quando precisa de número, converte com `parseBR` (`lib/numbers.ts`).
+2. **Persistência:** o que precisa sobreviver ao recarregamento passa por `usePersistido` (`lib/usePersistido.ts`), em `localStorage` ou `sessionStorage` (veja [dados-e-armazenamento.md](dados-e-armazenamento.md)).
+3. **Fórmulas:** ficam em `lib/` como funções puras. Os componentes só chamam essas funções e mostram o resultado.
+4. **Mercado global:** `MercadoProvider` (em `templates/`, acima das rotas) guarda o ticker, a cotação, o histórico, a taxa base de juros e as opções importadas. A barra do topo da Home (`BarraMercado`) controla ticker, taxa e planilha; o gráfico e o simulador só leem esse estado.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as 👤 Usuário
+    participant B as 📊 BarraMercado
+    participant M as 🧠 MercadoProvider
+    participant Q as 🗄️ TanStack Query
+    participant API as 📡 brapi
+    U->>B: digita o ticker e clica em Carregar
+    B->>M: buscar()
+    M->>Q: cotação (cache 60 s) e histórico (cache 24 h)
+    Q->>API: GET /api/quote/{ticker}
+    API-->>Q: cotação, logo e candles diários
+    Q-->>M: dados prontos ou erro com nova tentativa
+    M-->>B: estado de mercado
+    B-->>U: gráfico e simulador atualizados
+```
+
+## 🧪 Gráficos
+
+| Gráfico | Biblioteca | Onde |
+| --- | --- | --- |
+| 🕯️ Candles, bandas e volume | lightweight-charts | `BollingerChart`; faixa entre bandas em `lib/bandaPreenchida.ts` |
+| 📈 Linhas (curvas e patrimônio) | `@chakra-ui/charts` (Recharts 3) | `LineChart` (simulador) e `WealthChart` (patrimônio), dentro de `ResponsiveContainer` |
+| 🧊 Superfície 3D | Plotly, sob demanda | `Surface3D` |
+
+A dica do gráfico de linhas (`CotacaoTooltip`) mostra a data de hoje, a cotação de referência, a cotação sob o cursor com a variação e o resultado de cada curva.
+
+## 📏 Layout e largura
 
 - Conteúdo com largura máxima de 1440px, que sobe para 2240px a partir de 1536px (monitores ultrawide).
-- Cartões (`AnchorSection`) têm três modos de largura: `inteira` (sempre a largura toda), `metade` (uma coluna a partir de md) e `ultrawide` (largura toda até 2xl, uma coluna a partir dele).
-- Tabelas (`DataTable`) não rolam em telas médias e maiores; no celular rolam horizontalmente dentro do próprio cartão.
+- Cartões (`AnchorSection`) têm três larguras: `inteira`, `metade` (uma coluna a partir de md) e `ultrawide` (largura toda até 2xl).
+- Tabelas (`DataTable`) não rolam em telas médias e maiores; no celular rolam horizontalmente dentro do cartão.
+- Espaçamento em escala (1 a 5 do Chakra). Os papéis de cada valor estão no `CLAUDE.md`.
 
-## Tema e modo claro/escuro
+## 🌗 Tema e modo claro/escuro
 
-- Modo escuro é o padrão. A escolha é lembrada em `localStorage` (chave `renda-plus-modo`). `aplicarModo` (em `lib/modo.ts`) põe a classe `dark` ou `light` no `<html>` e define `color-scheme`.
-- Cores fixas do projeto ficam em `lib/constants.ts`. Componentes usam tokens do Chakra (`fg`, `fg.muted`, `bg.muted`, `green.fg`, `red.fg`) ou a paleta `pastelGreen` do `theme.ts`.
+- Modo escuro é o padrão. A escolha fica em `localStorage` (chave `renda-plus-modo`). `aplicarModo` (em `lib/modo.ts`) põe a classe `dark` ou `light` no `<html>`.
+- Cores fixas ficam em `lib/constants.ts`. Componentes usam tokens do Chakra ou a paleta `pastelGreen` do `theme.ts`.
 - Gráficos leem o modo com `useModo()` e escolhem as cores de `COR_GRAFICO[modo]`.
 
-## Fluxo de dados
-
-1. O usuário digita nos campos. Cada campo guarda texto e, quando precisa de número, converte com `parseBR` (`lib/numbers.ts`).
-2. Os valores que precisam sobreviver ao recarregamento passam por `usePersistido` (`lib/usePersistido.ts`), que grava em `localStorage` ou `sessionStorage`.
-3. As fórmulas ficam em `lib/` como funções puras. Os componentes só chamam essas funções e mostram o resultado.
-4. O ticker consultado, a cotação, o histórico e a taxa base de juros são globais: `MercadoProvider` (em `templates/`, acima das rotas) guarda o ticker pedido e faz a consulta com o TanStack Query. Uma única requisição à brapi (`/api/quote/{ticker}?range=5y&interval=1d`) traz nome, logo, preço atual e o histórico diário com datas. A barra do topo da Home (`BarraMercado`) controla o ticker e a taxa; o gráfico de Bollinger e o simulador só leem esse estado. Os campos de juros (simulador, calculadora e projeção) mostram a taxa base. A cotação vale 60 segundos no cache e não é atualizada sozinha: uma nova busca acontece ao clicar em Carregar. Os dados de mercado vêm da brapi em `lib/brapi.ts`. As buscas passam pelo cache do TanStack Query em `lib/consultasBrapi.ts`: a cotação vale 1 minuto e o histórico 5 minutos, sem refazer a chamada dentro desse prazo. O histórico é convertido por `toCandles` e `toVolumeBars` antes de chegar aos gráficos.
-5. Planilhas de opções da B3 são lidas em `lib/importarPlanilha.ts`, com CSV em `lib/csv.ts` e regras da planilha em `lib/planilhaOpcoes.ts`. Os dados importados ficam só na sessão. A tabela de opções importadas (`ImportedOptionsTable`) ordena ao clicar no cabeçalho e filtra por código, tipo e situação.
-
-## Gráficos
-
-- **Candles e bandas:** lightweight-charts em `BollingerChart`. A faixa entre as bandas é uma primitiva própria (`lib/bandaPreenchida.ts`) que desenha o polígono no canvas. O volume fica numa escala própria embaixo do gráfico.
-- **Linhas:** `@chakra-ui/charts` em `WealthChart` (patrimônio) e `LineChart` (curvas do simulador). Os gráficos ficam dentro de `ResponsiveContainer`.
-- **3D:** `Surface3D` carrega o Plotly sob demanda, para não pesar no primeiro carregamento.
-
-## Pontos de atenção
+## ⚠️ Pontos de atenção
 
 - O bundle tem arquivos grandes (Plotly, Recharts e lightweight-charts), e o build mostra aviso de chunk acima de 500 kB. Não impede o deploy.
-- Há premissas numéricas fixas que precisam de confirmação; a lista está em `calculos.md`.
+- Há premissas numéricas fixas que precisam de confirmação; a lista está em [calculos.md](calculos.md).
+- O `CLAUDE.md` ainda descreve partes antigas da Home (guia e rotas); ver a seção de pendências.

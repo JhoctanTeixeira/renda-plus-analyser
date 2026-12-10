@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Box, Grid, Heading, Stack, Text } from '@chakra-ui/react';
-import { LuCalendar, LuTags, LuTarget, LuWallet, LuCoins, LuList, LuSigma, LuTrophy, LuTrendingDown, LuPercent } from 'react-icons/lu';
+import { LuCalendar, LuCoins, LuList, LuPercent, LuSigma, LuTags, LuTarget, LuTrendingDown, LuTrophy, LuWallet } from 'react-icons/lu';
 import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, agrupar, calculateOperation, type Operacao } from '../../../lib/operations';
 import { formatBRL, formatPercent } from '../../../lib/numbers';
 import { usePersistido } from '../../../lib/usePersistido';
 import { ValueBar } from '../../molecules/ValueBar/ValueBar';
 import { Explanation } from '../../molecules/Explanation/Explanation';
+import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
@@ -44,17 +45,23 @@ const EarningsSummary = () => {
 
   return (
     <Stack gap={5}>
-      <SectionHeader titulo="Ganhos" icone={<LuWallet />} subtitulo="Totais calculados sobre as linhas da tabela de operações" />
-
-      <Explanation>
-        <Text mb={2}>
-          Os indicadores desta seção são somas e médias calculadas sobre as linhas da tabela de operações. Não há fonte externa para essas contas:
-          elas são a contabilização do prêmio de cada operação.
-        </Text>
-        <Text>
-          Ganho total é a soma dos resultados de todas as operações. Ganho médio é esse total dividido pelo número de operações.
-        </Text>
-      </Explanation>
+      <SectionHeader titulo="Ganhos" icone={<LuWallet />} subtitulo="Totais calculados sobre as linhas da tabela de operações"
+        explicacao={
+            <Explanation titulo="Ganhos">
+            <ExplanationItem icone={<LuSigma />}>
+              <Text mb={2}>
+              Os indicadores desta seção são somas e médias calculadas sobre as linhas da tabela de operações. Não há fonte externa para essas contas:
+              elas são a contabilização do prêmio de cada operação.
+              </Text>
+            </ExplanationItem>
+            <ExplanationItem icone={<LuWallet />}>
+              <Text>
+              Ganho total é a soma dos resultados de todas as operações. Ganho médio é esse total dividido pelo número de operações.
+              </Text>
+            </ExplanationItem>
+            </Explanation>
+        }
+      />
 
       <Text fontSize="sm" color="fg.muted">
         Ganho = (prêmio − custo de desfazer) × multiplicador × imposto, igual ao total da planilha.

@@ -14,23 +14,41 @@ const dataDoTexto = (texto: string): Date => {
   return new Date(Date.UTC(ano, mes - 1, dia));
 };
 
-// Dia de hoje no fuso do usuário, em UTC à meia-noite
-const dataDeHoje = (agora: Date = new Date()): Date =>
-  new Date(Date.UTC(agora.getFullYear(), agora.getMonth(), agora.getDate()));
-
 const ehDiaUtil = (data: Date): boolean => {
   const diaDaSemana = data.getUTCDay();
   return diaDaSemana !== 0 && diaDaSemana !== 6 && !FERIADOS_B3.has(data.toISOString().slice(0, 10));
 };
 
-// Dias úteis de hoje até o vencimento, contando hoje e o vencimento; zero se o vencimento já passou
-const diasUteisAte = (vencimento: string, agora: Date = new Date()): number => {
-  const fim = dataDoTexto(vencimento);
+// Data de hoje no formato dd/mm/aaaa
+const hojeComoTexto = (agora: Date = new Date()): string => {
+  const dia = String(agora.getDate()).padStart(2, '0');
+  const mes = String(agora.getMonth() + 1).padStart(2, '0');
+  return `${dia}/${mes}/${agora.getFullYear()}`;
+};
+
+// Soma dias corridos a uma data dd/mm/aaaa e devolve a nova data no mesmo formato
+const somarDiasCorridos = (texto: string, dias: number): string => {
+  const data = new Date(dataDoTexto(texto).getTime() + dias * DIA_EM_MS);
+  const dia = String(data.getUTCDate()).padStart(2, '0');
+  const mes = String(data.getUTCMonth() + 1).padStart(2, '0');
+  return `${dia}/${mes}/${data.getUTCFullYear()}`;
+};
+
+// Dias corridos entre duas datas dd/mm/aaaa; zero se o fim vem antes do início
+const diasCorridosEntre = (inicio: string, fim: string): number =>
+  Math.max(0, Math.round((dataDoTexto(fim).getTime() - dataDoTexto(inicio).getTime()) / DIA_EM_MS));
+
+// Dias úteis entre duas datas dd/mm/aaaa, contando as duas; zero se o fim vem antes do início
+const diasUteisEntre = (inicio: string, fim: string): number => {
+  const ultimo = dataDoTexto(fim);
   let dias = 0;
-  for (let dia = dataDeHoje(agora); dia <= fim; dia = new Date(dia.getTime() + DIA_EM_MS)) {
+  for (let dia = dataDoTexto(inicio); dia <= ultimo; dia = new Date(dia.getTime() + DIA_EM_MS)) {
     if (ehDiaUtil(dia)) dias += 1;
   }
   return dias;
 };
 
-export { diasUteisAte };
+// Dias úteis de hoje até o vencimento, contando hoje e o vencimento; zero se o vencimento já passou
+const diasUteisAte = (vencimento: string, agora: Date = new Date()): number => diasUteisEntre(hojeComoTexto(agora), vencimento);
+
+export { diasUteisAte, diasUteisEntre, diasCorridosEntre, hojeComoTexto, somarDiasCorridos };

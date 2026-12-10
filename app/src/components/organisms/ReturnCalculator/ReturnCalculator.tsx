@@ -65,7 +65,7 @@ const ReturnCalculator = () => {
   const r = resultado;
 
   return (
-    <Stack gap={6}>
+    <Stack gap={5}>
       <Box>
         <SectionHeader titulo="Calculadora de Retorno" icone={<LuPercent />} subtitulo="Retorno da PUT vendida com a Renda Plus: prêmio, garantia e juros" />
       </Box>

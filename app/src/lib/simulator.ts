@@ -68,9 +68,10 @@ const DEFAULT_CURVES: SavedCurve[] = [
   { ver: true, cor: '#009E73', tipo: 'pl', data: '19/02/2027', vol: '' },
 ];
 
+// Exemplo inicial de cesta: PUT vendida e PUT comprada. A volatilidade de 32% é um exemplo, para o resultado de hoje não começar zerado
 const DEFAULT_LEGS: SavedLeg[] = [
-  { cv: 'venda', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '37,48', entrada: '0,75', vol: '' },
-  { cv: 'compra', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '34,73', entrada: '0,20', vol: '' },
+  { cv: 'venda', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '37,48', entrada: '0,75', vol: '32' },
+  { cv: 'compra', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '34,73', entrada: '0,20', vol: '32' },
 ];
 
 const CURVE_COLORS = COR_SERIES;
@@ -85,7 +86,6 @@ export type { SavedCurve, SavedLeg };
 // ---- Cálculo do simulador (usa Black-Scholes e posição) ----
 import { impliedVolatility } from './blackScholes';
 import { position, type ParamsPosicao, type ResultadoPosicao } from './position';
-import { formatNumber, signed } from './numbers';
 
 // Taxa livre de risco do modelo: Selic meta de 13,75% a.a., vigente após o Copom de 4/11/2026
 const TAXA_JUROS_REFERENCIA = 0.1375;
@@ -144,21 +144,20 @@ type DefCurva = { cor: string; tipo: SavedCurve['tipo']; restante: number; vol: 
 type SimulatorMode = 'datas' | 'tempo' | 'vol';
 
 // Curvas do gráfico conforme o modo: datas da tabela, passagem do tempo ou variação da volatilidade
-const curveDefinitions = (modo: SimulatorMode, p: PricingParams, curvas: SavedCurve[]): DefCurva[] => {
+const curveDefinitions = (modo: SimulatorMode, p: PricingParams, curvas: SavedCurve[], restanteSelecionado = p.diasAte, volSelecionada = p.vol): DefCurva[] => {
   if (modo === 'tempo') {
-    const cores = ['#0072B2', '#009E73', '#8C5A00', '#7B4FB0', '#D55E00'];
-    return [0, 0.25, 0.5, 0.75, 1].map((f, i) => {
-      const restante = Math.round(p.diasAte * (1 - f));
-      const nome = f === 1 ? 'Vencimento' : restante === p.diasAte ? 'Hoje' : restante + ' d.u. restantes';
-      return { cor: cores[i], tipo: 'pl', restante, vol: p.vol, nome };
-    });
+    // Data escolhida no controle e o próprio vencimento
+    return [
+      { cor: '#0072B2', tipo: 'pl', restante: restanteSelecionado, vol: p.vol, nome: 'Data escolhida' },
+      { cor: '#009E73', tipo: 'pl', restante: 0, vol: p.vol, nome: 'Vencimento' },
+    ];
   }
   if (modo === 'vol') {
-    const cores = ['#009E73', '#7B4FB0', '#0072B2', '#8C5A00', '#D55E00'];
-    return [-10, -5, 0, 5, 10].map((d, i) => {
-      const vol = Math.max(0.01, p.vol + d / 100);
-      return { cor: cores[i], tipo: 'pl', restante: p.diasAte, vol, nome: 'Vol ' + signed(d) + ' p.p. (' + formatNumber(vol * 100, 1) + '%)' };
-    });
+    // Volatilidade escolhida no controle e a volatilidade atual da posição
+    return [
+      { cor: '#0072B2', tipo: 'pl', restante: p.diasAte, vol: volSelecionada, nome: 'Volatilidade escolhida' },
+      { cor: '#009E73', tipo: 'pl', restante: p.diasAte, vol: p.vol, nome: 'Volatilidade atual' },
+    ];
   }
   return curvas
     .filter((c) => c.ver)
@@ -190,14 +189,15 @@ const curvePoints = (p: PricingParams, d: DefCurva, n = 80): { S: number; v: num
 type ParamsPerna = { tipo: Tipo; signed: number; K: number; qtd: number; entrada: number; r: number; du: number; vol: number };
 
 // Parâmetros de uma perna: volatilidade própria (ou implícita do prêmio) e dias úteis até o vencimento dela
-const paramsPerna = (g: SavedLeg, S: number, r: number): ParamsPerna => {
+// volDaPlanilha: volatilidade implícita da mesma opção na planilha importada, quando existir
+const paramsPerna = (g: SavedLeg, S: number, r: number, volDaPlanilha: number | null = null): ParamsPerna => {
   // Aceita texto digitado e também números guardados por versões antigas
   const strike = parseBR(String(g.strike));
   const entrada = parseBR(String(g.entrada));
   const qtd = parseBR(String(g.qtd));
   const du = diasDoVencimento(g.venc);
   const volImp = impliedVolatility(g.tipo, S, strike, du / 252, r, entrada);
-  const vol = parseBR(g.vol) > 0 ? parseBR(g.vol) / 100 : (volImp ?? 0.32);
+  const vol = parseBR(g.vol) > 0 ? parseBR(g.vol) / 100 : (volDaPlanilha ?? volImp ?? 0.32);
   return { tipo: g.tipo, signed: g.cv === 'venda' ? -1 : 1, K: strike, qtd, entrada, r, du, vol };
 };
 

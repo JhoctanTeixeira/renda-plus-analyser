@@ -10,14 +10,13 @@ type PriceHistory = { date: number; open: number; high: number; low: number; clo
 const brapi = createHttpClient({ baseURL: 'https://brapi.dev/api' });
 
 // Cotação do ativo: preço atual, nome, logo e variação do dia (sem o histórico, resposta leve)
-const fetchCotacao = (ticker: string, token?: string, signal?: AbortSignal): Promise<RespostaCotacao> =>
-  brapi.get<RespostaCotacao>(`/quote/${encodeURIComponent(ticker)}`, { token, signal });
+const fetchCotacao = (ticker: string, signal?: AbortSignal): Promise<RespostaCotacao> =>
+  brapi.get<RespostaCotacao>(`/quote/${encodeURIComponent(ticker)}`, { signal });
 
 // Série diária com datas: o mesmo endereço, pedindo range e interval
-const fetchHistorico = async (ticker: string, range: string, token?: string, signal?: AbortSignal): Promise<PriceHistory[]> => {
+const fetchHistorico = async (ticker: string, range: string, signal?: AbortSignal): Promise<PriceHistory[]> => {
   const resposta = await brapi.get<RespostaHistorico>(`/quote/${encodeURIComponent(ticker)}`, {
     params: { range, interval: '1d' },
-    token,
     signal,
   });
   const historico = resposta.results?.[0]?.historicalDataPrice ?? [];

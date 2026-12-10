@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diasUteisAte } from './diasUteis';
+import { diasCorridosEntre, diasUteisAte, diasUteisEntre, somarDiasCorridos } from './diasUteis';
 
 // Meio-dia local: evita qualquer diferença de fuso ao montar a data de hoje
 const em = (ano: number, mes: number, dia: number) => new Date(ano, mes - 1, dia, 12);
@@ -36,5 +36,22 @@ describe('diasUteisAte', () => {
     for (const [venc, dias] of esperado) {
       expect(diasUteisAte(venc, em(2026, 12, 9))).toBe(dias);
     }
+  });
+});
+
+describe('datas do controle de tempo', () => {
+  it('soma dias corridos e vira o mês e o ano', () => {
+    expect(somarDiasCorridos('30/12/2026', 3)).toBe('02/01/2027');
+    expect(somarDiasCorridos('10/12/2026', 0)).toBe('10/12/2026');
+  });
+
+  it('conta dias corridos entre duas datas, sem valor negativo', () => {
+    expect(diasCorridosEntre('10/12/2026', '19/02/2027')).toBe(71);
+    expect(diasCorridosEntre('19/02/2027', '10/12/2026')).toBe(0);
+  });
+
+  it('conta dias úteis entre duas datas, incluindo as duas', () => {
+    // Quinta 10/12, sexta 11, sábado 12, domingo 13 e segunda 14: três dias úteis
+    expect(diasUteisEntre('10/12/2026', '14/12/2026')).toBe(3);
   });
 });

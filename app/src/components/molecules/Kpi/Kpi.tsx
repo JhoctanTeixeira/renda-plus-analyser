@@ -10,13 +10,15 @@ type KpiProps = {
   icone?: ReactNode;
 };
 
-// Resultado em bloco preenchido, feito com o Stat do Chakra. Destaque aumenta o valor, sem barra colorida.
+// Resultado em bloco preenchido, feito com o Stat do Chakra. Destaque aumenta o valor e põe uma borda verde, sem barra colorida.
 const Kpi = ({ rotulo, valor, destaque = false, cor, icone }: KpiProps) => (
   <Stat.Root
     bg="bg.muted"
     rounded="md"
     px={4}
     py={3}
+    borderWidth={destaque ? '1px' : undefined}
+    borderColor={destaque ? 'pastelGreen.solid' : undefined}
   >
     <Flex align="center" gap={1.5} color="fg.muted">
       {icone}

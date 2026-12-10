@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { Box, Button, Flex, Grid, Input, Stack, Text } from '@chakra-ui/react';
 import { LuActivity, LuCalendarDays, LuClock, LuPlus, LuTrash2 } from 'react-icons/lu';
 import { CURVE_COLORS, TYPE_NAMES, opcoesVencimento, type SavedCurve } from '../../../lib/simulator';
 import { curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
+import { diasCorridosEntre, diasUteisEntre, somarDiasCorridos } from '../../../lib/diasUteis';
+import { SliderField } from '../../atoms/SliderField/SliderField';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { NumberField } from '../../atoms/NumberField/NumberField';
@@ -15,11 +18,22 @@ type Props = {
   onModo: (m: SimulatorMode) => void;
   curvas: SavedCurve[];
   onCurvas: (c: SavedCurve[]) => void;
+  // Data de início do controle de tempo (último negócio da opção ou hoje) e vencimento, dd/mm/aaaa
+  dataInicial: string;
+  venc: string;
 };
 
 // Gráfico de curvas (payoff, delta, theta), com as curvas editáveis em cartões, como no simulador original
-const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
-  const defs = curveDefinitions(modo, p, curvas);
+const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc }: Props) => {
+  // Dias corridos depois da data inicial, escolhidos no controle de tempo
+  const [deslocamento, setDeslocamento] = useState(0);
+  const totalDias = diasCorridosEntre(dataInicial, venc);
+  const dataEscolhida = somarDiasCorridos(dataInicial, Math.min(deslocamento, totalDias));
+  const restanteEscolhido = diasUteisEntre(dataEscolhida, venc);
+  // Volatilidade escolhida no controle de volatilidade, começando na volatilidade atual da posição
+  const [volEscolhidaPct, setVolEscolhidaPct] = useState<number | null>(null);
+  const volPct = volEscolhidaPct ?? Math.round(p.vol * 100);
+  const defs = curveDefinitions(modo, p, curvas, restanteEscolhido, volPct / 100);
   const grafico = defs.map((d) => ({ cor: d.cor, nome: d.nome, pontos: curvePoints(p, d) }));
 
   const alterar = (i: number, parcial: Partial<SavedCurve>) =>
@@ -42,8 +56,14 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
         ]}
       />
 
-      {modo === 'datas' && (
-        <Collapsible titulo="Curvas do gráfico">
+      {modo === 'vol' && (
+        <SliderField valor={volPct} onMudar={setVolEscolhidaPct} min={5} max={80} step={1} rotulo={`Volatilidade escolhida: ${volPct}%`} />
+      )}
+      {modo === 'tempo' && (
+        <SliderField valor={Math.min(deslocamento, totalDias)} onMudar={setDeslocamento} min={0} max={totalDias} step={1} rotulo={`Data simulada: ${dataEscolhida}`} />
+      )}
+
+      <Collapsible titulo="Curvas do gráfico" destaque>
         <Stack gap={3}>
           <Flex gap={3} wrap="wrap" align="center" justify="space-between">
             <Text fontSize="sm" color="fg.muted">Cada curva mostra um tipo de resultado em uma data.</Text>
@@ -73,8 +93,7 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
             </Box>
           ))}
         </Stack>
-        </Collapsible>
-      )}
+      </Collapsible>
 
       <LineChart curvas={grafico} minS={p.S * 0.6} maxS={p.S * 1.4} precoAtual={p.S} />
       <Text fontSize="xs" color="fg.muted">Linha vertical: cotação atual.</Text>

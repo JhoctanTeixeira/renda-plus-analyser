@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { effectiveStrike, simulatorParams, strikeSugerido, strikesForAsset, TAXA_JUROS_REFERENCIA, type SimulatorState } from './simulator';
+import { curveDefinitions, effectiveStrike, paramsPerna, simulatorParams, strikeSugerido, strikesForAsset, TAXA_JUROS_REFERENCIA, type SimulatorState, type SavedLeg } from './simulator';
 
 const ESTADO: SimulatorState = {
   ativo: 'PETR4', cotacao: '40,59', juros: '13,75', lado: 'venda', tipo: 'put', venc: '19/02/2027',
@@ -54,5 +54,33 @@ describe('strikeSugerido', () => {
 
   it('effectiveStrike usa o sugerido quando o strike escolhido não está na lista', () => {
     expect(effectiveStrike([36.98, 38.98, 42.98], 40, 40.96)).toBe(38.98);
+  });
+});
+
+describe('paramsPerna: volatilidade da perna', () => {
+  const PERNA: SavedLeg = { cv: 'venda', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '37,48', entrada: '0,75', vol: '' };
+
+  it('usa a volatilidade digitada na perna antes de qualquer outra', () => {
+    expect(paramsPerna({ ...PERNA, vol: '30' }, 41.41, 0.1375, 0.5).vol).toBeCloseTo(0.3, 10);
+  });
+
+  it('usa a volatilidade da planilha quando a perna está em branco', () => {
+    expect(paramsPerna(PERNA, 41.41, 0.1375, 0.32).vol).toBe(0.32);
+  });
+});
+
+describe('curveDefinitions no modo de tempo', () => {
+  const P = { tipo: 'put' as const, S: 41.41, K: 37.48, r: 0.1375, entrada: 0.75, diasAte: 46, qtd: 200, signed: -1, volImp: 0.32, vol: 0.32 };
+
+  it('mostra a volatilidade escolhida e a atual no modo de volatilidade', () => {
+    const defs = curveDefinitions('vol', P, [], P.diasAte, 0.4);
+    expect(defs.map((d) => d.nome)).toEqual(['Volatilidade escolhida', 'Volatilidade atual']);
+    expect(defs.map((d) => d.vol)).toEqual([0.4, 0.32]);
+  });
+
+  it('mostra a data escolhida e o vencimento, com os dias úteis da data escolhida', () => {
+    const defs = curveDefinitions('tempo', P, [], 20);
+    expect(defs.map((d) => d.nome)).toEqual(['Data escolhida', 'Vencimento']);
+    expect(defs.map((d) => d.restante)).toEqual([20, 0]);
   });
 });

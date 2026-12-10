@@ -74,7 +74,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
       {cotacao && <OptionQuote cotacao={cotacao} />}
 
       {p && temEntrada && (
-        <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={6}>
+        <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={4}>
           <Stack gap={2}>
             <Text fontWeight="semibold">Preço do ativo × tempo</Text>
             <DataTable>

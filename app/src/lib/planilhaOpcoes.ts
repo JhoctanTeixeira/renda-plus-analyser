@@ -199,7 +199,10 @@ const mensagemDaOpcao = (opcao: OpcaoImportada): string => {
   return partes.join(' ');
 };
 
+// Chave do navegador (sessionStorage) em que a planilha importada fica, lida pelo Simulador e por Operações
+const CHAVE_OPCOES_IMPORTADAS = 'simulador-opcoes-v1';
+
 export {
-  interpretarTicker, lerOpcoesPlanilha, mesDoVencimento, acharOpcao, estadoDaOpcao, mensagemDaOpcao,
+  CHAVE_OPCOES_IMPORTADAS, interpretarTicker, lerOpcoesPlanilha, mesDoVencimento, acharOpcao, estadoDaOpcao, mensagemDaOpcao,
 };
 export type { OpcaoImportada, ResultadoImportacao, Situacao };

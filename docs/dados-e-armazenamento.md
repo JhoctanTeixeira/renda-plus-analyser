@@ -1,10 +1,29 @@
-# Dados e armazenamento
+# 🗄️ Dados e armazenamento
 
 Última atualização: 2026-12-10
 
 Não há servidor. Tudo o que o usuário digita fica no navegador deste computador.
 
-## Chaves de armazenamento
+```mermaid
+flowchart LR
+    subgraph NAV["💻 Navegador deste computador"]
+        LS[("💾 localStorage<br/>fica entre visitas")]:::store
+        SS[("🧷 sessionStorage<br/>some ao fechar a aba")]:::session
+    end
+    USR(["👤 Usuário"]):::user --> LS
+    USR --> SS
+    LS --> ALL["📚 Operações, projeção, simulador,<br/>taxa base e modo"]:::data
+    SS --> PLAN["📄 Planilha de opções importada"]:::data
+    NAV -. "limpar dados do site apaga tudo" .-> X(["🗑️"]):::warn
+
+    classDef store fill:#7c3aed,stroke:#4c1d95,color:#fff,stroke-width:2px
+    classDef session fill:#0891b2,stroke:#155e75,color:#fff,stroke-width:2px
+    classDef user fill:#facc15,stroke:#a16207,color:#111,stroke-width:2px
+    classDef data fill:#16a34a,stroke:#14532d,color:#fff,stroke-width:2px
+    classDef warn fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:2px
+```
+
+## 🔑 Chaves de armazenamento
 
 Os estados que sobrevivem ao recarregamento passam por `usePersistido` (`app/src/lib/usePersistido.ts`).
 
@@ -12,34 +31,53 @@ Os estados que sobrevivem ao recarregamento passam por `usePersistido` (`app/src
 | --- | --- | --- | --- |
 | `controle-opcoes-v1` | `localStorage` | Operações de PUT da tabela | `lib/operations.ts` |
 | `projecao-operacao-v1` | `localStorage` | Parâmetros da projeção de patrimônio | `WealthProjection.tsx` |
+| `taxa-base-juros-v1` | `localStorage` | Taxa base de juros (% a.a.) da barra de mercado | `MercadoProvider.tsx` |
 | `simulador-curvas-v1` | `localStorage` | Curvas salvas no simulador | `Simulator.tsx` |
-| `simulador-basket-v1` | `localStorage` | Pernas da cesta | `Simulator.tsx` |
-| `simulador-opcoes-v1` | `sessionStorage` | Opções importadas de planilha (só nesta sessão) | `Simulator.tsx` |
+| `simulador-basket-v1` | `localStorage` | Opções da cesta | `Simulator.tsx` |
 | `renda-plus-modo` | `localStorage` | Modo claro ou escuro | `lib/modo.ts` |
+| `simulador-opcoes-v1` | `sessionStorage` | Opções importadas de planilha (só nesta sessão) | `planilhaOpcoes.ts` |
 
 Regras:
-- Chaves existentes não devem ser renomeadas: renomear faz o usuário perder os dados salvos. Se for inevitável, migre os dados antes.
-- A leitura do armazenamento é protegida: se não houver dado ou o acesso falhar, o padrão é usado e a página continua funcionando.
-- Os dados ficam só no navegador. Limpar os dados do site apaga tudo.
+- ⚠️ **Chaves existentes não devem ser renomeadas.** Renomear faz o usuário perder os dados salvos. Se for inevitável, migre os dados antes.
+- 🛡️ A leitura é protegida: sem dado, ou se o acesso falhar, o padrão é usado e a página continua funcionando.
+- 🔒 Os dados ficam só no navegador.
 
-## Fontes de dados externas
+## 🌐 Fontes de dados externas
 
 | Fonte | Uso | Módulo |
 | --- | --- | --- |
-| brapi (`brapi.dev`) | Cotação, nome, logo e histórico diário (candles e volume), numa única requisição a `/api/quote/{ticker}` com `range` e `interval` | `lib/brapi.ts` |
-| Banco Central do Brasil | Referência da Selic (apenas link, sem consumo de API) | Explicações da seção de projeção |
-| B3 Bora Investir | Referência de conceitos (apenas links) | Explicações de cada seção |
+| 📡 brapi (`brapi.dev`) | Cotação, nome, logo e histórico diário (candles e volume), numa requisição a `/api/quote/{ticker}` com `range` e `interval` | `lib/brapi.ts` |
+| 🏦 Banco Central do Brasil | Referência da Selic (apenas link, sem consumo de API) | Explicação da projeção |
+| 🎓 B3 Bora Investir | Referência de conceitos (apenas links) | Explicações de cada seção |
 
-Token da brapi: opcional e digitado pelo próprio usuário no campo "Token brapi". Não deve ser gravado no código nem no repositório.
+O app não usa token da brapi: as consultas são feitas sem autenticação.
 
-## Planilha de opções da B3
+## 📄 Planilha de opções da B3
 
-- O usuário importa um CSV ou planilha no simulador (`components/organisms/OptionsImport`).
+```mermaid
+flowchart LR
+    F["📄 Arquivo .csv ou .xlsx"]:::file --> D["🔍 lib/csv.ts<br/>detecta o separador"]:::logic
+    D --> R["📑 lib/planilhaOpcoes.ts<br/>converte as linhas"]:::logic
+    R --> OK["✅ Opções válidas<br/>prêmio, strike, vencimento"]:::ok
+    R --> IG["⚠️ Linhas ignoradas<br/>sem série ou strike válido"]:::warn
+    OK --> SS[("🧷 sessionStorage")]:::session
+    OK --> UI["🧮 Simulador, cesta<br/>e página Opções"]:::view
+
+    classDef file fill:#facc15,stroke:#a16207,color:#111,stroke-width:2px
+    classDef logic fill:#ea580c,stroke:#9a3412,color:#fff,stroke-width:2px
+    classDef ok fill:#16a34a,stroke:#14532d,color:#fff,stroke-width:2px
+    classDef warn fill:#dc2626,stroke:#7f1d1d,color:#fff,stroke-width:2px
+    classDef session fill:#7c3aed,stroke:#4c1d95,color:#fff,stroke-width:2px
+    classDef view fill:#1d4ed8,stroke:#1e3a8a,color:#fff,stroke-width:2px
+```
+
+- O usuário importa a planilha pela barra do topo da Home (`OptionsImport`).
 - `lib/csv.ts` detecta o separador (`;` ou `,`) e lê o texto.
-- `lib/planilhaOpcoes.ts` converte as linhas em opções, com prêmio, strike, vencimento e situação (ITM, ATM ou OTM, em relação à cotação).
-- Os dados importados ficam só no `sessionStorage`. Ao fechar a aba, somem.
+- `lib/planilhaOpcoes.ts` converte as linhas em opções, com prêmio, strike, vencimento, volatilidade implícita e situação (ITM, ATM ou OTM).
+- Os dados ficam só no `sessionStorage`. Ao fechar a aba, somem.
+- Só erros e o aviso de linhas ignoradas aparecem na tela. A quantidade importada aparece na página Opções.
 
-## Privacidade
+## 🔐 Privacidade
 
-- O aviso de que o conteúdo é educacional e não é recomendação de investimento fica no rodapé do `Layout`.
-- Não enviar dados pessoais a serviços externos. As únicas chamadas de rede são para a brapi, com o ticker digitado.
+- 📜 O aviso de que o conteúdo é educacional, sem recomendação de investimento, fica no rodapé do `Layout`.
+- 🚫 Não enviar dados pessoais a serviços externos. As únicas chamadas de rede são para a brapi, com o ticker digitado.

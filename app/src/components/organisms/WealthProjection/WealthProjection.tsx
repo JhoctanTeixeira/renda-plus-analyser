@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LuTrendingUp } from 'react-icons/lu';
+import { LuPercent, LuTrendingUp } from 'react-icons/lu';
 import { Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { formatBRL, formatInput, formatNumber, parseBR, corDoValor } from '../../../lib/numbers';
 import { DEFAULT_PROJECTION, simulate, type Projection } from '../../../lib/projection';
@@ -9,6 +9,7 @@ import { useMercado } from '../../../lib/useMercado';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Explanation } from '../../molecules/Explanation/Explanation';
+import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { WealthChart } from '../../molecules/WealthChart/WealthChart';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
@@ -31,23 +32,29 @@ const WealthProjection = () => {
 
   return (
     <Stack gap={5}>
-      <SectionHeader titulo="Projeção" icone={<LuTrendingUp />} subtitulo="Evolução do patrimônio com a Selic anual convertida para o mês" />
-
-      <Explanation
-        fontes={[
-          { rotulo: 'Banco Central (Selic meta)', url: 'https://dadosabertos.bcb.gov.br/dataset/groups/432-taxa-de-juros---meta-selic-definida-pelo-copom' },
-          { rotulo: 'B3 Bora Investir (Selic)', url: 'https://borainvestir.b3.com.br/glossario/taxa-selic/' },
-          { rotulo: 'B3 Bora Investir (reuniões do Copom)', url: 'https://borainvestir.b3.com.br/objetivos-financeiros/o-que-e-taxa-selic-entenda-como-ela-afeta-seu-dinheiro' },
-        ]}
-      >
-        <Text mb={2}>
-          A projeção começa com o aporte inicial. A cada mês, o saldo anterior rende a taxa de operação somada à SELIC, e o aporte mensal é
-          acrescentado. A conta soma as taxas em vez de compô-las, então é uma aproximação.
-        </Text>
-        <Text>
-          A SELIC é a taxa básica de juros, definida pelo Copom, e é informada ao ano. A projeção a converte em taxa mensal equivalente. Valores passados ou projetados não são garantia de rentabilidade.
-        </Text>
-      </Explanation>
+      <SectionHeader titulo="Projeção" icone={<LuTrendingUp />} subtitulo="Evolução do patrimônio com a Selic anual convertida para o mês"
+        explicacao={
+            <Explanation titulo="Projeção"
+            fontes={[
+            { rotulo: 'Banco Central (Selic meta)', url: 'https://dadosabertos.bcb.gov.br/dataset/groups/432-taxa-de-juros---meta-selic-definida-pelo-copom' },
+            { rotulo: 'B3 Bora Investir (Selic)', url: 'https://borainvestir.b3.com.br/glossario/taxa-selic/' },
+            { rotulo: 'B3 Bora Investir (reuniões do Copom)', url: 'https://borainvestir.b3.com.br/objetivos-financeiros/o-que-e-taxa-selic-entenda-como-ela-afeta-seu-dinheiro' },
+            ]}
+            >
+            <ExplanationItem icone={<LuTrendingUp />}>
+              <Text mb={2}>
+              A projeção começa com o aporte inicial. A cada mês, o saldo anterior rende a taxa de operação somada à SELIC, e o aporte mensal é
+              acrescentado. A conta soma as taxas em vez de compô-las, então é uma aproximação.
+              </Text>
+            </ExplanationItem>
+            <ExplanationItem icone={<LuPercent />}>
+              <Text>
+              A SELIC é a taxa básica de juros, definida pelo Copom, e é informada ao ano. A projeção a converte em taxa mensal equivalente. Valores passados ou projetados não são garantia de rentabilidade.
+              </Text>
+            </ExplanationItem>
+            </Explanation>
+        }
+      />
 
       <Grid templateColumns={{ base: '1fr 1fr', md: 'repeat(4, 1fr)' }} gap={3}>
         <NumberField

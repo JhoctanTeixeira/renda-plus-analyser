@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Chart, useChart } from '@chakra-ui/charts';
 import { CartesianGrid, Legend, LineChart as RechartsLineChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Text } from '@chakra-ui/react';
 import { formatNumber } from '../../../lib/numbers';
+import { CotacaoTooltip } from '../CotacaoTooltip/CotacaoTooltip';
 
 type Curva = { cor: string; nome: string; pontos: { S: number; v: number }[] };
 
@@ -14,6 +16,7 @@ type LineChartProps = {
 
 // Curvas de resultado em função do preço do ativo, com o Chakra Charts (Recharts por baixo)
 const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
+  const [dataHoje] = useState(() => new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }));
   // Cada curva vira uma série; todas compartilham a mesma grade de preços
   const dados = (curvas[0]?.pontos ?? []).map((p, i) => ({
     preco: p.S,
@@ -38,7 +41,7 @@ const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
         <Tooltip
           cursor={{ stroke: chart.color('border.emphasized'), strokeDasharray: '4 4' }}
           animationDuration={100}
-          content={<Chart.Tooltip formatter={(v) => formatNumber(Number(v), 2)} />}
+          content={<CotacaoTooltip precoAtual={precoAtual} nomesDasCurvas={curvas.map((c) => c.nome)} data={dataHoje} />}
         />
         <Legend content={<Chart.Legend />} />
         {chart.series.map((item) => (

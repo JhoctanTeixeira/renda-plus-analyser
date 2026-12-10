@@ -2,10 +2,11 @@ import { DateField } from '../../atoms/DateField/DateField';
 import { corDoValor } from '../../../lib/numbers';
 import { NumericInput } from '../../atoms/NumericInput/NumericInput';
 import { Button, Flex, Input, Stack, Table, Text } from '@chakra-ui/react';
-import { LuPlus, LuRotateCcw, LuTrash2, LuTable } from 'react-icons/lu';
+import { LuPlus, LuRotateCcw, LuShieldCheck, LuTable, LuTrash2 } from 'react-icons/lu';
 import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, calculateOperation, type Operacao } from '../../../lib/operations';
 import { usePersistido } from '../../../lib/usePersistido';
 import { Explanation } from '../../molecules/Explanation/Explanation';
+import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { Select } from '../../atoms/Select/Select';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
@@ -24,27 +25,32 @@ const OperationsTable = () => {
   const atualizar = (i: number, campo: keyof Operacao, valor: string) =>
     setLinhas((atual) => atual.map((l, idx) => (idx === i ? { ...l, [campo]: valor } : l)));
 
-
   return (
     <Stack gap={4}>
-      <SectionHeader titulo="Operações" icone={<LuTable />} subtitulo="Registre suas operações de opções e acompanhe o resultado" />
-
-      <Explanation
-        fontes={[
-          { rotulo: 'InfoMoney (garantias e códigos)', url: 'https://www.infomoney.com.br/?p=1983023' },
-          { rotulo: 'B3 (exercício de opções sobre ações)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
-          { rotulo: 'B3 Bora Investir (opção de venda)', url: 'https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/' },
-        ]}
-      >
-        <Text mb={2}>
-          Cada linha é uma operação de venda de PUT. O código da opção reúne o ativo, a letra do mês de vencimento e o preço de exercício. Para PUT, a
-          letra M é janeiro, N é fevereiro, e assim por diante.
-        </Text>
-        <Text>
-          Na data de vencimento, a B3 realiza o exercício automaticamente quando as condições da série são atendidas. Garantias como cobertura ou
-          margem são definidas pela B3.
-        </Text>
-      </Explanation>
+      <SectionHeader titulo="Operações" icone={<LuTable />} subtitulo="Registre suas operações de opções e acompanhe o resultado"
+        explicacao={
+            <Explanation titulo="Operações"
+            fontes={[
+            { rotulo: 'InfoMoney (garantias e códigos)', url: 'https://www.infomoney.com.br/?p=1983023' },
+            { rotulo: 'B3 (exercício de opções sobre ações)', url: 'https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm' },
+            { rotulo: 'B3 Bora Investir (opção de venda)', url: 'https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/' },
+            ]}
+            >
+            <ExplanationItem icone={<LuTable />}>
+              <Text mb={2}>
+              Cada linha é uma operação de venda de PUT. O código da opção reúne o ativo, a letra do mês de vencimento e o preço de exercício. Para PUT, a
+              letra M é janeiro, N é fevereiro, e assim por diante.
+              </Text>
+            </ExplanationItem>
+            <ExplanationItem icone={<LuShieldCheck />}>
+              <Text>
+              Na data de vencimento, a B3 realiza o exercício automaticamente quando as condições da série são atendidas. Garantias como cobertura ou
+              margem são definidas pela B3.
+              </Text>
+            </ExplanationItem>
+            </Explanation>
+        }
+      />
 
       <Flex gap={3} wrap="wrap">
         <Button colorPalette="pastelGreen" size="sm" w={{ base: '100%', sm: 'auto' }} onClick={() => setLinhas((a) => [...a, { data: '', ativo: '', strike: '', premio: '', custo: '0', tipo: 'PUT', multiplicador: '200', imposto: '0.85' }])}>

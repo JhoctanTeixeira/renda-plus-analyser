@@ -4,7 +4,7 @@
 
 Cada fórmula fica em `app/src/lib/` como função pura e tem teste em `*.test.ts`. Ao mudar uma fórmula, mude o teste junto e atualize este documento.
 
-## Calculadora de retorno (`lib/calculator.ts`)
+## 🧮 Calculadora de retorno (`lib/calculator.ts`)
 
 | Item | Cálculo |
 | --- | --- |
@@ -19,7 +19,7 @@ Cada fórmula fica em `app/src/lib/` como função pura e tem teste em `*.test.t
 
 Obrigatórios: prêmio, quantidade e strike. Dias são opcionais, e quantidade e dias precisam ser inteiros.
 
-## Projeção de patrimônio (`lib/projection.ts`)
+## 💰 Projeção de patrimônio (`lib/projection.ts`)
 
 - **SELIC:** o valor digitado é anual. A conversão para o mês é `(1 + SELIC)^(1/12) − 1`.
 - **Operação:** a taxa é mensal, em decimal.
@@ -29,23 +29,23 @@ Obrigatórios: prêmio, quantidade e strike. Dias são opcionais, e quantidade e
 
 Limitação conhecida: as taxas de operação e de SELIC são somadas no mesmo mês, sem composição. Isso está registrado na própria explicação da seção.
 
-## Black-Scholes e gregas (`lib/blackScholes.ts`, `lib/position.ts`)
+## 📐 Black-Scholes e gregas (`lib/blackScholes.ts`, `lib/position.ts`)
 
 - Prazo em anos: dias úteis ÷ 252, como na precificação da B3.
 - `bs(tipo, S, K, T, vol, r)` devolve o preço e as gregas de uma put ou call europeia.
 - **Volatilidade implícita:** `impliedVolatility` procura por bisseção, entre 0,1% e 500%, a volatilidade cujo preço teórico iguala o prêmio. Devolve `null` quando não há solução.
 - `position` agrega o preço, o P&L e as gregas de uma posição (quantidade, lado e prêmio de entrada).
 
-## Bandas de Bollinger (`lib/bollinger.ts`)
+## 📈 Bandas de Bollinger (`lib/bollinger.ts`)
 
 - Linha central: média simples dos últimos N fechamentos (padrão 20).
 - Bandas: média ± K desvios padrão (padrão 2), com desvio populacional, como na TradingView.
 
-## Janelas do gráfico (`lib/chartWindow.ts`)
+## 🪟 Janelas do gráfico (`lib/chartWindow.ts`)
 
 Janelas de 1M, 3M, 6M, YTD, 1A, 5A e Máx. Cada uma recua um número fixo de dias a partir do último candle. YTD começa em 1º de janeiro do ano do último candle. Máx mostra todo o histórico.
 
-## Operações de PUT (`lib/operations.ts`)
+## 📒 Operações de PUT (`lib/operations.ts`)
 
 Para cada operação:
 
@@ -62,10 +62,31 @@ Para cada operação:
 
 Os ganhos (`EarningsSummary`) são somas e médias sobre o campo Lote de cada linha.
 
-## Dias úteis (`lib/diasUteis.ts`)
+## 📅 Dias úteis e datas (`lib/diasUteis.ts`)
 
-Conta os dias úteis entre hoje e o vencimento, excluindo fins de semana e os dias sem pregão da B3 listados em [calendario-b3.md](calendario-b3.md). Ao virar o ano, a lista precisa ser atualizada.
+- `diasUteisAte(venc)`: dias úteis de hoje até o vencimento, contando hoje e o vencimento. Zero se o vencimento já passou.
+- `diasUteisEntre(inicio, fim)`: dias úteis entre duas datas dd/mm/aaaa, contando as duas.
+- `diasCorridosEntre(inicio, fim)`: dias corridos entre duas datas, sem valor negativo.
+- `somarDiasCorridos(data, n)`: soma dias corridos a uma data dd/mm/aaaa.
+- `hojeComoTexto()`: data de hoje em dd/mm/aaaa.
 
-## Cotação de uma opção importada (`lib/cotacaoOpcao.ts`)
+Exclui fins de semana e os dias sem pregão da B3 listados em [calendario-b3.md](calendario-b3.md). Ao virar o ano, a lista precisa ser atualizada.
+
+## 🧮 Simulador: volatilidade e controles dos gráficos (`lib/simulator.ts`)
+
+- **Volatilidade de cada perna da cesta** (`paramsPerna`), nesta ordem:
+  1. a volatilidade digitada na perna (em %);
+  2. a volatilidade implícita da mesma opção na planilha importada, quando a perna corresponde a uma opção importada (mesmo tipo, strike e vencimento);
+  3. a volatilidade implícita calculada a partir do preço de entrada.
+  Se o preço de entrada for a única informação, a volatilidade implícita reproduz esse preço e o resultado de hoje sai zero. Por isso o exemplo padrão da cesta traz 32% digitados.
+- **Modo "Passagem do tempo"** (`curveDefinitions('tempo', ...)`): duas curvas, a da data escolhida e a do vencimento. A data vai de hoje (ou do último negócio da opção importada) até o vencimento. Os dias úteis restantes são `diasUteisEntre(data escolhida, vencimento)`.
+- **Modo "Variação da volatilidade"** (`curveDefinitions('vol', ...)`): duas curvas, a da volatilidade escolhida (em %, de 5% a 80%) e a da volatilidade atual da posição.
+- **Modo "Datas relevantes"**: curvas definidas pela tabela de curvas do usuário.
+
+## 📈 Dica do gráfico (`CotacaoTooltip`)
+
+Mostra a data de hoje, a cotação de referência (preço atual), a cotação sob o cursor com a variação em percentual, e o resultado de cada curva nesse preço.
+
+## 🎯 Cotação de uma opção importada (`lib/cotacaoOpcao.ts`)
 
 Usa o prêmio e o strike da planilha importada para calcular a volatilidade implícita e a posição com `impliedVolatility` e `position`. O resultado aparece na tabela de cotação do simulador.

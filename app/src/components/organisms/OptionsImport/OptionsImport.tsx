@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Box, Button, Flex, Text } from '@chakra-ui/react';
+import { Box, Flex, IconButton, Text } from '@chakra-ui/react';
 import { FileField, type FileAccept } from '../../atoms/FileField/FileField';
 import { importarPlanilha } from '../../../lib/importarPlanilha';
 import type { OpcaoImportada } from '../../../lib/planilhaOpcoes';
@@ -25,10 +25,7 @@ const OptionsImport = ({ quantidade, onImportar }: Props) => {
     try {
       const { opcoes, ignoradas } = await importarPlanilha(arquivo);
       onImportar(opcoes);
-      setStatus(
-        opcoes.length + ' opções importadas' +
-          (ignoradas > 0 ? `; ${ignoradas} linhas ignoradas (sem série ou strike válido)` : '') + '.',
-      );
+      setStatus(ignoradas > 0 ? `${ignoradas} linhas ignoradas (sem série ou strike válido).` : '');
     } catch (e) {
       setStatus('Erro: ' + (e instanceof Error ? e.message : String(e)));
     }
@@ -39,21 +36,19 @@ const OptionsImport = ({ quantidade, onImportar }: Props) => {
     setStatus('');
   };
 
-  // Depois de recarregar a página, a importação continua salva: a mensagem vem da quantidade guardada
-  const mensagem = status || (quantidade > 0 ? `${quantidade} opções importadas.` : '');
+  // Só erros e avisos aparecem; a quantidade importada já aparece na tabela de opções
+  const mensagem = status.startsWith('Erro') || status.includes('ignoradas') ? status : '';
 
   return (
-    <>
-      <Flex gap={3} wrap="wrap" align="flex-end">
-        <Box flex="1" minW="260px">
-          <FileField rotulo="Planilha de opções" aceita={PLANILHA_ACEITA} onSelecionar={aoSelecionar} />
-        </Box>
-        {quantidade > 0 && (
-          <Button size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={remover}><LuTrash2 /> Remover importação</Button>
-        )}
-      </Flex>
-      {mensagem && <Text fontSize="sm" color="fg.muted">{mensagem}</Text>}
-    </>
+    <Flex gap={3} wrap="nowrap" align="flex-end">
+      <Box flexShrink={0}>
+        <FileField rotulo="Planilha de opções" aceita={PLANILHA_ACEITA} onSelecionar={aoSelecionar} />
+      </Box>
+      {quantidade > 0 && (
+        <IconButton size="sm" variant="outline" colorPalette="red" aria-label="Remover importação" title="Remover importação" onClick={remover}><LuTrash2 /></IconButton>
+      )}
+      {mensagem && <Text fontSize="sm" color="fg.muted" pb={2}>{mensagem}</Text>}
+    </Flex>
   );
 };
 
