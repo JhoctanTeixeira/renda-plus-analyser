@@ -20,6 +20,7 @@ Aplicação somente de front-end, sem servidor. Os dados digitados ficam no nave
 | Fonte | Fira Code (`@fontsource-variable/fira-code`) |
 | Datas | `@internationalized/date` (usada pelo calendário do Chakra) |
 | Leitura de planilha | `read-excel-file` |
+| Requisições HTTP | axios, pela camada genérica `app/src/lib/http/`: cliente por API (`createHttpClient`), erro padronizado (`HttpError`) e política de nova tentativa (`shouldRetry`, `retryDelay`) |
 | Cache de consultas à brapi | TanStack Query 5 (`@tanstack/react-query`), com `QueryClient` em `main.tsx` |
 | Tabelas com ordenação e filtros | TanStack Table 8 (`@tanstack/react-table`). A v9 exige configuração de features e não foi adotada por enquanto |
 | Testes e lint | Vitest (fórmulas em `src/lib`) e oxlint |

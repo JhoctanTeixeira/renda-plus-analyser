@@ -4,6 +4,7 @@ import { fetchCotacao, fetchHistorico } from '../lib/brapi';
 import { toQuote } from '../lib/quote';
 import { ContextoMercado, type ValorMercado } from '../lib/mercadoContexto';
 import { usePersistido } from '../lib/usePersistido';
+import { retryDelay, shouldRetry } from '../lib/http';
 
 const TICKER_INICIAL = 'PETR4';
 const TAXA_BASE_INICIAL = '13,75';
@@ -30,15 +31,17 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
   const temToken = Boolean(tokenDoPedido);
   const cotacao = useQuery({
     queryKey: ['brapi', 'cotacao', pedido.ticker, temToken],
-    queryFn: async () => toQuote(await fetchCotacao(pedido.ticker, tokenDoPedido)),
+    queryFn: async ({ signal }) => toQuote(await fetchCotacao(pedido.ticker, tokenDoPedido, signal)),
     staleTime: VALIDADE_COTACAO_MS,
-    retry: 1,
+    retry: shouldRetry,
+    retryDelay,
   });
   const historico = useQuery({
     queryKey: ['brapi', 'historico', pedido.ticker, '5y', temToken],
-    queryFn: () => fetchHistorico(pedido.ticker, '5y', tokenDoPedido),
+    queryFn: ({ signal }) => fetchHistorico(pedido.ticker, '5y', tokenDoPedido, signal),
     staleTime: VALIDADE_HISTORICO_MS,
-    retry: 1,
+    retry: shouldRetry,
+    retryDelay,
   });
 
   const valor: ValorMercado = useMemo(

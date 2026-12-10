@@ -1,28 +1,25 @@
 import type { RespostaCotacao } from './quote';
+import { createHttpClient } from './http';
 
 type RespostaHistorico = { results?: { historicalDataPrice?: PriceHistory[] }[] };
 
 // Cotações e histórico da brapi (https://brapi.dev/docs)
 type PriceHistory = { date: number; open: number; high: number; low: number; close: number; volume?: number };
 
-// Uma única função faz todas as chamadas à brapi: mesmo endereço, header de autorização e tratamento de erro.
-// O token, se houver, vai no header; nunca na URL.
-const pedirBrapi = async (ticker: string, token?: string, parametros?: Record<string, string>): Promise<unknown> => {
-  const url = new URL(`https://brapi.dev/api/quote/${encodeURIComponent(ticker)}`);
-  Object.entries(parametros ?? {}).forEach(([chave, valor]) => url.searchParams.set(chave, valor));
-  const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
-  const res = await fetch(url.toString(), { headers });
-  if (!res.ok) throw new Error('HTTP ' + res.status);
-  return res.json();
-};
+// Cliente da brapi, criado pelo cliente HTTP genérico (lib/http). Novas APIs usam o mesmo padrão.
+const brapi = createHttpClient({ baseURL: 'https://brapi.dev/api' });
 
 // Cotação do ativo: preço atual, nome, logo e variação do dia (sem o histórico, resposta leve)
-const fetchCotacao = async (ticker: string, token?: string): Promise<RespostaCotacao> =>
-  (await pedirBrapi(ticker, token)) as RespostaCotacao;
+const fetchCotacao = (ticker: string, token?: string, signal?: AbortSignal): Promise<RespostaCotacao> =>
+  brapi.get<RespostaCotacao>(`/quote/${encodeURIComponent(ticker)}`, { token, signal });
 
 // Série diária com datas: o mesmo endereço, pedindo range e interval
-const fetchHistorico = async (ticker: string, range: string, token?: string): Promise<PriceHistory[]> => {
-  const resposta = (await pedirBrapi(ticker, token, { range, interval: '1d' })) as RespostaHistorico;
+const fetchHistorico = async (ticker: string, range: string, token?: string, signal?: AbortSignal): Promise<PriceHistory[]> => {
+  const resposta = await brapi.get<RespostaHistorico>(`/quote/${encodeURIComponent(ticker)}`, {
+    params: { range, interval: '1d' },
+    token,
+    signal,
+  });
   const historico = resposta.results?.[0]?.historicalDataPrice ?? [];
   if (historico.length === 0) throw new Error('sem dados para ' + ticker);
   return historico;
