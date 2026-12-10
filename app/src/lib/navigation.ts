@@ -5,7 +5,7 @@ const MENU_ITEMS = [
   { caminho: '/#simulador', rotulo: 'Simulador' },
   { caminho: '/#calculadora', rotulo: 'Calculadora' },
   { caminho: '/operacoes', rotulo: 'Operações' },
-  { caminho: '/ganhos', rotulo: 'Ganhos' },
+  { caminho: '/operacoes#ganhos', rotulo: 'Ganhos' },
   { caminho: '/projecao', rotulo: 'Projeção' },
 ] as const;
 

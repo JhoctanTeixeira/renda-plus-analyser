@@ -5,7 +5,6 @@ import { Layout } from './templates/Layout';
 import { TemaProvider } from './templates/TemaProvider';
 import { Home } from './pages/Home';
 import { OperationsPage } from './pages/OperationsPage';
-import { EarningsPage } from './pages/EarningsPage';
 import { ProjectionPage } from './pages/ProjectionPage';
 
 const App = () => (
@@ -16,7 +15,6 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/operacoes" element={<OperationsPage />} />
-            <Route path="/ganhos" element={<EarningsPage />} />
             <Route path="/projecao" element={<ProjectionPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

@@ -1,11 +1,18 @@
+import { Flex } from '@chakra-ui/react';
 import { AnchorSection } from '../components/molecules/AnchorSection/AnchorSection';
+import { EarningsSummary } from '../components/organisms/EarningsSummary/EarningsSummary';
 import { OperationsTable } from '../components/organisms/OperationsTable/OperationsTable';
 
-// Página exclusiva das operações: a tabela de operações ocupa a largura toda
+// Página das operações: a tabela de operações e, logo abaixo, o resumo dos ganhos (âncora #ganhos)
 const OperationsPage = () => (
-  <AnchorSection id="operacoes">
-    <OperationsTable />
-  </AnchorSection>
+  <Flex direction="column" gap={5}>
+    <AnchorSection id="operacoes">
+      <OperationsTable />
+    </AnchorSection>
+    <AnchorSection id="ganhos">
+      <EarningsSummary />
+    </AnchorSection>
+  </Flex>
 );
 
 export { OperationsPage };

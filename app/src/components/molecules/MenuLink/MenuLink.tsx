@@ -7,7 +7,7 @@ type MenuLinkProps = LinkProps & {
   children: ReactNode;
 };
 
-// Link do menu. Âncora (ex.: "/#grafico") leva a uma seção da Home; página (ex.: "/ganhos") marca a página atual
+// Link do menu. Âncora (ex.: "/#grafico") leva a uma seção da Home; página (ex.: "/projecao") marca a página atual
 const MenuLink = ({ caminho, children, ...propsDoLink }: MenuLinkProps) => {
   const ehAncora = caminho.includes('#');
   return (
