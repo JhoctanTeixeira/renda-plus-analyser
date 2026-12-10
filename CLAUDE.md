@@ -143,6 +143,10 @@ O `README.md` da raiz é o documento de referência. Atualizar a cada entrega qu
 
 O `app/README.md` é o template do Vite e não precisa ser mantido.
 
+## Documentação técnica
+
+A pasta `docs/` documenta arquitetura, cálculos, dados e desenvolvimento. Ao entregar uma mudança, atualizar o documento afetado e a data de "Última atualização" dele. O índice e a regra de manutenção estão em `docs/README.md`.
+
 ## Pendências conhecidas
 
 1. **Paleta de marca**: provisória em verde pastel (`pastelGreen` em `src/theme.ts`), usada em botões principais, seleção, bordas dos cartões e destaques. Os demais tons são os padrões do Chakra. Trocar a paleta muda só `theme.ts`.
