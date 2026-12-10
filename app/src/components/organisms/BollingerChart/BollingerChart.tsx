@@ -511,9 +511,19 @@ const BollingerChart = () => {
         <Text fontSize="sm" color="fg.muted">{status}</Text>
       </Flex>
 
-      <Box ref={molduraRef} borderWidth="1px" rounded="md" overflow="hidden" bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
-        <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="flex-end" bg="bg.subtle" fontSize="sm">
-          <Flex gap={3} align="flex-end">
+      <Box
+        ref={molduraRef}
+        borderWidth="1px"
+        rounded="md"
+        overflow="hidden"
+        bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}
+        display={telaCheia ? 'flex' : 'block'}
+        flexDirection="column"
+        h={telaCheia ? '100%' : undefined}
+      >
+        <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="flex-end" bg="bg.subtle" fontSize="sm" flexShrink={0}>
+          {/* Em tela cheia no celular, período e desvios saem para ganhar espaço ao gráfico */}
+          <Flex gap={3} align="flex-end" display={telaCheia ? { base: 'none', md: 'flex' } : 'flex'}>
             <Box w="88px">
               <NumberField rotulo="Período" valor={periodo} onMudar={setPeriodo} casas={0} placeholder="20" />
             </Box>
@@ -550,9 +560,11 @@ const BollingerChart = () => {
             rotulo="Tipo de gráfico"
             somenteIconeNoMobile
           />
-          <SegmentedControl opcoes={ESCALAS} valor={escala} onChange={setEscala} rotulo="Escala de preço" />
+          <Box display={telaCheia ? { base: 'none', md: 'block' } : 'block'}>
+            <SegmentedControl opcoes={ESCALAS} valor={escala} onChange={setEscala} rotulo="Escala de preço" />
+          </Box>
         </Flex>
-      <Box position="relative">
+      <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined}>
         <Stack position="absolute" top={2} left={3} zIndex={2} gap={1} maxW="75%" pointerEvents="none">
           {cotacao && <QuoteHeader cotacao={cotacao} compacto />}
         {legenda.vela && (
@@ -569,21 +581,19 @@ const BollingerChart = () => {
             )}
           </Box>
         )}
-        <Box alignSelf="flex-start" fontSize="xs">
-          <Text as="b">BB {periodo || 20} SMA close {desvios || 2}</Text>{' '}
-          {legenda.sup !== undefined && (
-            <>
-              <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
-              <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
-              <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>
-            </>
-          )}
-          {fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
-        </Box>
+        {legenda.sup !== undefined && (
+          <Box alignSelf="flex-start" fontSize="xs">
+            <Text as="b">BB {periodo || 20} SMA close {desvios || 2}</Text>{' '}
+            <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
+            <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
+            <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>
+            {fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
+          </Box>
+        )}
         </Stack>
-        <Box ref={divRef} w="100%" h={telaCheia ? 'calc(100vh - 120px)' : { base: '300px', md: '480px' }} />
+        <Box ref={divRef} w="100%" h={telaCheia ? undefined : { base: '300px', md: '480px' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} />
       </Box>
-      <Flex px={3} py={2} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.subtle">
+      <Flex px={3} py={2} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.subtle" flexShrink={0}>
         <SegmentedControl opcoes={CHART_WINDOWS.map((j) => ({ valor: j.valor, rotulo: j.rotulo }))} valor={janela} onChange={escolherJanela} rotulo="Período do gráfico" />
         <Text fontSize="sm" color="fg.muted" whiteSpace="nowrap" textAlign={{ base: 'center', md: 'left' }}>{formatarHora(agora)} {rotuloFuso(agora)}</Text>
       </Flex>
