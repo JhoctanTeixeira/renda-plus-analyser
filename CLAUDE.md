@@ -16,7 +16,8 @@ O código fica em `app/` (Vite + React 19 + TypeScript).
 - **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
 - **@chakra-ui/charts** (sobre **Recharts** 3): gráficos de linha, como a evolução do patrimônio. Usa `Chart.Root`, `useChart`, `Chart.Legend` e `Chart.Tooltip`, com cores pelos tokens do tema. O gráfico fica dentro de `ResponsiveContainer`.
 - **Fira Code** (`@fontsource-variable/fira-code`): fonte única do site, empacotada no projeto.
-- **Vitest**: testes das fórmulas em `src/lib`. **oxlint**: lint.
+- **Vitest**: testes das fórmulas em `src/lib`.
+- **TanStack Query** (cache das consultas à brapi, em `src/lib/consultasBrapi.ts`) e **TanStack Table v8** (tabelas com ordenação e filtros, como `ImportedOptionsTable`). **oxlint**: lint.
 
 Regra: componente de UI é Chakra. Não criar estilos novos com CSS em arquivo. Não usar Tailwind neste projeto.
 

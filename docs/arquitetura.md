@@ -20,6 +20,8 @@ Aplicação somente de front-end, sem servidor. Os dados digitados ficam no nave
 | Fonte | Fira Code (`@fontsource-variable/fira-code`) |
 | Datas | `@internationalized/date` (usada pelo calendário do Chakra) |
 | Leitura de planilha | `read-excel-file` |
+| Cache de consultas à brapi | TanStack Query 5 (`@tanstack/react-query`), com `QueryClient` em `main.tsx` |
+| Tabelas com ordenação e filtros | TanStack Table 8 (`@tanstack/react-table`). A v9 exige configuração de features e não foi adotada por enquanto |
 | Testes e lint | Vitest (fórmulas em `src/lib`) e oxlint |
 
 ## Estrutura de pastas
@@ -83,8 +85,8 @@ A regra de rotas está no `CLAUDE.md`. O menu leva às seções da Home por ânc
 1. O usuário digita nos campos. Cada campo guarda texto e, quando precisa de número, converte com `parseBR` (`lib/numbers.ts`).
 2. Os valores que precisam sobreviver ao recarregamento passam por `usePersistido` (`lib/usePersistido.ts`), que grava em `localStorage` ou `sessionStorage`.
 3. As fórmulas ficam em `lib/` como funções puras. Os componentes só chamam essas funções e mostram o resultado.
-4. Dados de mercado (cotação e histórico) vêm da brapi em `lib/brapi.ts` e são convertidos por `toCandles` e `toVolumeBars` antes de chegar aos gráficos.
-5. Planilhas de opções da B3 são lidas em `lib/importarPlanilha.ts`, com CSV em `lib/csv.ts` e regras da planilha em `lib/planilhaOpcoes.ts`. Os dados importados ficam só na sessão.
+4. Dados de mercado (cotação e histórico) vêm da brapi em `lib/brapi.ts`. As buscas passam pelo cache do TanStack Query em `lib/consultasBrapi.ts`: a cotação vale 1 minuto e o histórico 5 minutos, sem refazer a chamada dentro desse prazo. O histórico é convertido por `toCandles` e `toVolumeBars` antes de chegar aos gráficos.
+5. Planilhas de opções da B3 são lidas em `lib/importarPlanilha.ts`, com CSV em `lib/csv.ts` e regras da planilha em `lib/planilhaOpcoes.ts`. Os dados importados ficam só na sessão. A tabela de opções importadas (`ImportedOptionsTable`) ordena ao clicar no cabeçalho e filtra por código, tipo e situação.
 
 ## Gráficos
 

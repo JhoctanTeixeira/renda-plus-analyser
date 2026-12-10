@@ -24,7 +24,9 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { Box, Button, Flex, IconButton, Input, List, Stack, Text } from '@chakra-ui/react';
-import { fetchHistory, fetchQuote, toCandles, toVolumeBars } from '../../../lib/brapi';
+import { toCandles, toVolumeBars } from '../../../lib/brapi';
+import { useQueryClient } from '@tanstack/react-query';
+import { buscarCotacao, buscarHistorico } from '../../../lib/consultasBrapi';
 import { toQuote, type Cotacao } from '../../../lib/quote';
 import { BandaPreenchida } from '../../../lib/bandaPreenchida';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
@@ -170,6 +172,7 @@ const BollingerChart = () => {
   const [legenda, setLegenda] = useState<Legenda>({});
   const [agora, setAgora] = useState(() => new Date());
   const molduraRef = useRef<HTMLDivElement>(null);
+  const clienteConsultas = useQueryClient();
   const [telaCheia, setTelaCheia] = useState(false);
 
   // Tela cheia do navegador aplicada à moldura do gráfico; acompanha também a tecla Esc
@@ -365,8 +368,8 @@ const BollingerChart = () => {
       const chave = token.trim() || undefined;
       // Se a cotação falhar, o gráfico continua; só o cabeçalho deixa de aparecer
       const [precos, cotacaoDoAtivo] = await Promise.all([
-        fetchHistory(simbolo, '5y', chave),
-        fetchQuote(simbolo, chave).then(toQuote).catch(() => null),
+        buscarHistorico(clienteConsultas, simbolo, '5y', chave),
+        buscarCotacao(clienteConsultas, simbolo, chave).then(toQuote).catch(() => null),
       ]);
       const lista = toCandles(precos) as Candle[];
       setSimbolo(simbolo);

@@ -1,7 +1,9 @@
 import { useContext, useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuBox, LuChartLine, LuEraser, LuLayers, LuCalculator } from 'react-icons/lu';
-import { fetchQuote } from '../../../lib/brapi';
+import { useQueryClient } from '@tanstack/react-query';
+import { buscarCotacao } from '../../../lib/consultasBrapi';
+import { ImportedOptionsTable } from '../ImportedOptionsTable/ImportedOptionsTable';
 import { formatNumber, parseBR } from '../../../lib/numbers';
 import { toQuote, type Cotacao } from '../../../lib/quote';
 import { usePersistido } from '../../../lib/usePersistido';
@@ -106,6 +108,8 @@ const Simulator = () => {
     setStatus(mensagemDaOpcao(opcao));
   };
 
+  const clienteConsultas = useQueryClient();
+
   // Busca o último fechamento do ativo digitado, se for um ticker válido
   const buscarAtivo = async () => {
     const ticker = estado.ativo.trim().toUpperCase();
@@ -115,7 +119,7 @@ const Simulator = () => {
     }
     setStatus('Buscando ' + ticker + '...');
     try {
-      const nova = toQuote(await fetchQuote(ticker));
+      const nova = toQuote(await buscarCotacao(clienteConsultas, ticker));
       const preco = nova.preco.toFixed(2);
       atualizar({ ativo: ticker, cotacao: preco, strike: strikeParaCotacao(ticker, preco) });
       setCotacaoAtual(nova);
@@ -180,6 +184,7 @@ const Simulator = () => {
       </Explanation>
 
       <OptionsImport quantidade={opcoes.length} onImportar={setOpcoes} />
+      {opcoes.length > 0 && <ImportedOptionsTable opcoes={opcoes} />}
 
       {visao === '2d' && (
         <PositionSimulator
