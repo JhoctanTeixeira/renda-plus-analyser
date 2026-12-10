@@ -1,7 +1,8 @@
 import { Box, Button, Flex, Grid, Input, Text } from '@chakra-ui/react';
 import { LuTrash2 } from 'react-icons/lu';
-import { DATA_DO_CONTROLE, opcoesVencimento, TYPE_NAMES, type SavedCurve } from '../../../lib/simulator';
-import type { SimulatorMode } from '../../../lib/simulator';
+import { DATA_DO_CONTROLE, TYPE_NAMES, type SavedCurve } from '../../../lib/curvas';
+import { opcoesVencimento } from '../../../lib/vencimentos';
+import type { SimulatorMode } from '../../../lib/curvas';
 import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Select } from '../../atoms/Select/Select';

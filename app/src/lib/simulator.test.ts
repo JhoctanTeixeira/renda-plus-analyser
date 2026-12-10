@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { DATA_DO_CONTROLE, curveDefinitions, effectiveStrike, paramsPerna, simulatorParams, strikeSugerido, strikesForAsset, TAXA_JUROS_REFERENCIA, type SimulatorState, type SavedLeg } from './simulator';
+import { paramsPerna, simulatorParams, TAXA_JUROS_REFERENCIA, type SimulatorState, type SavedLeg } from './simulator';
+import { DATA_DO_CONTROLE, curveDefinitions } from './curvas';
+import { effectiveStrike, strikeSugerido, strikesForAsset } from './strikes';
 
 const ESTADO: SimulatorState = {
   ativo: 'PETR4', cotacao: '40,59', juros: '13,75', lado: 'venda', tipo: 'put', venc: '19/02/2027',

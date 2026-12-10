@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuActivity, LuCalendarDays, LuClock, LuPlus } from 'react-icons/lu';
-import { CURVE_COLORS, type SavedCurve } from '../../../lib/simulator';
-import { curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
+import { CURVE_COLORS, type SavedCurve } from '../../../lib/curvas';
+import { type PricingParams } from '../../../lib/simulator';
+import { curveDefinitions, curvePoints, type SimulatorMode } from '../../../lib/curvas';
 import { diasCorridosEntre, diasUteisEntre, somarDiasCorridos } from '../../../lib/diasUteis';
 import { SliderField } from '../../atoms/SliderField/SliderField';
 import { LineChart } from '../../molecules/LineChart/LineChart';

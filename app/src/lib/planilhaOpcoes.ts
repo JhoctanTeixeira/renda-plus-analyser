@@ -1,6 +1,7 @@
 import type { Tipo } from './blackScholes';
 import { formatBRL, formatNumber, parseBR } from './numbers';
-import { EXPIRATIONS, type SimulatorState } from './simulator';
+import { type SimulatorState } from './simulator';
+import { EXPIRATIONS } from './vencimentos';
 
 // Situação do strike em relação ao preço do ativo, como vem da coluna A/I/OTM da planilha
 type Situacao = 'ITM' | 'ATM' | 'OTM';

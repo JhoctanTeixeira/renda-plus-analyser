@@ -4,10 +4,9 @@ import { LuBox, LuCalculator, LuChartLine, LuFileSpreadsheet, LuLayers, LuSigma,
 import { formatNumber, parseBR } from '../../../lib/numbers';
 import { useMercado } from '../../../lib/useMercado';
 import { usePersistido } from '../../../lib/usePersistido';
-import {
-  DEFAULT_CURVES, DEFAULT_LEGS, effectiveStrike, strikeSugerido, strikesForAsset,
-  simulatorParams, type SavedCurve, type SimulatorState, type SimulatorMode, type SavedLeg,
-} from '../../../lib/simulator';
+import { DEFAULT_LEGS, simulatorParams, type SimulatorState, type SavedLeg } from '../../../lib/simulator';
+import { DEFAULT_CURVES, type SavedCurve, type SimulatorMode } from '../../../lib/curvas';
+import { effectiveStrike, strikeSugerido, strikesForAsset } from '../../../lib/strikes';
 import {
   acharOpcao, estadoDaOpcao, mensagemDaOpcao,
 } from '../../../lib/planilhaOpcoes';
