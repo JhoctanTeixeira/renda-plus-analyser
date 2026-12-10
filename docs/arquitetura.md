@@ -60,11 +60,11 @@ Componentes de dados compartilhados: `NumberField` e `NumericInput` (números fo
 | Caminho | Página | Conteúdo |
 | --- | --- | --- |
 | `/` | `Home` | Guia PUT (topo), gráfico de Bollinger, simulador e calculadora de retorno |
-| `/operacoes` | `OperationsPage` | Tabela de operações e resumo dos ganhos |
+| `/operacoes` | `OperationsPage` | Tabela de operações e, logo abaixo, o resumo dos ganhos (âncora `#ganhos`) |
 | `/projecao` | `ProjectionPage` | Projeção de patrimônio |
 | qualquer outro | redireciona para `/` | |
 
-Observação: o `CLAUDE.md` ainda diz "página única, sem react-router". O código atual usa rotas, e essa regra precisa ser atualizada ou o código revisado. Até lá, esta documentação segue o código.
+A regra de rotas está no `CLAUDE.md`. O menu leva às seções da Home por âncoras (`/#guia`, `/#grafico` etc.), e o `netlify.toml` envia todo endereço para o `index.html`, para que o acesso direto a `/operacoes` e `/projecao` funcione no site publicado.
 
 ## Layout e largura
 

@@ -58,13 +58,13 @@ Para cada operação:
 | % final c/ RF | `% final c/ opções + 0,01` |
 | Lote (R$) | `(prêmio − custo de desfazer) × multiplicador × imposto` |
 
-**Premissa a confirmar:** as colunas "c/ RF" somam 0,01 fixo (1 ponto percentual) ao percentual das opções. O código não explica a origem desse valor. Se a intenção for usar a taxa da renda fixa, ela precisa ser um dado informado, não uma constante.
+**Em aberto:** as colunas "c/ RF" somam 0,01 fixo (1 ponto percentual) ao percentual das opções. O código não documenta a origem desse valor, e o autor não se lembra dela. Opções para definir: (a) manter como premissa explícita, com nome de constante e explicação na tela; (b) trocar por uma taxa de renda fixa informada pelo usuário.
 
 Os ganhos (`EarningsSummary`) são somas e médias sobre o campo Lote de cada linha.
 
 ## Dias úteis (`lib/diasUteis.ts`)
 
-Conta os dias úteis entre hoje e o vencimento, excluindo fins de semana e a lista de feriados e dias sem pregão da B3. A lista traz 2026 e os dias de 2027 divulgados pela B3. Ao virar o ano, a lista precisa ser atualizada.
+Conta os dias úteis entre hoje e o vencimento, excluindo fins de semana e os dias sem pregão da B3 listados em [calendario-b3.md](calendario-b3.md). Ao virar o ano, a lista precisa ser atualizada.
 
 ## Cotação de uma opção importada (`lib/cotacaoOpcao.ts`)
 
