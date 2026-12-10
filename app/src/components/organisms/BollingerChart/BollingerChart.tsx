@@ -31,7 +31,7 @@ import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { calculateBollinger, type Candle } from '../../../lib/bollinger';
 import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
 import { LuCamera, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuDownload, LuMaximize, LuMinimize, LuScale } from 'react-icons/lu';
-import { formatNumber, parseBR } from '../../../lib/numbers';
+import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/chartWindow';
 import { formatarHora, rotuloFuso } from '../../../lib/relogio';
 import { useModo } from '../../../lib/useModo';
@@ -44,7 +44,9 @@ import { INITIAL_OPERATIONS, OPERATIONS_STORAGE_KEY, type Operacao } from '../..
 import { ContextoValoresSimulacao } from '../../../lib/valoresSimulacao';
 import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao, type Nivel } from '../../../lib/graficoRecursos';
 
-type Legenda = { sup?: number; med?: number; inf?: number };
+// Candle sob o cursor (ou o último), com a variação em relação ao fechamento anterior
+type VelaLegenda = { open: number; high: number; low: number; close: number; variacao?: number; variacaoPercentual?: number };
+type Legenda = { sup?: number; med?: number; inf?: number; vela?: VelaLegenda };
 type TipoGrafico = 'candles' | 'barras' | 'linha' | 'area' | 'baseline';
 type EscalaPreco = 'normal' | 'log' | 'percentual' | 'indexado';
 type SeriePreco = ISeriesApi<'Candlestick' | 'Bar' | 'Line' | 'Area' | 'Baseline'>;
@@ -112,6 +114,22 @@ const criarSerie = (chart: IChartApi, tipo: TipoGrafico, velas: Candle[], autosc
 
 const fmt = (v?: number) => (v === undefined ? '-' : formatNumber(v, 2));
 
+// Dados do candle no índice, com variação sobre o fechamento do candle anterior
+const velaComVariacao = (velas: Candle[], indice: number): VelaLegenda | undefined => {
+  const v = velas[indice];
+  if (!v) return undefined;
+  const anterior = velas[indice - 1]?.close;
+  const variacao = anterior === undefined ? undefined : v.close - anterior;
+  return {
+    open: v.open,
+    high: v.high,
+    low: v.low,
+    close: v.close,
+    variacao,
+    variacaoPercentual: variacao === undefined || !anterior ? undefined : (variacao / anterior) * 100,
+  };
+};
+
 const BollingerChart = () => {
   const divRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -172,6 +190,7 @@ const BollingerChart = () => {
     return () => window.clearInterval(t);
   }, []);
   const ultimosRef = useRef<Legenda>({});
+  const dadosRef = useRef<Candle[]>([]);
 
   // Cria o gráfico uma vez e o destrói ao sair da página
   useEffect(() => {
@@ -207,7 +226,13 @@ const BollingerChart = () => {
         const p = s && param.seriesData.get(s);
         return p && 'value' in p ? (p.value as number) : undefined;
       };
-      return { sup: valor(seriesRef.current.superior), med: valor(seriesRef.current.media), inf: valor(seriesRef.current.inferior) };
+      const indice = dadosRef.current.findIndex((c) => c.time === param.time);
+      return {
+        sup: valor(seriesRef.current.superior),
+        med: valor(seriesRef.current.media),
+        inf: valor(seriesRef.current.inferior),
+        vela: indice >= 0 ? velaComVariacao(dadosRef.current, indice) : undefined,
+      };
     };
     chart.subscribeCrosshairMove((param) => {
       if (fixadoRef.current) return;
@@ -305,6 +330,7 @@ const BollingerChart = () => {
   // Bandas: recalculadas com o período e os desvios digitados
   useEffect(() => {
     const s = seriesRef.current;
+    dadosRef.current = dados;
     if (!s.superior || dados.length === 0) return;
     const p = Math.max(2, Math.round(parseBR(periodo)) || 20);
     const k = Math.max(0.1, parseBR(desvios) || 2);
@@ -314,7 +340,7 @@ const BollingerChart = () => {
     s.inferior?.setData(bandas.inferior as never);
     s.banda?.setDados(bandas.superior, bandas.inferior);
     const ultimo = (arr: { value: number }[]) => (arr.length ? arr[arr.length - 1].value : undefined);
-    ultimosRef.current = { sup: ultimo(bandas.superior), med: ultimo(bandas.media), inf: ultimo(bandas.inferior) };
+    ultimosRef.current = { sup: ultimo(bandas.superior), med: ultimo(bandas.media), inf: ultimo(bandas.inferior), vela: velaComVariacao(dados, dados.length - 1) };
     if (!fixadoRef.current) setLegenda(ultimosRef.current);
   }, [dados, periodo, desvios]);
 
@@ -535,6 +561,20 @@ const BollingerChart = () => {
               <QuoteHeader cotacao={cotacao} />
             </Box>
           )}
+        {legenda.vela && (
+          <Box alignSelf="flex-start" fontSize="xs" bg="bg.subtle" px={2} py={1} rounded="sm">
+            <Text as="span" color="fg.muted">Abr </Text>{fmt(legenda.vela.open)}{' '}
+            <Text as="span" color="fg.muted">Máx. </Text>{fmt(legenda.vela.high)}{' '}
+            <Text as="span" color="fg.muted">Mín. </Text>{fmt(legenda.vela.low)}{' '}
+            <Text as="span" color="fg.muted">Fch </Text>{fmt(legenda.vela.close)}
+            {legenda.vela.variacao !== undefined && legenda.vela.variacaoPercentual !== undefined && (
+              <Text as="span" ml={2} color={corDoValor(legenda.vela.variacao)}>
+                {(legenda.vela.variacao > 0 ? '+' : '') + formatNumber(legenda.vela.variacao, 2)} (
+                {(legenda.vela.variacaoPercentual > 0 ? '+' : '') + formatPercent(legenda.vela.variacaoPercentual)})
+              </Text>
+            )}
+          </Box>
+        )}
         <Box
           alignSelf="flex-start"
           fontSize="xs"

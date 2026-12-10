@@ -15,7 +15,38 @@ const RESPOSTA_PETR4 = {
   ],
 };
 
+// Formato real da brapi: os campos da cotação ficam dentro de "data"
+const RESPOSTA_REAL_PETR4 = {
+  results: [
+    {
+      requestedSymbol: 'PETR4',
+      symbol: 'PETR4',
+      changed: false,
+      data: {
+        shortName: 'PETR4',
+        longName: 'Petroleo Brasileiro SA Pfd',
+        currency: 'BRL',
+        regularMarketPrice: 41.18,
+        regularMarketChange: 0.59,
+        regularMarketChangePercent: 1.45,
+        logourl: 'https://icons.brapi.dev/icons/PETR4.svg',
+      },
+    },
+  ],
+};
+
 describe('toQuote', () => {
+  it('lê os campos de dentro de "data", como a brapi devolve', () => {
+    expect(toQuote(RESPOSTA_REAL_PETR4)).toEqual({
+      ticker: 'PETR4',
+      nome: 'Petroleo Brasileiro SA Pfd',
+      logo: 'https://icons.brapi.dev/icons/PETR4.svg',
+      preco: 41.18,
+      variacao: 0.59,
+      variacaoPercentual: 1.45,
+    });
+  });
+
   it('leva preço, variação, nome e logo do primeiro ativo da resposta', () => {
     expect(toQuote(RESPOSTA_PETR4)).toEqual({
       ticker: 'PETR4',
@@ -35,5 +66,6 @@ describe('toQuote', () => {
   it('sem preço, avisa em vez de devolver valor inventado', () => {
     expect(() => toQuote({ results: [] })).toThrow('Sem cotação');
     expect(() => toQuote({ results: [{ symbol: 'XXXX3' }] })).toThrow('Sem cotação');
+    expect(() => toQuote({ results: [{ symbol: 'XXXX3', data: {} }] })).toThrow('Sem cotação');
   });
 });
