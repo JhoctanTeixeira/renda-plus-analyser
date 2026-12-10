@@ -5,23 +5,27 @@ type RespostaHistorico = { results?: { historicalDataPrice?: PriceHistory[] }[] 
 // Cotações e histórico da brapi (https://brapi.dev/docs)
 type PriceHistory = { date: number; open: number; high: number; low: number; close: number; volume?: number };
 
-// Cotação e histórico numa única consulta: o endereço de cotação aceita range e interval e devolve
-// nome, logo, preço atual e a série diária (com datas). O token, se houver, vai no header de autorização.
-const fetchMercado = async (
-  ticker: string,
-  range: string,
-  token?: string,
-): Promise<{ resposta: RespostaCotacao; historico: PriceHistory[] }> => {
+// Uma única função faz todas as chamadas à brapi: mesmo endereço, header de autorização e tratamento de erro.
+// O token, se houver, vai no header; nunca na URL.
+const pedirBrapi = async (ticker: string, token?: string, parametros?: Record<string, string>): Promise<unknown> => {
   const url = new URL(`https://brapi.dev/api/quote/${encodeURIComponent(ticker)}`);
-  url.searchParams.set('range', range);
-  url.searchParams.set('interval', '1d');
+  Object.entries(parametros ?? {}).forEach(([chave, valor]) => url.searchParams.set(chave, valor));
   const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
   const res = await fetch(url.toString(), { headers });
   if (!res.ok) throw new Error('HTTP ' + res.status);
-  const resposta = (await res.json()) as RespostaCotacao & RespostaHistorico;
+  return res.json();
+};
+
+// Cotação do ativo: preço atual, nome, logo e variação do dia (sem o histórico, resposta leve)
+const fetchCotacao = async (ticker: string, token?: string): Promise<RespostaCotacao> =>
+  (await pedirBrapi(ticker, token)) as RespostaCotacao;
+
+// Série diária com datas: o mesmo endereço, pedindo range e interval
+const fetchHistorico = async (ticker: string, range: string, token?: string): Promise<PriceHistory[]> => {
+  const resposta = (await pedirBrapi(ticker, token, { range, interval: '1d' })) as RespostaHistorico;
   const historico = resposta.results?.[0]?.historicalDataPrice ?? [];
   if (historico.length === 0) throw new Error('sem dados para ' + ticker);
-  return { resposta, historico };
+  return historico;
 };
 
 // Dia com algum preço vazio (null) não pode ir ao gráfico: o lightweight-charts recusa o conjunto inteiro
@@ -55,5 +59,5 @@ const toVolumeBars = (precos: PriceHistory[], corAlta: string, corBaixa: string)
     .sort((a, b) => a.time - b.time)
     .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);
 
-export { fetchMercado, toCandles, toVolumeBars };
+export { fetchCotacao, fetchHistorico, toCandles, toVolumeBars };
 export type { PriceHistory };

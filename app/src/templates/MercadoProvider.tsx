@@ -1,6 +1,6 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { fetchMercado } from '../lib/brapi';
+import { fetchCotacao, fetchHistorico } from '../lib/brapi';
 import { toQuote } from '../lib/quote';
 import { ContextoMercado, type ValorMercado } from '../lib/mercadoContexto';
 import { usePersistido } from '../lib/usePersistido';
@@ -8,12 +8,17 @@ import { usePersistido } from '../lib/usePersistido';
 const TICKER_INICIAL = 'PETR4';
 const TAXA_BASE_INICIAL = '13,75';
 const CHAVE_TAXA_BASE = 'taxa-base-juros-v1';
-// Validade no cache: a brapi já atrasa a cotação em 15 a 30 minutos, então uma consulta por minuto basta
-const VALIDADE_MS = 60_000;
+// Validade no cache: a cotação muda durante o pregão (a brapi já a atrasa em 15 a 30 minutos);
+// o histórico diário quase não muda, então fica guardado por um dia
+const VALIDADE_COTACAO_MS = 60_000;
+const VALIDADE_HISTORICO_MS = 24 * 60 * 60_000;
 
 type Pedido = { ticker: string; token: string };
 
-// Cotação e histórico do ticker consultado, numa única requisição, globais para toda a aplicação
+const erroDaConsulta = (erro: unknown): string | null =>
+  erro instanceof Error ? erro.message : erro ? String(erro) : null;
+
+// Cotação e histórico do ticker consultado, globais para toda a aplicação: duas consultas, com validades diferentes
 const MercadoProvider = ({ children }: { children: ReactNode }) => {
   const [ticker, setTicker] = useState(TICKER_INICIAL);
   const [token, setToken] = useState('');
@@ -21,14 +26,18 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
   const [taxaBase, setTaxaBase] = usePersistido<string>(CHAVE_TAXA_BASE, TAXA_BASE_INICIAL);
 
   // A chave do cache guarda só se há token, nunca o token em si
-  const temToken = Boolean(pedido.token);
-  const mercado = useQuery({
-    queryKey: ['brapi', 'mercado', pedido.ticker, '5y', temToken],
-    queryFn: async () => {
-      const { resposta, historico } = await fetchMercado(pedido.ticker, '5y', pedido.token || undefined);
-      return { cotacao: toQuote(resposta), historico };
-    },
-    staleTime: VALIDADE_MS,
+  const tokenDoPedido = pedido.token || undefined;
+  const temToken = Boolean(tokenDoPedido);
+  const cotacao = useQuery({
+    queryKey: ['brapi', 'cotacao', pedido.ticker, temToken],
+    queryFn: async () => toQuote(await fetchCotacao(pedido.ticker, tokenDoPedido)),
+    staleTime: VALIDADE_COTACAO_MS,
+    retry: 1,
+  });
+  const historico = useQuery({
+    queryKey: ['brapi', 'historico', pedido.ticker, '5y', temToken],
+    queryFn: () => fetchHistorico(pedido.ticker, '5y', tokenDoPedido),
+    staleTime: VALIDADE_HISTORICO_MS,
     retry: 1,
   });
 
@@ -44,15 +53,15 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
       },
       simbolo: pedido.ticker,
       historico: {
-        dados: mercado.data?.historico ?? null,
-        carregando: mercado.isFetching,
-        erro: mercado.error instanceof Error ? mercado.error.message : mercado.error ? String(mercado.error) : null,
+        dados: historico.data ?? null,
+        carregando: cotacao.isFetching || historico.isFetching,
+        erro: erroDaConsulta(historico.error ?? cotacao.error),
       },
-      cotacao: mercado.data?.cotacao ?? null,
+      cotacao: cotacao.data ?? null,
       taxaBase,
       setTaxaBase,
     }),
-    [ticker, token, pedido.ticker, mercado.data, mercado.isFetching, mercado.error, taxaBase, setTaxaBase],
+    [ticker, token, pedido.ticker, cotacao.data, cotacao.isFetching, cotacao.error, historico.data, historico.isFetching, historico.error, taxaBase, setTaxaBase],
   );
 
   return <ContextoMercado.Provider value={valor}>{children}</ContextoMercado.Provider>;
