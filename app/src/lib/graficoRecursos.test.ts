@@ -1,0 +1,56 @@
+import { describe, expect, it } from 'vitest';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao } from './graficoRecursos';
+
+// 2025-07-03 00:00 UTC e 2025-07-04 00:00 UTC em segundos
+const DIA_1 = Date.UTC(2025, 6, 3) / 1000;
+const DIA_2 = Date.UTC(2025, 6, 4) / 1000;
+
+describe('niveisDaOpcao', () => {
+  it('mostra strike e equilíbrio (strike menos prêmio)', () => {
+    const niveis = niveisDaOpcao(37.48, 1.2);
+    expect(niveis.map((n) => [n.rotulo, Number(n.preco.toFixed(2))])).toEqual([
+      ['Strike', 37.48],
+      ['Equilíbrio', 36.28],
+    ]);
+  });
+
+  it('sem prêmio, mostra só o strike', () => {
+    expect(niveisDaOpcao(37.48, 0).map((n) => n.rotulo)).toEqual(['Strike']);
+  });
+
+  it('sem strike, não mostra níveis', () => {
+    expect(niveisDaOpcao(0, 1.2)).toEqual([]);
+  });
+});
+
+describe('marcadoresDeOperacoes', () => {
+  const candles = [{ time: DIA_1 }, { time: DIA_2 }];
+
+  it('marca operações da mesma empresa nos dias do gráfico', () => {
+    const ops = [{ data: '2025-07-03', ativo: 'PETRS343', strike: '29.98', tipo: 'PUT' }];
+    expect(marcadoresDeOperacoes(ops, candles, 'PETR4')).toEqual([{ time: DIA_1, texto: 'PUT 29,98' }]);
+  });
+
+  it('ignora operações de outra empresa e dias fora do gráfico', () => {
+    const ops = [
+      { data: '2025-07-03', ativo: 'VALES343', strike: '50', tipo: 'PUT' },
+      { data: '2024-01-01', ativo: 'PETRS343', strike: '30', tipo: 'PUT' },
+    ];
+    expect(marcadoresDeOperacoes(ops, candles, 'PETR4')).toEqual([]);
+  });
+
+  it('junta operações do mesmo dia numa única marcação', () => {
+    const ops = [
+      { data: '2025-07-03', ativo: 'PETRS343', strike: '29,98', tipo: 'PUT' },
+      { data: '2025-07-03', ativo: 'PETRU343', strike: '30.82', tipo: 'PUT' },
+    ];
+    expect(marcadoresDeOperacoes(ops, candles, 'PETR4')).toEqual([{ time: DIA_1, texto: 'PUT 29,98 · PUT 30,82' }]);
+  });
+});
+
+describe('dataDoGrafico', () => {
+  it('formata instantes e datas de negócio no padrão brasileiro', () => {
+    expect(dataDoGrafico(DIA_1)).toBe('03/07/25');
+    expect(dataDoGrafico({ year: 2025, month: 7, day: 3 })).toBe('03/07/25');
+  });
+});

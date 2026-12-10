@@ -79,8 +79,9 @@ const Simulator = () => {
   // Prêmio, quantidade e strike vão para a calculadora de retorno como ponto de partida
   const { publicar } = useContext(ContextoValoresSimulacao);
   useEffect(() => {
-    publicar(vazio ? VALORES_VAZIOS : { premio: entradaEfetiva, qtd: estado.qtd, strike: formatNumber(strikeAtual, 2) });
-  }, [publicar, vazio, entradaEfetiva, estado.qtd, strikeAtual]);
+    const ativo = estado.ativo.trim().toUpperCase();
+    publicar(vazio ? { ...VALORES_VAZIOS, ativo } : { ativo, premio: entradaEfetiva, qtd: estado.qtd, strike: formatNumber(strikeAtual, 2) });
+  }, [publicar, vazio, entradaEfetiva, estado.qtd, estado.ativo, strikeAtual]);
   const cotacao = useMemo(() => (p ? cotacaoDaOpcao(p, opcaoSelecionada) : null), [p, opcaoSelecionada]);
 
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.

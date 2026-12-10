@@ -1,24 +1,35 @@
 import { NumericInput } from '../../atoms/NumericInput/NumericInput';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
+  AreaSeries,
+  BarSeries,
+  BaselineSeries,
   CandlestickSeries,
   createChart,
+  createSeriesMarkers,
+  createTextWatermark,
+  CrosshairMode,
   HistogramSeries,
   LineSeries,
   LineStyle,
   PriceScaleMode,
+  type AutoscaleInfoProvider,
   type IChartApi,
+  type IPriceLine,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
+  type ITextWatermarkPluginApi,
+  type MouseEventParams,
+  type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { Box, Button, Flex, Input, List, Stack, Text } from '@chakra-ui/react';
 import { fetchHistory, toCandles, toVolumeBars } from '../../../lib/brapi';
 import { BandaPreenchida } from '../../../lib/bandaPreenchida';
-import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { calculateBollinger, type Candle } from '../../../lib/bollinger';
-import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
-import { LuDownload, LuMaximize, LuMinimize, LuChartCandlestick } from 'react-icons/lu';
+import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
+import { LuCamera, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuDownload, LuMaximize, LuMinimize, LuScale } from 'react-icons/lu';
 import { formatNumber, parseBR } from '../../../lib/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/chartWindow';
 import { formatarHora, rotuloFuso } from '../../../lib/relogio';
@@ -26,8 +37,76 @@ import { useModo } from '../../../lib/useModo';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
+import { usePersistido } from '../../../lib/usePersistido';
+import { INITIAL_OPERATIONS, OPERATIONS_STORAGE_KEY, type Operacao } from '../../../lib/operations';
+import { ContextoValoresSimulacao } from '../../../lib/valoresSimulacao';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao, type Nivel } from '../../../lib/graficoRecursos';
 
 type Legenda = { sup?: number; med?: number; inf?: number };
+type TipoGrafico = 'candles' | 'barras' | 'linha' | 'area' | 'baseline';
+type EscalaPreco = 'normal' | 'log' | 'percentual' | 'indexado';
+type SeriePreco = ISeriesApi<'Candlestick' | 'Bar' | 'Line' | 'Area' | 'Baseline'>;
+
+const TIPOS_GRAFICO: { valor: TipoGrafico; rotulo: string; icone: ReactNode }[] = [
+  { valor: 'candles', rotulo: 'Candles', icone: <LuChartCandlestick /> },
+  { valor: 'barras', rotulo: 'Barras', icone: <LuChartNoAxesCombined /> },
+  { valor: 'linha', rotulo: 'Linha', icone: <LuChartLine /> },
+  { valor: 'area', rotulo: 'Área', icone: <LuChartArea /> },
+  { valor: 'baseline', rotulo: 'Strike', icone: <LuScale /> },
+];
+
+const ESCALAS: { valor: EscalaPreco; rotulo: string }[] = [
+  { valor: 'normal', rotulo: 'Linear' },
+  { valor: 'log', rotulo: 'Log' },
+  { valor: 'percentual', rotulo: '%' },
+  { valor: 'indexado', rotulo: 'Base 100' },
+];
+
+const MODO_ESCALA: Record<EscalaPreco, PriceScaleMode> = {
+  normal: PriceScaleMode.Normal,
+  log: PriceScaleMode.Logarithmic,
+  percentual: PriceScaleMode.Percentage,
+  indexado: PriceScaleMode.IndexedTo100,
+};
+
+// Cria a série principal conforme o tipo escolhido; a base da linha Strike é o strike, ou o último fechamento
+const criarSerie = (chart: IChartApi, tipo: TipoGrafico, velas: Candle[], autoscale: AutoscaleInfoProvider, base: number): SeriePreco => {
+  const extra = { autoscaleInfoProvider: autoscale };
+  const porFechamento = velas.map((c) => ({ time: c.time as UTCTimestamp, value: c.close }));
+  if (tipo === 'barras') {
+    const s = chart.addSeries(BarSeries, { upColor: COR_ALTA, downColor: COR_BAIXA, ...extra });
+    s.setData(velas as never);
+    return s as unknown as SeriePreco;
+  }
+  if (tipo === 'linha') {
+    const s = chart.addSeries(LineSeries, { color: COR_SERIES[2], lineWidth: 2, priceLineVisible: false, ...extra });
+    s.setData(porFechamento as never);
+    return s as unknown as SeriePreco;
+  }
+  if (tipo === 'area') {
+    const s = chart.addSeries(AreaSeries, { lineColor: COR_SERIES[2], topColor: 'rgba(0, 158, 115, 0.35)', bottomColor: 'rgba(0, 158, 115, 0.02)', lineWidth: 2, priceLineVisible: false, ...extra });
+    s.setData(porFechamento as never);
+    return s as unknown as SeriePreco;
+  }
+  if (tipo === 'baseline') {
+    const s = chart.addSeries(BaselineSeries, {
+      baseValue: { type: 'price', price: base },
+      topLineColor: COR_ALTA, topFillColor1: 'rgba(0, 114, 178, 0.25)', topFillColor2: 'rgba(0, 114, 178, 0.02)',
+      bottomLineColor: COR_BAIXA, bottomFillColor1: 'rgba(213, 94, 0, 0.02)', bottomFillColor2: 'rgba(213, 94, 0, 0.25)',
+      lineWidth: 2, priceLineVisible: false, ...extra,
+    });
+    s.setData(porFechamento as never);
+    return s as unknown as SeriePreco;
+  }
+  const s = chart.addSeries(CandlestickSeries, {
+    upColor: COR_ALTA, downColor: COR_BAIXA,
+    borderUpColor: COR_ALTA, borderDownColor: COR_BAIXA,
+    wickUpColor: COR_ALTA, wickDownColor: COR_BAIXA,
+    ...extra,
+  });
+  s.setData(velas as never);
+  return s as unknown as SeriePreco;
+};
 
 const fmt = (v?: number) => (v === undefined ? '-' : formatNumber(v, 2));
 
@@ -35,7 +114,7 @@ const BollingerChart = () => {
   const divRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<{
-    candles?: ISeriesApi<'Candlestick'>;
+    candles?: SeriePreco;
     superior?: ISeriesApi<'Line'>;
     media?: ISeriesApi<'Line'>;
     inferior?: ISeriesApi<'Line'>;
@@ -48,7 +127,22 @@ const BollingerChart = () => {
   const [token, setToken] = useState('');
   const [periodo, setPeriodo] = useState('');
   const [desvios, setDesvios] = useState('');
-  const [logaritmica, setLogaritmica] = useState(false);
+  const [tipo, setTipo] = useState<TipoGrafico>('candles');
+  const [escala, setEscala] = useState<EscalaPreco>('normal');
+  const [simbolo, setSimbolo] = useState('');
+  const [fixado, setFixado] = useState(false);
+  const fixadoRef = useRef(false);
+  const linhasRef = useRef<IPriceLine[]>([]);
+  const marcadoresRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
+  const marcaRef = useRef<ITextWatermarkPluginApi<Time> | null>(null);
+  const niveisRef = useRef<Nivel[]>([]);
+  const [operacoes] = usePersistido<Operacao[]>(OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS);
+  const { valores } = useContext(ContextoValoresSimulacao);
+  // Strike e prêmio do simulador valem para o gráfico só quando o ativo do simulador é o que está no gráfico
+  const niveis = useMemo(() => {
+    if (!simbolo || valores.ativo.trim().toUpperCase() !== simbolo) return [];
+    return niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio));
+  }, [simbolo, valores]);
   const [janela, setJanela] = useState('6M');
   const [dados, setDados] = useState<Candle[]>([]);
   const [status, setStatus] = useState('');
@@ -82,17 +176,18 @@ const BollingerChart = () => {
     const chart = createChart(divRef.current, {
       autoSize: true,
       layout: { background: { color: 'transparent' } },
-      crosshair: { vertLine: { style: LineStyle.Dashed }, horzLine: { style: LineStyle.Dashed } },
+      crosshair: {
+        mode: CrosshairMode.Magnet,
+        vertLine: { style: LineStyle.Dashed },
+        horzLine: { style: LineStyle.Dashed },
+      },
+      localization: { locale: 'pt-BR', priceFormatter: (p: number) => formatNumber(p, 2), dateFormat: 'dd/MM/yyyy' },
+      timeScale: { rightOffset: 6, tickMarkFormatter: (time: Time) => dataDoGrafico(time) },
     });
     // Candles ocupam a parte de cima; o volume fica numa faixa embaixo
     chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.26 } });
     const linha = { lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: true };
     seriesRef.current = {
-      candles: chart.addSeries(CandlestickSeries, {
-        upColor: COR_ALTA, downColor: COR_BAIXA,
-        borderUpColor: COR_ALTA, borderDownColor: COR_BAIXA,
-        wickUpColor: COR_ALTA, wickDownColor: COR_BAIXA,
-      }),
       superior: chart.addSeries(LineSeries, { ...linha, color: COR_BAIXA }),
       media: chart.addSeries(LineSeries, { ...linha, color: COR_MEDIA }),
       inferior: chart.addSeries(LineSeries, { ...linha, color: COR_ALTA }),
@@ -100,24 +195,86 @@ const BollingerChart = () => {
       banda: new BandaPreenchida(COR_BANDA),
     };
     chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+    marcaRef.current = createTextWatermark(chart.panes()[0], { horzAlign: 'center', vertAlign: 'center', lines: [] });
     seriesRef.current.superior?.attachPrimitive(seriesRef.current.banda as BandaPreenchida);
-    chart.subscribeCrosshairMove((param) => {
+
+    // Valores de cada linha de banda no ponto do cursor (ou do clique)
+    const legendaNoPonto = (param: MouseEventParams<Time>): Legenda => {
       const valor = (s?: ISeriesApi<'Line'>) => {
         const p = s && param.seriesData.get(s);
         return p && 'value' in p ? (p.value as number) : undefined;
       };
-      if (param.time !== undefined) {
-        setLegenda({ sup: valor(seriesRef.current.superior), med: valor(seriesRef.current.media), inf: valor(seriesRef.current.inferior) });
-      } else {
-        setLegenda(ultimosRef.current);
-      }
+      return { sup: valor(seriesRef.current.superior), med: valor(seriesRef.current.media), inf: valor(seriesRef.current.inferior) };
+    };
+    chart.subscribeCrosshairMove((param) => {
+      if (fixadoRef.current) return;
+      if (param.time !== undefined) setLegenda(legendaNoPonto(param));
+      else setLegenda(ultimosRef.current);
+    });
+    // Clique num candle fixa a legenda naquele dia; novo clique libera o cursor
+    chart.subscribeClick((param) => {
+      if (param.time === undefined) return;
+      fixadoRef.current = !fixadoRef.current;
+      setFixado(fixadoRef.current);
+      setLegenda(fixadoRef.current ? legendaNoPonto(param) : ultimosRef.current);
     });
     chartRef.current = chart;
     return () => {
+      marcaRef.current = null;
       chart.remove();
       chartRef.current = null;
     };
   }, []);
+
+  // Série principal: recriada quando muda o tipo ou os dados; o ajuste de escala considera os níveis da opção
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    const s = seriesRef.current;
+    if (s.candles) chart.removeSeries(s.candles);
+    linhasRef.current = [];
+    marcadoresRef.current = null;
+    const provedorEscala: AutoscaleInfoProvider = (original) => {
+      const info = original();
+      const precos = niveisRef.current.map((n) => n.preco);
+      if (!info || !info.priceRange || precos.length === 0) return info;
+      return { ...info, priceRange: { minValue: Math.min(info.priceRange.minValue, ...precos), maxValue: Math.max(info.priceRange.maxValue, ...precos) } };
+    };
+    const base = niveisRef.current[0]?.preco ?? dados[dados.length - 1]?.close ?? 0;
+    s.candles = criarSerie(chart, tipo, dados, provedorEscala, base);
+  }, [tipo, dados]);
+
+  // Linhas de strike e equilíbrio, operações marcadas no gráfico e base da linha Strike
+  useEffect(() => {
+    const serie = seriesRef.current.candles;
+    if (!serie) return;
+    niveisRef.current = niveis;
+    for (const linhaAntiga of linhasRef.current) serie.removePriceLine(linhaAntiga);
+    linhasRef.current = niveis.map((n) =>
+      serie.createPriceLine({
+        price: n.preco,
+        color: n.cor,
+        lineWidth: 1,
+        lineStyle: n.estilo === 'dashed' ? LineStyle.Dashed : LineStyle.Solid,
+        axisLabelVisible: true,
+        title: n.rotulo,
+      }),
+    );
+    if (tipo === 'baseline') {
+      const base = niveis[0]?.preco ?? dados[dados.length - 1]?.close ?? 0;
+      serie.applyOptions({ baseValue: { type: 'price', price: base } });
+    }
+    if (!marcadoresRef.current) marcadoresRef.current = createSeriesMarkers(serie, []);
+    marcadoresRef.current.setMarkers(
+      marcadoresDeOperacoes(operacoes, dados, simbolo).map((m) => ({
+        time: m.time as UTCTimestamp,
+        position: 'aboveBar',
+        shape: 'arrowDown',
+        color: COR_MEDIA,
+        text: m.texto,
+      })),
+    );
+  }, [tipo, dados, niveis, operacoes, simbolo]);
 
   // Cores do gráfico conforme o modo claro ou escuro
   useEffect(() => {
@@ -130,12 +287,17 @@ const BollingerChart = () => {
     });
   }, [modo]);
 
-  // Escala logarítmica
+  // Modo da escala de preço: linear, logarítmica, percentual ou base 100
   useEffect(() => {
-    chartRef.current?.applyOptions({
-      rightPriceScale: { mode: logaritmica ? PriceScaleMode.Logarithmic : PriceScaleMode.Normal },
+    chartRef.current?.applyOptions({ rightPriceScale: { mode: MODO_ESCALA[escala] } });
+  }, [escala]);
+
+  // Ticker de fundo no gráfico, como marca d'água
+  useEffect(() => {
+    marcaRef.current?.applyOptions({
+      lines: simbolo ? [{ text: simbolo, color: 'rgba(127, 127, 127, 0.12)', fontSize: 48 }] : [],
     });
-  }, [logaritmica]);
+  }, [simbolo]);
 
   // Bandas: recalculadas com o período e os desvios digitados
   useEffect(() => {
@@ -150,7 +312,7 @@ const BollingerChart = () => {
     s.banda?.setDados(bandas.superior, bandas.inferior);
     const ultimo = (arr: { value: number }[]) => (arr.length ? arr[arr.length - 1].value : undefined);
     ultimosRef.current = { sup: ultimo(bandas.superior), med: ultimo(bandas.media), inf: ultimo(bandas.inferior) };
-    setLegenda(ultimosRef.current);
+    if (!fixadoRef.current) setLegenda(ultimosRef.current);
   }, [dados, periodo, desvios]);
 
   // Janela visível conforme o botão de período
@@ -175,7 +337,9 @@ const BollingerChart = () => {
     try {
       const precos = await fetchHistory(simbolo, '5y', token.trim() || undefined);
       const lista = toCandles(precos) as Candle[];
-      seriesRef.current.candles?.setData(lista as never);
+      setSimbolo(simbolo);
+      fixadoRef.current = false;
+      setFixado(false);
       seriesRef.current.volume?.setData(toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) as never);
       setDados(lista);
       setJanela('6M');
@@ -192,6 +356,21 @@ const BollingerChart = () => {
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Baixa a imagem do gráfico com a marca d'água e os níveis visíveis
+  const baixarImagem = () => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    chart.takeScreenshot().toBlob((blob) => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `${simbolo || 'grafico'}.png`;
+      link.click();
+      URL.revokeObjectURL(url);
+    });
+  };
 
   const escolherJanela = (valor: string) => {
     setJanela(valor);
@@ -310,13 +489,16 @@ const BollingerChart = () => {
             Desvios
             <NumericInput valor={desvios} onMudar={setDesvios} casas={1} placeholder="2" nomeAcessivel="Desvios" largura="72px" />
           </Flex>
-          <CheckboxField marcado={logaritmica} onMudar={setLogaritmica} rotulo="Escala log" nomeAcessivel="Escala log" />
+          <SegmentedControl opcoes={TIPOS_GRAFICO} valor={tipo} onChange={setTipo} rotulo="Tipo de gráfico" />
+          <SegmentedControl opcoes={ESCALAS} valor={escala} onChange={setEscala} rotulo="Escala de preço" />
         </Flex>
+          <Button size="xs" variant="outline" colorPalette="pastelGreen" ml={{ base: 0, sm: 'auto' }} w={{ base: '100%', sm: 'auto' }} onClick={baixarImagem}>
+            <LuCamera /> Baixar imagem
+          </Button>
           <Button
             size="xs"
             variant="outline"
             colorPalette="pastelGreen"
-            ml={{ base: 0, sm: 'auto' }}
             w={{ base: '100%', sm: 'auto' }}
             onClick={alternarTelaCheia}
             aria-label={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
@@ -341,7 +523,7 @@ const BollingerChart = () => {
           <b>BB {periodo || 20} SMA close {desvios || 2}</b>{' '}
           <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
           <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
-          <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>
+          <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>{fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
         </Box>
         <Box ref={divRef} w="100%" h={telaCheia ? 'calc(100vh - 120px)' : { base: '300px', md: '480px' }} />
       </Box>
