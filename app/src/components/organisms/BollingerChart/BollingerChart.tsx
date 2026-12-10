@@ -1,4 +1,4 @@
-import { NumberField } from '../../atoms/NumberField/NumberField';
+import { NumericInput } from '../../atoms/NumericInput/NumericInput';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AreaSeries,
@@ -477,17 +477,20 @@ const BollingerChart = () => {
         flexDirection="column"
         h={telaCheia ? '100dvh' : undefined}
       >
-        <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="flex-end" bg="bg.subtle" fontSize="sm" flexShrink={0}>
+        <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="center" bg="bg.subtle" fontSize="sm" flexShrink={0}>
           {/* Em tela cheia no celular, período e desvios saem para ganhar espaço ao gráfico */}
-          <Flex gap={3} align="flex-end" display={telaCheia ? { base: 'none', md: 'flex' } : 'flex'}>
-            <Box w="88px">
-              <NumberField rotulo="Período" valor={periodo} onMudar={setPeriodo} casas={0} placeholder="20" />
-            </Box>
-            <Box w="88px">
-              <NumberField rotulo="Desvios" valor={desvios} onMudar={setDesvios} casas={1} placeholder="2" />
-            </Box>
+          {/* Em tela cheia no celular, período e desvios saem para ganhar espaço ao gráfico */}
+          <Flex gap={3} align="center" display={telaCheia ? { base: 'none', md: 'flex' } : 'flex'}>
+            <Flex gap={2} align="center">
+              <Text fontSize="sm" color="fg.muted">Período</Text>
+              <NumericInput valor={periodo} onMudar={setPeriodo} casas={0} placeholder="20" nomeAcessivel="Período" largura="72px" />
+            </Flex>
+            <Flex gap={2} align="center">
+              <Text fontSize="sm" color="fg.muted">Desvios</Text>
+              <NumericInput valor={desvios} onMudar={setDesvios} casas={1} placeholder="2" nomeAcessivel="Desvios" largura="72px" />
+            </Flex>
           </Flex>
-          <Flex gap={2} ml="auto" order={{ base: 0, md: 1 }} align="flex-end">
+          <Flex gap={2} ml="auto" order={{ base: 0, md: 1 }} align="center">
             <IconButton
               size="sm"
               variant="outline"
