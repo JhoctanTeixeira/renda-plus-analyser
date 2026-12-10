@@ -1,4 +1,4 @@
-import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
+import { Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { formatBRL, formatNumber, signed, parseBR, corDoValor } from '../../../lib/numbers';
 import { position } from '../../../lib/position';
@@ -42,45 +42,27 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
 
   return (
     <Stack gap={4}>
-      <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
+      <Text fontSize="sm" color="fg.muted">
+        Cotação do ativo: {estado.cotacao ? formatBRL(parseBR(estado.cotacao)) : 'aguardando o gráfico'}
+      </Text>
+      {/* Operação: lado, tipo, vencimento e strike */}
+      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }} gap={4}>
         <Select rotulo="C/V" mostrarRotulo obrigatorio largura="100%" value={estado.lado} onChange={(v) => onChange({ lado: v as 'venda' | 'compra' })}
           opcoes={[{ valor: 'venda', rotulo: 'Venda' }, { valor: 'compra', rotulo: 'Compra' }]} />
-        <NumberField rotulo="Qtd" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
         <Select rotulo="Tipo" mostrarRotulo obrigatorio largura="100%" value={estado.tipo} onChange={(v) => onChange({ tipo: v as 'put' | 'call' })}
           opcoes={[{ valor: 'put', rotulo: 'PUT' }, { valor: 'call', rotulo: 'CALL' }]} />
-        <Box gridColumn={{ base: '1 / -1', md: 'auto' }} order={{ base: 5, md: 'initial' }}>
-          <Select rotulo="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}
-            opcoes={opcoesVencimento()} />
-        </Box>
+        <Select rotulo="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}
+          opcoes={opcoesVencimento()} />
         <Select rotulo="Strike" mostrarRotulo obrigatorio largura="100%" value={String(estado.strike)} onChange={(v) => onChange({ strike: Number(v) })}
           opcoes={lista.map((k) => ({ valor: String(k), rotulo: formatNumber(k, 2) }))} />
       </Grid>
 
-      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(5, 1fr)' }} gap={3} alignItems="end">
-        <NumberField
-          rotulo="Cotação"
-          casas={2}
-          moeda
-          valor={estado.cotacao}
-          onMudar={(cotacaoDigitada) => onChange({ cotacao: cotacaoDigitada })}
-          placeholder="R$ 0,00"
-        />
+      {/* Valores: quantidade, preço de entrada, volatilidade e juros */}
+      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }} gap={4}>
+        <NumberField rotulo="Quantidade" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
+        <NumberField rotulo="Preço de entrada" casas={2} moeda valor={estado.entrada} onMudar={(entrada) => onChange({ entrada })} placeholder="da planilha" />
+        <NumberField rotulo="Volatilidade (%)" casas={2} valor={estado.vol} onMudar={(vol) => onChange({ vol })} placeholder="implícita" />
         <NumberField rotulo="Juros (% a.a.)" casas={2} valor={estado.juros} onMudar={(juros) => onChange({ juros })} placeholder={`Selic ${formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}%`} />
-        <NumberField
-          rotulo="Preço de entrada"
-          casas={2}
-          moeda
-          valor={estado.entrada}
-          onMudar={(entrada) => onChange({ entrada })}
-          placeholder="da planilha"
-        />
-        <NumberField
-          rotulo="Volatilidade (%)"
-          casas={2}
-          valor={estado.vol}
-          onMudar={(vol) => onChange({ vol })}
-          placeholder="implícita"
-        />
       </Grid>
       <Text fontSize="sm" color="fg.muted">{mensagem}</Text>
       {p && effectiveStrike(lista, estado.strike, S) !== estado.strike && (

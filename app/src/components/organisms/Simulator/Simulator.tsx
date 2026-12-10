@@ -1,5 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from 'react';
-import { Button, Flex, Stack, Text } from '@chakra-ui/react';
+import { Button, Flex, Separator, Stack, Text } from '@chakra-ui/react';
 import { LuBox, LuChartLine, LuEraser, LuLayers, LuCalculator } from 'react-icons/lu';
 import { ImportedOptionsTable } from '../ImportedOptionsTable/ImportedOptionsTable';
 import { formatNumber, parseBR } from '../../../lib/numbers';
@@ -195,6 +195,7 @@ const Simulator = () => {
       {visao === 'basket' && (p ? <BasketSimulator p={p} pernas={pernas} onPernas={setPernas} /> : <Text color="fg.muted">Preencha a cotação do ativo para ver a cesta.</Text>)}
 
 
+      <Separator />
       <OptionsImport quantidade={opcoes.length} onImportar={setOpcoes} />
       {opcoes.length > 0 && <ImportedOptionsTable opcoes={opcoes} />}
     </Stack>
