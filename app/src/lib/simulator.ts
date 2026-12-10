@@ -1,4 +1,4 @@
-import { parseBR } from './numbers';
+import { formatNumber, parseBR } from './numbers';
 import { COR_SERIES } from './constants';
 import type { Tipo } from './blackScholes';
 import { diasUteisAte } from './diasUteis';
@@ -144,34 +144,40 @@ type DefCurva = { cor: string; tipo: SavedCurve['tipo']; restante: number; vol: 
 type SimulatorMode = 'datas' | 'tempo' | 'vol';
 
 // Curvas do gráfico conforme o modo: datas da tabela, passagem do tempo ou variação da volatilidade
-const curveDefinitions = (modo: SimulatorMode, p: PricingParams, curvas: SavedCurve[], restanteSelecionado = p.diasAte, volSelecionada = p.vol): DefCurva[] => {
-  if (modo === 'tempo') {
-    // Data escolhida no controle e o próprio vencimento
-    return [
-      { cor: '#0072B2', tipo: 'pl', restante: restanteSelecionado, vol: p.vol, nome: 'Data escolhida' },
-      { cor: '#009E73', tipo: 'pl', restante: 0, vol: p.vol, nome: 'Vencimento' },
-    ];
-  }
-  if (modo === 'vol') {
-    // Volatilidade escolhida no controle e a volatilidade atual da posição
-    return [
-      { cor: '#0072B2', tipo: 'pl', restante: p.diasAte, vol: volSelecionada, nome: 'Volatilidade escolhida' },
-      { cor: '#009E73', tipo: 'pl', restante: p.diasAte, vol: p.vol, nome: 'Volatilidade atual' },
-    ];
-  }
-  return curvas
+// Valor da data de uma curva que segue o controle de tempo
+const DATA_DO_CONTROLE = 'controle';
+
+// Dias úteis restantes de uma curva, conforme a data escolhida na linha da tabela
+const restanteDaCurva = (modo: SimulatorMode, c: SavedCurve, p: PricingParams, restanteSelecionado: number): number => {
+  if (c.data === DATA_DO_CONTROLE) return modo === 'tempo' ? restanteSelecionado : p.diasAte;
+  if (c.data === 'hoje') return p.diasAte;
+  return Math.max(0, p.diasAte - diasDoVencimento(c.data));
+};
+
+// Nome de cada curva na legenda: tipo, data e, no modo de volatilidade, a volatilidade usada
+const nomeDaCurva = (modo: SimulatorMode, c: SavedCurve, vol: number): string => {
+  const data = c.data === 'hoje' ? 'hoje' : c.data === DATA_DO_CONTROLE ? 'data do controle' : c.data;
+  const base = TYPE_NAMES[c.tipo] + ' · ' + data;
+  return modo === 'vol' ? base + ' · vol ' + formatNumber(vol * 100, 1) + '%' : base;
+};
+
+// Curvas do gráfico: uma por linha da tabela marcada para mostrar, em qualquer modo.
+// Nos modos de tempo e de volatilidade, as linhas que seguem o controle usam o valor escolhido nele.
+const curveDefinitions = (modo: SimulatorMode, p: PricingParams, curvas: SavedCurve[], restanteSelecionado = p.diasAte, volSelecionada = p.vol): DefCurva[] =>
+  curvas
     .filter((c) => c.ver)
     .map((c) => {
-      const du = c.data === 'hoje' ? 0 : diasDoVencimento(c.data);
+      const digitada = parseBR(c.vol);
+      const padrao = modo === 'vol' ? volSelecionada : p.vol;
+      const vol = digitada > 0 ? digitada / 100 : padrao;
       return {
         cor: c.cor,
         tipo: c.tipo,
-        restante: p.diasAte - du,
-        vol: parseBR(c.vol) > 0 ? parseBR(c.vol) / 100 : p.vol,
-        nome: TYPE_NAMES[c.tipo] + ' · ' + (c.data === 'hoje' ? 'hoje' : c.data),
+        restante: restanteDaCurva(modo, c, p, restanteSelecionado),
+        vol,
+        nome: nomeDaCurva(modo, c, vol),
       };
     });
-};
 
 // Pontos de uma curva numa grade de preços de -40% a +40% da cotação
 const curvePoints = (p: PricingParams, d: DefCurva, n = 80): { S: number; v: number }[] => {
@@ -202,6 +208,6 @@ const paramsPerna = (g: SavedLeg, S: number, r: number, volDaPlanilha: number | 
 };
 
 export {
-  simulatorParams, positionParams, curveDefinitions, curvePoints, paramsPerna, TAXA_JUROS_REFERENCIA, opcoesVencimento,
+  simulatorParams, positionParams, curveDefinitions, curvePoints, paramsPerna, TAXA_JUROS_REFERENCIA, opcoesVencimento, DATA_DO_CONTROLE,
 };
 export type { SimulatorState, PricingParams, DefCurva, SimulatorMode, ParamsPerna };

@@ -40,9 +40,9 @@ const calculateOperation = (l: Operacao): Calculo => {
   return {
     sp,
     pos,
-    posRF: pos === null ? null : pos + 0.01,
+    posRF: pos === null ? null : pos + PREMISSA_RF_PONTOS,
     fin,
-    finRF: fin === null ? null : fin + 0.01,
+    finRF: fin === null ? null : fin + PREMISSA_RF_PONTOS,
     lote,
   };
 };
@@ -59,6 +59,9 @@ const agrupar = (itens: { ativo: string; data: string; tipo: string; lote: numbe
 
 export { INITIAL_OPERATIONS, calculateOperation, agrupar };
 export type { Operacao, Calculo };
+
+// Premissa em aberto: as colunas "c/ RF" somam 1 ponto percentual ao percentual das opções. A origem do valor não está documentada; ver docs/calculos.md
+const PREMISSA_RF_PONTOS = 0.01;
 
 const OPERATIONS_STORAGE_KEY = 'controle-opcoes-v1';
 export { OPERATIONS_STORAGE_KEY };

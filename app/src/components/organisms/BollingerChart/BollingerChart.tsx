@@ -550,7 +550,7 @@ const BollingerChart = () => {
           </Box>
         )}
         </Stack>
-        <Box ref={divRef} w="100%" h={telaCheia ? undefined : { base: '300px', md: '480px' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
+        <Box ref={divRef} w="100%" h={telaCheia ? undefined : 'auto'} aspectRatio={telaCheia ? undefined : { base: '4/3', md: '5/2' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
       </Box>
       <Flex px={3} py={2} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.subtle" flexShrink={0}>
         <Flex gap={1} wrap="wrap" role="group" aria-label="Período do gráfico">

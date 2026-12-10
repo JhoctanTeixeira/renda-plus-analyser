@@ -1,6 +1,7 @@
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCotacao, fetchHistorico } from '../lib/brapi';
+import { fetchSelic } from '../lib/selic';
 import { toQuote } from '../lib/quote';
 import { ContextoMercado, type ValorMercado } from '../lib/mercadoContexto';
 import { usePersistido } from '../lib/usePersistido';
@@ -26,6 +27,15 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
   const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>(CHAVE_OPCOES_IMPORTADAS, [], sessionStorage);
 
+  // Selic meta do Banco Central: só exibida como sugestão, nunca usada sem o usuário escolher
+  const selicQuery = useQuery({
+    queryKey: ['bcb', 'selic'],
+    queryFn: ({ signal }) => fetchSelic(signal),
+    staleTime: VALIDADE_HISTORICO_MS,
+    retry: 1,
+  });
+  const selic = selicQuery.data ?? null;
+
   const cotacao = useQuery({
     queryKey: ['brapi', 'cotacao', simbolo],
     queryFn: async ({ signal }) => toQuote(await fetchCotacao(simbolo, signal)),
@@ -36,6 +46,8 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
   const historico = useQuery({
     queryKey: ['brapi', 'historico', simbolo, '5y'],
     queryFn: ({ signal }) => fetchHistorico(simbolo, '5y', signal),
+    // Espera a cotação terminar (ou falhar): duas requisições juntas recebem 429 da brapi
+    enabled: cotacao.status !== 'pending',
     staleTime: VALIDADE_HISTORICO_MS,
     retry: shouldRetry,
     retryDelay,
@@ -58,10 +70,11 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
       cotacao: cotacao.data ?? null,
       taxaBase,
       setTaxaBase,
+      selic,
       opcoes,
       setOpcoes,
     }),
-    [ticker, simbolo, cotacao.data, cotacao.isFetching, cotacao.error, historico.data, historico.isFetching, historico.error, taxaBase, setTaxaBase, opcoes, setOpcoes],
+    [selic, ticker, simbolo, cotacao.data, cotacao.isFetching, cotacao.error, historico.data, historico.isFetching, historico.error, taxaBase, setTaxaBase, opcoes, setOpcoes],
   );
 
   return <ContextoMercado.Provider value={valor}>{children}</ContextoMercado.Provider>;

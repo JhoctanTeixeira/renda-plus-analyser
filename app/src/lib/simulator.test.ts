@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { curveDefinitions, effectiveStrike, paramsPerna, simulatorParams, strikeSugerido, strikesForAsset, TAXA_JUROS_REFERENCIA, type SimulatorState, type SavedLeg } from './simulator';
+import { DATA_DO_CONTROLE, curveDefinitions, effectiveStrike, paramsPerna, simulatorParams, strikeSugerido, strikesForAsset, TAXA_JUROS_REFERENCIA, type SimulatorState, type SavedLeg } from './simulator';
 
 const ESTADO: SimulatorState = {
   ativo: 'PETR4', cotacao: '40,59', juros: '13,75', lado: 'venda', tipo: 'put', venc: '19/02/2027',
@@ -69,18 +69,27 @@ describe('paramsPerna: volatilidade da perna', () => {
   });
 });
 
-describe('curveDefinitions no modo de tempo', () => {
+describe('curveDefinitions: curvas da tabela nos modos de tempo e de volatilidade', () => {
   const P = { tipo: 'put' as const, S: 41.41, K: 37.48, r: 0.1375, entrada: 0.75, diasAte: 46, qtd: 200, signed: -1, volImp: 0.32, vol: 0.32 };
+  const CURVA = { ver: true, cor: '#0072B2', tipo: 'pl' as const, data: 'hoje', vol: '' };
 
-  it('mostra a volatilidade escolhida e a atual no modo de volatilidade', () => {
-    const defs = curveDefinitions('vol', P, [], P.diasAte, 0.4);
-    expect(defs.map((d) => d.nome)).toEqual(['Volatilidade escolhida', 'Volatilidade atual']);
-    expect(defs.map((d) => d.vol)).toEqual([0.4, 0.32]);
+  it('no modo de tempo, a linha com Data do controle usa a data escolhida', () => {
+    const defs = curveDefinitions('tempo', P, [{ ...CURVA, data: DATA_DO_CONTROLE }], 20);
+    expect(defs.map((d) => d.restante)).toEqual([20]);
+    expect(defs[0].nome).toBe('Payoff · data do controle');
   });
 
-  it('mostra a data escolhida e o vencimento, com os dias úteis da data escolhida', () => {
-    const defs = curveDefinitions('tempo', P, [], 20);
-    expect(defs.map((d) => d.nome)).toEqual(['Data escolhida', 'Vencimento']);
-    expect(defs.map((d) => d.restante)).toEqual([20, 0]);
+  it('no modo de tempo, uma linha com data fixa não segue o controle', () => {
+    const defs = curveDefinitions('tempo', P, [{ ...CURVA, data: 'hoje' }], 20);
+    expect(defs[0].restante).toBe(46);
+  });
+
+  it('no modo de volatilidade, linha em branco segue a volatilidade escolhida; digitada fica fixa', () => {
+    const defs = curveDefinitions('vol', P, [{ ...CURVA, vol: '' }, { ...CURVA, vol: '25' }], 46, 0.4);
+    expect(defs.map((d) => d.vol)).toEqual([0.4, 0.25]);
+  });
+
+  it('linhas ocultas não viram curvas', () => {
+    expect(curveDefinitions('tempo', P, [{ ...CURVA, ver: false }], 20)).toEqual([]);
   });
 });

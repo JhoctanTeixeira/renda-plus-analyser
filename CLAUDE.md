@@ -11,7 +11,7 @@ Padrões de engenharia: o código segue **SOLID** e **clean code**. Ver a seçã
 O código fica em `app/` (Vite + React 19 + TypeScript).
 
 - **Chakra UI v3**: sistema principal de componentes (`Box`, `Flex`, `Grid`, `Stack`, `Button`, `Input`, `Heading`, `Text`).
-- **Rotas (react-router)**: a Home (`/`) reúne guia, gráfico, simulador e calculadora em sequência, e o menu leva a essas seções por âncoras (`/#guia`, `/#grafico` etc.). Operações e ganhos ficam juntas em `/operacoes` (ganhos em `/operacoes#ganhos`), e a projeção tem página própria (`/projecao`). O Netlify manda todo endereço para o `index.html` (`netlify.toml`).
+- **Rotas (react-router)**: a Home (`/`) reúne barra de mercado, gráfico, simulador e calculadora. Cada outra página tem rota própria: Guia PUT (`/guia`), Operações com ganhos (`/operacoes`), Opções importadas (`/opcoes`) e Patrimônio (`/projecao`). O menu mostra só páginas; seções como Simulador, Calculadora e Ganhos não têm item próprio. O Netlify manda todo endereço para o `index.html` (`netlify.toml`).
 - **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
 - **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
 - **@chakra-ui/charts** (sobre **Recharts** 3): gráficos de linha, como a evolução do patrimônio. Usa `Chart.Root`, `useChart`, `Chart.Legend` e `Chart.Tooltip`, com cores pelos tokens do tema. O gráfico fica dentro de `ResponsiveContainer`.
@@ -91,8 +91,9 @@ app/src/
                   PositionSimulator, CurvesSimulator, BasketSimulator, Surface3D, OperationsTable,
                   EarningsSummary, WealthProjection, PutGuide
     templates/    Layout (menu com páginas e âncoras, troca de modo, rodapé) e TemaProvider (modo claro/escuro)
-  pages/          Home (guia, gráfico, simulador, calculadora), OperationsPage (operações e ganhos) e ProjectionPage;
-                  cada página só monta os cards
+  pages/          Home (barra de mercado, gráfico, simulador, calculadora), GuidePage, OperationsPage (operações e ganhos),
+                  OptionsPage (opções importadas) e ProjectionPage (patrimônio); cada página só monta os cards.
+                  As páginas que não são a Home carregam sob demanda (`lazy`)
   lib/            lógica pura, testável: numbers, calculator, bollinger, brapi, blackScholes,
                   position, simulator, operations, projection, projectionChart, chartWindow,
                   quote, usePersistido, navigation, modo, modoContexto, useModo, constants
@@ -179,7 +180,7 @@ A pasta `docs/` documenta arquitetura, cálculos, dados e desenvolvimento. Ao en
 
 1. **Paleta de marca**: provisória em verde pastel (`pastelGreen` em `src/theme.ts`), usada em botões principais, seleção, bordas dos cartões e destaques. Os demais tons são os padrões do Chakra. Trocar a paleta muda só `theme.ts`.
 2. **Aviso legal** no rodapé (texto a definir).
-3. **Testes de interface** (hoje só as fórmulas são testadas).
+3. **Testes de interface** (hoje só as fórmulas e a lógica são testadas).
 4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
 5. **Simulador:** os campos de posição não são restaurados ao abrir a página (decisão de origem; revisar se for útil).
 6. **Nomes em português restantes:** a família `modo` (`modo.ts`, `useModo`, `modoContexto`, `MODO_PADRAO`, `CHAVE_MODO`) e as variáveis e props de componentes (`rotulo`, `valor`, `fontes`, `titulo`, `aberto`, `destaque`, `marcado`, `visao`, `estado`...). Renomear em mudança separada, porque esses nomes se misturam com textos da interface.

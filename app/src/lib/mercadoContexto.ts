@@ -2,6 +2,7 @@ import { createContext } from 'react';
 import type { PriceHistory } from './brapi';
 import type { Cotacao } from './quote';
 import type { OpcaoImportada } from './planilhaOpcoes';
+import type { SelicMeta } from './selic';
 
 // Estado global de mercado: ticker consultado, cotação, histórico e taxa base de juros
 type ValorMercado = {
@@ -13,6 +14,7 @@ type ValorMercado = {
   cotacao: Cotacao | null;
   taxaBase: string;
   setTaxaBase: (taxa: string) => void;
+  selic: SelicMeta | null;
   opcoes: OpcaoImportada[];
   setOpcoes: (opcoes: OpcaoImportada[]) => void;
 };
@@ -26,6 +28,7 @@ const VALOR_INICIAL: ValorMercado = {
   cotacao: null,
   taxaBase: '',
   setTaxaBase: () => {},
+  selic: null,
   opcoes: [],
   setOpcoes: () => {},
 };

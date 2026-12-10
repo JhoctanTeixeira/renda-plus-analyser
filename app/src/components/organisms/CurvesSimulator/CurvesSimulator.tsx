@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Box, Button, Flex, Grid, Input, Stack, Text } from '@chakra-ui/react';
 import { LuActivity, LuCalendarDays, LuClock, LuPlus, LuTrash2 } from 'react-icons/lu';
 import { CURVE_COLORS, TYPE_NAMES, opcoesVencimento, type SavedCurve } from '../../../lib/simulator';
-import { curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
+import { DATA_DO_CONTROLE, curveDefinitions, curvePoints, type SimulatorMode, type PricingParams } from '../../../lib/simulator';
 import { diasCorridosEntre, diasUteisEntre, somarDiasCorridos } from '../../../lib/diasUteis';
 import { SliderField } from '../../atoms/SliderField/SliderField';
 import { LineChart } from '../../molecules/LineChart/LineChart';
@@ -11,6 +11,13 @@ import { NumberField } from '../../atoms/NumberField/NumberField';
 import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { Select } from '../../atoms/Select/Select';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
+
+// Texto da tabela de curvas, conforme o modo, para explicar o que cada linha faz
+const DESCRICAO_DA_TABELA: Record<SimulatorMode, string> = {
+  datas: 'Cada curva mostra um tipo de resultado em uma data da tabela.',
+  tempo: 'Linhas com "Data do controle" seguem o controle deslizante acima. As outras ficam na data escolhida na linha.',
+  vol: 'Linhas com volatilidade em branco seguem o controle deslizante acima. Com volatilidade digitada, ficam fixas nela.',
+};
 
 type Props = {
   p: PricingParams;
@@ -66,7 +73,7 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc 
       <Collapsible titulo="Curvas do gráfico" destaque>
         <Stack gap={3}>
           <Flex gap={3} wrap="wrap" align="center" justify="space-between">
-            <Text fontSize="sm" color="fg.muted">Cada curva mostra um tipo de resultado em uma data.</Text>
+            <Text fontSize="sm" color="fg.muted">{DESCRICAO_DA_TABELA[modo]}</Text>
             <Button colorPalette="pastelGreen" size="sm" variant="outline" w={{ base: '100%', sm: 'auto' }} onClick={adicionar}>
               <LuPlus /> Adicionar curva
             </Button>
@@ -87,8 +94,8 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc 
                 <Select rotulo="Tipo" mostrarRotulo largura="100%" value={c.tipo} onChange={(v) => alterar(i, { tipo: v as SavedCurve['tipo'] })}
                   opcoes={Object.entries(TYPE_NAMES).map(([valor, rotulo]) => ({ valor, rotulo }))} />
                 <Select rotulo="Data" mostrarRotulo largura="100%" value={c.data} onChange={(v) => alterar(i, { data: v })}
-                  opcoes={[{ valor: 'hoje', rotulo: 'Hoje' }, ...opcoesVencimento()]} />
-                <NumberField rotulo="Volatilidade (%)" casas={1} valor={c.vol} onMudar={(vol) => alterar(i, { vol })} placeholder="implícita" />
+                  opcoes={[{ valor: 'hoje', rotulo: 'Hoje' }, { valor: DATA_DO_CONTROLE, rotulo: 'Data do controle (passagem do tempo)' }, ...opcoesVencimento()]} />
+                <NumberField rotulo="Volatilidade (%)" casas={1} valor={c.vol} onMudar={(vol) => alterar(i, { vol })} placeholder={modo === 'vol' ? 'do controle' : 'implícita'} />
               </Grid>
             </Box>
           ))}

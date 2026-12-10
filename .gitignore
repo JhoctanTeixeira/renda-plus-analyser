@@ -1,3 +1,8 @@
 .DS_Store
 *.log
 node_modules/
+
+# Planilhas de dados da B3 e arquivos auxiliares do Windows (não versionar)
+*.xlsx
+*.xls
+*:Zone.Identifier

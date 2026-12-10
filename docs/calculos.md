@@ -27,7 +27,7 @@ Obrigatórios: prêmio, quantidade e strike. Dias são opcionais, e quantidade e
 - **Total com juros (C):** `B × operação + B × SELIC mensal + B`.
 - **Lucro RF (D):** `B × SELIC mensal`. **Lucro OP (E):** `B × operação`. **Lucro total (F):** `C − B`.
 
-Limitação conhecida: as taxas de operação e de SELIC são somadas no mesmo mês, sem composição. Isso está registrado na própria explicação da seção.
+Decisão registrada: as taxas de operação e de SELIC são somadas no mesmo mês, sem composição. Isso é uma aproximação mantida de propósito, porque compor mudaria os números exibidos. Se a fórmula mudar, é preciso definir como cada coluna (D, E e F) passa a ser calculada, e atualizar o teste e a explicação da seção.
 
 ## 📐 Black-Scholes e gregas (`lib/blackScholes.ts`, `lib/position.ts`)
 
@@ -58,7 +58,7 @@ Para cada operação:
 | % final c/ RF | `% final c/ opções + 0,01` |
 | Lote (R$) | `(prêmio − custo de desfazer) × multiplicador × imposto` |
 
-**Em aberto:** as colunas "c/ RF" somam 0,01 fixo (1 ponto percentual) ao percentual das opções. O código não documenta a origem desse valor, e o autor não se lembra dela. Opções para definir: (a) manter como premissa explícita, com nome de constante e explicação na tela; (b) trocar por uma taxa de renda fixa informada pelo usuário.
+**Premissa em aberto:** as colunas "c/ RF" somam 1 ponto percentual (`PREMISSA_RF_PONTOS = 0,01` em `lib/operations.ts`) ao percentual das opções. A origem do valor não está documentada e o autor não se lembra dela. Para decidir: (a) manter como premissa, explicada na tela; ou (b) trocar por uma taxa informada pelo usuário. Até lá, o valor fica explícito no código.
 
 Os ganhos (`EarningsSummary`) são somas e médias sobre o campo Lote de cada linha.
 
