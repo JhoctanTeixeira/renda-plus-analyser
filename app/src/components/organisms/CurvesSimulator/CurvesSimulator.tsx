@@ -34,6 +34,7 @@ const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas }: Props) => {
         rotulo="Modo do gráfico"
         valor={modo}
         onChange={onModo}
+        somenteIconeNoMobile
         opcoes={[
           { valor: 'datas', rotulo: 'Datas relevantes', icone: <LuCalendarDays /> },
           { valor: 'tempo', rotulo: 'Passagem do tempo', icone: <LuClock /> },

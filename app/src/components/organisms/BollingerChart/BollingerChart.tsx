@@ -1,4 +1,4 @@
-import { NumericInput } from '../../atoms/NumericInput/NumericInput';
+import { NumberField } from '../../atoms/NumberField/NumberField';
 import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AreaSeries,
@@ -23,7 +23,7 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import { Box, Button, Flex, Input, List, Stack, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, IconButton, Input, List, Stack, Text } from '@chakra-ui/react';
 import { fetchHistory, toCandles, toVolumeBars } from '../../../lib/brapi';
 import { BandaPreenchida } from '../../../lib/bandaPreenchida';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
@@ -479,33 +479,45 @@ const BollingerChart = () => {
 
 
       <Box ref={molduraRef} borderWidth="1px" rounded="md" overflow="hidden" bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
-        <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="center" bg="bg.subtle" fontSize="sm">
-        <Flex gap={3} wrap="wrap" align="center" fontSize="sm">
-          <Flex as="label" align="center" gap={2}>
-            Período
-            <NumericInput valor={periodo} onMudar={setPeriodo} casas={0} placeholder="20" nomeAcessivel="Período" largura="72px" />
+        <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="flex-end" bg="bg.subtle" fontSize="sm">
+          <Flex gap={3} align="flex-end">
+            <Box w="88px">
+              <NumberField rotulo="Período" valor={periodo} onMudar={setPeriodo} casas={0} placeholder="20" />
+            </Box>
+            <Box w="88px">
+              <NumberField rotulo="Desvios" valor={desvios} onMudar={setDesvios} casas={1} placeholder="2" />
+            </Box>
           </Flex>
-          <Flex as="label" align="center" gap={2}>
-            Desvios
-            <NumericInput valor={desvios} onMudar={setDesvios} casas={1} placeholder="2" nomeAcessivel="Desvios" largura="72px" />
+          <Flex gap={2} ml="auto" order={{ base: 0, md: 1 }} align="flex-end">
+            <IconButton
+              size="sm"
+              variant="outline"
+              colorPalette="pastelGreen"
+              onClick={baixarImagem}
+              aria-label="Baixar imagem"
+              title="Baixar imagem"
+            >
+              <LuCamera />
+            </IconButton>
+            <IconButton
+              size="sm"
+              variant="outline"
+              colorPalette="pastelGreen"
+              onClick={alternarTelaCheia}
+              aria-label={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
+              title={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
+            >
+              {telaCheia ? <LuMinimize /> : <LuMaximize />}
+            </IconButton>
           </Flex>
-          <SegmentedControl opcoes={TIPOS_GRAFICO} valor={tipo} onChange={setTipo} rotulo="Tipo de gráfico" />
+          <SegmentedControl
+            opcoes={TIPOS_GRAFICO}
+            valor={tipo}
+            onChange={setTipo}
+            rotulo="Tipo de gráfico"
+            somenteIconeNoMobile
+          />
           <SegmentedControl opcoes={ESCALAS} valor={escala} onChange={setEscala} rotulo="Escala de preço" />
-        </Flex>
-          <Button size="xs" variant="outline" colorPalette="pastelGreen" ml={{ base: 0, sm: 'auto' }} w={{ base: '100%', sm: 'auto' }} onClick={baixarImagem}>
-            <LuCamera /> Baixar imagem
-          </Button>
-          <Button
-            size="xs"
-            variant="outline"
-            colorPalette="pastelGreen"
-            w={{ base: '100%', sm: 'auto' }}
-            onClick={alternarTelaCheia}
-            aria-label={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
-          >
-            {telaCheia ? <LuMinimize /> : <LuMaximize />}
-            {telaCheia ? 'Sair' : 'Tela cheia'}
-          </Button>
         </Flex>
       <Box position="relative">
         <Box
@@ -520,7 +532,7 @@ const BollingerChart = () => {
           rounded="sm"
           pointerEvents="none"
         >
-          <b>BB {periodo || 20} SMA close {desvios || 2}</b>{' '}
+          <Text as="b" display={{ base: 'none', md: 'inline' }}>BB {periodo || 20} SMA close {desvios || 2}</Text>{' '}
           <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
           <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
           <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>{fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
