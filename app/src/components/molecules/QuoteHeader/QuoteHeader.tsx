@@ -30,7 +30,7 @@ const QuoteHeader = ({ cotacao, compacto = false }: QuoteHeaderProps) => {
           {cotacao.nome}
         </Text>
         <Text fontSize={compacto ? 'xs' : 'sm'} color="fg.muted">
-          {cotacao.ticker} · {formatBRL(cotacao.preco)}
+          {cotacao.ticker} · {compacto ? formatNumber(cotacao.preco, 2) : formatBRL(cotacao.preco)}
           {cotacao.variacao !== null && cotacao.variacaoPercentual !== null && (
             <Text as="span" ml={2} color={corDoValor(cotacao.variacao)}>
               {comSinal(cotacao.variacao, formatNumber(cotacao.variacao, 2))} (

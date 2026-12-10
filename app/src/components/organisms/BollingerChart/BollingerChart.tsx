@@ -189,7 +189,6 @@ const BollingerChart = () => {
     const t = window.setInterval(() => setAgora(new Date()), 1000);
     return () => window.clearInterval(t);
   }, []);
-  const ultimosRef = useRef<Legenda>({});
   const dadosRef = useRef<Candle[]>([]);
 
   // Cria o gráfico uma vez e o destrói ao sair da página
@@ -237,14 +236,14 @@ const BollingerChart = () => {
     chart.subscribeCrosshairMove((param) => {
       if (fixadoRef.current) return;
       if (param.time !== undefined) setLegenda(legendaNoPonto(param));
-      else setLegenda(ultimosRef.current);
+      else setLegenda({});
     });
     // Clique num candle fixa a legenda naquele dia; novo clique libera o cursor
     chart.subscribeClick((param) => {
       if (param.time === undefined) return;
       fixadoRef.current = !fixadoRef.current;
       setFixado(fixadoRef.current);
-      setLegenda(fixadoRef.current ? legendaNoPonto(param) : ultimosRef.current);
+      setLegenda(fixadoRef.current ? legendaNoPonto(param) : {});
     });
     chartRef.current = chart;
     return () => {
@@ -339,9 +338,8 @@ const BollingerChart = () => {
     s.media?.setData(bandas.media as never);
     s.inferior?.setData(bandas.inferior as never);
     s.banda?.setDados(bandas.superior, bandas.inferior);
-    const ultimo = (arr: { value: number }[]) => (arr.length ? arr[arr.length - 1].value : undefined);
-    ultimosRef.current = { sup: ultimo(bandas.superior), med: ultimo(bandas.media), inf: ultimo(bandas.inferior), vela: velaComVariacao(dados, dados.length - 1) };
-    if (!fixadoRef.current) setLegenda(ultimosRef.current);
+    // Parado, a legenda mostra só o nome do indicador; os valores aparecem ao passar o cursor ou segurar no toque
+    if (!fixadoRef.current) setLegenda({});
   }, [dados, periodo, desvios]);
 
   // Janela visível conforme o botão de período
@@ -572,10 +570,15 @@ const BollingerChart = () => {
           </Box>
         )}
         <Box alignSelf="flex-start" fontSize="xs">
-          <Text as="b" display={{ base: 'none', md: 'inline' }}>BB {periodo || 20} SMA close {desvios || 2}</Text>{' '}
-          <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
-          <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
-          <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>{fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
+          <Text as="b">BB {periodo || 20} SMA close {desvios || 2}</Text>{' '}
+          {legenda.sup !== undefined && (
+            <>
+              <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
+              <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
+              <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>
+            </>
+          )}
+          {fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
         </Box>
         </Stack>
         <Box ref={divRef} w="100%" h={telaCheia ? 'calc(100vh - 120px)' : { base: '300px', md: '480px' }} />
