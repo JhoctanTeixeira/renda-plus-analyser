@@ -31,9 +31,14 @@ const fetchHistory = async (ticker: string, range: string, token?: string): Prom
   return precos;
 };
 
+// Dia com algum preço vazio (null) não pode ir ao gráfico: o lightweight-charts recusa o conjunto inteiro
+const temPrecoCompleto = (p: PriceHistory) =>
+  [p.open, p.high, p.low, p.close].every((valor) => typeof valor === 'number' && Number.isFinite(valor));
+
 // Ordem crescente, sem datas repetidas e em segundos (UTC), como exige o gráfico
 const toCandles = (precos: PriceHistory[]) =>
   precos
+    .filter(temPrecoCompleto)
     .map((p) => ({
       time: Math.floor(p.date > 1e12 ? p.date / 1000 : p.date),
       open: p.open,
@@ -47,6 +52,7 @@ const toCandles = (precos: PriceHistory[]) =>
 // Barras de volume na mesma ordem e com as mesmas datas dos candles; dias sem volume informado são omitidos
 const toVolumeBars = (precos: PriceHistory[], corAlta: string, corBaixa: string) =>
   precos
+    .filter(temPrecoCompleto)
     .filter((p) => typeof p.volume === 'number')
     .map((p) => ({
       time: Math.floor(p.date > 1e12 ? p.date / 1000 : p.date),

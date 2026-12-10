@@ -1,7 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { toVolumeBars } from './brapi';
+import { toCandles, toVolumeBars, type PriceHistory } from './brapi';
+
+const DIA_COMPLETO: PriceHistory = { date: 1, open: 10, high: 11, low: 9, close: 10, volume: 100 };
+const DIA_SEM_PRECO: PriceHistory = { date: 2, open: null, high: null, low: null, close: null, volume: 50 } as unknown as PriceHistory;
+
+describe('toCandles', () => {
+  it('deixa de fora dias com preço vazio (null) para o gráfico não falhar', () => {
+    const candles = toCandles([DIA_COMPLETO, DIA_SEM_PRECO, { ...DIA_COMPLETO, date: 3 }]);
+    expect(candles.map((c) => c.time)).toEqual([1, 3]);
+  });
+});
 
 describe('toVolumeBars', () => {
+  it('não gera barra de volume para dia com preço vazio, para ficar com as mesmas datas dos candles', () => {
+    const barras = toVolumeBars([DIA_COMPLETO, DIA_SEM_PRECO], 'alta', 'baixa');
+    expect(barras.map((b) => b.time)).toEqual([1]);
+  });
+
   it('pinta de alta quando fecha igual ou acima da abertura, e de baixa quando fecha abaixo', () => {
     const barras = toVolumeBars(
       [

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { cotacaoDaOpcao } from './cotacaoOpcao';
 import type { OpcaoImportada } from './planilhaOpcoes';
 import { simulatorParams, type SimulatorState } from './simulator';
@@ -15,6 +15,13 @@ const OPCAO: OpcaoImportada = {
 };
 
 describe('cotacaoDaOpcao', () => {
+  // Os dias úteis até o vencimento saem de "hoje": fixamos o dia em que os valores esperados foram calculados
+  beforeAll(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 9, 12));
+  });
+  afterAll(() => vi.useRealTimers());
+
   const linha = () => cotacaoDaOpcao(simulatorParams(ESTADO), OPCAO);
 
   it('arredonda o preço simulado para centavos, como a corretora (0,73)', () => {

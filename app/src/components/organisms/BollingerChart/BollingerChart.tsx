@@ -487,8 +487,6 @@ const BollingerChart = () => {
         <Text fontSize="sm" color="fg.muted">{status}</Text>
       </Flex>
 
-      {cotacao && <QuoteHeader cotacao={cotacao} />}
-
       <Box ref={molduraRef} borderWidth="1px" rounded="md" overflow="hidden" bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
         <Flex px={3} py={2} borderBottomWidth="1px" gap={3} wrap="wrap" align="flex-end" bg="bg.subtle" fontSize="sm">
           <Flex gap={3} align="flex-end">
@@ -531,23 +529,26 @@ const BollingerChart = () => {
           <SegmentedControl opcoes={ESCALAS} valor={escala} onChange={setEscala} rotulo="Escala de preço" />
         </Flex>
       <Box position="relative">
+        <Stack position="absolute" top={2} left={3} zIndex={2} gap={1} maxW="75%" pointerEvents="none">
+          {cotacao && (
+            <Box bg="bg.subtle" px={2} py={1} rounded="sm">
+              <QuoteHeader cotacao={cotacao} />
+            </Box>
+          )}
         <Box
-          position="absolute"
-          top={2}
-          left={3}
-          zIndex={2}
+          alignSelf="flex-start"
           fontSize="xs"
           bg="bg.subtle"
           px={2}
           py={1}
           rounded="sm"
-          pointerEvents="none"
         >
           <Text as="b" display={{ base: 'none', md: 'inline' }}>BB {periodo || 20} SMA close {desvios || 2}</Text>{' '}
           <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
           <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
           <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>{fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
         </Box>
+        </Stack>
         <Box ref={divRef} w="100%" h={telaCheia ? 'calc(100vh - 120px)' : { base: '300px', md: '480px' }} />
       </Box>
       <Flex px={3} py={2} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.subtle">
