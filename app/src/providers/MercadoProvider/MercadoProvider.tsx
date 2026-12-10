@@ -10,11 +10,13 @@ import { useConsultasMercado } from './hooks/useConsultasMercado';
 const MercadoProvider = ({ children }: { children: ReactNode }) => {
   const [ticker, setTicker] = useState(TICKER_INICIAL);
   const [simbolo, setSimbolo] = useState(TICKER_INICIAL);
-  const [taxaBase, setTaxaBase] = usePersistido<string>(CHAVE_TAXA_BASE, TAXA_BASE_INICIAL);
+  const [taxaDigitada, setTaxaBase] = usePersistido<string>(CHAVE_TAXA_BASE, '');
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
   const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>(CHAVE_OPCOES_IMPORTADAS, [], sessionStorage);
 
   const { cotacao, historico, selic } = useConsultasMercado(simbolo);
+  // Sem taxa digitada, o campo mostra a Selic meta consultada no Banco Central (ou a inicial, se a consulta falhar)
+  const taxaBase = taxaDigitada !== '' ? taxaDigitada : selic ? String(selic.taxa).replace('.', ',') : TAXA_BASE_INICIAL;
 
   const valor: ValorMercado = useMemo(
     () => ({

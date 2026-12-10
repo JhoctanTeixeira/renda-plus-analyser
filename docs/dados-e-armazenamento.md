@@ -31,7 +31,7 @@ Os estados que sobrevivem ao recarregamento passam por `usePersistido` (`app/src
 | --- | --- | --- | --- |
 | `controle-opcoes-v1` | `localStorage` | Operações de PUT da tabela | `lib/operations.ts` |
 | `projecao-operacao-v1` | `localStorage` | Parâmetros da projeção de patrimônio | `WealthProjection.tsx` |
-| `taxa-base-juros-v1` | `localStorage` | Taxa base de juros (% a.a.) da barra de mercado | `MercadoProvider.tsx` |
+| `renda-plus-taxa-base-v1` | `localStorage` | Taxa base digitada pelo usuário (% a.a.); vazio = segue a Selic consultada | `MercadoProvider.tsx` |
 | `simulador-curvas-v1` | `localStorage` | Curvas salvas no simulador | `Simulator.tsx` |
 | `simulador-basket-v1` | `localStorage` | Opções da cesta | `Simulator.tsx` |
 | `renda-plus-tema` | `localStorage` | Modo claro ou escuro (gravado pelo `next-themes`) | `providers/TemaProvider` |
@@ -47,7 +47,7 @@ Regras:
 | Fonte | Uso | Módulo |
 | --- | --- | --- |
 | 📡 brapi (`brapi.dev`) | Cotação, nome, logo e histórico diário (candles e volume), numa requisição a `/api/quote/{ticker}` com `range` e `interval` | `lib/brapi.ts` |
-| 🏦 Banco Central do Brasil | Referência da Selic (apenas link, sem consumo de API) | Explicação da projeção |
+| 🏦 Banco Central do Brasil | Selic meta (série 432 do SGS), consulta de 365 dias até hoje; data do último ajuste | Taxa base da barra de mercado |
 | 🎓 B3 Bora Investir | Referência de conceitos (apenas links) | Explicações de cada seção |
 
 O app não usa token da brapi: as consultas são feitas sem autenticação.

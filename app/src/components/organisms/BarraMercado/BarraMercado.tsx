@@ -28,8 +28,7 @@ const BarraMercado = () => {
         <NumberField label="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} onMudar={setTaxaBase} placeholder="ex.: 13,75" />
         {selic && (
           <Text fontSize="xs" color="fg.muted" mt={1}>
-            Selic meta (Banco Central, {selic.data}): {String(selic.taxa).replace('.', ',')}% a.a.{' '}
-            <Button size="xs" variant="ghost" colorPalette="pastelGreen" onClick={() => setTaxaBase(String(selic.taxa).replace('.', ','))}>Usar</Button>
+            Selic meta (Banco Central), vigente desde {selic.desde}
           </Text>
         )}
       </Box>

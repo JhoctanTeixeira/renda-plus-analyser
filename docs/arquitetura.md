@@ -4,7 +4,7 @@
 
 ## 🧭 Visão geral
 
-Aplicação somente de front-end, sem servidor. Os dados digitados ficam no navegador. A cotação e o histórico vêm da API pública da [brapi](https://brapi.dev), e a Selic é citada com link ao Banco Central, sem consumo de API.
+Aplicação somente de front-end, sem servidor. Os dados digitados ficam no navegador. A cotação e o histórico vêm da API pública da [brapi](https://brapi.dev), e a Selic meta vem da API de dados abertos do [Banco Central](https://dadosabertos.bcb.gov.br) (série 432), que define a taxa base da barra de mercado.
 
 ```mermaid
 flowchart LR

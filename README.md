@@ -105,7 +105,7 @@ Publicação: Netlify, com a configuração em `netlify.toml` (build dentro de `
 
 - 💾 Não há servidor. O que você digita fica só no seu navegador.
 - 📄 A planilha de opções é lida no seu navegador, sem envio. Fica só na sessão da aba.
-- 📡 As únicas chamadas de rede são para a [brapi](https://brapi.dev) (cotação e histórico, com o ticker que você digitar). A Selic é só um link para o [Banco Central](https://dadosabertos.bcb.gov.br).
+- 📡 As chamadas de rede são para a [brapi](https://brapi.dev) (cotação e histórico, com o ticker que você digitar) e para a API do [Banco Central](https://dadosabertos.bcb.gov.br) (Selic meta, série 432), que define a taxa base enquanto você não digitar outra.
 
 Na planilha, a letra da série indica tipo e mês (A a L são calls, M a X são puts, de janeiro a dezembro), conforme a [brapi](https://brapi.dev/mercado/opcoes). O vencimento mensal cai na [3ª sexta-feira do mês, segundo a B3](https://www.b3.com.br/pt_br/produtos-e-servicos/negociacao/renda-variavel/opcoes-sobre-acoes.htm).
 

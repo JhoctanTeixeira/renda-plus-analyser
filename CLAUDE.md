@@ -159,7 +159,7 @@ Padrões de arquitetura para lógica de tela e de dados, válidos para qualquer 
 ## Dados e fontes
 
 - Cotações e histórico: API da brapi (`src/lib/brapi.ts`), sem token. O histórico só é pedido depois que a cotação termina (a brapi responde 429 a requisições juntas). Erros aparecem na barra de mercado com o ticker.
-- Selic: a série 432 do Banco Central (`src/lib/selic.ts`) mostra a Selic meta na barra de mercado, com data. Só altera a taxa base quando o usuário clica em "Usar". Se a consulta falhar, nada muda.
+- Selic: a série 432 do Banco Central (`src/lib/mercado/selic.ts`, consulta por intervalo de 365 dias até hoje) define a taxa base mostrada no campo da barra de mercado. A barra mostra a data do último ajuste ("vigente desde"). Não usa datas futuras (reuniões já publicadas). Se o usuário digitar outra taxa, ela fica salva em `renda-plus-taxa-base-v1`; campo vazio volta a seguir a Selic. Se a consulta falhar, o campo mostra 13,75.
 - Referências (Banco Central, B3 Bora Investir) ficam como links no próprio `Explanation` de cada seção.
 - Valor de referência no código (ex.: `TAXA_JUROS_REFERENCIA`) é uma constante escrita à mão. Quando mudar, atualizar a constante e a documentação.
 - **Não inventar dados de mercado, números de operações ou taxas.** Valores de exemplo só entram como dados iniciais explicitados (ex.: `INICIAIS` em `operacoes.ts`) e ficam documentados.
