@@ -1,10 +1,5 @@
-import type { ReactNode } from 'react';
 import { Box, Flex } from '@chakra-ui/react';
-
-type ExplanationItemProps = {
-  icone: ReactNode;
-  children: ReactNode;
-};
+import type { ExplanationItemProps } from './types/ExplanationItem.types';
 
 // Parágrafo da explicação com um ícone à esquerda, para o leitor achar o assunto de relance
 const ExplanationItem = ({ icone, children }: ExplanationItemProps) => (
@@ -19,4 +14,5 @@ const ExplanationItem = ({ icone, children }: ExplanationItemProps) => (
 );
 
 export { ExplanationItem };
-export type { ExplanationItemProps };
+
+export type { ExplanationItemProps } from './types/ExplanationItem.types';

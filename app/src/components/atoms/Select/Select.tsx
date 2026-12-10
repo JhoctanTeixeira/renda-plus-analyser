@@ -1,19 +1,7 @@
 import { createListCollection, Field, Portal, Select as ChakraSelect } from '@chakra-ui/react';
 import { useMemo } from 'react';
 import { LuCheck, LuChevronDown } from 'react-icons/lu';
-
-type OpcaoSelect = { valor: string; label: string };
-
-type SelectProps = {
-  value: string;
-  onChange: (valor: string) => void;
-  opcoes: OpcaoSelect[];
-  label?: string;
-  // Mostra o rótulo acima do campo, como nos demais campos de formulário
-  mostrarRotulo?: boolean;
-  largura?: string;
-  obrigatorio?: boolean;
-};
+import type { SelectProps } from './types/Select.types';
 
 // Seletor com a aparência do app: gatilho com a cor da marca e lista suspensa própria, no lugar do seletor nativo
 const Select = ({ value, onChange, opcoes, label, mostrarRotulo = false, largura, obrigatorio = false }: SelectProps) => {
@@ -98,4 +86,5 @@ const Select = ({ value, onChange, opcoes, label, mostrarRotulo = false, largura
 };
 
 export { Select };
-export type { OpcaoSelect, SelectProps };
+
+export type { OpcaoSelect, SelectProps } from './types/Select.types';

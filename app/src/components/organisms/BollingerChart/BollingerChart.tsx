@@ -23,26 +23,28 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { Box, Button, Flex, List, Stack, Text } from '@chakra-ui/react';
-import { toCandles, toVolumeBars } from '../../../lib/brapi';
-import { useMercado } from '../../../lib/useMercado';
-import { BandaPreenchida } from '../../../lib/bandaPreenchida';
-import { calculateBollinger, type Candle } from '../../../lib/bollinger';
+import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
+import { useMercado } from '../../../lib/mercado/hooks/useMercado';
+import { BandaPreenchida } from '../../../lib/graficos/bandaPreenchida';
+import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger';
 import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
 import { LuCamera, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuSlidersHorizontal, LuTriangleAlert } from 'react-icons/lu';
-import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/numbers';
-import { windowInterval, CHART_WINDOWS } from '../../../lib/chartWindow';
-import { formatarHora, rotuloFuso } from '../../../lib/relogio';
-import { useColorMode } from '../../../lib/useColorMode';
+import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../utils/numbers';
+import { windowInterval, CHART_WINDOWS } from '../../../lib/graficos/chartWindow';
+import { formatarHora, rotuloFuso } from '../../../utils/relogio';
+import { useAgora } from '../../../lib/datas/hooks/useAgora';
+import { useTelaCheia } from './hooks/useTelaCheia';
+import { useColorMode } from '../../../lib/tema/hooks/useColorMode';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
 import { ParametrosPopover } from '../../molecules/ParametrosPopover/ParametrosPopover';
-import { usePersistido } from '../../../lib/usePersistido';
-import { INITIAL_OPERATIONS, OPERATIONS_STORAGE_KEY, type Operacao } from '../../../lib/operations';
-import { ContextoValoresSimulacao } from '../../../lib/valoresSimulacao';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao, type Nivel } from '../../../lib/graficoRecursos';
+import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
+import { INITIAL_OPERATIONS, OPERATIONS_STORAGE_KEY, type Operacao } from '../../../lib/financas/operations';
+import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao, type Nivel } from '../../../lib/graficos/graficoRecursos';
 
 // Candle sob o cursor (ou o último), com a variação em relação ao fechamento anterior
 type VelaLegenda = { open: number; high: number; low: number; close: number; variacao?: number; variacaoPercentual?: number };
@@ -165,28 +167,11 @@ const BollingerChart = () => {
   }, [simbolo, valores]);
   const [janela, setJanela] = useState('6M');
   const [legenda, setLegenda] = useState<Legenda>({});
-  const [agora, setAgora] = useState(() => new Date());
+  const agora = useAgora();
   const molduraRef = useRef<HTMLDivElement>(null);
-  const [telaCheia, setTelaCheia] = useState(false);
+  const { telaCheia, alternarTelaCheia } = useTelaCheia(molduraRef);
   const [painelParametrosAberto, setPainelParametrosAberto] = useState(false);
 
-  // Tela cheia do navegador aplicada à moldura do gráfico; acompanha também a tecla Esc
-  useEffect(() => {
-    const aoMudar = () => setTelaCheia(document.fullscreenElement === molduraRef.current);
-    document.addEventListener('fullscreenchange', aoMudar);
-    return () => document.removeEventListener('fullscreenchange', aoMudar);
-  }, []);
-
-  const alternarTelaCheia = () => {
-    if (document.fullscreenElement) void document.exitFullscreen();
-    else void molduraRef.current?.requestFullscreen();
-  };
-
-  // Relógio do rodapé, atualizado a cada segundo
-  useEffect(() => {
-    const t = window.setInterval(() => setAgora(new Date()), 1000);
-    return () => window.clearInterval(t);
-  }, []);
   const dadosRef = useRef<Candle[]>([]);
 
   // Cria o gráfico uma vez e o destrói ao sair da página

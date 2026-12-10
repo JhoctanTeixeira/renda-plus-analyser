@@ -1,8 +1,8 @@
 import { Stack, Table } from '@chakra-ui/react';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
-import { formatNumber } from '../../../lib/numbers';
-import type { CotacaoOpcao } from '../../../lib/cotacaoOpcao';
+import { formatNumber } from '../../../utils/numbers';
+import type { CotacaoOpcao } from '../../../lib/simulador/cotacaoOpcao';
 
 type Props = {
   cotacao: CotacaoOpcao;

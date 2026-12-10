@@ -1,11 +1,11 @@
 import { SliderField } from '../../atoms/SliderField/SliderField';
 import { useEffect, useRef, useState } from 'react';
 import { Box, Stack, Text } from '@chakra-ui/react';
-import { position } from '../../../lib/position';
-import { formatNumber } from '../../../lib/numbers';
-import { positionParams, type PricingParams } from '../../../lib/simulator';
+import { position } from '../../../lib/financas/position';
+import { formatNumber } from '../../../utils/numbers';
+import { positionParams, type PricingParams } from '../../../lib/simulador/simulator';
 import { COR_GRAFICO } from '../../../lib/constants';
-import { useColorMode } from '../../../lib/useColorMode';
+import { useColorMode } from '../../../lib/tema/hooks/useColorMode';
 
 type Props = { p: PricingParams };
 

@@ -2,17 +2,9 @@ import { useState } from 'react';
 import { Chart, useChart } from '@chakra-ui/charts';
 import { CartesianGrid, Legend, LineChart as RechartsLineChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Text } from '@chakra-ui/react';
-import { formatNumber } from '../../../lib/numbers';
+import { formatNumber } from '../../../utils/numbers';
 import { CotacaoTooltip } from '../CotacaoTooltip/CotacaoTooltip';
-
-type Curva = { cor: string; nome: string; pontos: { S: number; v: number }[] };
-
-type LineChartProps = {
-  curvas: Curva[];
-  minS: number;
-  maxS: number;
-  precoAtual: number;
-};
+import type { LineChartProps } from './types/LineChart.types';
 
 // Curvas de resultado em função do preço do ativo, com o Chakra Charts (Recharts por baixo)
 const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
@@ -63,4 +55,5 @@ const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
 };
 
 export { LineChart };
-export type { Curva };
+
+export type { Curva, LineChartProps } from './types/LineChart.types';

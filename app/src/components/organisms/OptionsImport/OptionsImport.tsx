@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Box, Flex, IconButton, Text } from '@chakra-ui/react';
 import { FileField, type FileAccept } from '../../atoms/FileField/FileField';
-import { importarPlanilha } from '../../../lib/importarPlanilha';
-import type { OpcaoImportada } from '../../../lib/planilhaOpcoes';
+import { importarPlanilha } from '../../../lib/planilha/importarPlanilha';
+import type { OpcaoImportada } from '../../../lib/planilha/planilhaOpcoes';
 import { LuTrash2 } from 'react-icons/lu';
 
 type Props = {

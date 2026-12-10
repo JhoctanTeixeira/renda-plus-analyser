@@ -1,24 +1,14 @@
 import { Stack, Table, Text } from '@chakra-ui/react';
-import { formatBRL, corDoValor } from '../../../lib/numbers';
+import { formatBRL, corDoValor } from '../../../utils/numbers';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
+import { AJUDA_COLUNAS } from './types/ScenarioTable.types';
+import type { ScenarioTableProps, } from './types/ScenarioTable.types';
 
 // Textos de ajuda das colunas de cenário
-const AJUDA_COLUNAS = {
-  plHoje: 'Resultado da posição hoje, com o prazo que ainda falta até o vencimento.',
-  noVencimento: 'Resultado da posição no vencimento, sem tempo restante.',
-};
-
-type LinhaDaTabela = { chave: number; texto: string; plHoje: number; plVencimento: number };
-
-type Props = {
-  titulo: string;
-  primeiraColuna: { titulo: string; ajuda: string };
-  linhas: LinhaDaTabela[];
-};
 
 // Tabela de cenários: primeira coluna com o cenário, depois o resultado hoje e no vencimento
-const ScenarioTable = ({ titulo, primeiraColuna, linhas }: Props) => (
+const ScenarioTable = ({ titulo, primeiraColuna, linhas }: ScenarioTableProps) => (
   <Stack gap={2}>
     <Text fontWeight="semibold">{titulo}</Text>
     <DataTable>

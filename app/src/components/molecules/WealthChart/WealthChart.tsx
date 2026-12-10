@@ -1,11 +1,7 @@
 import { Chart, useChart } from '@chakra-ui/charts';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
-import { formatBRL, formatCompact } from '../../../lib/numbers';
-import type { MonthProjection } from '../../../lib/projection';
-
-type WealthChartProps = {
-  meses: MonthProjection[];
-};
+import { formatBRL, formatCompact } from '../../../utils/numbers';
+import type { WealthChartProps } from './types/WealthChart.types';
 
 // Evolução do patrimônio: valor investido e total com juros por mês, com legenda e detalhe ao passar o mouse
 const WealthChart = ({ meses }: WealthChartProps) => {
@@ -50,4 +46,5 @@ const WealthChart = ({ meses }: WealthChartProps) => {
 };
 
 export { WealthChart };
-export type { WealthChartProps };
+
+export type { WealthChartProps } from './types/WealthChart.types';

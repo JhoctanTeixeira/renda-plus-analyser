@@ -1,11 +1,5 @@
 import { Flex, Progress, Text } from '@chakra-ui/react';
-
-type ValueBarProps = {
-  label: string;
-  valor: number;
-  maximo: number;
-  textoValor: string;
-};
+import type { ValueBarProps } from './types/ValueBar.types';
 
 // Barra de ganho ou perda, com o Progress do Chakra. Azul para ganho, vermelhão para perda; o valor sempre aparece escrito.
 const ValueBar = ({ label, valor, maximo, textoValor }: ValueBarProps) => {
@@ -26,3 +20,5 @@ const ValueBar = ({ label, valor, maximo, textoValor }: ValueBarProps) => {
 };
 
 export { ValueBar };
+
+export type { ValueBarProps } from './types/ValueBar.types';

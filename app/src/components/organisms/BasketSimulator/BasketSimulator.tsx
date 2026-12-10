@@ -1,21 +1,16 @@
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuPlus, LuSigma } from 'react-icons/lu';
-import { formatBRL, corDoValor } from '../../../lib/numbers';
-import { curvasDaCesta, PERNA_NOVA, pernaDaOpcao, paramsDaCesta, resultadoDaOpcao } from '../../../lib/cesta';
-import { type PricingParams, type SavedLeg } from '../../../lib/simulator';
-import { useMercado } from '../../../lib/useMercado';
+import { formatBRL, corDoValor } from '../../../utils/numbers';
+import { curvasDaCesta, PERNA_NOVA, pernaDaOpcao, paramsDaCesta, resultadoDaOpcao } from '../../../lib/simulador/cesta';
+import type { SavedLeg } from '../../../lib/simulador/simulator';
+import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { BasketLeg } from './BasketLeg';
-
-type Props = {
-  p: PricingParams;
-  pernas: SavedLeg[];
-  onPernas: (pernas: SavedLeg[]) => void;
-};
+import type { BasketSimulatorProps } from './types/BasketSimulator.types';
 
 // Cesta de opções: cada opção tem seus valores, e o total soma todas. O gráfico mostra a soma hoje e no vencimento
-const BasketSimulator = ({ p, pernas, onPernas }: Props) => {
+const BasketSimulator = ({ p, pernas, onPernas }: BasketSimulatorProps) => {
   const { opcoes: opcoesImportadas } = useMercado();
   const params = paramsDaCesta(pernas, p, opcoesImportadas);
   const resultadosHoje = params.map((pp) => resultadoDaOpcao(pp, p.S, pp.du));

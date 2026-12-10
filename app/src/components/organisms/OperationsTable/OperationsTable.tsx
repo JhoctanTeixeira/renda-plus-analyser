@@ -1,10 +1,10 @@
 import { DateField } from '../../atoms/DateField/DateField';
-import { brlOuVazio, corDoValor, numOuVazio, pctOuVazio } from '../../../lib/numbers';
+import { brlOuVazio, corDoValor, numOuVazio, pctOuVazio } from '../../../utils/numbers';
 import { NumericInput } from '../../atoms/NumericInput/NumericInput';
 import { Button, Flex, Input, Stack, Table, Text } from '@chakra-ui/react';
 import { LuPlus, LuRotateCcw, LuShieldCheck, LuTable, LuTrash2 } from 'react-icons/lu';
-import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, calculateOperation, type Operacao } from '../../../lib/operations';
-import { usePersistido } from '../../../lib/usePersistido';
+import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, calculateOperation, type Operacao } from '../../../lib/financas/operations';
+import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { Select } from '../../atoms/Select/Select';

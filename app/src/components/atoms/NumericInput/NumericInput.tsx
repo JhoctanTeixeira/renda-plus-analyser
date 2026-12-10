@@ -1,15 +1,6 @@
 import { Input } from '@chakra-ui/react';
-import { formatInput } from '../../../lib/numbers';
-
-type NumericInputProps = {
-  valor: string;
-  onMudar: (texto: string) => void;
-  casas: number;
-  moeda?: boolean;
-  placeholder?: string;
-  nomeAcessivel?: string;
-  largura?: string;
-};
+import { formatInput } from '../../../utils/numbers';
+import type { NumericInputProps } from './types/NumericInput.types';
 
 // Campo de número em texto: aceita vírgula e ponto como digitado e formata ao sair do campo
 const NumericInput = ({ valor, onMudar, casas, moeda = false, placeholder, nomeAcessivel, largura }: NumericInputProps) => (
@@ -28,4 +19,5 @@ const NumericInput = ({ valor, onMudar, casas, moeda = false, placeholder, nomeA
 );
 
 export { NumericInput };
-export type { NumericInputProps };
+
+export type { NumericInputProps } from './types/NumericInput.types';

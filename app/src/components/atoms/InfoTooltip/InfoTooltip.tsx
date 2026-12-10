@@ -1,10 +1,5 @@
 import { Box, Tooltip } from '@chakra-ui/react';
-import type { ReactNode } from 'react';
-
-type InfoTooltipProps = {
-  texto: string;
-  children: ReactNode;
-};
+import type { InfoTooltipProps } from './types/InfoTooltip.types';
 
 // Texto curto de ajuda que aparece ao passar o mouse (ou focar) no rótulo marcado com linha pontilhada
 const InfoTooltip = ({ texto, children }: InfoTooltipProps) => (
@@ -21,3 +16,5 @@ const InfoTooltip = ({ texto, children }: InfoTooltipProps) => (
 );
 
 export { InfoTooltip };
+
+export type { InfoTooltipProps } from './types/InfoTooltip.types';

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { LuPercent, LuTrendingUp } from 'react-icons/lu';
 import { Grid, Stack, Table, Text } from '@chakra-ui/react';
-import { formatBRL, formatInput, formatNumber, parseBR, corDoValor } from '../../../lib/numbers';
-import { DEFAULT_PROJECTION, simulate, type Projection } from '../../../lib/projection';
-import { usePersistido } from '../../../lib/usePersistido';
+import { formatBRL, formatInput, formatNumber, parseBR, corDoValor } from '../../../utils/numbers';
+import { DEFAULT_PROJECTION, simulate, type Projection } from '../../../lib/financas/projection';
+import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { DataTable } from '../../atoms/DataTable/DataTable';
-import { useMercado } from '../../../lib/useMercado';
+import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Explanation } from '../../molecules/Explanation/Explanation';

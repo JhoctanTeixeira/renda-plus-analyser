@@ -1,17 +1,6 @@
 import { Box, Text } from '@chakra-ui/react';
-import { corDoValor, formatBRL, formatPercent } from '../../../lib/numbers';
-
-type PontoDaDica = { dataKey?: string | number; value?: number | string };
-
-type CotacaoTooltipProps = {
-  active?: boolean;
-  payload?: PontoDaDica[];
-  label?: number | string;
-  precoAtual: number;
-  nomesDasCurvas: string[];
-  // Data de hoje, dd/MM
-  data: string;
-};
+import { corDoValor, formatBRL, formatPercent } from '../../../utils/numbers';
+import type { CotacaoTooltipProps } from './types/CotacaoTooltip.types';
 
 // Dica do gráfico: data de hoje, cotação de referência, cotação sob o cursor e resultado de cada curva nesse preço
 const CotacaoTooltip = ({ active, payload, label, precoAtual, nomesDasCurvas, data }: CotacaoTooltipProps) => {
@@ -39,4 +28,5 @@ const CotacaoTooltip = ({ active, payload, label, precoAtual, nomesDasCurvas, da
 };
 
 export { CotacaoTooltip };
-export type { CotacaoTooltipProps };
+
+export type { PontoDaDica, CotacaoTooltipProps } from './types/CotacaoTooltip.types';

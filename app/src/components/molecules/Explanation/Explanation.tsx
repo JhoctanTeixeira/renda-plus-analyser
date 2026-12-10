@@ -1,16 +1,8 @@
-import { Fragment, useState, type ReactNode } from 'react';
+import { Fragment, useState } from 'react';
 import { CloseButton, Dialog, IconButton, Link, Portal, Stack, Text } from '@chakra-ui/react';
 import { LuInfo, LuLink } from 'react-icons/lu';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
-
-type Fonte = { label: string; url: string };
-
-type ExplanationProps = {
-  // Nome do cartão, usado no título do diálogo
-  titulo: string;
-  children: ReactNode;
-  fontes?: Fonte[];
-};
+import type { ExplanationProps } from './types/Explanation.types';
 
 // Ícone de informação que abre um diálogo com a explicação e as fontes da seção
 const Explanation = ({ titulo, children, fontes }: ExplanationProps) => {
@@ -61,4 +53,5 @@ const Explanation = ({ titulo, children, fontes }: ExplanationProps) => {
 };
 
 export { Explanation };
-export type { Fonte };
+
+export type { Fonte, ExplanationProps } from './types/Explanation.types';

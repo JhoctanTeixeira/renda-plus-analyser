@@ -1,11 +1,6 @@
-import type { ReactNode } from 'react';
-import { Link, type LinkProps } from '@chakra-ui/react';
+import { Link } from '@chakra-ui/react';
 import { Link as RouterLink, NavLink } from 'react-router';
-
-type MenuLinkProps = LinkProps & {
-  caminho: string;
-  children: ReactNode;
-};
+import type { MenuLinkProps } from './types/MenuLink.types';
 
 // Link do menu. Âncora (ex.: "/#grafico") leva a uma seção da Home; página (ex.: "/projecao") marca a página atual
 const MenuLink = ({ caminho, children, ...propsDoLink }: MenuLinkProps) => {
@@ -22,4 +17,5 @@ const MenuLink = ({ caminho, children, ...propsDoLink }: MenuLinkProps) => {
 };
 
 export { MenuLink };
-export type { MenuLinkProps };
+
+export type { MenuLinkProps } from './types/MenuLink.types';

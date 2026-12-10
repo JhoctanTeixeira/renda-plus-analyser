@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { bs, normalCDF, impliedVolatility } from './blackScholes';
-import { calculateBollinger } from './bollinger';
-import { calculateOperation, INITIAL_OPERATIONS } from './operations';
-import { DEFAULT_PROJECTION, simulate } from './projection';
-import { toCandles } from './brapi';
+import { bs, normalCDF, impliedVolatility } from './financas/blackScholes';
+import { calculateBollinger } from './graficos/bollinger';
+import { calculateOperation, INITIAL_OPERATIONS } from './financas/operations';
+import { DEFAULT_PROJECTION, simulate } from './financas/projection';
+import { toCandles } from './mercado/brapi';
 
 describe('normalCDF', () => {
   it('bate com valores conhecidos', () => {

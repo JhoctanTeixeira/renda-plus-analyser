@@ -1,17 +1,7 @@
-import type { ReactNode } from 'react';
 import { Box, Flex, SegmentGroup } from '@chakra-ui/react';
+import type { SegmentedControlProps } from './types/SegmentedControl.types';
 
 // `icone` é opcional: aparece antes do rótulo
-type Opcao<T extends string> = { valor: T; label: string; icone?: ReactNode };
-
-type SegmentedControlProps<T extends string> = {
-  opcoes: Opcao<T>[];
-  valor: T;
-  onChange: (valor: T) => void;
-  label: string;
-  // Em telas pequenas mostra só o ícone; o rótulo continua acessível e aparece como dica
-  somenteIconeNoMobile?: boolean;
-};
 
 // Escolha única com o SegmentGroup do Chakra: a opção ativa fica destacada em verde pastel
 const SegmentedControl = <T extends string>({ opcoes, valor, onChange, label, somenteIconeNoMobile = false }: SegmentedControlProps<T>) => (
@@ -54,4 +44,5 @@ const SegmentedControl = <T extends string>({ opcoes, valor, onChange, label, so
 );
 
 export { SegmentedControl };
-export type { Opcao };
+
+export type { Opcao, SegmentedControlProps } from './types/SegmentedControl.types';

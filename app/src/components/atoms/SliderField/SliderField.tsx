@@ -1,14 +1,5 @@
 import { Slider } from '@chakra-ui/react';
-
-type SliderFieldProps = {
-  valor: number;
-  onMudar: (valor: number) => void;
-  min: number;
-  max: number;
-  step: number;
-  label: string;
-  largura?: string;
-};
+import type { SliderFieldProps } from './types/SliderField.types';
 
 // Controle deslizante do Chakra com o rótulo visível acima
 const SliderField = ({ valor, onMudar, min, max, step, label, largura }: SliderFieldProps) => (
@@ -32,4 +23,5 @@ const SliderField = ({ valor, onMudar, min, max, step, label, largura }: SliderF
 );
 
 export { SliderField };
-export type { SliderFieldProps };
+
+export type { SliderFieldProps } from './types/SliderField.types';

@@ -3,13 +3,7 @@ import { Text } from '@chakra-ui/react';
 import { LuActivity, LuCalculator, LuChartLine, LuClock, LuLayers, LuLightbulb, LuMousePointerClick, LuTarget, LuTrendingUp } from 'react-icons/lu';
 import { Explanation } from '../Explanation/Explanation';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
-
-type VisaoSimulador = '2d' | '3d' | 'basket';
-
-type ViewExplanationProps = {
-  // Visão escolhida no seletor; null quando nenhuma foi escolhida
-  visao: VisaoSimulador | null;
-};
+import type { VisaoSimulador, ViewExplanationProps } from './types/ViewExplanation.types';
 
 const TITULOS: Record<VisaoSimulador, string> = {
   '2d': 'Como analisar o gráfico 2D',
@@ -98,4 +92,5 @@ const ViewExplanation = ({ visao }: ViewExplanationProps) => {
 };
 
 export { ViewExplanation };
-export type { ViewExplanationProps, VisaoSimulador };
+
+export type { VisaoSimulador, ViewExplanationProps } from './types/ViewExplanation.types';

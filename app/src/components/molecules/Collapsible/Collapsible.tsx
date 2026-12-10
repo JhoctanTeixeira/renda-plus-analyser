@@ -1,16 +1,5 @@
 import { Accordion, Box, Flex, Text } from '@chakra-ui/react';
-import type { ReactNode } from 'react';
-
-type CollapsibleProps = {
-  titulo: ReactNode;
-  // Linha curta de apoio abaixo do título, visível mesmo com o bloco recolhido
-  subtitulo?: string;
-  children: ReactNode;
-  aberto?: boolean;
-  destaque?: boolean;
-  // Ação ao lado do cabeçalho, fora do botão que abre e fecha (ex.: remover)
-  acao?: ReactNode;
-};
+import type { CollapsibleProps } from './types/Collapsible.types';
 
 // Bloco que abre e fecha com o título visível, para textos longos ou opções secundárias.
 // Com `destaque`, o título fica em tamanho de cabeçalho de seção.
@@ -51,4 +40,5 @@ const Collapsible = ({ titulo, subtitulo, children, aberto = false, destaque = f
 );
 
 export { Collapsible };
-export type { CollapsibleProps };
+
+export type { CollapsibleProps } from './types/Collapsible.types';

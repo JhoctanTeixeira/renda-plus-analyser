@@ -1,15 +1,5 @@
 import { Field, Input } from '@chakra-ui/react';
-
-type TextFieldProps = {
-  label: string;
-  valor: string;
-  onChange: (valor: string) => void;
-  onBlur?: () => void;
-  onEnter?: () => void;
-  obrigatorio?: boolean;
-  placeholder?: string;
-  modo?: 'decimal' | 'numeric' | 'text';
-};
+import type { TextFieldProps } from './types/TextField.types';
 
 // Campo de texto com rótulo acima, no mesmo estilo de todos os campos do site
 const TextField = ({
@@ -42,4 +32,5 @@ const TextField = ({
 );
 
 export { TextField };
-export type { TextFieldProps };
+
+export type { TextFieldProps } from './types/TextField.types';

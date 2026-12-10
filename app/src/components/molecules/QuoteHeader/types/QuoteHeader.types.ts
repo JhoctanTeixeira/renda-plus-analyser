@@ -1,0 +1,10 @@
+import type { Cotacao } from '../../../../lib/mercado/quote';
+import type { ReactNode } from 'react';
+
+export type QuoteHeaderProps = {
+  cotacao: Cotacao;
+  // Versão menor, para sobrepor o gráfico
+  compacto?: boolean;
+  // Elemento na primeira linha, à direita do nome (ex.: menu do gráfico)
+  acoes?: ReactNode;
+};

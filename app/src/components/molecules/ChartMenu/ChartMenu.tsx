@@ -1,23 +1,8 @@
-import type { ReactNode } from 'react';
 import { IconButton, Menu, Portal } from '@chakra-ui/react';
 import { LuEllipsis } from 'react-icons/lu';
-
-type ChartMenuOpcao = { valor: string; label: string };
+import type { ChartMenuProps } from './types/ChartMenu.types';
 
 // Grupo de escolha única: aparece com marcação na opção ativa
-type ChartMenuGrupo = {
-  label: string;
-  valor: string;
-  opcoes: ChartMenuOpcao[];
-  onChange: (valor: string) => void;
-};
-
-type ChartMenuAcao = { valor: string; label: string; icone?: ReactNode; onSelecionar: () => void };
-
-type ChartMenuProps = {
-  grupos: ChartMenuGrupo[];
-  acoes: ChartMenuAcao[];
-};
 
 // Botão de três pontos com as opções do gráfico: grupos de escolha única e ações
 const ChartMenu = ({ grupos, acoes }: ChartMenuProps) => (
@@ -57,4 +42,5 @@ const ChartMenu = ({ grupos, acoes }: ChartMenuProps) => (
 );
 
 export { ChartMenu };
-export type { ChartMenuAcao, ChartMenuGrupo, ChartMenuOpcao, ChartMenuProps };
+
+export type { ChartMenuOpcao, ChartMenuGrupo, ChartMenuAcao, ChartMenuProps } from './types/ChartMenu.types';

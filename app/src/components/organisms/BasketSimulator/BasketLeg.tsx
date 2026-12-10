@@ -1,28 +1,18 @@
 import { Box, Flex, Grid, IconButton, Text } from '@chakra-ui/react';
 import { LuTrash2 } from 'react-icons/lu';
-import { formatBRL, corDoValor } from '../../../lib/numbers';
-import { indiceDaOpcao, rotuloDaOpcao } from '../../../lib/cesta';
-import { type SavedLeg } from '../../../lib/simulator';
-import { opcoesVencimento } from '../../../lib/vencimentos';
-import type { OpcaoImportada } from '../../../lib/planilhaOpcoes';
+import { formatBRL, corDoValor } from '../../../utils/numbers';
+import { indiceDaOpcao, rotuloDaOpcao } from '../../../lib/simulador/cesta';
+import { type SavedLeg } from '../../../lib/simulador/simulator';
+import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Select } from '../../atoms/Select/Select';
-
-type Props = {
-  numero: number;
-  opcao: SavedLeg;
-  opcoesImportadas: OpcaoImportada[];
-  resultadoHoje: number;
-  onAlterar: (parcial: Partial<SavedLeg>) => void;
-  onEscolherImportada: (opcaoImportada: OpcaoImportada) => void;
-  onRemover: () => void;
-};
+import type { BasketLegProps } from './types/BasketLeg.types';
 
 const SEM_IMPORTADA = 'manual';
 
 // Uma opção da cesta: escolha de opção importada (ou manual) e os campos da posição
-const BasketLeg = ({ numero, opcao, opcoesImportadas, resultadoHoje, onAlterar, onEscolherImportada, onRemover }: Props) => {
+const BasketLeg = ({ numero, opcao, opcoesImportadas, resultadoHoje, onAlterar, onEscolherImportada, onRemover }: BasketLegProps) => {
   const indiceImportada = indiceDaOpcao(opcao, opcoesImportadas);
   const digitandoManual = indiceImportada === -1;
 

@@ -1,36 +1,19 @@
 import { useState } from 'react';
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuActivity, LuCalendarDays, LuClock, LuPlus } from 'react-icons/lu';
-import { CURVE_COLORS, type SavedCurve } from '../../../lib/curvas';
-import { type PricingParams } from '../../../lib/simulator';
-import { curveDefinitions, curvePoints, type SimulatorMode } from '../../../lib/curvas';
-import { diasCorridosEntre, diasUteisEntre, somarDiasCorridos } from '../../../lib/diasUteis';
+import { CURVE_COLORS, type SavedCurve } from '../../../lib/simulador/curvas';
+import { curveDefinitions, curvePoints } from '../../../lib/simulador/curvas';
+import { diasCorridosEntre, diasUteisEntre, somarDiasCorridos } from '../../../lib/datas/diasUteis';
 import { SliderField } from '../../atoms/SliderField/SliderField';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { CurveRow } from './CurveRow';
+import { DESCRICAO_DA_TABELA, type CurvesSimulatorProps } from './types/CurvesSimulator.types';
 
-// Texto da tabela de curvas, conforme o modo, para explicar o que cada linha faz
-const DESCRICAO_DA_TABELA: Record<SimulatorMode, string> = {
-  datas: 'Cada curva mostra um tipo de resultado em uma data da tabela.',
-  tempo: 'Linhas com "Data do controle" seguem o controle deslizante acima. As outras ficam na data escolhida na linha.',
-  vol: 'Linhas com volatilidade em branco seguem o controle deslizante acima. Com volatilidade digitada, ficam fixas nela.',
-};
-
-type Props = {
-  p: PricingParams;
-  modo: SimulatorMode;
-  onModo: (m: SimulatorMode) => void;
-  curvas: SavedCurve[];
-  onCurvas: (c: SavedCurve[]) => void;
-  // Data de início do controle de tempo (último negócio da opção ou hoje) e vencimento, dd/mm/aaaa
-  dataInicial: string;
-  venc: string;
-};
 
 // Gráfico de curvas (payoff, delta, theta), com as curvas editáveis em cartões, como no simulador original
-const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc }: Props) => {
+const CurvesSimulator = ({ p, modo, onModo, curvas, onCurvas, dataInicial, venc }: CurvesSimulatorProps) => {
   // Dias corridos depois da data inicial, escolhidos no controle de tempo
   const [deslocamento, setDeslocamento] = useState(0);
   const totalDias = diasCorridosEntre(dataInicial, venc);

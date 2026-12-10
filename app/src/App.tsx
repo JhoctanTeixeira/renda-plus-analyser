@@ -2,9 +2,9 @@ import { lazy, Suspense } from 'react';
 import { ChakraProvider } from '@chakra-ui/react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { sistema } from './theme';
-import { Layout } from './templates/Layout';
-import { TemaProvider } from './templates/TemaProvider';
-import { MercadoProvider } from './templates/MercadoProvider';
+import { Layout } from './templates/Layout/Layout';
+import { TemaProvider } from './templates/TemaProvider/TemaProvider';
+import { MercadoProvider } from './templates/MercadoProvider/MercadoProvider';
 import { Home } from './pages/Home';
 // Páginas que não são a inicial carregam só quando o usuário as abre, para reduzir o primeiro carregamento
 const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })));

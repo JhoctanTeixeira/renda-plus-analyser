@@ -13,8 +13,8 @@ import {
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { Select } from '../../atoms/Select/Select';
 import { TextField } from '../../atoms/TextField/TextField';
-import { formatNumber } from '../../../lib/numbers';
-import type { OpcaoImportada } from '../../../lib/planilhaOpcoes';
+import { formatNumber } from '../../../utils/numbers';
+import type { OpcaoImportada } from '../../../lib/planilha/planilhaOpcoes';
 
 type Props = {
   opcoes: OpcaoImportada[];

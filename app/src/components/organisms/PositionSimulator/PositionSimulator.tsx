@@ -1,34 +1,20 @@
 import { Grid, Stack, Text } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
-import { formatBRL, formatNumber, signed, parseBR } from '../../../lib/numbers';
-import { cenariosDeVolatilidade, cenariosDoAtivo } from '../../../lib/cenarios';
-import { type SimulatorState, type PricingParams } from '../../../lib/simulator';
-import { TAXA_JUROS_REFERENCIA } from '../../../lib/simulator';
-import { effectiveStrike } from '../../../lib/strikes';
-import { opcoesVencimento } from '../../../lib/vencimentos';
-import type { CotacaoOpcao } from '../../../lib/cotacaoOpcao';
+import { formatBRL, formatNumber, signed, parseBR } from '../../../utils/numbers';
+import { cenariosDeVolatilidade, cenariosDoAtivo } from '../../../lib/financas/cenarios';
+import { TAXA_JUROS_REFERENCIA } from '../../../lib/simulador/simulator';
+import { effectiveStrike } from '../../../lib/simulador/strikes';
+import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
+import { AJUDA_CENARIO } from './types/PositionSimulator.types';
 import { Select } from '../../atoms/Select/Select';
 import { ScenarioTable } from './ScenarioTable';
 import { OptionQuote } from '../OptionQuote/OptionQuote';
-
-type Props = {
-  estado: SimulatorState;
-  onChange: (parcial: Partial<SimulatorState>) => void;
-  p: PricingParams | null;
-  cotacao: CotacaoOpcao | null;
-  temEntrada: boolean;
-  lista: number[];
-  status: string;
-};
+import type { PositionSimulatorProps } from './types/PositionSimulator.types';
 
 // Campos do lançamento (C/V, quantidade, tipo, vencimento e strike), dados do ativo, cotação da opção e cenários
 // Textos de ajuda dos cabeçalhos das tabelas de cenário
-const AJUDA_CENARIO = {
-  variacaoAtivo: 'Variação simulada do preço do ativo em relação à cotação atual. Entre parênteses, o preço do ativo nesse cenário.',
-  volatilidade: 'Variação simulada da volatilidade, em pontos percentuais. Entre parênteses, a volatilidade nesse cenário.',
-};
 
-const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, status }: Props) => {
+const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, status }: PositionSimulatorProps) => {
   const S = parseBR(estado.cotacao) || 40;
   const faltaCotacao = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
   const mensagem =

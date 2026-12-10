@@ -6,7 +6,7 @@ import { AnchorSection } from '../components/molecules/AnchorSection/AnchorSecti
 const BollingerChart = lazy(() => import('../components/organisms/BollingerChart/BollingerChart').then((m) => ({ default: m.BollingerChart })));
 const Simulator = lazy(() => import('../components/organisms/Simulator/Simulator').then((m) => ({ default: m.Simulator })));
 import { ReturnCalculator } from '../components/organisms/ReturnCalculator/ReturnCalculator';
-import { ContextoValoresSimulacao, VALORES_VAZIOS, type ValoresSimulacao } from '../lib/valoresSimulacao';
+import { ContextoValoresSimulacao, VALORES_VAZIOS, type ValoresSimulacao } from '../lib/simulador/valoresSimulacao';
 
 // Página inicial: a barra de mercado, gráfico, simulador e calculadora. O guia, operações, ganhos e projeção têm páginas próprias.
 // Os cards ficam em grade ("ultrawide" fica lado a lado a partir de 2xl).

@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { Box, Grid, Heading, Stack, Text } from '@chakra-ui/react';
 import { LuCalendar, LuCoins, LuList, LuPercent, LuSigma, LuTags, LuTarget, LuTrendingDown, LuTrophy, LuWallet } from 'react-icons/lu';
-import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, type Operacao } from '../../../lib/operations';
-import { formatBRL, formatPercent } from '../../../lib/numbers';
-import { ganhosDasOperacoes, ganhosPorCorte, indicadoresDeGanhos, type Corte } from '../../../lib/ganhos';
-import { usePersistido } from '../../../lib/usePersistido';
+import { OPERATIONS_STORAGE_KEY, INITIAL_OPERATIONS, type Operacao } from '../../../lib/financas/operations';
+import { formatBRL, formatPercent } from '../../../utils/numbers';
+import { ganhosDasOperacoes, ganhosPorCorte, indicadoresDeGanhos, type Corte } from '../../../lib/financas/ganhos';
+import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { ValueBar } from '../../molecules/ValueBar/ValueBar';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';

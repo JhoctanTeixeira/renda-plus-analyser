@@ -42,21 +42,21 @@ flowchart LR
 
 ```
 app/src/
-  main.tsx                 ponto de entrada (StrictMode, fonte, App)
-  App.tsx                  ChakraProvider, TemaProvider, BrowserRouter e rotas
-  theme.ts                 tema do Chakra: fundo global e paleta verde pastel
-  pages/                   uma página por rota, só monta os cartões
-    Home.tsx               "/"          barra de mercado, gráfico, simulador e calculadora
-    GuidePage.tsx          "/guia"      guia da PUT coberta
-    OperationsPage.tsx     "/operacoes" operações e resumo dos ganhos
-    OptionsPage.tsx        "/opcoes"    opções importadas da planilha
-    ProjectionPage.tsx     "/projecao"  patrimônio (aba "Patrimônio" no menu)
-  templates/               Layout (menu, modo, rodapé), TemaProvider, MercadoProvider
   components/
-    atoms/                 blocos sem regra de negócio (TextField, NumberField, Select, DataTable, FileField...)
-    molecules/             pequenos grupos sem estado de negócio (Explanation, SectionHeader, Collapsible, LineChart...)
-    organisms/             seções com estado e dados (BollingerChart, Simulator, OperationsTable...)
-  lib/                     lógica pura e testável (fórmulas, formatação, datas, persistência)
+    atoms/        campos, tabelas e seletores sem regra de negócio; cada um em sua pasta, com types/
+    molecules/    explicações, cabeçalhos, gráficos, menus e cartões de resultado; cada um em sua pasta, com types/
+    organisms/    seções com estado e dados. Cada uma pode ter, na própria pasta:
+                    hooks/    lógica de tela
+                    types/    props, tipos e constantes de texto
+                    schema/   regras de formulário: validação dos campos
+                    utils/    funções puras usadas só por ela
+    templates/    Layout/, MercadoProvider/ (estado de mercado) e TemaProvider/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
+  pages/          uma página por rota: Home, GuidePage, OperationsPage, OptionsPage, ProjectionPage
+  lib/            regras de negócio puras e testáveis, por assunto (financas, simulador, graficos, mercado,
+                  planilha, datas, tema, persistencia, navegacao), cada um com hooks/ quando tiver hooks; http/ (cliente HTTP)
+  utils/          formatação de números e de hora, usada em toda a aplicação
+  types/          tipos compartilhados entre módulos e declarações sem tipagem (plotly)
+  theme.ts        tema do Chakra
 ```
 
 ## 🧱 Camadas de componentes

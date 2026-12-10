@@ -1,14 +1,5 @@
-import type { ReactNode } from 'react';
 import { Flex, Stat } from '@chakra-ui/react';
-
-type KpiProps = {
-  label: string;
-  valor: string;
-  destaque?: boolean;
-  // Cor do valor (ex.: "ganho.fg" ou "perda.fg"); o texto do valor sempre está escrito, a cor é reforço
-  cor?: string;
-  icone?: ReactNode;
-};
+import type { KpiProps } from './types/Kpi.types';
 
 // Resultado em bloco preenchido, feito com o Stat do Chakra. Destaque aumenta o valor e põe uma borda verde, sem barra colorida.
 const Kpi = ({ label, valor, destaque = false, cor, icone }: KpiProps) => (
@@ -33,4 +24,5 @@ const Kpi = ({ label, valor, destaque = false, cor, icone }: KpiProps) => (
 );
 
 export { Kpi };
-export type { KpiProps };
+
+export type { KpiProps } from './types/Kpi.types';

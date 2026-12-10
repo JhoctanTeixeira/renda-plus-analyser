@@ -1,15 +1,7 @@
 import { useState } from 'react';
 import { Button, FileUpload, Text } from '@chakra-ui/react';
 import { LuUpload } from 'react-icons/lu';
-
-type FileAccept = Record<string, string[]>;
-
-type FileFieldProps = {
-  label: string;
-  aceita: FileAccept;
-  ajuda?: string;
-  onSelecionar: (arquivo: File) => void;
-};
+import type { FileFieldProps } from './types/FileField.types';
 
 // Escolha de um arquivo do computador com o FileUpload do Chakra: um arquivo por vez, com nome e tamanho à vista
 const FileField = ({ label, aceita, ajuda, onSelecionar }: FileFieldProps) => {
@@ -41,4 +33,5 @@ const FileField = ({ label, aceita, ajuda, onSelecionar }: FileFieldProps) => {
 };
 
 export { FileField };
-export type { FileAccept, FileFieldProps };
+
+export type { FileAccept, FileFieldProps } from './types/FileField.types';

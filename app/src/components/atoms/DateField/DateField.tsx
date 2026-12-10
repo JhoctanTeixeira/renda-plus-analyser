@@ -1,13 +1,7 @@
 import { DatePicker, Portal } from '@chakra-ui/react';
 import { parseDate } from '@internationalized/date';
 import { LuCalendar } from 'react-icons/lu';
-
-type DateFieldProps = {
-  valor: string; // yyyy-mm-dd, ou vazio
-  onMudar: (valor: string) => void;
-  nomeAcessivel: string;
-  largura?: string;
-};
+import type { DateFieldProps } from './types/DateField.types';
 
 const FORMATO_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -46,4 +40,5 @@ const DateField = ({ valor, onMudar, nomeAcessivel, largura }: DateFieldProps) =
 );
 
 export { DateField };
-export type { DateFieldProps };
+
+export type { DateFieldProps } from './types/DateField.types';

@@ -1,22 +1,14 @@
 import { Box, Button, Flex, Grid, Input, Text } from '@chakra-ui/react';
 import { LuTrash2 } from 'react-icons/lu';
-import { DATA_DO_CONTROLE, TYPE_NAMES, type SavedCurve } from '../../../lib/curvas';
-import { opcoesVencimento } from '../../../lib/vencimentos';
-import type { SimulatorMode } from '../../../lib/curvas';
+import { DATA_DO_CONTROLE, TYPE_NAMES, type SavedCurve } from '../../../lib/simulador/curvas';
+import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
 import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Select } from '../../atoms/Select/Select';
-
-type Props = {
-  numero: number;
-  curva: SavedCurve;
-  modo: SimulatorMode;
-  onAlterar: (parcial: Partial<SavedCurve>) => void;
-  onRemover: () => void;
-};
+import type { CurveRowProps } from './types/CurveRow.types';
 
 // Uma linha da tabela de curvas: mostrar no gráfico, cor, tipo, data e volatilidade
-const CurveRow = ({ numero, curva: c, modo, onAlterar, onRemover }: Props) => {
+const CurveRow = ({ numero, curva: c, modo, onAlterar, onRemover }: CurveRowProps) => {
   return (
     <Box borderWidth="1px" rounded="md" p={3}>
         <Flex justify="space-between" align="center" mb={3} gap={3}>

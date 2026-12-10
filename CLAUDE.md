@@ -39,7 +39,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Dois modos: **escuro** (padrão) e **claro** (fundo off-white, `COR_FUNDO.claro`). A troca fica no cabeçalho e é lembrada no navegador (`src/lib/modo.ts`).
 - Os tokens do Chakra (`fg`, `fg.muted`, `bg.muted`, `green.fg`, `red.fg`) já trocam de cor com o modo. Usar sempre eles.
 - **Nunca escrever hex solto no componente.** Cores fixas ficam em `src/lib/constants.ts`; o fundo global fica em `src/theme.ts`.
-- Gráficos leem o modo com `useModo()` e usam `COR_GRAFICO[modo]`.
+- Gráficos leem o modo com `useColorMode()` (`src/lib/useColorMode.ts`) e usam `COR_GRAFICO[modo]`.
 - Cor não é o único sinal: o estado sempre aparece escrito (ex.: "Erro", "Sem exercício").
 - Texto sobre fundo com contraste de pelo menos 4,5:1; elementos gráficos com pelo menos 3:1, nos dois modos.
 - **Ganho e perda** usam os tokens `ganho` e `perda` (`fg` para texto, `solid` para barras), definidos em `src/theme.ts` por modo. `corDoValor()` já devolve esses tokens. Não usar `green`/`red` para sinalizar valor.
@@ -84,24 +84,32 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 ```
 app/src/
   components/
-    atoms/        blocos mínimos sem regra de negócio: TextField, NumberField, Select, DataTable, CheckboxField
-    molecules/    pequenos grupos: Explanation, SectionHeader, SegmentedControl, Kpi, ValueBar, LineChart, WealthChart,
-                  AnchorSection, Collapsible, MenuLink
-    organisms/    seções completas com estado: ReturnCalculator, BollingerChart, Simulator,
-                  PositionSimulator, CurvesSimulator, BasketSimulator, Surface3D, OperationsTable,
-                  EarningsSummary, WealthProjection, PutGuide
-    templates/    Layout (menu com páginas e âncoras, troca de modo, rodapé) e TemaProvider (modo claro/escuro)
-  pages/          Home (barra de mercado, gráfico, simulador, calculadora), GuidePage, OperationsPage (operações e ganhos),
-                  OptionsPage (opções importadas) e ProjectionPage (patrimônio); cada página só monta os cards.
-                  As páginas que não são a Home carregam sob demanda (`lazy`)
-  lib/            lógica pura, testável: numbers, calculator, bollinger, brapi, blackScholes,
-                  position, simulator, operations, projection, projectionChart, chartWindow,
-                  quote, usePersistido, navigation, modo, modoContexto, useModo, constants
-  theme.ts        tema do Chakra (fundo global nos dois modos)
-  types/          declarações de módulos sem tipagem
+    atoms/              blocos mínimos sem regra de negócio. Cada um em sua pasta: Nome/Nome.tsx e Nome/types/Nome.types.ts
+    molecules/          pequenos grupos sem estado de negócio. Cada um em sua pasta, com types/ como os atoms
+    organisms/          seções com estado e dados. Cada uma em sua pasta, e pode ter, na própria pasta:
+                          hooks/    lógica de tela (ex.: Simulator/hooks/useSimulador.ts)
+                          types/    props, tipos e constantes de texto (ex.: Simulator/types/Simulator.types.ts)
+                          schema/   regras de formulário: validação dos campos (ex.: ReturnCalculator/schema/entradasValidas.ts)
+                          utils/    funções puras usadas só por esse componente
+    templates/          Layout/, MercadoProvider/ (estado de mercado) e TemaProvider/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
+
+  pages/                uma página por rota, só monta as seções. As que não são a Home carregam sob demanda (`lazy`)
+  lib/                  regras de negócio puras e testáveis, organizadas por assunto. Cada assunto pode ter hooks/
+                        (hooks daquele assunto): financas/ (fórmulas de opções, carteira, cenários, ganhos),
+                        simulador/ (simulador, curvas, strikes, vencimentos, cesta), graficos/ (Bollinger, janelas,
+                        marcadores), mercado/ (brapi, quote, selic, contexto e hook de mercado), planilha/ (CSV e
+                        planilha de opções), datas/ (dias úteis e relógio), tema/ (modo claro e escuro),
+                        persistencia/ (estado salvo no navegador), navegacao/, http/ (cliente HTTP genérico)
+                        e constants.ts, compartilhado
+  utils/                funções puras compartilhadas por toda a aplicação: formatação de números (numbers) e de hora (relogio)
+  types/                tipos compartilhados entre módulos e declarações sem tipagem (plotly)
+  theme.ts              tema do Chakra (fundo global nos dois modos)
 ```
 
+Tipos, hooks, validação e utilitários de um componente ficam na pasta dele, como `types/`, `hooks/`, `schema/` e `utils/`. Só o que é usado por toda a aplicação fica em `src/utils`, `src/lib` ou `src/types`. Pastas que não têm conteúdo não são criadas.
+
 Regra de classificação: se só tem um elemento visual, é átomo. Se combina átomos sem estado de negócio, é molécula. Se tem estado, dados ou comportamento de página, é organismo. Páginas não contêm JSX de UI reutilizável.
+
 
 ## Componentes do Chakra
 
@@ -115,21 +123,40 @@ Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **n
 - **Sem redundância na tela**: uma informação aparece uma vez só. Título que repete campo, rótulo que repete o valor, texto que repete outro: sai. Remover redundância faz parte de qualquer mudança de interface.
 - Ao tocar em código existente, a mudança fica no escopo pedido. Refatoração ampla vira tarefa separada.
 
+## Hooks, tipos e utilitários
+
+Padrões de arquitetura para lógica de tela e de dados, válidos para qualquer nova tela ou organismo:
+- **Hook de tela só orquestra.** O hook junta estado e chama funções puras de `src/lib`. Regra de cálculo, filtro, ordenação ou texto não fica dentro do hook nem do componente, e sim numa função de `lib` com teste.
+- **Hook global de contexto** fica em `src/lib/use<Nome>.ts` e só lê o contexto (ex.: `useMercado`). O provedor fica em `templates/`.
+- **Nome de hook**: começa com `use`, em camelCase, e cada arquivo exporta um hook.
+- **Efeito não atualiza estado de forma síncrona.** O valor inicial vem de `useState(() => ...)`. Atualização vem de evento ou de callback de navegador (ex.: `scroll`, `IntersectionObserver`).
+- **Data e hora**: não chamar `new Date()` no corpo da renderização. Guardar no estado (`useState(() => new Date())`) ou passar por parâmetro.
+- **Dependência de efeito completa**: não omitir dependências. Quando o setter muda a cada render, guardar em `useRef` e atualizar num efeito separado.
+- **Tipos por componente**: cada componente com tipos próprios tem `<Pasta>/types/<Nome>.types.ts`, com as props (`<Nome>Props`) e os tipos internos. Constantes de texto (ajuda, descrições) desse componente também ficam nesse arquivo de tipos. O mesmo vale para os hooks da pasta `hooks/`: tipos e constantes do hook (ex.: estado inicial) ficam em `<Pasta>/types/use<Nome>.types.ts`, e o hook importa de lá. O componente importa de `./types/<Nome>.types`. Tipos de domínio compartilhados continuam em `lib`, junto da regra que os usa.
+- **Utilitários**: funções de formatação usadas em toda a aplicação ficam em `src/utils` (`numbers`, `relogio`). Função usada só por um componente fica em `<Pasta>/utils/<nome>.ts`.
+- **Schema (regras de formulário)**: validação dos campos de um formulário fica em `<Pasta>/schema/`, como função pura, com teste ao lado. O componente só chama a função. Tipos dos campos ficam em `types/`.
+- **Lint sem avisos**: um aviso de regra do React é sinal de problema real.
+
 ## Convenções de código
 
 - TypeScript estrito. Imports só de tipo com `import type` (ou `type` inline), por causa do `verbatimModuleSyntax`.
 - Componentes como `const Nome = () => { ... }` e exportação nomeada no fim do arquivo (`export { Nome }`). **Não usar `export default`** em componentes.
 - Um componente por arquivo, com o mesmo nome do arquivo. Não exportar função e componente no mesmo arquivo de componente.
 - Lógica de negócio (fórmulas, formatação, busca de dados) fica em `src/lib`, fora dos componentes. Toda fórmula nova em `src/lib` ganha teste em `*.test.ts`.
-- Hooks com `use` em camelCase. Constantes de valor fixo em UPPER_SNAKE.
+- Hooks com `use` em camelCase. Hooks de um assunto ficam em `lib/<assunto>/hooks/`, e os de uma tela em `components/organisms/<Nome>/hooks/`. Constantes de valor fixo em UPPER_SNAKE.
+- Props em inglês (`label`, `value`, `title`). Rótulos visíveis continuam em português, no texto da interface.
+- Páginas que não são a inicial carregam com `lazy` e `Suspense`. Gráficos e simulador da Home também carregam sob demanda.
+- Formulários: os campos do simulador são controles ligados ao estado, sem `<form>` nem envio. O resultado é recalculado a cada mudança.
 - Estado salvo no navegador: usar `usePersistido(chave, padrao)` (`src/lib/usePersistido.ts`), não `localStorage` direto nos componentes. Chaves existentes devem ser mantidas para não perder dados.
 - Efeitos do React não chamam `setState` de forma síncrona (o lint avisa). Carga inicial de dados é adiada ou feita por evento.
 - Sem `console.log` esquecido no código entregue.
 
 ## Dados e fontes
 
-- Cotações e histórico: API da brapi (`src/lib/brapi.ts`). Token é opcional e vem do próprio usuário; nunca gravar token em código.
-- Selic e referências: Banco Central do Brasil e B3 Bora Investir. Links ficam no próprio `Explanation` de cada seção.
+- Cotações e histórico: API da brapi (`src/lib/brapi.ts`), sem token. O histórico só é pedido depois que a cotação termina (a brapi responde 429 a requisições juntas). Erros aparecem na barra de mercado com o ticker.
+- Selic: a série 432 do Banco Central (`src/lib/selic.ts`) mostra a Selic meta na barra de mercado, com data. Só altera a taxa base quando o usuário clica em "Usar". Se a consulta falhar, nada muda.
+- Referências (Banco Central, B3 Bora Investir) ficam como links no próprio `Explanation` de cada seção.
+- Valor de referência no código (ex.: `TAXA_JUROS_REFERENCIA`) é uma constante escrita à mão. Quando mudar, atualizar a constante e a documentação.
 - **Não inventar dados de mercado, números de operações ou taxas.** Valores de exemplo só entram como dados iniciais explicitados (ex.: `INICIAIS` em `operacoes.ts`) e ficam documentados.
 - Conteúdo educacional. Não dar recomendação de investimento. O aviso fica no rodapé do `Layout`.
 
@@ -137,6 +164,7 @@ Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **n
 
 - Fórmulas (calculadora, Black-Scholes, Bollinger, operações, projeção, candles) têm teste. Ao mudar uma fórmula, o teste muda junto e precisa continuar passando.
 - Mudança de interface é conferida no navegador (`npm run dev`) antes de dar como pronta, principalmente gráficos e tabelas.
+- Lógica de tela (cesta, curvas, cenários, ganhos, cálculo de dias e de datas) tem teste em `lib`. Testes de componente com Testing Library ficam com `// @vitest-environment jsdom` no topo do arquivo.
 
 ## Regras de interface recorrentes
 
@@ -180,8 +208,9 @@ A pasta `docs/` documenta arquitetura, cálculos, dados e desenvolvimento. Ao en
 
 1. **Paleta de marca**: provisória em verde pastel (`pastelGreen` em `src/theme.ts`), usada em botões principais, seleção, bordas dos cartões e destaques. Os demais tons são os padrões do Chakra. Trocar a paleta muda só `theme.ts`.
 2. **Aviso legal** no rodapé (texto a definir).
-3. **Testes de interface** (hoje só as fórmulas e a lógica são testadas).
+3. **Testes de interface**: há um teste de componente (`Explanation`) com Testing Library. Falta cobrir os fluxos principais do simulador e da barra de mercado.
 4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
 5. **Simulador:** os campos de posição não são restaurados ao abrir a página (decisão de origem; revisar se for útil).
-6. **Nomes em português restantes:** a família `modo` (`modo.ts`, `useModo`, `modoContexto`, `MODO_PADRAO`, `CHAVE_MODO`) e as variáveis e props de componentes (`rotulo`, `valor`, `fontes`, `titulo`, `aberto`, `destaque`, `marcado`, `visao`, `estado`...). Renomear em mudança separada, porque esses nomes se misturam com textos da interface.
-7. **SOLID e clean code no código antigo:** feito em `BollingerChart`, `WealthProjection` e `Simulator` (cotação em `lib/quote.ts`). Falta revisar `PositionSimulator`, `CurvesSimulator`, `BasketSimulator`, `OperationsTable`, `EarningsSummary` e `lib/simulator.ts`.
+6. **Nomes em português restantes:** props `valor`, `titulo`, `aberto`, `destaque` e outras ainda estão em português. A família `modo` e a prop `rotulo` já foram renomeadas.
+7. **SOLID e clean code**: já separados em `lib` e hooks o simulador, a cesta, as curvas, os cenários, os ganhos e o gráfico (relógio e tela cheia). Falta separar a lógica de `BollingerChart` (ciclo de vida do gráfico), `WealthProjection`, `ImportedOptionsTable` e `PutGuide`, e os tipos e constantes de `lib/simulator`, `lib/planilhaOpcoes` e demais módulos que ainda declaram tipos.
+8. **Projeção:** a soma das taxas (operação e SELIC) não é composta, por decisão registrada em `docs/calculos.md`. Mudar isso muda os números e exige definir cada coluna.

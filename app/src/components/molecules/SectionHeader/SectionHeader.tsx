@@ -1,13 +1,5 @@
-import type { ReactNode } from 'react';
 import { Flex, Heading, Stack, Text } from '@chakra-ui/react';
-
-type SectionHeaderProps = {
-  titulo: string;
-  subtitulo?: string;
-  icone?: ReactNode;
-  // Ícone de explicação, mostrado no canto direito do cabeçalho
-  explicacao?: ReactNode;
-};
+import type { SectionHeaderProps } from './types/SectionHeader.types';
 
 // Cabeçalho de um cartão: título principal e, logo abaixo, um subtítulo curto de apoio
 const SectionHeader = ({ titulo, subtitulo, icone, explicacao }: SectionHeaderProps) => (
@@ -24,4 +16,5 @@ const SectionHeader = ({ titulo, subtitulo, icone, explicacao }: SectionHeaderPr
 );
 
 export { SectionHeader };
-export type { SectionHeaderProps };
+
+export type { SectionHeaderProps } from './types/SectionHeader.types';

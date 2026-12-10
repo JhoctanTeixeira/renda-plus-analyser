@@ -1,11 +1,5 @@
 import { Checkbox } from '@chakra-ui/react';
-
-type CheckboxFieldProps = {
-  marcado: boolean;
-  onMudar: (marcado: boolean) => void;
-  label?: string;
-  nomeAcessivel: string;
-};
+import type { CheckboxFieldProps } from './types/CheckboxField.types';
 
 // Caixa de marcação com o rótulo ao lado (ou só o nome acessível, quando não há rótulo visível)
 const CheckboxField = ({ marcado, onMudar, label, nomeAcessivel }: CheckboxFieldProps) => (
@@ -21,4 +15,5 @@ const CheckboxField = ({ marcado, onMudar, label, nomeAcessivel }: CheckboxField
 );
 
 export { CheckboxField };
-export type { CheckboxFieldProps };
+
+export type { CheckboxFieldProps } from './types/CheckboxField.types';

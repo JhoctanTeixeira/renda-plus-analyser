@@ -1,15 +1,7 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import { Box, Flex, Image, Text } from '@chakra-ui/react';
-import type { Cotacao } from '../../../lib/quote';
-import { corDoValor, formatBRL, formatNumber, formatPercent } from '../../../lib/numbers';
-
-type QuoteHeaderProps = {
-  cotacao: Cotacao;
-  // Versão menor, para sobrepor o gráfico
-  compacto?: boolean;
-  // Elemento na primeira linha, à direita do nome (ex.: menu do gráfico)
-  acoes?: ReactNode;
-};
+import { corDoValor, formatBRL, formatNumber, formatPercent } from '../../../utils/numbers';
+import type { QuoteHeaderProps } from './types/QuoteHeader.types';
 
 const comSinal = (valor: number, texto: string) => (valor > 0 ? '+' : '') + texto;
 
@@ -49,4 +41,5 @@ const QuoteHeader = ({ cotacao, compacto = false, acoes }: QuoteHeaderProps) => 
 };
 
 export { QuoteHeader };
-export type { QuoteHeaderProps };
+
+export type { QuoteHeaderProps } from './types/QuoteHeader.types';

@@ -1,0 +1,106 @@
+import type { View } from '../types/Simulator.types';
+import { INITIAL_STATE } from '../types/useSimulador.types';
+import { useContext, useEffect, useMemo, useState } from 'react';
+import { formatNumber, parseBR } from '../../../../utils/numbers';
+import { camposMinimosPreenchidos } from '../schema/camposMinimosPreenchidos';
+import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
+import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';
+import { DEFAULT_LEGS, simulatorParams, type SimulatorState, type SavedLeg } from '../../../../lib/simulador/simulator';
+import { DEFAULT_CURVES, type SavedCurve, type SimulatorMode } from '../../../../lib/simulador/curvas';
+import { effectiveStrike, strikeSugerido, strikesForAsset } from '../../../../lib/simulador/strikes';
+import { acharOpcao, estadoDaOpcao, mensagemDaOpcao } from '../../../../lib/planilha/planilhaOpcoes';
+import { cotacaoDaOpcao } from '../../../../lib/simulador/cotacaoOpcao';
+import { hojeComoTexto } from '../../../../lib/datas/diasUteis';
+import { ContextoValoresSimulacao, VALORES_VAZIOS } from '../../../../lib/simulador/valoresSimulacao';
+
+// Estado e regras do simulador: posição, valores derivados, publicação para a calculadora, cesta e curvas.
+// A tela só mostra o que este hook devolve.
+const useSimulador = () => {
+  // Nenhuma visão no início: o gráfico só aparece depois de escolher 2D, 3D ou Basket
+  const [visao, setVisao] = useState<View | null>(null);
+  const [estado, setEstado] = useState<SimulatorState>(INITIAL_STATE);
+  const [modo, setModo] = useState<SimulatorMode>('datas');
+  const [curvas, setCurvas] = usePersistido<SavedCurve[]>('simulador-curvas-v1', DEFAULT_CURVES);
+  const [pernas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
+  // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
+  const [status, setStatus] = useState('');
+  // Ativo, cotação e juros vêm do estado global, alimentado pela consulta do gráfico
+  const { simbolo, cotacao: cotacaoAtual, taxaBase, setTaxaBase, opcoes } = useMercado();
+
+  const atualizar = (parcial: Partial<SimulatorState>) => setEstado((e) => ({ ...e, ...parcial }));
+
+  const S = parseBR(estado.cotacao) || 40;
+  const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
+  const lista = useMemo(() => strikesForAsset(estado.ativo, S, strikesImportados), [estado.ativo, S, strikesImportados]);
+  const strikeAtual = effectiveStrike(lista, estado.strike, S);
+  // Quando a cotação chega, o strike vai para o mais próximo de R$ 2,00 abaixo dela
+  const strikeParaCotacao = (ativo: string, cotacaoTexto: string): number => {
+    const cotacaoNumerica = parseBR(cotacaoTexto) || 40;
+    return strikeSugerido(strikesForAsset(ativo, cotacaoNumerica, strikesImportados), cotacaoNumerica);
+  };
+  const estadoGlobal = useMemo(() => ({ ...estado, ativo: simbolo || estado.ativo, juros: taxaBase }), [estado, simbolo, taxaBase]);
+  // Data de hoje guardada ao abrir o simulador, usada quando a opção não tem último negócio na planilha
+  const [dataDeHojeInicial] = useState(() => hojeComoTexto());
+  const opcaoSelecionada = useMemo(
+    () => acharOpcao(opcoes, { tipo: estado.tipo, strike: strikeAtual, venc: estado.venc }),
+    [opcoes, estado.tipo, estado.venc, strikeAtual],
+  );
+  // Preço de entrada digitado tem prioridade; vazio, usa o prêmio da opção da planilha
+  const entradaEfetiva = estado.entrada.trim() !== '' ? estado.entrada : opcaoSelecionada?.premio != null ? formatNumber(opcaoSelecionada.premio, 2) : '';
+  const temEntrada = entradaEfetiva !== '';
+  const vazio = !camposMinimosPreenchidos(estado.cotacao, estado.qtd);
+  const p = useMemo(
+    () => (vazio ? null : simulatorParams({ ...estadoGlobal, entrada: entradaEfetiva, strike: strikeAtual })),
+    [estadoGlobal, entradaEfetiva, strikeAtual, vazio],
+  );
+  // Prêmio, quantidade e strike vão para a calculadora de retorno como ponto de partida
+  const { publicar } = useContext(ContextoValoresSimulacao);
+  useEffect(() => {
+    const ativo = estado.ativo.trim().toUpperCase();
+    publicar(vazio ? { ...VALORES_VAZIOS, ativo } : { ativo, premio: entradaEfetiva, qtd: estado.qtd, strike: formatNumber(strikeAtual, 2) });
+  }, [publicar, vazio, entradaEfetiva, estado.qtd, estado.ativo, strikeAtual]);
+  const cotacao = useMemo(() => (p ? cotacaoDaOpcao(p, opcaoSelecionada) : null), [p, opcaoSelecionada]);
+
+  // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
+  // A cotação só é preenchida se estiver vazia, para não sobrescrever uma cotação atual buscada na brapi.
+  const alterarPosicao = (parcial: Partial<SimulatorState>) => {
+    if (parcial.cotacao !== undefined && parcial.cotacao !== estado.cotacao && parcial.strike === undefined) {
+      return atualizar({ ...parcial, strike: strikeParaCotacao(estado.ativo, parcial.cotacao) });
+    }
+    const mudouOpcao = parcial.strike !== undefined || parcial.venc !== undefined;
+    if (!mudouOpcao || opcoes.length === 0) return atualizar(parcial);
+    const alvo = { ...estado, ...parcial };
+    const opcao = acharOpcao(opcoes, alvo);
+    if (!opcao) {
+      atualizar({ ...parcial, vol: '' });
+      setStatus('Strike ' + formatNumber(alvo.strike, 2) + ' com vencimento ' + alvo.venc + ' não está na planilha importada.');
+      return;
+    }
+    const campos = estadoDaOpcao(opcao);
+    const cotacao = estado.cotacao.trim() === '' ? (campos.cotacao ?? '') : estado.cotacao;
+    atualizar({ ...parcial, ...campos, cotacao });
+    setStatus(mensagemDaOpcao(opcao));
+  };
+
+  // Ativo e juros vêm do estado global na própria renderização; a cotação nova atualiza preço e strike sugerido
+  const chaveCotacao = cotacaoAtual && simbolo ? `${simbolo}|${cotacaoAtual.preco}` : '';
+  const [chaveSincronizada, setChaveSincronizada] = useState('');
+  if (chaveCotacao && chaveCotacao !== chaveSincronizada && cotacaoAtual) {
+    const preco = cotacaoAtual.preco.toFixed(2);
+    setChaveSincronizada(chaveCotacao);
+    setEstado((e) => ({ ...e, cotacao: preco, strike: strikeParaCotacao(simbolo, preco) }));
+  }
+
+  // Juros do simulador é a taxa base global
+  const aoMudarPosicao = (parcial: Partial<SimulatorState>) => {
+    if (parcial.juros !== undefined) return setTaxaBase(parcial.juros);
+    return alterarPosicao(parcial);
+  };
+
+  return {
+    visao, setVisao, estado, modo, setModo, curvas, setCurvas, pernas, setPernas, status,
+    estadoGlobal, strikeAtual, lista, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
+  };
+};
+
+export { useSimulador };

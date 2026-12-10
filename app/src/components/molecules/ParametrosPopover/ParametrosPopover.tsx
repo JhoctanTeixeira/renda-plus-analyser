@@ -1,17 +1,6 @@
-import type { ReactNode } from 'react';
 import { Flex, Popover, Portal } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
-
-type ParametrosPopoverProps = {
-  aberto: boolean;
-  onAbertoChange: (aberto: boolean) => void;
-  periodo: string;
-  onPeriodo: (valor: string) => void;
-  desvios: string;
-  onDesvios: (valor: string) => void;
-  // Elemento em que o painel se ancora
-  children: ReactNode;
-};
+import type { ParametrosPopoverProps } from './types/ParametrosPopover.types';
 
 // Painel com o período e os desvios da banda de Bollinger, aberto pelo menu do gráfico
 const ParametrosPopover = ({ aberto, onAbertoChange, periodo, onPeriodo, desvios, onDesvios, children }: ParametrosPopoverProps) => (
@@ -35,4 +24,5 @@ const ParametrosPopover = ({ aberto, onAbertoChange, periodo, onPeriodo, desvios
 );
 
 export { ParametrosPopover };
-export type { ParametrosPopoverProps };
+
+export type { ParametrosPopoverProps } from './types/ParametrosPopover.types';

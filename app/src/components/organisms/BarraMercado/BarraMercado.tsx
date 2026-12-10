@@ -3,7 +3,7 @@ import { LuDownload } from 'react-icons/lu';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { TextField } from '../../atoms/TextField/TextField';
 import { OptionsImport } from '../OptionsImport/OptionsImport';
-import { useMercado } from '../../../lib/useMercado';
+import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 
 // Ticker consultado e taxa base de juros, usados por todas as seções da página
 const BarraMercado = () => {

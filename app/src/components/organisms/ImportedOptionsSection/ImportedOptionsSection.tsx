@@ -1,7 +1,7 @@
 import { Text } from '@chakra-ui/react';
 import { LuTable } from 'react-icons/lu';
-import { CHAVE_OPCOES_IMPORTADAS, type OpcaoImportada } from '../../../lib/planilhaOpcoes';
-import { usePersistido } from '../../../lib/usePersistido';
+import { CHAVE_OPCOES_IMPORTADAS, type OpcaoImportada } from '../../../lib/planilha/planilhaOpcoes';
+import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 import { ImportedOptionsTable } from '../ImportedOptionsTable/ImportedOptionsTable';
 

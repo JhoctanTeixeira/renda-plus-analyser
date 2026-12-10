@@ -1,9 +1,5 @@
 import { Box, Table } from '@chakra-ui/react';
-import type { ReactNode } from 'react';
-
-type DataTableProps = {
-  children: ReactNode;
-};
+import type { DataTableProps } from './types/DataTable.types';
 
 // Tabela de largura total: as colunas se ajustam ao espaço, sem rolagem horizontal.
 // Cabeçalho em verde pastel suave, linhas alternadas e total destacado, usando os tokens do tema.
@@ -30,4 +26,5 @@ const DataTable = ({ children }: DataTableProps) => (
 );
 
 export { DataTable };
-export type { DataTableProps };
+
+export type { DataTableProps } from './types/DataTable.types';

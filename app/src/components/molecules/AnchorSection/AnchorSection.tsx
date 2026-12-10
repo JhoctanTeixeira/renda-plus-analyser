@@ -1,12 +1,5 @@
 import { Card } from '@chakra-ui/react';
-import type { ReactNode } from 'react';
-
-type AnchorSectionProps = {
-  id: string;
-  children: ReactNode;
-  // "inteira": sempre a largura toda. "metade": uma coluna a partir de md. "ultrawide": largura toda até 2xl, uma coluna a partir de 2xl.
-  largura?: 'inteira' | 'metade' | 'ultrawide';
-};
+import type { AnchorSectionProps } from './types/AnchorSection.types';
 
 // Cartão de uma seção da página única, alcançável pelo menu
 const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps) => (
@@ -31,4 +24,5 @@ const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps
 );
 
 export { AnchorSection };
-export type { AnchorSectionProps };
+
+export type { AnchorSectionProps } from './types/AnchorSection.types';
