@@ -25,12 +25,18 @@ const MarketBar = () => {
         )}
       </Flex>
       <Box w={{ base: '100%', sm: 'xs' }}>
-        <NumberField label="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} onMudar={setTaxaBase} placeholder="ex.: 13,75" />
-        {selic && (
-          <Text fontSize="xs" color="fg.muted" mt={1}>
-            Selic meta (Banco Central), vigente desde {selic.desde}
-          </Text>
-        )}
+        <NumberField
+          label="Taxa base de juros (% a.a.)"
+          casas={2}
+          valor={taxaBase}
+          onMudar={setTaxaBase}
+          placeholder="ex.: 13,75"
+          ajuda={
+            selic
+              ? `Selic meta do Banco Central, vigente desde ${selic.desde}. O campo segue a Selic; digite outra taxa para usar a sua.`
+              : 'Não foi possível consultar a Selic meta do Banco Central. Sem ela, o campo começa em 13,75.'
+          }
+        />
       </Box>
       <OptionsImport quantidade={opcoes.length} onImportar={setOpcoes} />
     </Flex>

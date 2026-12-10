@@ -6,4 +6,6 @@ export type NumberFieldProps = {
   moeda?: boolean;
   placeholder?: string;
   obrigatorio?: boolean;
+  // Texto de ajuda: aparece num ícone de informação ao lado do rótulo
+  ajuda?: string;
 };

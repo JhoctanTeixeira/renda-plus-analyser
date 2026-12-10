@@ -26,11 +26,11 @@ const ReturnCalculator = () => {
         <NumberField label="Prêmio por opção" valor={premio} onMudar={setPremio} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
         <NumberField label="Quantidade de opções" valor={qtd} onMudar={setQtd} casas={0} obrigatorio placeholder="ex.: 1.000" />
         <NumberField label="Strike" valor={strike} onMudar={setStrike} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
-        <NumberField label="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="strike × qtd" />
-        <NumberField label="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" />
-        <NumberField label="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" />
-        <NumberField label="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" />
-        <NumberField label="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 14,5" />
+        <NumberField label="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="strike × qtd" ajuda="Vazio: a garantia é o strike × quantidade." />
+        <NumberField label="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" ajuda="Vazio: a opção não é exercida. Preencha para calcular o resultado se a ação fechar nesse preço." />
+        <NumberField label="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" ajuda="Vazio: sem recompra. Preencha o preço pago para recomprar a opção antes do vencimento." />
+        <NumberField label="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" ajuda="Vazio: sem dias, não há anualizado nem juros." />
+        <NumberField label="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 14,5" ajuda="É a mesma taxa base da barra de mercado: alterar aqui altera lá." />
       </Grid>
 
       {!valido && (
@@ -46,7 +46,7 @@ const ReturnCalculator = () => {
         <Kpi icone={<LuTrendingUp />} label="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : TRACO} destaque />
       </Grid>
 
-      <Text fontSize="sm" color="fg.muted">Sem dias, não há anualizado nem juros. As fórmulas aparecem nos exemplos.</Text>
+      <Text fontSize="sm" color="fg.muted">As fórmulas aparecem nos exemplos.</Text>
       <Collapsible titulo="Exemplos de cálculo do retorno">
         <Stack gap={3}>
           <Text fontSize="sm" color="fg.muted">

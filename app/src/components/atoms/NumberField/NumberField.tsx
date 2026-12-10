@@ -1,14 +1,25 @@
-import { Field } from '@chakra-ui/react';
+import { Field, Flex, IconButton } from '@chakra-ui/react';
+import { LuInfo } from 'react-icons/lu';
+import { InfoTooltip } from '../InfoTooltip/InfoTooltip';
 import { NumericInput } from '../NumericInput/NumericInput';
 import type { NumberFieldProps } from './types/NumberField.types';
 
 // Campo numérico com rótulo acima, formatado ao sair (ex.: "5.000,00" ou "R$ 5.000,00")
-const NumberField = ({ label, valor, onMudar, casas, moeda = false, placeholder, obrigatorio = false }: NumberFieldProps) => (
+const NumberField = ({ label, valor, onMudar, casas, moeda = false, placeholder, obrigatorio = false, ajuda }: NumberFieldProps) => (
   <Field.Root required={obrigatorio}>
-    <Field.Label>
-      {label}
-      {obrigatorio && <Field.RequiredIndicator />}
-    </Field.Label>
+    <Flex align="center" gap={1}>
+      <Field.Label>
+        {label}
+        {obrigatorio && <Field.RequiredIndicator />}
+      </Field.Label>
+      {ajuda && (
+        <InfoTooltip texto={ajuda} sublinhado={false}>
+          <IconButton size="xs" variant="ghost" aria-label={`Sobre ${label}`}>
+            <LuInfo />
+          </IconButton>
+        </InfoTooltip>
+      )}
+    </Flex>
     <NumericInput valor={valor} onMudar={onMudar} casas={casas} moeda={moeda} placeholder={placeholder} />
   </Field.Root>
 );

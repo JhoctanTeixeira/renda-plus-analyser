@@ -175,6 +175,7 @@ Padrões de arquitetura para lógica de tela e de dados, válidos para qualquer 
 
 Pedidos que se repetiram ao longo do trabalho e viram regra:
 
+- **Ajuda de campo**: explicação curta de um campo (ex.: o que acontece quando ele fica vazio) vai na prop `ajuda` do `NumberField`, que mostra um ícone de informação ao lado do rótulo com tooltip. Não fica como texto visível embaixo do campo.
 - **Explicações**: todo cartão com explicação mostra um ícone de informação (`Explanation`) no canto direito do cabeçalho (`SectionHeader`), ao lado do título. O conteúdo abre num diálogo do Chakra, com o nome do cartão no título (ex.: "Entenda: Gráfico"). Não usar bloco recolhível para explicação. Cada parágrafo de explicação tem um ícone à esquerda (`ExplanationItem`), quando o ícone ajuda a entender o assunto.
 - **Acordeões e ações**: o botão que abre e fecha não contém outros botões. Ação de um item (ex.: remover) fica ao lado do acordeão, com ícone e nome acessível. Itens repetidos têm título curto e claro (ex.: "Opção 1"), não um resumo que repete os campos.
 - **Textos para leigos**: português simples, sem jargão solto. Termo novo que não seja óbvio ganha uma explicação. Trocar "perna" por "opção" nos textos da cesta.
