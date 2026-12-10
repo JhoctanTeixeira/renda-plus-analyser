@@ -26,7 +26,7 @@ Regras:
 
 | Fonte | Uso | Módulo |
 | --- | --- | --- |
-| brapi (`brapi.dev`) | Cotação e histórico diário (candles e volume) | `lib/brapi.ts` |
+| brapi (`brapi.dev`) | Cotação, nome, logo e histórico diário (candles e volume), numa única requisição a `/api/quote/{ticker}` com `range` e `interval` | `lib/brapi.ts` |
 | Banco Central do Brasil | Referência da Selic (apenas link, sem consumo de API) | Explicações da seção de projeção |
 | B3 Bora Investir | Referência de conceitos (apenas links) | Explicações de cada seção |
 
