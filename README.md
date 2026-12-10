@@ -56,7 +56,7 @@ flowchart TB
     end
     subgraph LOGIC["🧠 Lógica"]
         LIB["📐 lib/<br/>fórmulas, datas, planilha, persistência"]:::logic
-        MERC["🌐 MercadoProvider<br/>cotação, histórico e taxa"]:::mercado
+        MERC["🌐 MarketProvider<br/>cotação, histórico e taxa"]:::mercado
     end
     PAG --> ORG --> MOL --> ATO
     ORG --> LIB

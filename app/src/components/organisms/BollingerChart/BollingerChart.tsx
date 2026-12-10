@@ -40,7 +40,7 @@ import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
-import { ParametrosPopover } from '../../molecules/ParametrosPopover/ParametrosPopover';
+import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersPopover';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
@@ -480,7 +480,7 @@ const BollingerChart = () => {
       <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow={telaCheia ? 'hidden' : 'visible'}>
         <Stack position="absolute" top={2} left={3} zIndex={10} gap={1} maxW="75%" pointerEvents="none">
           {cotacao && (
-            <ParametrosPopover
+            <ParametersPopover
               aberto={painelParametrosAberto}
               onAbertoChange={setPainelParametrosAberto}
               periodo={periodo}
@@ -505,7 +505,7 @@ const BollingerChart = () => {
                   />
                 }
               />
-            </ParametrosPopover>
+            </ParametersPopover>
           )}
         {legenda.vela && (
           <Box alignSelf="flex-start" fontSize="xs">

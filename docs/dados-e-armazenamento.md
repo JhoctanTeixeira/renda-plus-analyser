@@ -31,10 +31,10 @@ Os estados que sobrevivem ao recarregamento passam por `usePersistido` (`app/src
 | --- | --- | --- | --- |
 | `controle-opcoes-v1` | `localStorage` | Operações de PUT da tabela | `lib/operations.ts` |
 | `projecao-operacao-v1` | `localStorage` | Parâmetros da projeção de patrimônio | `WealthProjection.tsx` |
-| `renda-plus-taxa-base-v1` | `localStorage` | Taxa base digitada pelo usuário (% a.a.); vazio = segue a Selic consultada | `MercadoProvider.tsx` |
+| `renda-plus-taxa-base-v1` | `localStorage` | Taxa base digitada pelo usuário (% a.a.); vazio = segue a Selic consultada | `MarketProvider.tsx` |
 | `simulador-curvas-v1` | `localStorage` | Curvas salvas no simulador | `Simulator.tsx` |
 | `simulador-basket-v1` | `localStorage` | Opções da cesta | `Simulator.tsx` |
-| `renda-plus-tema` | `localStorage` | Modo claro ou escuro (gravado pelo `next-themes`) | `providers/TemaProvider` |
+| `renda-plus-tema` | `localStorage` | Modo claro ou escuro (gravado pelo `next-themes`) | `providers/ColorModeProvider` |
 | `simulador-opcoes-v1` | `sessionStorage` | Opções importadas de planilha (só nesta sessão) | `planilhaOpcoes.ts` |
 
 Regras:

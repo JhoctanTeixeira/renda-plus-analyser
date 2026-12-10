@@ -51,7 +51,7 @@ app/src/
                     schema/   regras de formulário: validação dos campos
                     utils/    funções puras usadas só por ela
     templates/    Layout/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
-    providers/    estado global, cada provedor em sua pasta: MercadoProvider/ (mercado), TemaProvider/ (modo claro e escuro) e ValoresSimulacaoProvider/ (valores compartilhados entre simulador e calculadora)
+    providers/    estado global, cada provedor em sua pasta: MarketProvider/ (mercado), ColorModeProvider/ (modo claro e escuro) e SimulatorValuesProvider/ (valores compartilhados entre simulador e calculadora)
   pages/          uma página por rota: Home, GuidePage, OperationsPage, OptionsPage, ProjectionPage
   lib/            regras de negócio puras e testáveis, por assunto (financas, simulador, graficos, mercado,
                   planilha, datas, tema, persistencia, navegacao), cada um com hooks/ quando tiver hooks; http/ (cliente HTTP)
@@ -78,8 +78,8 @@ flowchart TB
 ```
 
 - **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select`, `DataTable`, `NumberField`, `FileField`). Páginas e organismos não usam `.Root` diretamente.
-- **Moléculas** combinam átomos sem regra de negócio: `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `ParametrosPopover`, `CotacaoTooltip`, `ViewExplanation`.
-- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `BarraMercado`, `OptionsImport`.
+- **Moléculas** combinam átomos sem regra de negócio: `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `ParametersPopover`, `QuoteTooltip`, `ViewExplanation`.
+- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `MarketBar`, `OptionsImport`.
 
 Regras completas de classificação e de interface estão no `CLAUDE.md`.
 
@@ -148,14 +148,14 @@ flowchart TB
 1. **Campos:** cada campo guarda texto e, quando precisa de número, converte com `parseBR` (`lib/formatacao/numbers.ts`).
 2. **Persistência:** o que precisa sobreviver ao recarregamento passa por `usePersistido` (`lib/usePersistido.ts`), em `localStorage` ou `sessionStorage` (veja [dados-e-armazenamento.md](dados-e-armazenamento.md)).
 3. **Fórmulas:** ficam em `lib/` como funções puras. Os componentes só chamam essas funções e mostram o resultado.
-4. **Mercado global:** `MercadoProvider` (em `providers/`, acima das rotas) guarda o ticker, a cotação, o histórico, a taxa base de juros e as opções importadas. A barra do topo da Home (`BarraMercado`) controla ticker, taxa e planilha; o gráfico e o simulador só leem esse estado.
+4. **Mercado global:** `MarketProvider` (em `providers/`, acima das rotas) guarda o ticker, a cotação, o histórico, a taxa base de juros e as opções importadas. A barra do topo da Home (`MarketBar`) controla ticker, taxa e planilha; o gráfico e o simulador só leem esse estado.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as 👤 Usuário
-    participant B as 📊 BarraMercado
-    participant M as 🧠 MercadoProvider
+    participant B as 📊 MarketBar
+    participant M as 🧠 MarketProvider
     participant Q as 🗄️ TanStack Query
     participant API as 📡 brapi
     U->>B: digita o ticker e clica em Carregar
@@ -176,7 +176,7 @@ sequenceDiagram
 | 📈 Linhas (curvas e patrimônio) | `@chakra-ui/charts` (Recharts 3) | `LineChart` (simulador) e `WealthChart` (patrimônio), dentro de `ResponsiveContainer` |
 | 🧊 Superfície 3D | Plotly, sob demanda | `Surface3D` |
 
-A dica do gráfico de linhas (`CotacaoTooltip`) mostra a data de hoje, a cotação de referência, a cotação sob o cursor com a variação e o resultado de cada curva.
+A dica do gráfico de linhas (`QuoteTooltip`) mostra a data de hoje, a cotação de referência, a cotação sob o cursor com a variação e o resultado de cada curva.
 
 ## 📏 Layout e largura
 
@@ -187,7 +187,7 @@ A dica do gráfico de linhas (`CotacaoTooltip`) mostra a data de hoje, a cotaç�
 
 ## 🌗 Tema e modo claro/escuro
 
-- Modo escuro é o padrão. O `next-themes` (em `providers/TemaProvider`) guarda a escolha em `localStorage` (chave `renda-plus-tema`) e põe a classe `dark` ou `light` no `<html>`. O hook `useColorMode` (em `lib/tema/hooks/`) expõe `modo` e `alternar`.
+- Modo escuro é o padrão. O `next-themes` (em `providers/ColorModeProvider`) guarda a escolha em `localStorage` (chave `renda-plus-tema`) e põe a classe `dark` ou `light` no `<html>`. O hook `useColorMode` (em `lib/tema/hooks/`) expõe `modo` e `alternar`.
 - Cores fixas ficam em `lib/constants.ts`. Componentes usam tokens do Chakra ou a paleta `pastelGreen` do `theme.ts`.
 - Gráficos leem o modo com `useModo()` e escolhem as cores de `COR_GRAFICO[modo]`.
 

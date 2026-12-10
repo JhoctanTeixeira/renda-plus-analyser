@@ -1,6 +1,7 @@
 import { IconButton, Menu, Portal } from '@chakra-ui/react';
 import { LuEllipsis } from 'react-icons/lu';
 import type { ChartMenuProps } from './types/ChartMenu.types';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 
 // Grupo de escolha única: aparece com marcação na opção ativa
 
@@ -8,9 +9,11 @@ import type { ChartMenuProps } from './types/ChartMenu.types';
 const ChartMenu = ({ grupos, acoes }: ChartMenuProps) => (
   <Menu.Root positioning={{ placement: 'bottom-start' }}>
     <Menu.Trigger asChild>
-      <IconButton size="sm" variant="outline" css={{ '& svg': { width: '4', height: '4' } }} colorPalette="pastelGreen" borderColor="border.emphasized" bg="bg.subtle" aria-label="Opções do gráfico" title="Opções do gráfico">
-        <LuEllipsis />
-      </IconButton>
+      <InfoTooltip texto="Opções do gráfico" sublinhado={false}>
+        <IconButton size="sm" variant="outline" css={{ '& svg': { width: '4', height: '4' } }} colorPalette="pastelGreen" borderColor="border.emphasized" bg="bg.subtle" aria-label="Opções do gráfico">
+          <LuEllipsis />
+        </IconButton>
+      </InfoTooltip>
     </Menu.Trigger>
     <Portal>
       <Menu.Positioner>

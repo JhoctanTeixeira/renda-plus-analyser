@@ -3,8 +3,8 @@ import { LuBookOpen } from 'react-icons/lu';
 import { Box, Code, Heading, Link,  Stack, Text, Table } from '@chakra-ui/react';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
-import { Lista } from '../../atoms/Lista/Lista';
-import { ItemLista } from '../../atoms/ItemLista/ItemLista';
+import { TextList } from '../../atoms/TextList/TextList';
+import { TextListItem } from '../../atoms/TextListItem/TextListItem';
 
 const SOURCES = [
   { label: 'B3 Bora Investir (opção de venda)', url: 'https://borainvestir.b3.com.br/glossario/opcoes-de-venda-put/' },
@@ -37,41 +37,41 @@ const PutGuide = () => (
 
       <Box>
         <Heading size="md" mb={2}>Como executar passo a passo</Heading>
-        <Lista ordenada gap={3} ps={5}>
-          <ItemLista>
+        <TextList ordenada gap={3} ps={5}>
+          <TextListItem>
             <b>Escolha a ação que você gostaria de ter na carteira.</b> Só venda PUT de um ativo que você aceitaria comprar e segurar se o mercado cair.
-          </ItemLista>
-          <ItemLista>
+          </TextListItem>
+          <TextListItem>
             <b>Defina o strike e o vencimento.</b> O strike deve ser um preço abaixo da cotação atual que você considere atrativo para entrar. Quanto mais
             distante do preço atual, menor o prêmio e menor a chance de exercício. Prazos curtos a médios (em geral de 2 a 6 semanas) costumam equilibrar
             bem retorno e controle do tempo.
-          </ItemLista>
-          <ItemLista>
+          </TextListItem>
+          <TextListItem>
             <b>Separe a cobertura.</b> Reserve o valor equivalente a <Code>strike × quantidade de ações</Code>.
             <Text fontSize="sm" color="fg.muted">
               Exemplo: vender 100 opções com strike de R$ 30,00 exige R$ 3.000,00 de lastro.
             </Text>
-          </ItemLista>
-          <ItemLista>
+          </TextListItem>
+          <TextListItem>
             <b>Envie a ordem de venda e receba o prêmio.</b> O prêmio entra na sua conta conforme o prazo de liquidação do mercado de opções (em geral D+1
             na B3). Esse valor é seu, independentemente do rumo da ação.
-          </ItemLista>
-          <ItemLista>
+          </TextListItem>
+          <TextListItem>
             <b>Acompanhe até o vencimento e decida.</b>
-            <Lista ps={5} mt={1} gap={1}>
-              <ItemLista>
+            <TextList ps={5} mt={1} gap={1}>
+              <TextListItem>
                 <i>Ação acima do strike:</i> a opção não é exercida. Você fica com o prêmio integral, e a garantia fica livre para outro ciclo.
-              </ItemLista>
-              <ItemLista>
+              </TextListItem>
+              <TextListItem>
                 <i>Ação abaixo do strike:</i> você pode ser exercido e comprar as ações pelo strike. O custo médio efetivo será{' '}
                 <Code>Strike − Prêmio recebido</Code>, sem contar custos e impostos.
-              </ItemLista>
-              <ItemLista>
+              </TextListItem>
+              <TextListItem>
                 <i>Antes do vencimento:</i> você pode zerar a posição comprando a mesma PUT de volta, ou rolar a operação para outro vencimento.
-              </ItemLista>
-            </Lista>
-          </ItemLista>
-        </Lista>
+              </TextListItem>
+            </TextList>
+          </TextListItem>
+        </TextList>
       </Box>
 
       <Box>
@@ -106,26 +106,26 @@ const PutGuide = () => (
 
       <Box>
         <Heading size="md" mb={2}>Atenção antes de enviar a ordem</Heading>
-        <Lista ps={5} gap={2}>
-          <ItemLista>
+        <TextList ps={5} gap={2}>
+          <TextListItem>
             <b>Queda forte:</b> o prêmio protege apenas uma parte da queda. Se a ação cair muito abaixo do strike, você comprará um ativo já desvalorizado.
-          </ItemLista>
-          <ItemLista>
+          </TextListItem>
+          <TextListItem>
             <b>Custo de oportunidade:</b> se a ação disparar, seu ganho fica limitado ao prêmio recebido, porque você não possui a ação e não participa da alta.
-          </ItemLista>
-          <ItemLista>
+          </TextListItem>
+          <TextListItem>
             <b>Liquidez e custos:</b> prefira opções com bom volume e spread curto entre compra e venda.
-          </ItemLista>
-        </Lista>
+          </TextListItem>
+        </TextList>
       </Box>
 
       <Box>
         <Heading size="md" mb={2}>Passos gerais na plataforma</Heading>
-        <Lista ordenada ps={5} gap={1} fontSize="sm">
+        <TextList ordenada ps={5} gap={1} fontSize="sm">
           {STEPS.map((p) => (
-            <ItemLista key={p}>{p}</ItemLista>
+            <TextListItem key={p}>{p}</TextListItem>
           ))}
-        </Lista>
+        </TextList>
       </Box>
 
       <Text fontSize="xs" color="fg.muted">

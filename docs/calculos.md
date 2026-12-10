@@ -83,7 +83,7 @@ Exclui fins de semana e os dias sem pregão da B3 listados em [calendario-b3.md]
 - **Modo "Variação da volatilidade"** (`curveDefinitions('vol', ...)`): duas curvas, a da volatilidade escolhida (em %, de 5% a 80%) e a da volatilidade atual da posição.
 - **Modo "Datas relevantes"**: curvas definidas pela tabela de curvas do usuário.
 
-## 📈 Dica do gráfico (`CotacaoTooltip`)
+## 📈 Dica do gráfico (`QuoteTooltip`)
 
 Mostra a data de hoje, a cotação de referência (preço atual), a cotação sob o cursor com a variação em percentual, e o resultado de cada curva nesse preço.
 

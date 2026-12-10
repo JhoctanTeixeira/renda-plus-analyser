@@ -3,8 +3,8 @@ import { ChakraProvider } from '@chakra-ui/react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router';
 import { sistema } from './theme';
 import { Layout } from './templates/Layout/Layout';
-import { TemaProvider } from './providers/TemaProvider/TemaProvider';
-import { MercadoProvider } from './providers/MercadoProvider/MercadoProvider';
+import { ColorModeProvider } from './providers/ColorModeProvider/ColorModeProvider';
+import { MarketProvider } from './providers/MarketProvider/MarketProvider';
 import { Home } from './pages/Home';
 // Páginas que não são a inicial carregam só quando o usuário as abre, para reduzir o primeiro carregamento
 const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })));
@@ -14,8 +14,8 @@ const ProjectionPage = lazy(() => import('./pages/ProjectionPage').then((m) => (
 
 const App = () => (
   <ChakraProvider value={sistema}>
-    <TemaProvider>
-      <MercadoProvider>
+    <ColorModeProvider>
+      <MarketProvider>
       <BrowserRouter>
         <Layout>
           <Suspense fallback={null}>
@@ -30,8 +30,8 @@ const App = () => (
           </Suspense>
         </Layout>
       </BrowserRouter>
-      </MercadoProvider>
-    </TemaProvider>
+      </MarketProvider>
+    </ColorModeProvider>
   </ChakraProvider>
 );
 

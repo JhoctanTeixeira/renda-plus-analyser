@@ -1,5 +1,5 @@
 import { Box, Flex, Text } from '@chakra-ui/react';
-import { Acordeao } from '../../atoms/Acordeao/Acordeao';
+import { Disclosure } from '../../atoms/Disclosure/Disclosure';
 import type { CollapsibleProps } from './types/Collapsible.types';
 
 // Bloco que abre e fecha com o título visível, para textos longos ou opções secundárias.
@@ -7,7 +7,7 @@ import type { CollapsibleProps } from './types/Collapsible.types';
 const Collapsible = ({ titulo, subtitulo, children, aberto = false, destaque = false, acao }: CollapsibleProps) => (
   <Flex gap={2} align="flex-start">
     <Box flex="1" minW={0}>
-      <Acordeao
+      <Disclosure
         aberto={aberto}
         cabecalho={
           <Box as="span" flex="1" textAlign="left">
@@ -29,7 +29,7 @@ const Collapsible = ({ titulo, subtitulo, children, aberto = false, destaque = f
         }
       >
         {children}
-      </Acordeao>
+      </Disclosure>
     </Box>
     {acao}
   </Flex>

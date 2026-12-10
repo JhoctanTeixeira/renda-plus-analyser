@@ -1,23 +1,26 @@
 import { Fragment, useState } from 'react';
 import { IconButton, Link, Stack, Text } from '@chakra-ui/react';
 import { LuInfo, LuLink } from 'react-icons/lu';
-import { Dialogo } from '../../atoms/Dialogo/Dialogo';
+import { ModalDialog } from '../../atoms/ModalDialog/ModalDialog';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
 import type { ExplanationProps } from './types/Explanation.types';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 
 // Ícone de informação que abre um diálogo com a explicação e as fontes da seção
 const Explanation = ({ titulo, children, fontes }: ExplanationProps) => {
   const tituloDialogo = `Entenda: ${titulo}`;
   const [aberto, setAberto] = useState(false);
   return (
-    <Dialogo
+    <ModalDialog
       titulo={tituloDialogo}
       aberto={aberto}
       onAbertoChange={setAberto}
       gatilho={
-        <IconButton size="xs" variant="ghost" aria-label={tituloDialogo} title={tituloDialogo}>
-          <LuInfo />
-        </IconButton>
+        <InfoTooltip texto={tituloDialogo} sublinhado={false}>
+          <IconButton size="xs" variant="ghost" aria-label={tituloDialogo}>
+            <LuInfo />
+          </IconButton>
+        </InfoTooltip>
       }
     >
       <Stack gap={4}>
@@ -38,7 +41,7 @@ const Explanation = ({ titulo, children, fontes }: ExplanationProps) => {
         </ExplanationItem>
       )}
       </Stack>
-    </Dialogo>
+    </ModalDialog>
   );
 };
 

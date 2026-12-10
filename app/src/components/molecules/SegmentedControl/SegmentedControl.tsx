@@ -1,4 +1,5 @@
 import { Box, Flex, SegmentGroup } from '@chakra-ui/react';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import type { SegmentedControlProps } from './types/SegmentedControl.types';
 
 // `icone` é opcional: aparece antes do rótulo
@@ -20,12 +21,12 @@ const SegmentedControl = <T extends string>({ opcoes, valor, onChange, label, so
     }}
   >
     <SegmentGroup.Indicator bg="pastelGreen.solid" />
-    {opcoes.map((o) => (
+    {opcoes.map((o) => {
+      const item = (
       <SegmentGroup.Item
         key={o.valor}
         value={o.valor}
         aria-label={somenteIconeNoMobile ? o.label : undefined}
-        title={somenteIconeNoMobile ? o.label : undefined}
       >
         <SegmentGroup.ItemText>
           <Flex as="span" align="center" justify="center" gap={1.5} whiteSpace="nowrap">
@@ -39,7 +40,9 @@ const SegmentedControl = <T extends string>({ opcoes, valor, onChange, label, so
         </SegmentGroup.ItemText>
         <SegmentGroup.ItemHiddenInput />
       </SegmentGroup.Item>
-    ))}
+      );
+      return somenteIconeNoMobile ? <InfoTooltip key={o.valor} texto={o.label} sublinhado={false}>{item}</InfoTooltip> : item;
+    })}
   </SegmentGroup.Root>
 );
 

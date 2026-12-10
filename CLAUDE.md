@@ -39,7 +39,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 
 ## Cores e modo
 
-- Dois modos: **escuro** (padrão) e **claro** (fundo off-white, `COR_FUNDO.claro`). A troca fica no cabeçalho e é lembrada no navegador pelo `next-themes` (`src/providers/TemaProvider`, chave `renda-plus-tema`).
+- Dois modos: **escuro** (padrão) e **claro** (fundo off-white, `COR_FUNDO.claro`). A troca fica no cabeçalho e é lembrada no navegador pelo `next-themes` (`src/providers/ColorModeProvider`, chave `renda-plus-tema`).
 - Os tokens do Chakra (`fg`, `fg.muted`, `bg.muted`, `green.fg`, `red.fg`) já trocam de cor com o modo. Usar sempre eles.
 - **Nunca escrever hex solto no componente.** Cores fixas ficam em `src/lib/constants.ts`; o fundo global fica em `src/theme.ts`.
 - Gráficos leem o modo com `useColorMode()` (`src/lib/tema/hooks/useColorMode.ts`, que lê o `next-themes`) e usam `COR_GRAFICO[modo]`.
@@ -95,7 +95,7 @@ app/src/
                           schema/   regras de formulário: validação dos campos (ex.: ReturnCalculator/schema/entradasValidas.ts)
                           utils/    funções puras usadas só por esse componente
     templates/          Layout/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
-    providers/          estado global, cada provedor em sua pasta: MercadoProvider/ (mercado), TemaProvider/ (modo claro e escuro) e ValoresSimulacaoProvider/ (valores compartilhados entre simulador e calculadora), com types/, hooks/ e utils/ quando tiver
+    providers/          estado global, cada provedor em sua pasta: MarketProvider/ (mercado), ColorModeProvider/ (modo claro e escuro) e SimulatorValuesProvider/ (valores compartilhados entre simulador e calculadora), com types/, hooks/ e utils/ quando tiver
 
   pages/                uma página por rota, só monta as seções. As que não são a Home carregam sob demanda (`lazy`)
   lib/                  regras de negócio puras e testáveis, organizadas por assunto. Cada assunto pode ter hooks/
@@ -115,7 +115,7 @@ Regra de classificação: se só tem um elemento visual, é átomo. Se combina �
 
 ## Componentes do Chakra
 
-Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **não aparecem direto em página ou organismo**. Ficam encapsulados em átomos (`Select`, `DataTable`, `TextField`, `Lista`, `ItemLista`, `Dialogo`, `Acordeao`). Tabelas dentro de átomos podem usar `Table.Header`, `Table.Row`, `Table.Cell` etc.
+Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **não aparecem direto em página ou organismo**. Ficam encapsulados em átomos (`Select`, `DataTable`, `TextField`, `TextList`, `TextListItem`, `ModalDialog`, `Disclosure`). Tabelas dentro de átomos podem usar `Table.Header`, `Table.Row`, `Table.Cell` etc.
 
 ## Princípios de código
 

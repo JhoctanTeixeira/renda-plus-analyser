@@ -3,7 +3,7 @@ import { Chart, useChart } from '@chakra-ui/charts';
 import { CartesianGrid, Legend, LineChart as RechartsLineChart, Line, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Text } from '@chakra-ui/react';
 import { formatNumber } from '../../../lib/formatacao/numbers';
-import { CotacaoTooltip } from '../CotacaoTooltip/CotacaoTooltip';
+import { QuoteTooltip } from '../QuoteTooltip/QuoteTooltip';
 import type { LineChartProps } from './types/LineChart.types';
 
 // Curvas de resultado em função do preço do ativo, com o Chakra Charts (Recharts por baixo)
@@ -33,7 +33,7 @@ const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
         <Tooltip
           cursor={{ stroke: chart.color('border.emphasized'), strokeDasharray: '4 4' }}
           animationDuration={100}
-          content={<CotacaoTooltip precoAtual={precoAtual} nomesDasCurvas={curvas.map((c) => c.nome)} data={dataHoje} />}
+          content={<QuoteTooltip precoAtual={precoAtual} nomesDasCurvas={curvas.map((c) => c.nome)} data={dataHoje} />}
         />
         <Legend content={<Chart.Legend />} />
         {chart.series.map((item) => (

@@ -8,6 +8,7 @@ import { Collapsible } from '../../../molecules/Collapsible/Collapsible';
 import { NumberField } from '../../../atoms/NumberField/NumberField';
 import { Select } from '../../../atoms/Select/Select';
 import type { BasketLegProps } from './types/BasketLeg.types';
+import { InfoTooltip } from '../../../atoms/InfoTooltip/InfoTooltip';
 
 const SEM_IMPORTADA = 'manual';
 
@@ -19,9 +20,11 @@ const BasketLeg = ({ numero, opcao, opcoesImportadas, resultadoHoje, onAlterar, 
   return (
     <Collapsible
       acao={
-        <IconButton size="xs" variant="ghost" colorPalette="red" aria-label={`Remover opção ${numero}`} title={`Remover opção ${numero}`} onClick={onRemover}>
-          <LuTrash2 />
-        </IconButton>
+        <InfoTooltip texto={`Remover opção ${numero}`} sublinhado={false}>
+          <IconButton size="xs" variant="ghost" colorPalette="red" aria-label={`Remover opção ${numero}`} onClick={onRemover}>
+            <LuTrash2 />
+          </IconButton>
+        </InfoTooltip>
       }
       titulo={
         <Flex as="span" justify="space-between" align="center" gap={3} w="100%">
