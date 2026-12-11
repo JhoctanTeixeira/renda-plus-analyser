@@ -53,16 +53,18 @@ Para cada operação:
 
 | Campo | Cálculo |
 | --- | --- |
-| S-P | `strike − prêmio` |
-| % possível c/ opções | `prêmio ÷ strike` |
-| % possível c/ RF | `% possível c/ opções + 0,01` |
-| % final c/ opções | `(prêmio − custo de desfazer) ÷ strike` |
-| % final c/ RF | `% final c/ opções + 0,01` |
-| Lote (R$) | `(prêmio − custo de desfazer) × multiplicador × imposto` |
+| Strike − prêmio | `strike − prêmio` |
+| Retorno máx. (opções) | `prêmio ÷ strike` |
+| Retorno máx. (RF) | `Retorno máx. (opções) + 0,01` |
+| Retorno final (opções) | `(prêmio − recompra) ÷ strike` |
+| Retorno final (RF) | `Retorno final (opções) + 0,01` |
+| Resultado (R$) | `(prêmio − recompra) × multiplicador × imposto` |
 
-**Premissa em aberto:** as colunas "c/ RF" somam 1 ponto percentual (`PREMISSA_RF_PONTOS = 0,01` em `lib/operations.ts`) ao percentual das opções. A origem do valor não está documentada e o autor não se lembra dela. Para decidir: (a) manter como premissa, explicada na tela; ou (b) trocar por uma taxa informada pelo usuário. Até lá, o valor fica explícito no código.
+Na tela, o campo de custo de recompra aparece como "Recompra" (o campo interno continua `custo`).
 
-Os ganhos (`EarningsSummary`) são somas e médias sobre o campo Lote de cada linha.
+**Premissa em aberto:** as colunas "(RF)" somam 1 ponto percentual (`PREMISSA_RF_PONTOS = 0,01` em `lib/operations.ts`) ao percentual das opções. A origem do valor não está documentada e o autor não se lembra dela. Para decidir: (a) manter como premissa, explicada na tela; ou (b) trocar por uma taxa informada pelo usuário. Até lá, o valor fica explícito no código.
+
+Os ganhos (`EarningsSummary`) são somas e médias sobre o campo Resultado (R$) de cada linha.
 
 ## 📅 Dias úteis e datas (`lib/diasUteis.ts`)
 

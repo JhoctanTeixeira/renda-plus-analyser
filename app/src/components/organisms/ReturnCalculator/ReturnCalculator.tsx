@@ -3,6 +3,7 @@ import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import { useCalculadoraRetorno } from './hooks/useCalculadoraRetorno';
 import { NumberField } from '../../atoms/NumberField/NumberField';
+import { CampoSomenteLeitura } from '../../molecules/CampoSomenteLeitura/CampoSomenteLeitura';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { DataTable } from '../../atoms/DataTable/DataTable';
@@ -11,7 +12,7 @@ import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 const ReturnCalculator = () => {
   const {
     premio, setPremio, qtd, setQtd, strike, setStrike, garantiaManual, setGarantiaManual,
-    preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, setTaxaBase, resultado, valido,
+    preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, resultado, valido,
   } = useCalculadoraRetorno();
   const TRACO = '-';
   const r = resultado;
@@ -30,7 +31,7 @@ const ReturnCalculator = () => {
         <NumberField label="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" ajuda="Vazio: a opção não é exercida. Preencha para calcular o resultado se a ação fechar nesse preço." />
         <NumberField label="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" ajuda="Vazio: sem recompra. Preencha o preço pago para recomprar a opção antes do vencimento." />
         <NumberField label="Dias úteis até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" ajuda="Vem do vencimento escolhido no simulador, contando dias úteis a partir de hoje (base 252, como no simulador). Pode digitar outro valor. Vazio: sem dias, não há anualizado nem juros." />
-        <NumberField label="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 14,5" ajuda="É a mesma taxa base da barra de mercado: alterar aqui altera lá." />
+        <CampoSomenteLeitura label="Renda Plus (% a.a.)" valor={taxaBase} ajuda="É a taxa base da barra de mercado: para alterar, use o campo do topo da página." />
       </Grid>
 
       {!valido && (

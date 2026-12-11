@@ -182,7 +182,7 @@ A dica do gráfico de linhas (`QuoteTooltip`) mostra a data de hoje, a cotação
 
 - Conteúdo com largura máxima de 1440px, que sobe para 2240px a partir de 1536px (monitores ultrawide).
 - Cartões (`AnchorSection`) têm três larguras: `inteira`, `metade` (uma coluna a partir de md) e `ultrawide` (largura toda até 2xl).
-- Tabelas (`DataTable`) não rolam em telas médias e maiores; no celular rolam horizontalmente dentro do cartão.
+- Tabelas (`DataTable`) rolam horizontalmente dentro do cartão em todas as larguras, para que nenhuma coluna fique cortada sem como alcançá-la.
 - Espaçamento em escala (1 a 5 do Chakra). Os papéis de cada valor estão no `CLAUDE.md`.
 
 ## 🌗 Tema e modo claro/escuro

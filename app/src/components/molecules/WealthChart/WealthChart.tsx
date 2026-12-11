@@ -6,6 +6,8 @@ import type { WealthChartProps } from './types/WealthChart.types';
 // Evolução do patrimônio: valor investido e total com juros por mês, com legenda e detalhe ao passar o mouse
 const WealthChart = ({ meses }: WealthChartProps) => {
   const linhas = meses.map((m) => ({ mes: `Mês ${m.n}`, investido: m.B, comJuros: m.C }));
+  // Uma marca por ano, para os rótulos do eixo não caírem em meses irregulares
+  const marcasDoAno = linhas.filter((_, i) => (i + 1) % 12 === 0).map((l) => l.mes);
   const chart = useChart({
     data: linhas,
     series: [
@@ -19,8 +21,8 @@ const WealthChart = ({ meses }: WealthChartProps) => {
       <ResponsiveContainer width="100%" height="100%">
       <LineChart data={chart.data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
         <CartesianGrid stroke={chart.color('border')} vertical={false} />
-        <XAxis dataKey={chart.key('mes')} tick={{ fill: chart.color('fg.muted') }} tickLine={false} axisLine={false} minTickGap={24} />
-        <YAxis tickFormatter={formatCompact} tick={{ fill: chart.color('fg.muted') }} tickLine={false} axisLine={false} width="auto" />
+        <XAxis dataKey={chart.key('mes')} ticks={marcasDoAno} interval={0} tick={{ fill: chart.color('fg.muted') }} tickLine={false} axisLine={false} />
+        <YAxis tickFormatter={(valor) => `R$ ${formatCompact(Number(valor))}`} tick={{ fill: chart.color('fg.muted') }} tickLine={false} axisLine={false} width="auto" />
         <Tooltip
           cursor={{ stroke: chart.color('border.emphasized'), strokeDasharray: '4 4' }}
           animationDuration={100}

@@ -4,6 +4,7 @@ import type { KpiProps } from './types/Kpi.types';
 // Resultado em bloco preenchido, feito com o Stat do Chakra. Destaque aumenta o valor e põe uma borda verde, sem barra colorida.
 const Kpi = ({ label, valor, destaque = false, cor, icone }: KpiProps) => (
   <Stat.Root
+    h="full"
     bg="bg.muted"
     rounded="md"
     px={4}

@@ -507,7 +507,7 @@ const BollingerChart = () => {
       >
       <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow={telaCheia ? 'hidden' : 'visible'}>
         {historico.carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
-        <Stack position="absolute" top={{ base: 0, md: 2 }} left={3} zIndex={10} gap={{ base: 0, md: 1 }} maxW={{ base: "60%", md: "75%" }} pointerEvents="none">
+        <Stack position={{ base: 'static', md: 'absolute' }} top={{ base: 'auto', md: 2 }} left={{ base: 'auto', md: 3 }} zIndex={{ base: 'auto', md: 10 }} gap={{ base: 2, md: 1 }} maxW={{ base: '100%', md: '75%' }} pointerEvents={{ base: 'auto', md: 'none' }}>
           {cotacao && (
             <ParametersPopover
               aberto={painelParametrosAberto}
@@ -575,7 +575,7 @@ const BollingerChart = () => {
           </Box>
         )}
         </Stack>
-        <Box ref={divRef} w="100%" h={telaCheia ? undefined : 'auto'} aspectRatio={telaCheia ? undefined : { base: '4/3', md: '5/2' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
+        <Box ref={divRef} w="100%" pl={{ base: 3, md: 0 }} h={telaCheia ? undefined : 'auto'} aspectRatio={telaCheia ? undefined : { base: '4/3', md: '5/2' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
       <Flex px={3} py={{ base: 1, md: 2 }} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.panel" flexShrink={0}>
         <Flex wrap={{ base: "nowrap", md: "wrap" }} align="center" justify="space-between" gap={2} w="100%">
         <Flex gap={{ base: 0, md: 1 }} wrap={{ base: "nowrap", md: "wrap" }} justify="center" flex={{ base: "1 1 0", md: "none" }} minW={0} w={{ base: "100%", md: "auto" }} role="group" aria-label="Período do gráfico">

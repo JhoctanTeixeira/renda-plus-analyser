@@ -40,7 +40,7 @@ const Explanation = ({ titulo, children, fontes, barra = false, dentroDaTelaChei
             {fontes.map((f, i) => (
               <Fragment key={f.url}>
                 {i > 0 && ' · '}
-                <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info">
+                <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info" display="inline-flex" alignItems="center" minH="8">
                   {f.label}
                 </Link>
               </Fragment>

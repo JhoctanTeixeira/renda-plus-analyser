@@ -58,7 +58,7 @@ const Layout = ({ children }: LayoutProps) => {
             >
               {MENU_ITEMS.map((item) => (
                 <Box as="li" key={item.caminho} flexShrink={0}>
-                  <MenuLink caminho={item.caminho} fontWeight="medium" fontSize="sm" py={1} display="inline-block">
+                  <MenuLink caminho={item.caminho} fontWeight="medium" fontSize="sm" minH="8" display="inline-flex" alignItems="center">
                     {item.label}
                   </MenuLink>
                 </Box>
@@ -74,7 +74,7 @@ const Layout = ({ children }: LayoutProps) => {
 
       <Box as="footer" borderTopWidth="1px" py={8} mt={8}>
         <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
-          <Grid templateColumns={{ base: '1fr', md: 'repeat(3, 1fr)' }} gap={8}>
+          <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={8}>
             <Stack gap={3}>
               <Flex align="center" gap={2}>
                 <Image src="/favicon.svg" alt="" boxSize={6} />
@@ -84,32 +84,22 @@ const Layout = ({ children }: LayoutProps) => {
                 Conteúdo educacional. Não é recomendação de investimento. Dados digitados ficam salvos só neste navegador.
               </Text>
             </Stack>
-            <Stack gap={2} display={{ base: 'none', md: 'flex' }}>
-              <Text fontWeight="semibold" fontSize="sm">Seções</Text>
-              <Stack as="ul" gap={1} listStyleType="none" fontSize="sm">
-                {MENU_ITEMS.map((item) => (
-                  <Box as="li" key={item.caminho}>
-                    <MenuLink caminho={item.caminho} color="fg.muted" _hover={{ color: 'fg' }}>{item.label}</MenuLink>
-                  </Box>
-                ))}
-              </Stack>
-            </Stack>
             <Stack gap={2}>
               <Text fontWeight="semibold" fontSize="sm">Autor</Text>
               <Text fontSize="sm" color="fg.muted">{AUTOR.nome}</Text>
               <Stack gap={1} fontSize="sm">
                 {AUTOR.linkedin && (
-                  <Link href={AUTOR.linkedin} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2}>
+                  <Link href={AUTOR.linkedin} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2} minH="8">
                     <LuLinkedin /> LinkedIn
                   </Link>
                 )}
-                <Link href={AUTOR.github} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2}>
+                <Link href={AUTOR.github} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2} minH="8">
                   <LuGithub /> GitHub
                 </Link>
-                <Link href={AUTOR.projeto} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2}>
+                <Link href={AUTOR.projeto} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2} minH="8">
                   <LuGithub /> Código do projeto
                 </Link>
-                <Link href={AUTOR.site} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2}>
+                <Link href={AUTOR.site} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2} minH="8">
                   Site publicado
                 </Link>
               </Stack>

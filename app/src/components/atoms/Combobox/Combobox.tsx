@@ -55,7 +55,7 @@ const Combobox = ({ value, onChange, opcoes, label, mostrarRotulo = false, largu
           _focus={{ borderColor: 'pastelGreen.emphasized' }}
         />
         <ChakraCombobox.IndicatorGroup>
-          <ChakraCombobox.Trigger aria-label={`Abrir lista de ${label}`} cursor="pointer">
+          <ChakraCombobox.Trigger aria-label={`Abrir lista de ${label}`} cursor="pointer" minW="8" minH="8">
             <LuChevronDown />
           </ChakraCombobox.Trigger>
         </ChakraCombobox.IndicatorGroup>

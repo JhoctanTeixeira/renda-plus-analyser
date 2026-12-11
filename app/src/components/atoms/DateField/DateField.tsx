@@ -17,7 +17,7 @@ const DateField = ({ valor, onMudar, nomeAcessivel, largura }: DateFieldProps) =
     <DatePicker.Control>
       <DatePicker.Input aria-label={nomeAcessivel} bg="pastelGreen.subtle" borderColor="pastelGreen.solid" />
       <DatePicker.IndicatorGroup>
-        <DatePicker.Trigger aria-label={`Abrir calendário: ${nomeAcessivel}`}>
+        <DatePicker.Trigger aria-label={`Abrir calendário: ${nomeAcessivel}`} minW="8" minH="8">
           <LuCalendar />
         </DatePicker.Trigger>
       </DatePicker.IndicatorGroup>

@@ -74,7 +74,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
   - `1`: entre título e subtítulo do cabeçalho (`SectionHeader`) e entre ícone e texto, onde `1.5` também é aceito.
   - Mesmo papel, mesmo valor: se uma tela usa 4 entre campos e outra usa 3, uma delas está errada.
 - Ações: principal em `solid`, secundária em `outline`, ambas `size="sm"`. Só botões de ícone em linha de tabela usam `xs` e `ghost`.
-- Tabelas: `DataTable` de largura total, sem rolagem horizontal.
+- Tabelas: `DataTable` de largura total; quando as colunas não cabem, rola na horizontal dentro do cartão (barra sempre visível e dica acima), nunca corta colunas.
 - Blocos de explicação com `Explanation` (molécula), que sempre traz as fontes da seção quando houver.
 - Botões de escolha única com `SegmentedControl` (ativo em `solid`, demais em `outline`). Não usar `RadioGroup` direto.
 - Campos obrigatórios marcados com `*` no rótulo. Legenda extra na seção é opcional e só entra quando o rótulo não basta.

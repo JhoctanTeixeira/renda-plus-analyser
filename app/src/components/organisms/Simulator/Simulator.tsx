@@ -1,4 +1,4 @@
-import { Flex, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuBox, LuCalculator, LuChartLine, LuFileSpreadsheet, LuLayers, LuSigma, LuTable } from 'react-icons/lu';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
@@ -83,7 +83,8 @@ const Simulator = () => {
       />
 
       <Stack gap={4} borderWidth="1px" borderColor="pastelGreen.solid" rounded="md" p={3} bg="bg.subtle">
-        <Flex gap={2} wrap="wrap" align="center">
+        <Flex gap={2} wrap="nowrap" align="center">
+          <Box flex="1" minW={0}>
           <SegmentedControl
             label="Visão do simulador"
             valor={visao ?? ''}
@@ -94,6 +95,7 @@ const Simulator = () => {
               { valor: 'basket', label: 'Basket', icone: <LuLayers /> },
             ]}
           />
+          </Box>
           <ViewExplanation visao={visao} />
         </Flex>
 

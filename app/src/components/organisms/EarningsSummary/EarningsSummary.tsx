@@ -35,7 +35,7 @@ const EarningsSummary = () => {
       />
 
       <Text fontSize="sm" color="fg.muted">
-        Ganho = (prêmio − custo de desfazer) × multiplicador × imposto, igual ao total da planilha.
+        Ganho = (prêmio − recompra) × multiplicador × imposto, igual ao total da planilha.
       </Text>
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(4, 1fr)' }} gap={3}>
@@ -45,7 +45,8 @@ const EarningsSummary = () => {
         <Kpi icone={<LuTrophy />} label="Melhor operação" valor={indicadores.melhor ? `${nomeDaOperacao(indicadores.melhor)} (${formatBRL(indicadores.melhor.lote)})` : '-'} />
         <Kpi icone={<LuTrendingDown />} label="Pior operação" valor={indicadores.pior ? `${nomeDaOperacao(indicadores.pior)} (${formatBRL(indicadores.pior.lote)})` : '-'} />
         <Box display={{ base: 'none', md: 'block' }}><Kpi icone={<LuPercent />} label="% final médio c/ opções" valor={indicadores.finMedio !== null ? formatPercent(indicadores.finMedio * 100) : '-'} /></Box>
-        <Kpi icone={<LuPercent />} label="% final médio c/ RF" valor={indicadores.finMedioRF !== null ? formatPercent(indicadores.finMedioRF * 100) : '-'} />
+        {/* No celular são 4 cards (2 linhas de 2); no desktop são 7 (última linha: 1 + 1 + 2). Assim nenhuma linha fica com espaço vazio */}
+        <Box gridColumn={{ base: 'span 1', md: 'span 2' }}><Kpi icone={<LuPercent />} label="% final médio c/ RF" valor={indicadores.finMedioRF !== null ? formatPercent(indicadores.finMedioRF * 100) : '-'} /></Box>
       </Grid>
 
       <Stack gap={3}>
