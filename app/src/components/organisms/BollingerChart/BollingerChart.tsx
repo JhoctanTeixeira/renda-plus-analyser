@@ -36,7 +36,8 @@ import { comAlpha } from '../../../lib/graficos/cores';
 import { CarregandoBloco } from '../../molecules/CarregandoBloco/CarregandoBloco';
 import { LuCamera, LuEye, LuEyeOff, LuSettings, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuTriangleAlert } from 'react-icons/lu';
 import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
-import { windowInterval, CHART_WINDOWS } from '../../../lib/graficos/chartWindow';
+import { windowInterval } from '../../../lib/graficos/chartWindow';
+import { PERIODOS, PERIODO_PADRAO, periodoDe } from '../../../lib/graficos/periodos';
 import { formatarHora, rotuloFuso } from '../../../lib/datas/relogio';
 import { useAgora } from '../../../lib/datas/hooks/useAgora';
 import { useTelaCheia } from './hooks/useTelaCheia';
@@ -55,7 +56,7 @@ import { dataDoGrafico, dataEHoraDoGrafico, marcadoresDeOperacoes, niveisDaFaixa
 import { aplicarCotacaoDoDia } from '../../../lib/graficos/cotacaoDoDia';
 import { inicioDoUltimoDia } from '../../../lib/graficos/sessao';
 import { useSerieDoIntervalo } from '../../../lib/mercado/hooks/useSerieDoIntervalo';
-import { INTERVALOS, INTERVALO_PADRAO, intervaloDe } from '../../../lib/mercado/intervalos';
+import { INTERVALO_PADRAO, intervaloDe } from '../../../lib/mercado/intervalos';
 import { SeletorDeTempo } from '../../molecules/SeletorDeTempo/SeletorDeTempo';
 import { CAMADAS_PADRAO, CHAVE_CAMADAS, type CamadasGrafico, type VelaLegenda, type Legenda, type TipoGrafico, type EscalaPreco, type SeriePreco } from './types/BollingerChart.types';
 
@@ -161,8 +162,9 @@ const BollingerChart = () => {
 
   const { modo } = useColorMode();
   const { simbolo, historico, cotacao } = useMercado();
-  // Intervalo escolhido: o diário vem do histórico global; os demais são buscados à parte
-  const [intervalo, setIntervalo] = useState(INTERVALO_PADRAO);
+  // Período escolhido define a janela visível e o tamanho dos candles; o diário vem do histórico global, os demais são buscados à parte
+  const [periodoDeTempo, setPeriodoDeTempo] = useState(PERIODO_PADRAO.valor);
+  const { janela, intervalo } = periodoDe(periodoDeTempo);
   const serieIntervalo = useSerieDoIntervalo(simbolo, intervalo, cotacao !== null);
   const ehDiario = intervalo === INTERVALO_PADRAO;
   const ehIntradiario = intervaloDe(intervalo).intradiario;
@@ -211,9 +213,8 @@ const BollingerChart = () => {
     () => (camadas.vencimento && simbolo && valores.ativo.trim().toUpperCase() === simbolo ? tempoDoVencimento(valores.venc) : null),
     [simbolo, valores, camadas.vencimento],
   );
-  const [janela, setJanela] = useState('6M');
   // Janela atual para as rotinas que rodam fora de um clique (ex.: chegada de dados novos)
-  const janelaAtualRef = useRef('6M');
+  const janelaAtualRef = useRef(janela);
   // Candles intradiários mostram data e hora no eixo; o diário, só a data
   const intradiarioRef = useRef(false);
   const [legenda, setLegenda] = useState<Legenda>({});
@@ -503,18 +504,12 @@ const BollingerChart = () => {
     });
   };
 
-  const escolherJanela = (valor: string) => {
-    setJanela(valor);
-    janelaAtualRef.current = valor;
-    aplicarJanela(valor, dados);
-  };
-
-  // Trocar o intervalo volta à janela padrão dele: 1D para intradiário, 6M para os demais
-  const escolherIntervalo = (valor: string) => {
-    const padrao = intervaloDe(valor).intradiario ? '1D' : '6M';
-    setIntervalo(valor);
-    setJanela(padrao);
-    janelaAtualRef.current = padrao;
+  // Trocar só a janela aplica já; trocar o tamanho dos candles espera os dados novos, que aplicam a janela ao chegar
+  const escolherPeriodo = (valor: string) => {
+    const novo = periodoDe(valor);
+    setPeriodoDeTempo(valor);
+    janelaAtualRef.current = novo.janela;
+    if (novo.intervalo === intervalo) aplicarJanela(novo.janela, dados);
   };
 
   return (
@@ -602,10 +597,9 @@ const BollingerChart = () => {
         </Stack>
         <Box ref={divRef} w="100%" pl={{ base: 3, md: 0 }} h={telaCheia ? undefined : 'auto'} aspectRatio={telaCheia ? undefined : { base: '4/3', md: '5/2' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
       <Flex px={3} py={{ base: 1, md: 2 }} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.panel" flexShrink={0}>
-        {erroDoIntervalo && <Text fontSize="sm" color="fg.error" py={1}>Intervalo indisponível para {simbolo} com o acesso atual da brapi. Escolha outro intervalo.</Text>}
+        {erroDoIntervalo && <Text fontSize="sm" color="fg.error" py={1}>Período indisponível para {simbolo} com o acesso atual da brapi. Escolha outro período.</Text>}
         <Flex wrap="wrap" align="center" justify="space-between" gap={2} w="100%">
-        <SeletorDeTempo nomeDoGrupo="Intervalo do candle" opcoes={INTERVALOS} valor={intervalo} aoEscolher={escolherIntervalo} />
-        <SeletorDeTempo nomeDoGrupo="Período do gráfico" opcoes={CHART_WINDOWS} valor={janela} aoEscolher={escolherJanela} distribuirNoCelular />
+        <SeletorDeTempo nomeDoGrupo="Período do gráfico" opcoes={PERIODOS} valor={periodoDeTempo} aoEscolher={escolherPeriodo} distribuirNoCelular />
       <Flex position={{ base: "static", md: "absolute" }} top={{ md: 2 }} right={{ md: 16 }} gap={2} zIndex={10} align="center" w="auto" justify="flex-start">
             <Explanation barra dentroDaTelaCheia={telaCheia} titulo="Gráfico"
             fontes={[
@@ -623,8 +617,8 @@ const BollingerChart = () => {
             </ExplanationItem>
             <ExplanationItem icone={<LuMousePointerClick />}>
               <Text mb={2}>
-              Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda. Os candles usam o
-              intervalo escolhido: o diário vem do histórico da brapi e os intradiários, de uma consulta à parte.
+              Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda. Cada período já
+              define o tamanho dos candles: os de 5, 15 e 30 min vêm de uma consulta à parte; os diários, semanais e mensais, do histórico da brapi.
               </Text>
             </ExplanationItem>
         

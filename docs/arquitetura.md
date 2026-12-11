@@ -172,7 +172,7 @@ sequenceDiagram
 
 | Gráfico | Biblioteca | Onde |
 | --- | --- | --- |
-| 🕯️ Candles, bandas e volume | lightweight-charts | `BollingerChart`; faixa entre bandas em `lib/bandaPreenchida.ts`. A barra de tempo troca a série, com os intervalos antes dos períodos: diário vem do histórico global, os demais de `useSerieDoIntervalo` (cada um com o período de `lib/mercado/intervalos.ts`) |
+| 🕯️ Candles, bandas e volume | lightweight-charts | `BollingerChart`; faixa entre bandas em `lib/bandaPreenchida.ts`. Cada período da barra de tempo (`lib/graficos/periodos.ts`) escolhe a janela e o tamanho dos candles: diário vem do histórico global, os demais de `useSerieDoIntervalo` (com o período de `lib/mercado/intervalos.ts`) |
 | 📈 Linhas (curvas e patrimônio) | `@chakra-ui/charts` (Recharts 3) | `LineChart` (simulador) e `WealthChart` (patrimônio), dentro de `ResponsiveContainer` |
 | 🧊 Superfície 3D | Plotly, sob demanda | `Surface3D` |
 

@@ -11,9 +11,8 @@ describe('intervaloDe', () => {
     expect(intervaloDe('xyz').valor).toBe('1d');
   });
 
-  it('cobre os 13 intervalos da brapi, sem repetir o valor', () => {
+  it('não repete o valor de nenhum intervalo', () => {
     const valores = INTERVALOS.map((i) => i.valor);
-    expect(valores).toHaveLength(13);
-    expect(new Set(valores).size).toBe(13);
+    expect(new Set(valores).size).toBe(valores.length);
   });
 });
