@@ -6,6 +6,7 @@ type CamposCotacao = {
   regularMarketPrice?: number;
   regularMarketChange?: number;
   regularMarketChangePercent?: number;
+  regularMarketTime?: string;
 };
 
 // Resposta do endpoint de cotação da brapi: os campos vêm dentro de "data" (também aceitamos no nível do item)
@@ -21,6 +22,8 @@ type Cotacao = {
   preco: number;
   variacao: number | null;
   variacaoPercentual: number | null;
+  // Horário (ISO, UTC) do último negócio: a brapi o atualiza a cada minuto no pregão
+  horarioUltimoNegocio: string | null;
 };
 
 // Converte a resposta da brapi em cotação. Sem preço, avisa em vez de devolver valor inventado.
@@ -35,6 +38,7 @@ const toQuote = (resposta: RespostaCotacao): Cotacao => {
     preco: campos.regularMarketPrice,
     variacao: campos.regularMarketChange ?? null,
     variacaoPercentual: campos.regularMarketChangePercent ?? null,
+    horarioUltimoNegocio: campos.regularMarketTime ?? null,
   };
 };
 

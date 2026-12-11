@@ -1,6 +1,6 @@
 # 🏗️ Arquitetura técnica
 
-Última atualização: 2026-12-10
+Última atualização: 2026-12-11
 
 ## 🧭 Visão geral
 
@@ -160,7 +160,7 @@ sequenceDiagram
     participant API as 📡 brapi
     U->>B: digita o ticker e clica em Carregar
     B->>M: buscar()
-    M->>Q: cotação (cache 60 s) e histórico (cache 24 h)
+    M->>Q: cotação (atualizada a cada minuto no pregão) e histórico (cache 24 h)
     Q->>API: GET /api/quote/{ticker}
     API-->>Q: cotação, logo e candles diários
     Q-->>M: dados prontos ou erro com nova tentativa

@@ -10,6 +10,7 @@ const RESPOSTA_PETR4 = {
       regularMarketPrice: 41.18,
       regularMarketChange: 0.59,
       regularMarketChangePercent: 1.45,
+      regularMarketTime: '2026-12-11T16:30:30.000Z',
       logourl: 'https://icons.brapi.dev/icons/PETR4.svg',
     },
   ],
@@ -29,6 +30,7 @@ const RESPOSTA_REAL_PETR4 = {
         regularMarketPrice: 41.18,
         regularMarketChange: 0.59,
         regularMarketChangePercent: 1.45,
+        regularMarketTime: '2026-12-11T16:30:30.000Z',
         logourl: 'https://icons.brapi.dev/icons/PETR4.svg',
       },
     },
@@ -44,6 +46,7 @@ describe('toQuote', () => {
       preco: 41.18,
       variacao: 0.59,
       variacaoPercentual: 1.45,
+      horarioUltimoNegocio: '2026-12-11T16:30:30.000Z',
     });
   });
 
@@ -55,6 +58,7 @@ describe('toQuote', () => {
       preco: 41.18,
       variacao: 0.59,
       variacaoPercentual: 1.45,
+      horarioUltimoNegocio: '2026-12-11T16:30:30.000Z',
     });
   });
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Box, Flex, Image, Text } from '@chakra-ui/react';
 import { corDoValor, formatBRL, formatNumber, formatPercent } from '../../../lib/formatacao/numbers';
+import { horaDeBrasilia } from '../../../lib/mercado/pregao';
 import type { QuoteHeaderProps } from './types/QuoteHeader.types';
 
 const comSinal = (valor: number, texto: string) => (valor > 0 ? '+' : '') + texto;
@@ -24,6 +25,11 @@ const QuoteHeader = ({ cotacao, compacto = false, acoes, complemento, ocultarNom
         <Text fontWeight="semibold" fontSize={compacto ? { base: 'sm', md: 'md' } : undefined} truncate flex="1" minW={0} display={ocultarNome ? 'none' : undefined}>
           {cotacao.nome}
         </Text>
+        {cotacao.horarioUltimoNegocio && (
+          <Text fontSize="xs" color="fg.muted" flexShrink={0} whiteSpace="nowrap">
+            último negócio {horaDeBrasilia(cotacao.horarioUltimoNegocio)}
+          </Text>
+        )}
         {acoes}
       </Flex>
       {complemento}

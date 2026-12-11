@@ -1,4 +1,4 @@
-// Validade no cache: a cotação muda durante o pregão (a brapi já a atrasa em 15 a 30 minutos);
+// Validade no cache: a cotação é consultada a cada minuto no pregão (ver lib/mercado/pregao);
 // o histórico diário quase não muda, então fica guardado por um dia
 // Configuração inicial e validade do cache das consultas de mercado
 export const TICKER_INICIAL = 'PETR4';

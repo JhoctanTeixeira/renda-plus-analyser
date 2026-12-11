@@ -59,4 +59,4 @@ const diasUteisEntre = (inicio: string, fim: string): number => {
 // Dias úteis de hoje até o vencimento, contando hoje e o vencimento; zero se o vencimento já passou
 const diasUteisAte = (vencimento: string, agora: Date = new Date()): number => diasUteisEntre(hojeComoTexto(agora), vencimento);
 
-export { diasUteisAteVencimento, diasUteisAte, diasUteisEntre, diasCorridosEntre, hojeComoTexto, somarDiasCorridos };
+export { ehDiaUtil, diasUteisAteVencimento, diasUteisAte, diasUteisEntre, diasCorridosEntre, hojeComoTexto, somarDiasCorridos };
