@@ -1,4 +1,4 @@
-import { useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import {
   AreaSeries,
   BarSeries,
@@ -23,29 +23,35 @@ import {
   type UTCTimestamp,
 } from 'lightweight-charts';
 import { Box, Button, Flex, List, Stack, Text } from '@chakra-ui/react';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { BandaPreenchida } from '../../../lib/graficos/bandaPreenchida';
 import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger';
-import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
-import { LuCamera, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuSlidersHorizontal, LuTriangleAlert } from 'react-icons/lu';
+import { calculateRsi } from '../../../lib/graficos/rsi';
+import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
+import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
+import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_MEDIA_50, COR_PRECO_ATUAL, COR_SERIES, COR_VENCIMENTO, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
+import { LuCamera, LuEye, LuEyeOff, LuSettings, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuTriangleAlert } from 'react-icons/lu';
 import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/graficos/chartWindow';
 import { formatarHora, rotuloFuso } from '../../../lib/datas/relogio';
 import { useAgora } from '../../../lib/datas/hooks/useAgora';
 import { useTelaCheia } from './hooks/useTelaCheia';
+import { useOrientacao } from '../../../lib/tela/hooks/useOrientacao';
 import { useColorMode } from '../../../lib/tema/hooks/useColorMode';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
+import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
 import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersPopover';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao, type Nivel } from '../../../lib/graficos/graficoRecursos';
-import type { VelaLegenda, Legenda, TipoGrafico, EscalaPreco, SeriePreco } from './types/BollingerChart.types';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao, type Nivel } from '../../../lib/graficos/graficoRecursos';
+import { CAMADAS_PADRAO, CHAVE_CAMADAS, type CamadasGrafico, type VelaLegenda, type Legenda, type TipoGrafico, type EscalaPreco, type SeriePreco } from './types/BollingerChart.types';
 
 // Candle sob o cursor (ou o último), com a variação em relação ao fechamento anterior
 
@@ -76,7 +82,7 @@ const criarSerie = (chart: IChartApi, tipo: TipoGrafico, velas: Candle[], autosc
   const extra = { autoscaleInfoProvider: autoscale };
   const porFechamento = velas.map((c) => ({ time: c.time as UTCTimestamp, value: c.close }));
   if (tipo === 'barras') {
-    const s = chart.addSeries(BarSeries, { upColor: COR_ALTA, downColor: COR_BAIXA, ...extra });
+    const s = chart.addSeries(BarSeries, { upColor: COR_ALTA, downColor: COR_BAIXA, priceLineColor: COR_PRECO_ATUAL, ...extra });
     s.setData(velas as never);
     return s as unknown as SeriePreco;
   }
@@ -102,6 +108,7 @@ const criarSerie = (chart: IChartApi, tipo: TipoGrafico, velas: Candle[], autosc
   }
   const s = chart.addSeries(CandlestickSeries, {
     upColor: COR_ALTA, downColor: COR_BAIXA,
+    priceLineColor: COR_PRECO_ATUAL,
     borderUpColor: COR_ALTA, borderDownColor: COR_BAIXA,
     wickUpColor: COR_ALTA, wickDownColor: COR_BAIXA,
     ...extra,
@@ -128,6 +135,9 @@ const velaComVariacao = (velas: Candle[], indice: number): VelaLegenda | undefin
   };
 };
 
+// Distância máxima, em dias, entre o último candle e o vencimento para a janela de tempo chegar até ele
+const DIAS_ATE_VENCIMENTO_NA_JANELA = 45;
+
 const BollingerChart = () => {
   const divRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -138,6 +148,9 @@ const BollingerChart = () => {
     inferior?: ISeriesApi<'Line'>;
     volume?: ISeriesApi<'Histogram'>;
     banda?: BandaPreenchida;
+    media50?: ISeriesApi<'Line'>;
+    rsi?: ISeriesApi<'Line'>;
+    vencimento?: ISeriesApi<'Line'>;
   }>({});
 
   const { modo } = useColorMode();
@@ -152,20 +165,41 @@ const BollingerChart = () => {
   const fixadoRef = useRef(false);
   const linhasRef = useRef<IPriceLine[]>([]);
   const marcadoresRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
+  const marcadorVencimentoRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const marcaRef = useRef<ITextWatermarkPluginApi<Time> | null>(null);
   const niveisRef = useRef<Nivel[]>([]);
   const [operacoes] = usePersistido<Operacao[]>(CHAVE_OPERACOES, INITIAL_OPERATIONS);
+  // Camadas opcionais, ligadas pelo menu de opções e lembradas no navegador
+  const [camadasSalvas, setCamadas] = usePersistido<CamadasGrafico>(CHAVE_CAMADAS, CAMADAS_PADRAO);
+  // Camadas que não estão na escolha salva (ex.: bandas em versões antigas) usam o padrão
+  const camadas: CamadasGrafico = { ...CAMADAS_PADRAO, ...camadasSalvas };
+  const alterarCamada = (chave: keyof CamadasGrafico, marcado: boolean) => setCamadas({ ...camadas, [chave]: marcado });
   const { valores } = useContext(ContextoValoresSimulacao);
   // Strike e prêmio do simulador valem para o gráfico só quando o ativo do simulador é o que está no gráfico
+  // Faixa esperada até o vencimento usa a volatilidade e os dias úteis do simulador, com o último fechamento como preço
   const niveis = useMemo(() => {
     if (!simbolo || valores.ativo.trim().toUpperCase() !== simbolo) return [];
-    return niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio));
-  }, [simbolo, valores]);
+    const ultimo = dados[dados.length - 1]?.close ?? 0;
+    return [
+      ...niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio)),
+      ...(camadas.faixa ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : []),
+    ];
+  }, [simbolo, valores, dados, camadas.faixa]);
+  // Vencimento do simulador no tempo dos candles; nulo quando o ativo do simulador não é o do gráfico
+  const vencimentoNoGrafico = useMemo(
+    () => (camadas.vencimento && simbolo && valores.ativo.trim().toUpperCase() === simbolo ? tempoDoVencimento(valores.venc) : null),
+    [simbolo, valores, camadas.vencimento],
+  );
   const [janela, setJanela] = useState('6M');
   const [legenda, setLegenda] = useState<Legenda>({});
+  // Valores da última barra: a legenda mostra estes quando o cursor não está sobre o gráfico
+  const ultimaLegendaRef = useRef<Legenda>({});
   const agora = useAgora();
   const molduraRef = useRef<HTMLDivElement>(null);
   const { telaCheia, alternarTelaCheia } = useTelaCheia(molduraRef);
+  const paisagem = useOrientacao();
+  // Na horizontal, fora da tela cheia, o botão de tela cheia fica destacado como sugestão
+  const sugerirTelaCheia = paisagem && !telaCheia;
   const [painelParametrosAberto, setPainelParametrosAberto] = useState(false);
 
   const dadosRef = useRef<Candle[]>([]);
@@ -192,9 +226,12 @@ const BollingerChart = () => {
       media: chart.addSeries(LineSeries, { ...linha, color: COR_MEDIA }),
       inferior: chart.addSeries(LineSeries, { ...linha, color: COR_ALTA }),
       volume: chart.addSeries(HistogramSeries, { priceFormat: { type: 'volume' }, priceScaleId: 'volume', lastValueVisible: false, priceLineVisible: false }),
-      banda: new BandaPreenchida(COR_BANDA),
+      banda: new BandaPreenchida(COR_PREENCHIMENTO_BANDA),
     };
     chart.priceScale('volume').applyOptions({ scaleMargins: { top: 0.8, bottom: 0 } });
+    // Média de 50 dias e linha de vencimento na área principal; RSI numa área própria, embaixo
+    seriesRef.current.media50 = chart.addSeries(LineSeries, { ...linha, color: COR_MEDIA_50 });
+    seriesRef.current.vencimento = chart.addSeries(LineSeries, { lineVisible: false, pointMarkersVisible: false, lastValueVisible: false, priceLineVisible: false });
     marcaRef.current = createTextWatermark(chart.panes()[0], { horzAlign: 'center', vertAlign: 'center', lines: [] });
     seriesRef.current.superior?.attachPrimitive(seriesRef.current.banda as BandaPreenchida);
 
@@ -215,14 +252,14 @@ const BollingerChart = () => {
     chart.subscribeCrosshairMove((param) => {
       if (fixadoRef.current) return;
       if (param.time !== undefined) setLegenda(legendaNoPonto(param));
-      else setLegenda({});
+      else setLegenda(ultimaLegendaRef.current);
     });
     // Clique num candle fixa a legenda naquele dia; novo clique libera o cursor
     chart.subscribeClick((param) => {
       if (param.time === undefined) return;
       fixadoRef.current = !fixadoRef.current;
       setFixado(fixadoRef.current);
-      setLegenda(fixadoRef.current ? legendaNoPonto(param) : {});
+      setLegenda(fixadoRef.current ? legendaNoPonto(param) : ultimaLegendaRef.current);
     });
     chartRef.current = chart;
     return () => {
@@ -262,7 +299,8 @@ const BollingerChart = () => {
         color: n.cor,
         lineWidth: 1,
         lineStyle: n.estilo === 'dashed' ? LineStyle.Dashed : LineStyle.Solid,
-        axisLabelVisible: true,
+        // Em tela cheia, só o strike mostra o rótulo no eixo: menos texto apertado na escala
+        axisLabelVisible: !telaCheia || n.label === 'Strike',
         title: n.label,
       }),
     );
@@ -272,15 +310,20 @@ const BollingerChart = () => {
     }
     if (!marcadoresRef.current) marcadoresRef.current = createSeriesMarkers(serie, []);
     marcadoresRef.current.setMarkers(
-      marcadoresDeOperacoes(operacoes, dados, simbolo).map((m) => ({
+      // Puts em verde (fora das cores das bandas e dos candles); dias vizinhos alternam acima e abaixo para os textos não se encostarem
+      (() => {
+        const marcacoes = marcadoresDeOperacoes(operacoes, dados, simbolo);
+        const dias = [...new Set(marcacoes.map((m) => m.time))];
+        return marcacoes.map((m) => ({
         time: m.time as UTCTimestamp,
-        position: 'aboveBar',
+        position: dias.indexOf(m.time) % 2 === 0 ? 'aboveBar' : 'belowBar',
         shape: 'arrowDown',
-        color: COR_MEDIA,
+        color: COR_SERIES[2],
         text: m.texto,
-      })),
+        }));
+      })(),
     );
-  }, [tipo, dados, niveis, operacoes, simbolo]);
+  }, [tipo, dados, niveis, operacoes, simbolo, telaCheia]);
 
   // Cores do gráfico conforme o modo claro ou escuro
   useEffect(() => {
@@ -313,25 +356,79 @@ const BollingerChart = () => {
     const p = Math.max(2, Math.round(parseBR(periodo)) || 20);
     const k = Math.max(0.1, parseBR(desvios) || 2);
     const bandas = calculateBollinger(dados, p, k);
-    s.superior.setData(bandas.superior as never);
-    s.media?.setData(bandas.media as never);
-    s.inferior?.setData(bandas.inferior as never);
-    s.banda?.setDados(bandas.superior, bandas.inferior);
-    // Parado, a legenda mostra só o nome do indicador; os valores aparecem ao passar o cursor ou segurar no toque
-    if (!fixadoRef.current) setLegenda({});
-  }, [dados, periodo, desvios]);
+    const exibirBandas = camadas.bandas;
+    s.superior.setData((exibirBandas ? bandas.superior : []) as never);
+    s.media?.setData((exibirBandas ? bandas.media : []) as never);
+    s.inferior?.setData((exibirBandas ? bandas.inferior : []) as never);
+    s.banda?.setDados(exibirBandas ? bandas.superior : [], exibirBandas ? bandas.inferior : []);
+    s.media50?.setData((camadas.media50 ? calculateBollinger(dados, 50, 0).media : []) as never);
+    // Parada, a legenda mostra os valores da última barra; ao passar o cursor, mostra os da barra apontada
+    const ultimo = dados.length - 1;
+    ultimaLegendaRef.current = {
+      sup: bandas.superior.at(-1)?.value,
+      med: bandas.media.at(-1)?.value,
+      inf: bandas.inferior.at(-1)?.value,
+      vela: ultimo >= 0 ? velaComVariacao(dados, ultimo) : undefined,
+    };
+    if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
+  }, [dados, periodo, desvios, camadas.media50, camadas.bandas]);
 
-  // Janela visível conforme o botão de período
-  const aplicarJanela = (valor: string, lista: Candle[]) => {
+  // RSI em área própria: criada quando a camada está ligada e removida quando desligada
+  useEffect(() => {
     const chart = chartRef.current;
-    if (!chart || lista.length === 0) return;
-    const intervalo = windowInterval(valor, lista[lista.length - 1].time);
-    if (!intervalo) {
-      chart.timeScale().fitContent();
+    const s = seriesRef.current;
+    if (!chart) return;
+    if (!camadas.rsi) {
+      if (s.rsi) chart.removeSeries(s.rsi);
+      s.rsi = undefined;
       return;
     }
-    chart.timeScale().setVisibleRange({ from: intervalo.de as UTCTimestamp, to: intervalo.ate as UTCTimestamp });
-  };
+    if (!s.rsi) {
+      s.rsi = chart.addSeries(LineSeries, { lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: true, color: COR_SERIES[2] }, 1);
+      chart.panes()[1]?.setStretchFactor(0.4);
+      s.rsi.createPriceLine({ price: 70, color: COR_BANDA, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: 'Sobrecomprada' });
+      s.rsi.createPriceLine({ price: 30, color: COR_BANDA, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: 'Sobrevendida' });
+    }
+    s.rsi.setData(calculateRsi(dados) as never);
+  }, [camadas.rsi, dados]);
+
+  // Linha de vencimento: um ponto no dia do vencimento, com marcador (o eixo do tempo estende até ele)
+  useEffect(() => {
+    const s = seriesRef.current;
+    if (!s.vencimento) return;
+    const ultimo = dados[dados.length - 1];
+    if (!vencimentoNoGrafico || !ultimo) {
+      s.vencimento.setData([]);
+      marcadorVencimentoRef.current?.setMarkers([]);
+      return;
+    }
+    s.vencimento.setData([{ time: vencimentoNoGrafico as UTCTimestamp, value: ultimo.close }]);
+    if (!marcadorVencimentoRef.current) marcadorVencimentoRef.current = createSeriesMarkers(s.vencimento, []);
+    marcadorVencimentoRef.current.setMarkers([
+      { time: vencimentoNoGrafico as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: COR_VENCIMENTO, text: 'Vencimento' },
+    ]);
+  }, [dados, vencimentoNoGrafico]);
+
+  // Janela visível conforme o botão de período; termina no vencimento quando ele está depois do último candle
+  const aplicarJanela = useCallback(
+    (valor: string, lista: Candle[]) => {
+      const chart = chartRef.current;
+      if (!chart || lista.length === 0) return;
+      // A janela só vai até o vencimento quando ele está perto dos dados; longe, as velas ficariam comprimidas
+      const ultimo = lista[lista.length - 1].time;
+      const vencimentoProximo = vencimentoNoGrafico !== null && vencimentoNoGrafico - ultimo <= DIAS_ATE_VENCIMENTO_NA_JANELA * 86400;
+      const fim = vencimentoProximo ? vencimentoNoGrafico : ultimo;
+      const intervalo = windowInterval(valor, fim);
+      if (!intervalo) {
+        chart.timeScale().fitContent();
+        return;
+      }
+      // Folga depois do vencimento para o rótulo "Vencimento" não ficar cortado na borda
+      const folga = vencimentoProximo && vencimentoNoGrafico >= ultimo ? 15 * 86400 : 0;
+      chart.timeScale().setVisibleRange({ from: intervalo.de as UTCTimestamp, to: (intervalo.ate + folga) as UTCTimestamp });
+    },
+    [vencimentoNoGrafico],
+  );
 
   // Dados globais novos: atualiza candles, volume e a janela visível
   useEffect(() => {
@@ -341,7 +438,7 @@ const BollingerChart = () => {
     serie.candles?.setData(dados as never);
     serie.volume?.setData(toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) as never);
     aplicarJanela('6M', dados);
-  }, [precos, dados]);
+  }, [precos, dados, aplicarJanela]);
 
   // Baixa a imagem do gráfico com a marca d'água e os níveis visíveis
   const baixarImagem = () => {
@@ -367,108 +464,12 @@ const BollingerChart = () => {
     <Stack gap={4} mb={{ base: -4, md: -6 }}>
       <Box>
         <SectionHeader titulo="Gráfico" icone={<LuChartCandlestick />} subtitulo="Bandas de Bollinger sobre os candles diários do ativo"
-          explicacao={
-              <Explanation titulo="Gráfico"
-              fontes={[
-              { label: 'MetaTrader 5 (fórmula)', url: 'https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb' },
-              { label: 'InfoMoney (Bandas de Bollinger)', url: 'https://www.infomoney.com.br/?p=400898' },
-              { label: 'brapi (histórico)', url: 'https://brapi.dev/docs/acoes/historico' },
-              { label: 'Lightweight Charts (TradingView)', url: 'https://tradingview.github.io/lightweight-charts/docs' },
-              ]}
-              >
-              <ExplanationItem icone={<LuChartLine />}>
-                <Text mb={2}>
-                As bandas de Bollinger mostram o preço em relação a uma média e à volatilidade recente. A linha central é uma média móvel simples,
-                normalmente de 20 períodos, e as bandas superior e inferior ficam a um número de desvios padrão acima e abaixo dela, normalmente 2.
-                </Text>
-              </ExplanationItem>
-              <ExplanationItem icone={<LuMousePointerClick />}>
-                <Text mb={2}>
-                Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda. Os candles usam a
-                cotação diária retornada pela brapi.
-                </Text>
-              </ExplanationItem>
-              
-              <Flex align="center" gap={2} mt={3} mb={1}>
-                <Flex as="span" color="pastelGreen.fg" fontSize="lg"><LuLayers /></Flex>
-                <Text fontWeight="semibold">1. O papel de cada linha na venda de PUT</Text>
-              </Flex>
-              <List.Root gap={1} ps={5}>
-              <List.Item>
-              <b>Banda inferior</b> (média menos 2 desvios): marca uma região estatisticamente esticada para baixo. Na venda de PUT, é a referência
-              natural para avaliar uma zona mais defensiva de strike, desde que o ativo não esteja em queda livre.
-              </List.Item>
-              <List.Item>
-              <b>Média central</b> (20 períodos): mostra a tendência de curto e médio prazo. Se o preço está abaixo da média e caindo, o risco de
-              exercício aumenta.
-              </List.Item>
-              <List.Item>
-              <b>Banda superior</b> (média mais 2 desvios): mostra se o ativo está esticado na alta. Nessa região, o prêmio da PUT costuma ser menor,
-              porque a distância até o strike aumenta.
-              </List.Item>
-              </List.Root>
-              
-              <Flex align="center" gap={2} mt={3} mb={1}>
-                <Flex as="span" color="pastelGreen.fg" fontSize="lg"><LuListChecks /></Flex>
-                <Text fontWeight="semibold">2. Passo a passo de análise</Text>
-              </Flex>
-              <List.Root as="ol" gap={1} ps={5}>
-              <List.Item>
-              <b>Escolha o gráfico alinhado ao vencimento.</b> Para operações de 2 a 6 semanas, o gráfico diário costuma ser o mais equilibrado, sem o
-              ruído dos gráficos intradiários.
-              </List.Item>
-              <List.Item>
-              <b>Observe a inclinação da média e o contexto da tendência.</b> Lateral ou alta leve favorece vender PUT perto ou abaixo da banda
-              inferior. Queda acentuada com as bandas abrindo para baixo pede cuidado: o preço pode andar na banda inferior e romper o strike.
-              </List.Item>
-              <List.Item>
-              <b>Use a banda inferior como balizador de strike, não como garantia.</b> Quando a ação já está perto da banda inferior, muitos
-              investidores buscam strikes na banda ou ligeiramente abaixo, avaliando se o prêmio compensa o risco de exercício.
-              </List.Item>
-              <List.Item>
-              <b>Leia a largura das bandas.</b> Bandas largas ou se expandindo indicam maior volatilidade: os prêmios costumam pagar mais, mas o preço
-              oscila mais e pode alcançar o strike mais rápido. Bandas estreitas (o chamado squeeze) indicam baixa volatilidade: os prêmios tendem a
-              ser menores, e um movimento brusco pode vir quando a volatilidade voltar.
-              </List.Item>
-              <List.Item>
-              <b>Confirme com fundamento e liquidez.</b> A análise técnica não substitui a pergunta principal: você aceitaria ser sócio daquela empresa
-              no preço do strike? A opção também precisa ter liquidez para entrar e sair antes do vencimento.
-              </List.Item>
-              </List.Root>
-              
-              <Flex align="center" gap={2} mt={3} mb={1}>
-                <Flex as="span" color="pastelGreen.fg" fontSize="lg"><LuTriangleAlert /></Flex>
-                <Text fontWeight="semibold">3. Armadilhas comuns</Text>
-              </Flex>
-              <List.Root gap={1} ps={5}>
-              <List.Item>
-              <b>Achar que tocar a banda inferior garante fundo.</b> Em tendências de baixa fortes, o ativo pode encostar ou passar da banda inferior
-              várias vezes antes de repicar.
-              </List.Item>
-              <List.Item>
-              <b>Vender PUT colada no preço atual em dia de pânico.</b> A queda eleva o prêmio, mas aumenta muito a chance de exercício em um ativo que
-              pode continuar caindo.
-              </List.Item>
-              <List.Item>
-              <b>Ignorar eventos próximos.</b> Balanços, dividendos, ex-dividendos e notícias específicas podem gerar gaps que atravessam as bandas de
-              uma vez.
-              </List.Item>
-              </List.Root>
-              
-              <ExplanationItem icone={<LuInfo />}>
-                <Text fontSize="xs" color="fg.muted" mt={3}>
-                Conteúdo educacional. Não é recomendação de investimento. Para comparar setups, combine a posição do preço em relação à banda inferior com
-                o delta da opção e com a disposição real de comprar a ação no strike.
-                </Text>
-              </ExplanationItem>
-              </Explanation>
-          }
         />
       </Box>
 
       <Box
         ref={molduraRef}
-        mx={{ base: -4, md: -6 }}
+        mx={{ base: -2, md: -3 }}
         borderWidth="1px"
         rounded="none"
         overflow="hidden"
@@ -478,7 +479,7 @@ const BollingerChart = () => {
         h={telaCheia ? '100dvh' : undefined}
       >
       <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow={telaCheia ? 'hidden' : 'visible'}>
-        <Stack position="absolute" top={2} left={3} zIndex={10} gap={1} maxW="75%" pointerEvents="none">
+        <Stack position="absolute" top={{ base: 0, md: 2 }} left={3} zIndex={10} gap={{ base: 0, md: 1 }} maxW={{ base: "60%", md: "75%" }} pointerEvents="none">
           {cotacao && (
             <ParametersPopover
               aberto={painelParametrosAberto}
@@ -492,55 +493,72 @@ const BollingerChart = () => {
                 cotacao={cotacao}
                 compacto
                 acoes={
+                  <Flex gap={2} align="center">
                   <ChartMenu
+                  dentroDaTelaCheia={telaCheia}
+                  ancora={molduraRef}
                   grupos={[
                     { label: 'Tipo de gráfico', valor: tipo, opcoes: TIPOS_GRAFICO.map((t) => ({ valor: t.valor, label: t.label })), onChange: (v) => setTipo(v as TipoGrafico) },
                     { label: 'Escala de preço', valor: escala, opcoes: ESCALAS.map((e) => ({ valor: e.valor, label: e.label })), onChange: (v) => setEscala(v as EscalaPreco) },
                   ]}
+                  camadas={[
+                    { valor: 'bandas', label: 'Bandas de Bollinger', marcado: camadas.bandas, onMudar: (m) => alterarCamada('bandas', m) },
+                    { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
+                    { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
+                    { valor: 'rsi', label: 'RSI (14)', marcado: camadas.rsi, onMudar: (m) => alterarCamada('rsi', m) },
+                    { valor: 'vencimento', label: 'Data de vencimento da opção', marcado: camadas.vencimento, onMudar: (m) => alterarCamada('vencimento', m) },
+                  ]}
                   acoes={[
-                    { valor: 'imagem', label: 'Baixar imagem', icone: <LuCamera />, onSelecionar: baixarImagem },
-                    { valor: 'telaCheia', label: telaCheia ? 'Sair da tela cheia' : 'Tela cheia', icone: telaCheia ? <LuMinimize /> : <LuMaximize />, onSelecionar: alternarTelaCheia },
-                    { valor: 'parametros', label: 'Período e desvios…', icone: <LuSlidersHorizontal />, onSelecionar: () => setPainelParametrosAberto(true) },
                   ]}
                   />
+                  </Flex>
                 }
+                  complemento={legenda.vela && (
+                    <Box fontSize="xs" display={{ base: "none", md: "block" }}>
+                      <Text as="span" color="fg.muted">Abr </Text>{fmt(legenda.vela.open)}{' '}
+                      <Text as="span" color="fg.muted">Máx. </Text>{fmt(legenda.vela.high)}{' '}
+                      <Text as="span" color="fg.muted">Mín. </Text>{fmt(legenda.vela.low)}{' '}
+                      <Text as="span" color="fg.muted">Fch </Text>{fmt(legenda.vela.close)}
+                      {legenda.vela.variacao !== undefined && legenda.vela.variacaoPercentual !== undefined && (
+                        <Text as="span" ml={2} display={{ base: 'none', md: 'inline' }} color={corDoValor(legenda.vela.variacao)}>
+                          {(legenda.vela.variacao > 0 ? '+' : '') + formatNumber(legenda.vela.variacao, 2)} (
+                          {(legenda.vela.variacaoPercentual > 0 ? '+' : '') + formatPercent(legenda.vela.variacaoPercentual)})
+                        </Text>
+                      )}
+                    </Box>
+                  )}
               />
             </ParametersPopover>
           )}
-        {legenda.vela && (
-          <Box alignSelf="flex-start" fontSize="xs">
-            <Text as="span" color="fg.muted">Abr </Text>{fmt(legenda.vela.open)}{' '}
-            <Text as="span" color="fg.muted">Máx. </Text>{fmt(legenda.vela.high)}{' '}
-            <Text as="span" color="fg.muted">Mín. </Text>{fmt(legenda.vela.low)}{' '}
-            <Text as="span" color="fg.muted">Fch </Text>{fmt(legenda.vela.close)}
-            {legenda.vela.variacao !== undefined && legenda.vela.variacaoPercentual !== undefined && (
-              <Text as="span" ml={2} color={corDoValor(legenda.vela.variacao)}>
-                {(legenda.vela.variacao > 0 ? '+' : '') + formatNumber(legenda.vela.variacao, 2)} (
-                {(legenda.vela.variacaoPercentual > 0 ? '+' : '') + formatPercent(legenda.vela.variacaoPercentual)})
-              </Text>
-            )}
-          </Box>
-        )}
         {legenda.sup !== undefined && (
-          <Box alignSelf="flex-start" fontSize="xs">
-            <Text as="b">BB {periodo || 20} SMA close {desvios || 2}</Text>{' '}
-            <Text as="span" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
-            <Text as="span" color={COR_MEDIA}>{fmt(legenda.med)}</Text>{' '}
-            <Text as="span" color={COR_ALTA}>{fmt(legenda.inf)}</Text>
+          <Box className="group" alignSelf="flex-start" fontSize="xs" whiteSpace="nowrap" pointerEvents="auto" cursor="pointer" title="Período e desvios" onClick={() => setPainelParametrosAberto(true)} borderWidth="1px" borderColor="transparent" rounded="sm" px={0} py={0} _hover={{ borderColor: 'pastelGreen.500' }}>
+            <Text as="b">BB {periodo || 20}<Box as="span" display={{ base: 'none', md: 'inline' }}> SMA close {desvios || 2}</Box></Text>{' '}
+            <Text as="span" fontWeight="semibold" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
+            <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].texto}>{fmt(legenda.med)}</Text>{' '}
+            <Text as="span" fontWeight="semibold" color={COR_ALTA}>{fmt(legenda.inf)}</Text>
             {fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
+            <BotaoBarra ariaLabel={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'} title={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'} ml={2} bg="transparent" visibility={telaCheia ? "hidden" : undefined} opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} onClick={(e) => { e.stopPropagation(); alterarCamada('bandas', !camadas.bandas); }}>
+              {camadas.bandas ? <LuEye /> : <LuEyeOff />}
+            </BotaoBarra>
+            <BotaoBarra ariaLabel="Período e desvios" title="Período e desvios" bg="transparent" visibility={telaCheia ? "hidden" : undefined} opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} onClick={(e) => { e.stopPropagation(); setPainelParametrosAberto(true); }}>
+              <LuSettings />
+            </BotaoBarra>
           </Box>
         )}
         </Stack>
         <Box ref={divRef} w="100%" h={telaCheia ? undefined : 'auto'} aspectRatio={telaCheia ? undefined : { base: '4/3', md: '5/2' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
-      </Box>
-      <Flex px={3} py={2} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.subtle" flexShrink={0}>
-        <Flex gap={1} wrap="wrap" role="group" aria-label="Período do gráfico">
+      <Flex px={3} py={{ base: 1, md: 2 }} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.panel" flexShrink={0}>
+        <Flex wrap={{ base: "nowrap", md: "wrap" }} align="center" justify="space-between" gap={2} w="100%">
+        <Flex gap={{ base: 0, md: 1 }} wrap={{ base: "nowrap", md: "wrap" }} justify="center" flex={{ base: "1 1 0", md: "none" }} minW={0} w={{ base: "100%", md: "auto" }} role="group" aria-label="Período do gráfico">
           {CHART_WINDOWS.map((j) => {
             const ativo = j.valor === janela;
             return (
               <Button
                 key={j.valor}
                 size="xs"
+                flex={{ base: "1", md: "none" }}
+                px={{ base: 1, md: undefined }}
+                minW={{ base: 0, md: undefined }}
                 variant="ghost"
                 colorPalette="pastelGreen"
                 color={ativo ? 'pastelGreen.fg' : 'fg.muted'}
@@ -553,8 +571,138 @@ const BollingerChart = () => {
             );
           })}
         </Flex>
-        <Flex color="fg.muted" fontSize="sm" whiteSpace="nowrap">{formatarHora(agora)} {rotuloFuso(agora)}</Flex>
+      <Flex position={{ base: "static", md: "absolute" }} top={{ md: 2 }} right={{ md: 16 }} gap={2} zIndex={10} align="center" w="auto" justify="flex-start">
+            <Explanation barra dentroDaTelaCheia={telaCheia} titulo="Gráfico"
+            fontes={[
+            { label: 'MetaTrader 5 (fórmula)', url: 'https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb' },
+            { label: 'InfoMoney (Bandas de Bollinger)', url: 'https://www.infomoney.com.br/?p=400898' },
+            { label: 'brapi (histórico)', url: 'https://brapi.dev/docs/acoes/historico' },
+            { label: 'Lightweight Charts (TradingView)', url: 'https://tradingview.github.io/lightweight-charts/docs' },
+            ]}
+            >
+            <ExplanationItem icone={<LuChartLine />}>
+              <Text mb={2}>
+              As bandas de Bollinger mostram o preço em relação a uma média e à volatilidade recente. A linha central é uma média móvel simples,
+              normalmente de 20 períodos, e as bandas superior e inferior ficam a um número de desvios padrão acima e abaixo dela, normalmente 2.
+              </Text>
+            </ExplanationItem>
+            <ExplanationItem icone={<LuMousePointerClick />}>
+              <Text mb={2}>
+              Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda. Os candles usam a
+              cotação diária retornada pela brapi.
+              </Text>
+            </ExplanationItem>
+        
+            <Flex align="center" gap={2} mt={3} mb={1}>
+              <Flex as="span" color="pastelGreen.fg" fontSize="lg"><LuLayers /></Flex>
+              <Text fontWeight="semibold">1. O papel de cada linha na venda de PUT</Text>
+            </Flex>
+            <List.Root gap={1} ps={5}>
+            <List.Item>
+            <b>Banda inferior</b> (média menos 2 desvios): marca uma região estatisticamente esticada para baixo. Na venda de PUT, é a referência
+            natural para avaliar uma zona mais defensiva de strike, desde que o ativo não esteja em queda livre.
+            </List.Item>
+            <List.Item>
+            <b>Média central</b> (20 períodos): mostra a tendência de curto e médio prazo. Se o preço está abaixo da média e caindo, o risco de
+            exercício aumenta.
+            </List.Item>
+            <List.Item>
+            <b>Banda superior</b> (média mais 2 desvios): mostra se o ativo está esticado na alta. Nessa região, o prêmio da PUT costuma ser menor,
+            porque a distância até o strike aumenta.
+            </List.Item>
+            </List.Root>
+        
+            <Flex align="center" gap={2} mt={3} mb={1}>
+              <Flex as="span" color="pastelGreen.fg" fontSize="lg"><LuLayers /></Flex>
+              <Text fontWeight="semibold">2. Outros recursos do gráfico</Text>
+            </Flex>
+            <List.Root gap={1} ps={5}>
+            <List.Item>
+            <b>Faixa até o vencimento</b> (duas linhas tracejadas): onde o preço pode ficar até o vencimento, com volatilidade e dias úteis do
+            simulador. É uma estimativa pelo modelo, não uma previsão. Se o strike está fora da faixa, o exercício é menos provável nesse modelo.
+            </List.Item>
+            <List.Item>
+            <b>Média de 50 dias</b>: mostra a tendência de prazo mais longo. Preço abaixo dela indica tendência de baixa de prazo maior.
+            </List.Item>
+            <List.Item>
+            <b>RSI (14)</b>, no painel de baixo: mede a força da alta ou da queda recente, de 0 a 100. Acima de 70 é <b>sobrecomprada</b>: o preço
+            subiu muito e rápido. Abaixo de 30 é <b>sobrevendida</b>: o preço caiu muito e rápido. Esses níveis não são sinal de compra ou venda.
+            </List.Item>
+            <List.Item>
+            <b>Linha de vencimento</b>: o dia do vencimento escolhido no simulador, com o marcador "Vencimento". Quando ele é depois do último
+            candle, a janela de tempo passa a terminar nele.
+            </List.Item>
+            </List.Root>
+  
+            <Flex align="center" gap={2} mt={3} mb={1}>
+              <Flex as="span" color="pastelGreen.fg" fontSize="lg"><LuListChecks /></Flex>
+              <Text fontWeight="semibold">3. Passo a passo de análise</Text>
+            </Flex>
+            <List.Root as="ol" gap={1} ps={5}>
+            <List.Item>
+            <b>Escolha o gráfico alinhado ao vencimento.</b> Para operações de 2 a 6 semanas, o gráfico diário costuma ser o mais equilibrado, sem o
+            ruído dos gráficos intradiários.
+            </List.Item>
+            <List.Item>
+            <b>Observe a inclinação da média e o contexto da tendência.</b> Lateral ou alta leve favorece vender PUT perto ou abaixo da banda
+            inferior. Queda acentuada com as bandas abrindo para baixo pede cuidado: o preço pode andar na banda inferior e romper o strike.
+            </List.Item>
+            <List.Item>
+            <b>Use a banda inferior como balizador de strike, não como garantia.</b> Quando a ação já está perto da banda inferior, muitos
+            investidores buscam strikes na banda ou ligeiramente abaixo, avaliando se o prêmio compensa o risco de exercício.
+            </List.Item>
+            <List.Item>
+            <b>Leia a largura das bandas.</b> Bandas largas ou se expandindo indicam maior volatilidade: os prêmios costumam pagar mais, mas o preço
+            oscila mais e pode alcançar o strike mais rápido. Bandas estreitas (o chamado squeeze) indicam baixa volatilidade: os prêmios tendem a
+            ser menores, e um movimento brusco pode vir quando a volatilidade voltar.
+            </List.Item>
+            <List.Item>
+            <b>Confirme com fundamento e liquidez.</b> A análise técnica não substitui a pergunta principal: você aceitaria ser sócio daquela empresa
+            no preço do strike? A opção também precisa ter liquidez para entrar e sair antes do vencimento.
+            </List.Item>
+            </List.Root>
+        
+            <Flex align="center" gap={2} mt={3} mb={1}>
+              <Flex as="span" color="pastelGreen.fg" fontSize="lg"><LuTriangleAlert /></Flex>
+              <Text fontWeight="semibold">4. Armadilhas comuns</Text>
+            </Flex>
+            <List.Root gap={1} ps={5}>
+            <List.Item>
+            <b>Achar que tocar a banda inferior garante fundo.</b> Em tendências de baixa fortes, o ativo pode encostar ou passar da banda inferior
+            várias vezes antes de repicar.
+            </List.Item>
+            <List.Item>
+            <b>Vender PUT colada no preço atual em dia de pânico.</b> A queda eleva o prêmio, mas aumenta muito a chance de exercício em um ativo que
+            pode continuar caindo.
+            </List.Item>
+            <List.Item>
+            <b>Ignorar eventos próximos.</b> Balanços, dividendos, ex-dividendos e notícias específicas podem gerar gaps que atravessam as bandas de
+            uma vez.
+            </List.Item>
+            </List.Root>
+        
+            <ExplanationItem icone={<LuInfo />}>
+              <Text fontSize="xs" color="fg.muted" mt={3}>
+              Conteúdo educacional. Não é recomendação de investimento. Para comparar setups, combine a posição do preço em relação à banda inferior com
+              o delta da opção e com a disposição real de comprar a ação no strike.
+              </Text>
+            </ExplanationItem>
+            </Explanation>
+            <InfoTooltip texto="Baixar imagem" sublinhado={false}>
+              <BotaoBarra ariaLabel="Baixar imagem" onClick={baixarImagem}>
+                <LuCamera />
+              </BotaoBarra>
+            </InfoTooltip>
+            <InfoTooltip texto={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'} sublinhado={false}>
+              <BotaoBarra ariaLabel={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'} {...(sugerirTelaCheia ? { bg: 'pastelGreen.solid', color: 'bg' } : {})} onClick={alternarTelaCheia}>
+                {telaCheia ? <LuMinimize /> : <LuMaximize />}
+              </BotaoBarra>
+            </InfoTooltip>
       </Flex>
+        <Flex color="fg.muted" fontSize="sm" whiteSpace="nowrap" display={{ base: "none", md: "flex" }} flex={{ base: "1", md: "none" }} justify={{ base: "flex-end", md: "flex-start" }}>{formatarHora(agora)} {rotuloFuso(agora)}</Flex>
+        </Flex>
+      </Flex>
+      </Box>
       </Box>
 
     </Stack>

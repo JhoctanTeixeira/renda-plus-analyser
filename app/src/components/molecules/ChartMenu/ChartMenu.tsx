@@ -1,21 +1,33 @@
-import { IconButton, Menu, Portal } from '@chakra-ui/react';
+import { Box, Menu, Portal } from '@chakra-ui/react';
 import { LuEllipsis } from 'react-icons/lu';
 import type { ChartMenuProps } from './types/ChartMenu.types';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
+import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
 
 // Grupo de escolha única: aparece com marcação na opção ativa
 
 // Botão de três pontos com as opções do gráfico: grupos de escolha única e ações
-const ChartMenu = ({ grupos, acoes }: ChartMenuProps) => (
-  <Menu.Root positioning={{ placement: 'bottom-start' }}>
+// Margem da âncora em relação ao canto do gráfico
+const MARGEM_CANTO = 8;
+
+// Canto superior esquerdo de um elemento, como âncora de tamanho zero, com uma pequena margem
+const canto = (elemento: HTMLElement) => {
+  const r = elemento.getBoundingClientRect();
+  return { x: r.left + MARGEM_CANTO, y: r.top + MARGEM_CANTO, width: 0, height: 0 };
+};
+
+const ChartMenu = ({ grupos, camadas = [], acoes, dentroDaTelaCheia = false, ancora }: ChartMenuProps) => (
+  <Menu.Root positioning={{ placement: 'bottom-start', getAnchorRect: () => (ancora?.current ? canto(ancora.current) : null) }}>
     <Menu.Trigger asChild>
+      <Box as="span" display="inline-flex">
       <InfoTooltip texto="Opções do gráfico" sublinhado={false}>
-        <IconButton size="sm" variant="outline" css={{ '& svg': { width: '4', height: '4' } }} colorPalette="pastelGreen" borderColor="border.emphasized" bg="bg.subtle" aria-label="Opções do gráfico">
+        <BotaoBarra ariaLabel="Opções do gráfico" bg="transparent" opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} _expanded={{ opacity: 1 }}>
           <LuEllipsis />
-        </IconButton>
+        </BotaoBarra>
       </InfoTooltip>
+      </Box>
     </Menu.Trigger>
-    <Portal>
+    <Portal disabled={dentroDaTelaCheia}>
       <Menu.Positioner>
         <Menu.Content minW="56">
           {grupos.map((grupo) => (
@@ -32,6 +44,18 @@ const ChartMenu = ({ grupos, acoes }: ChartMenuProps) => (
               <Menu.Separator />
             </Menu.ItemGroup>
           ))}
+          {camadas.length > 0 && (
+            <Menu.ItemGroup>
+              <Menu.ItemGroupLabel>Camadas</Menu.ItemGroupLabel>
+              {camadas.map((camada) => (
+                <Menu.CheckboxItem key={camada.valor} value={camada.valor} checked={camada.marcado} onCheckedChange={(marcado) => camada.onMudar(marcado === true)}>
+                  <Menu.ItemIndicator />
+                  {camada.label}
+                </Menu.CheckboxItem>
+              ))}
+              <Menu.Separator />
+            </Menu.ItemGroup>
+          )}
           {acoes.map((acao) => (
             <Menu.Item key={acao.valor} value={acao.valor} onClick={acao.onSelecionar}>
               {acao.icone}

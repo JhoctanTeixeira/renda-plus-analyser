@@ -28,14 +28,16 @@ const DATA_DO_CONTROLE = 'controle';
 
 // Dias úteis restantes de uma curva, conforme a data escolhida na linha da tabela
 const restanteDaCurva = (modo: SimulatorMode, c: SavedCurve, p: PricingParams, restanteSelecionado: number): number => {
-  if (c.data === DATA_DO_CONTROLE) return modo === 'tempo' ? restanteSelecionado : p.diasAte;
-  if (c.data === 'hoje') return p.diasAte;
+  // No modo de tempo, as curvas "hoje" e "data do controle" seguem a data escolhida no controle
+  if (modo === 'tempo' && (c.data === DATA_DO_CONTROLE || c.data === 'hoje')) return restanteSelecionado;
+  if (c.data === DATA_DO_CONTROLE || c.data === 'hoje') return p.diasAte;
   return Math.max(0, p.diasAte - diasDoVencimento(c.data));
 };
 
 // Nome de cada curva na legenda: tipo, data e, no modo de volatilidade, a volatilidade usada
 const nomeDaCurva = (modo: SimulatorMode, c: SavedCurve, vol: number): string => {
-  const data = c.data === 'hoje' ? 'hoje' : c.data === DATA_DO_CONTROLE ? 'data do controle' : c.data;
+  const segueControle = c.data === DATA_DO_CONTROLE || (modo === 'tempo' && c.data === 'hoje');
+  const data = segueControle ? 'data do controle' : c.data === 'hoje' ? 'hoje' : c.data;
   const base = TYPE_NAMES[c.tipo] + ' · ' + data;
   return modo === 'vol' ? base + ' · vol ' + formatNumber(vol * 100, 1) + '%' : base;
 };

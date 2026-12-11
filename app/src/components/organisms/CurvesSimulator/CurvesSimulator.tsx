@@ -1,6 +1,7 @@
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
 import { LuActivity, LuCalendarDays, LuClock, LuPlus } from 'react-icons/lu';
-import { SliderField } from '../../atoms/SliderField/SliderField';
+import { DataSimuladaSlider } from './DataSimuladaSlider/DataSimuladaSlider';
+import { VolatilidadeSlider } from './VolatilidadeSlider/VolatilidadeSlider';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
@@ -12,7 +13,7 @@ import { useCurvesSimulator } from './hooks/useCurvesSimulator';
 // Gráfico de curvas (payoff, delta, theta), com as curvas editáveis em cartões, como no simulador original
 const CurvesSimulator = (props: CurvesSimulatorProps) => {
   const { p, modo, onModo, curvas } = props;
-  const { deslocamento, setDeslocamento, totalDias, dataEscolhida, volPct, setVolEscolhidaPct, grafico, alterar, adicionar, remover } = useCurvesSimulator(props);
+  const { deslocamento, setDeslocamento, totalDias, volPct, setVolEscolhidaPct, grafico, alterar, adicionar, remover } = useCurvesSimulator(props);
 
   return (
     <Stack gap={4}>
@@ -29,10 +30,16 @@ const CurvesSimulator = (props: CurvesSimulatorProps) => {
       />
 
       {modo === 'vol' && (
-        <SliderField valor={volPct} onMudar={setVolEscolhidaPct} min={5} max={80} step={1} label={`Volatilidade escolhida: ${volPct}%`} />
+        <VolatilidadeSlider key={p.vol} valor={volPct} onSoltar={setVolEscolhidaPct} />
       )}
       {modo === 'tempo' && (
-        <SliderField valor={Math.min(deslocamento, totalDias)} onMudar={setDeslocamento} min={0} max={totalDias} step={1} label={`Data simulada: ${dataEscolhida}`} />
+        <DataSimuladaSlider
+          key={`${props.dataInicial}-${totalDias}`}
+          dataInicial={props.dataInicial}
+          totalDias={totalDias}
+          valor={Math.min(deslocamento, totalDias)}
+          onSoltar={setDeslocamento}
+        />
       )}
 
       <Collapsible titulo="Curvas do gráfico" destaque>

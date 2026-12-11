@@ -122,6 +122,13 @@ Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **n
 - **SOLID**: cada componente e função tem uma responsabilidade. Componente de UI recebe dados e callbacks por props e não busca nem calcula dados de negócio. Regra de negócio fica em `src/lib`, testável sem React. Quem usa um componente depende da interface dele (props), não da implementação.
 - **Clean code**: nomes que dizem o que a coisa é (`resultadoOperacao`, não `r`); funções pequenas, com um nível de abstração; sem código morto, sem comentário que repete o código; sem duplicação, mas também sem abstração antes da segunda ocorrência; retorno antecipado em vez de aninhamento profundo.
 - **Distribuição e responsividade**: os elementos de uma linha se agrupam do mesmo lado e alinhados pelo topo (`align="flex-start"` ou `"center"` em linhas de botões), nunca encostados no fundo do bloco. Não deixar vão grande no meio: quem ocupa a largura é o conteúdo, não um texto `flex="1"` empurrando outro grupo para a outra ponta. Grupos de campos (rótulo acima) ficam com rótulos na mesma altura. Abaixo de `md` tudo empilha em coluna com largura total; acima, dois ou três grupos lado a lado, nunca um elemento sozinho numa linha. Em telas largas, o conteúdo não cresce sem limite: respeita a largura máxima da página.
+- **Responsividade no celular (regra obrigatória)**: toda tela é conferida em 390 px de largura antes de dar como pronta. Em telas pequenas:
+  - Nada fica sobre outro conteúdo: botões e legendas em posição absoluta só valem a partir de `md`; abaixo disso entram no fluxo normal, na linha que faz sentido (ex.: os ícones de um gráfico vão para a linha de períodos).
+  - Controles que aparecem só com o mouse (hover) também ficam visíveis no toque: em telas pequenas não há hover, então a opacidade volta a 1.
+  - Textos longos quebram para a linha de baixo (`flexWrap`) em vez de cortar o que vem ao lado; nomes cortados mantêm o texto completo no título ou no diálogo.
+  - Grupos de botões se distribuem com `justify="space-between"` ou quebram para a linha de baixo; nunca ficam soltos no meio de outra linha.
+  - Áreas de toque têm pelo menos o tamanho `xs` do Chakra, com espaço entre si.
+  - Largura: use `base`/`md` nas props que mudam, e evite largura fixa em pixels que estoure 390 px.
 - **Sem redundância na tela**: uma informação aparece uma vez só. Título que repete campo, rótulo que repete o valor, texto que repete outro: sai. Remover redundância faz parte de qualquer mudança de interface.
 - Ao tocar em código existente, a mudança fica no escopo pedido. Refatoração ampla vira tarefa separada.
 

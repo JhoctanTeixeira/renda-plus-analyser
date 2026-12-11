@@ -81,9 +81,15 @@ describe('curveDefinitions: curvas da tabela nos modos de tempo e de volatilidad
     expect(defs[0].nome).toBe('Payoff · data do controle');
   });
 
-  it('no modo de tempo, uma linha com data fixa não segue o controle', () => {
+  it('no modo de tempo, a linha "hoje" também segue o controle', () => {
     const defs = curveDefinitions('tempo', P, [{ ...CURVA, data: 'hoje' }], 20);
-    expect(defs[0].restante).toBe(46);
+    expect(defs[0].restante).toBe(20);
+    expect(defs[0].nome).toBe('Payoff · data do controle');
+  });
+
+  it('no modo de tempo, uma linha com data fixa não segue o controle', () => {
+    const defs = curveDefinitions('tempo', P, [{ ...CURVA, data: '19/02/2027' }], 20);
+    expect(defs[0].restante).not.toBe(20);
   });
 
   it('no modo de volatilidade, linha em branco segue a volatilidade escolhida; digitada fica fixa', () => {

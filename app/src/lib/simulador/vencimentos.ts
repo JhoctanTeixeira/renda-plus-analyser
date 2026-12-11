@@ -13,6 +13,6 @@ const diasDoVencimento = (venc: string): number => (EXPIRATIONS.includes(venc) ?
 
 // Vencimentos no formato dos seletores: "dd/mm/aaaa · N d.u."
 const opcoesVencimento = (): { valor: string; label: string }[] =>
-  EXPIRATIONS.map((d) => ({ valor: d, label: `${d} · ${diasDoVencimento(d)} d.u.` }));
+  EXPIRATIONS.map((d) => ({ valor: d, label: `${d} · ${diasDoVencimento(d)} dias úteis` }));
 
 export { EXPIRATIONS, diasDoVencimento, opcoesVencimento };

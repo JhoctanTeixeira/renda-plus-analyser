@@ -65,7 +65,7 @@ const WealthProjection = () => {
           placeholder="ex.: 1,5"
           onMudar={alterarOperacao}
         />
-        <NumberField label="Taxa base de juros (% a.a.)" casas={2} valor={taxaBase} placeholder="ex.: 13,75" onMudar={setTaxaBase} />
+        <NumberField label="Taxa de juros" casas={2} valor={taxaBase} placeholder="ex.: 13,75" onMudar={setTaxaBase} />
       </Grid>
       <Text fontSize="sm" color="fg.muted">
         Cada mês soma o aporte mensal ao saldo e rende a operação e a SELIC.

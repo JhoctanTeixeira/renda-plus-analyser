@@ -2,6 +2,7 @@ import type { View } from '../types/Simulator.types';
 import { INITIAL_STATE } from '../types/useSimulador.types';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { formatNumber, parseBR } from '../../../../lib/formatacao/numbers';
+import { strikesParaEscolha } from '../../../../lib/simulador/strikes';
 import { camposMinimosPreenchidos } from '../schema/camposMinimosPreenchidos';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';
@@ -33,10 +34,12 @@ const useSimulador = () => {
   const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
   const lista = useMemo(() => strikesForAsset(estado.ativo, S, strikesImportados), [estado.ativo, S, strikesImportados]);
   const strikeAtual = effectiveStrike(lista, estado.strike, S);
-  // Quando a cotação chega, o strike vai para o mais próximo de R$ 2,00 abaixo dela
+  const strikes = useMemo(() => strikesParaEscolha(lista, opcoes, estado.tipo, estado.venc), [lista, opcoes, estado.tipo, estado.venc]);
+  // Quando a cotação chega, o strike vai para o mais próximo de R$ 2,00 abaixo dela, entre os que existem para o tipo e vencimento
   const strikeParaCotacao = (ativo: string, cotacaoTexto: string): number => {
     const cotacaoNumerica = parseBR(cotacaoTexto) || 40;
-    return strikeSugerido(strikesForAsset(ativo, cotacaoNumerica, strikesImportados), cotacaoNumerica);
+    const disponiveis = strikesParaEscolha(strikesForAsset(ativo, cotacaoNumerica, strikesImportados), opcoes, estado.tipo, estado.venc);
+    return strikeSugerido(disponiveis, cotacaoNumerica);
   };
   const estadoGlobal = useMemo(() => ({ ...estado, ativo: simbolo || estado.ativo, juros: taxaBase }), [estado, simbolo, taxaBase]);
   // Data de hoje guardada ao abrir o simulador, usada quando a opção não tem último negócio na planilha
@@ -57,8 +60,12 @@ const useSimulador = () => {
   const { publicar } = useContext(ContextoValoresSimulacao);
   useEffect(() => {
     const ativo = estado.ativo.trim().toUpperCase();
-    publicar(vazio ? { ...VALORES_VAZIOS, ativo } : { ativo, premio: entradaEfetiva, qtd: estado.qtd, strike: formatNumber(strikeAtual, 2) });
-  }, [publicar, vazio, entradaEfetiva, estado.qtd, estado.ativo, strikeAtual]);
+    publicar(
+      vazio
+        ? { ...VALORES_VAZIOS, ativo, venc: estado.venc }
+        : { ativo, premio: entradaEfetiva, qtd: estado.qtd, strike: formatNumber(strikeAtual, 2), vol: p ? formatNumber(p.vol * 100, 2) : '', venc: estado.venc },
+    );
+  }, [publicar, vazio, p, entradaEfetiva, estado.qtd, estado.ativo, estado.venc, strikeAtual]);
   const cotacao = useMemo(() => (p ? cotacaoDaOpcao(p, opcaoSelecionada) : null), [p, opcaoSelecionada]);
 
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
@@ -99,7 +106,7 @@ const useSimulador = () => {
 
   return {
     visao, setVisao, estado, modo, setModo, curvas, setCurvas, pernas, setPernas, status,
-    estadoGlobal, strikeAtual, lista, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
+    estadoGlobal, strikeAtual, lista, strikes, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
   };
 };
 

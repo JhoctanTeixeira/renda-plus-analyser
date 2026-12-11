@@ -14,7 +14,7 @@ const NumberField = ({ label, valor, onMudar, casas, moeda = false, placeholder,
       </Field.Label>
       {ajuda && (
         <InfoTooltip texto={ajuda} sublinhado={false}>
-          <IconButton size="xs" variant="ghost" aria-label={`Sobre ${label}`}>
+          <IconButton size="xs" variant="ghost" h="5" w="5" minW="5" aria-label={`Sobre ${label}`}>
             <LuInfo />
           </IconButton>
         </InfoTooltip>

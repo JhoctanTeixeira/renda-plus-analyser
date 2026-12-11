@@ -23,6 +23,10 @@ const config = defineConfig({
     'html, body': {
       bg: { base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro },
     },
+    // Tipografia menor em telas pequenas: o Chakra calcula tamanhos em rem, então tudo acompanha a raiz
+    html: {
+      fontSize: { base: '81.25%', md: '100%' },
+    },
     // Barra de rolagem em verde da marca, com cantos arredondados e trilha transparente.
     // Polegar com pelo menos 3:1 contra o fundo nos dois modos.
     '*::-webkit-scrollbar': { width: '10px', height: '10px' },

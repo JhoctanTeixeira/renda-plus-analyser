@@ -17,7 +17,7 @@ const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps
       '2xl': largura === 'inteira' ? '1 / -1' : 'auto',
     }}
   >
-    <Card.Body gap={{ base: 4, md: 5 }} p={{ base: 4, md: 6 }}>
+    <Card.Body gap={{ base: 2, md: 3 }} p={{ base: 2, md: 3 }}>
       {children}
     </Card.Body>
   </Card.Root>

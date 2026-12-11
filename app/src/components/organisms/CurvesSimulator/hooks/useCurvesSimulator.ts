@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { CURVE_COLORS, curveDefinitions, curvePoints, type SavedCurve } from '../../../../lib/simulador/curvas';
 import { diasCorridosEntre, diasUteisEntre, somarDiasCorridos } from '../../../../lib/datas/diasUteis';
 import type { UseCurvesSimulatorArgs } from '../types/useCurvesSimulator.types';
@@ -7,14 +7,21 @@ import type { UseCurvesSimulatorArgs } from '../types/useCurvesSimulator.types';
 const useCurvesSimulator = ({ p, modo, curvas, onCurvas, dataInicial, venc }: UseCurvesSimulatorArgs) => {
   // Dias corridos depois da data inicial, escolhidos no controle de tempo
   const [deslocamento, setDeslocamento] = useState(0);
-  const totalDias = diasCorridosEntre(dataInicial, venc);
-  const dataEscolhida = somarDiasCorridos(dataInicial, Math.min(deslocamento, totalDias));
-  const restanteEscolhido = diasUteisEntre(dataEscolhida, venc);
+  // Datas e dias só são recalculados quando a data inicial, o vencimento ou o controle mudam
+  const totalDias = useMemo(() => diasCorridosEntre(dataInicial, venc), [dataInicial, venc]);
+  // Dias úteis restantes na data escolhida: o gráfico só muda quando o controle é solto
+  const restanteEscolhido = useMemo(() => {
+    const dataEscolhida = somarDiasCorridos(dataInicial, Math.min(deslocamento, totalDias));
+    return diasUteisEntre(dataEscolhida, venc);
+  }, [dataInicial, deslocamento, totalDias, venc]);
   // Volatilidade escolhida no controle de volatilidade, começando na volatilidade atual da posição
   const [volEscolhidaPct, setVolEscolhidaPct] = useState<number | null>(null);
   const volPct = volEscolhidaPct ?? Math.round(p.vol * 100);
-  const defs = curveDefinitions(modo, p, curvas, restanteEscolhido, volPct / 100);
-  const grafico = defs.map((d) => ({ cor: d.cor, nome: d.nome, pontos: curvePoints(p, d) }));
+  // Os pontos das curvas são o trabalho mais pesado: só são refeitos quando algo que os define muda
+  const grafico = useMemo(() => {
+    const defs = curveDefinitions(modo, p, curvas, restanteEscolhido, volPct / 100);
+    return defs.map((d) => ({ cor: d.cor, nome: d.nome, pontos: curvePoints(p, d) }));
+  }, [modo, p, curvas, restanteEscolhido, volPct]);
 
   const alterar = (i: number, parcial: Partial<SavedCurve>) =>
     onCurvas(curvas.map((c, idx) => (idx === i ? { ...c, ...parcial } : c)));
@@ -28,7 +35,6 @@ const useCurvesSimulator = ({ p, modo, curvas, onCurvas, dataInicial, venc }: Us
     deslocamento,
     setDeslocamento,
     totalDias,
-    dataEscolhida,
     volPct,
     setVolEscolhidaPct,
     grafico,

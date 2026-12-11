@@ -79,7 +79,8 @@ Exclui fins de semana e os dias sem pregão da B3 listados em [calendario-b3.md]
   2. a volatilidade implícita da mesma opção na planilha importada, quando a perna corresponde a uma opção importada (mesmo tipo, strike e vencimento);
   3. a volatilidade implícita calculada a partir do preço de entrada.
   Se o preço de entrada for a única informação, a volatilidade implícita reproduz esse preço e o resultado de hoje sai zero. Por isso o exemplo padrão da cesta traz 32% digitados.
-- **Modo "Passagem do tempo"** (`curveDefinitions('tempo', ...)`): duas curvas, a da data escolhida e a do vencimento. A data vai de hoje (ou do último negócio da opção importada) até o vencimento. Os dias úteis restantes são `diasUteisEntre(data escolhida, vencimento)`.
+- **Modo "Passagem do tempo"** (`curveDefinitions('tempo', ...)`): as curvas "hoje" e "data do controle" usam a data escolhida no controle; as com data fixa (ex.: o vencimento) não mudam. A data vai de hoje (ou do último negócio da opção importada) até o vencimento. Os dias úteis restantes são `diasUteisEntre(data escolhida, vencimento)`. O marcador e o rótulo acompanham o arrasto, e o gráfico só é recalculado ao soltar o controle.
+- **Controle de volatilidade**: o gráfico também só é recalculado ao soltar o marcador.
 - **Modo "Variação da volatilidade"** (`curveDefinitions('vol', ...)`): duas curvas, a da volatilidade escolhida (em %, de 5% a 80%) e a da volatilidade atual da posição.
 - **Modo "Datas relevantes"**: curvas definidas pela tabela de curvas do usuário.
 
@@ -90,3 +91,11 @@ Mostra a data de hoje, a cotação de referência (preço atual), a cotação so
 ## 🎯 Cotação de uma opção importada (`lib/cotacaoOpcao.ts`)
 
 Usa o prêmio e o strike da planilha importada para calcular a volatilidade implícita e a posição com `impliedVolatility` e `position`. O resultado aparece na tabela de cotação do simulador.
+
+## 🌊 Faixa esperada até o vencimento e outros recursos do gráfico (`lib/graficos/faixaEsperada.ts`, `lib/graficos/rsi.ts`)
+
+- **Faixa esperada:** `superior = preço × e^(vol × √(dias úteis ÷ 252))` e `inferior = preço × e^(−vol × √(dias úteis ÷ 252))`. O preço é o último fechamento, a volatilidade e os dias úteis vêm do simulador (vencimento na lista da plataforma). É uma estimativa pelo modelo lognormal, não uma previsão.
+- **Média de 50 dias:** média simples dos últimos 50 fechamentos, a mesma função das bandas com desvio zero.
+- **RSI (14):** média de Wilder dos ganhos e das perdas de cada fechamento; `RSI = 100 − 100 ÷ (1 + ganho médio ÷ perda média)`. Sem perdas, vale 100; sem ganhos nem perdas, vale 50. Linhas de referência em 30 e 70.
+- **Linha de vencimento:** marcador no dia do vencimento do simulador; a janela de tempo termina nele quando ele está depois do último candle.
+

@@ -1,4 +1,4 @@
-import { Flex, Popover, Portal } from '@chakra-ui/react';
+import { CloseButton, Flex, Popover, Portal } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import type { ParametersPopoverProps } from './types/ParametersPopover.types';
 
@@ -10,13 +10,16 @@ const ParametersPopover = ({ aberto, onAbertoChange, periodo, onPeriodo, desvios
     </Popover.Anchor>
     <Portal>
       <Popover.Positioner>
-        <Popover.Content w="auto">
+        <Popover.Content w="auto" maxW="90vw" position="relative">
           <Popover.Body>
-            <Flex gap={3}>
+            <Flex gap={3} wrap="wrap">
               <NumberField label="Período" valor={periodo} onMudar={onPeriodo} casas={0} placeholder="20" />
               <NumberField label="Desvios" valor={desvios} onMudar={onDesvios} casas={1} placeholder="2" />
             </Flex>
           </Popover.Body>
+          <Popover.CloseTrigger asChild>
+            <CloseButton size="xs" variant="ghost" position="absolute" top={2} right={2} aria-label="Fechar" />
+          </Popover.CloseTrigger>
         </Popover.Content>
       </Popover.Positioner>
     </Portal>

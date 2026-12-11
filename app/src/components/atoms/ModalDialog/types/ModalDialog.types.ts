@@ -8,4 +8,6 @@ export type ModalDialogProps = {
   aberto: boolean;
   onAbertoChange: (aberto: boolean) => void;
   children: ReactNode;
+  // Sem portal: o diálogo fica no lugar do gatilho (necessário quando um elemento está em tela cheia)
+  dentroDaTelaCheia?: boolean;
 };

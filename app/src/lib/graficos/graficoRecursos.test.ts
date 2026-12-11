@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaOpcao } from './graficoRecursos';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao } from './graficoRecursos';
 
 // 2025-07-03 00:00 UTC e 2025-07-04 00:00 UTC em segundos
 const DIA_1 = Date.UTC(2025, 6, 3) / 1000;
@@ -39,12 +39,15 @@ describe('marcadoresDeOperacoes', () => {
     expect(marcadoresDeOperacoes(ops, candles, 'PETR4')).toEqual([]);
   });
 
-  it('junta operações do mesmo dia numa única marcação', () => {
+  it('uma marcação por operação, inclusive no mesmo dia', () => {
     const ops = [
       { data: '2025-07-03', ativo: 'PETRS343', strike: '29,98', tipo: 'PUT' },
       { data: '2025-07-03', ativo: 'PETRU343', strike: '30.82', tipo: 'PUT' },
     ];
-    expect(marcadoresDeOperacoes(ops, candles, 'PETR4')).toEqual([{ time: DIA_1, texto: 'PUT 29,98 · PUT 30,82' }]);
+    expect(marcadoresDeOperacoes(ops, candles, 'PETR4')).toEqual([
+      { time: DIA_1, texto: 'PUT 29,98' },
+      { time: DIA_1, texto: 'PUT 30,82' },
+    ]);
   });
 });
 
@@ -52,5 +55,20 @@ describe('dataDoGrafico', () => {
   it('formata instantes e datas de negócio no padrão brasileiro', () => {
     expect(dataDoGrafico(DIA_1)).toBe('03/07/25');
     expect(dataDoGrafico({ year: 2025, month: 7, day: 3 })).toBe('03/07/25');
+  });
+});
+
+describe('niveisDaFaixa', () => {
+  it('monta as duas linhas da faixa, acima e abaixo do preço', () => {
+    const [superior, inferior] = niveisDaFaixa(40, 0.3, 60);
+    expect(superior.preco).toBeGreaterThan(40);
+    expect(inferior.preco).toBeLessThan(40);
+    expect(superior.estilo).toBe('dashed');
+  });
+
+  it('sem preço, volatilidade ou dias, não há faixa', () => {
+    expect(niveisDaFaixa(0, 0.3, 60)).toEqual([]);
+    expect(niveisDaFaixa(40, 0, 60)).toEqual([]);
+    expect(niveisDaFaixa(40, 0.3, 0)).toEqual([]);
   });
 });

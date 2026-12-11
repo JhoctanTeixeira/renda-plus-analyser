@@ -12,10 +12,10 @@ const DataTable = ({ children }: DataTableProps) => (
       tableLayout="auto"
       css={{
         '& thead': { bg: 'pastelGreen.subtle' },
-        '& th': { color: 'fg.muted', fontWeight: 'semibold', fontSize: 'xs', textTransform: 'uppercase', letterSpacing: 'wide' },
+        '& th': { color: 'fg.muted', fontWeight: 'semibold', fontSize: 'xs', textTransform: 'uppercase', letterSpacing: 'normal', whiteSpace: 'normal' },
         '& tbody tr:nth-of-type(even)': { bg: 'bg.muted' },
         '& tr': { borderBottomWidth: '1px', borderColor: 'border.emphasized' },
-        '& th, & td': { borderInlineEndWidth: '1px', borderColor: 'border.emphasized' },
+        '& th, & td': { borderInlineEndWidth: '1px', borderColor: 'border.emphasized', px: 2 },
         '& th:last-child, & td:last-child': { borderInlineEndWidth: '0' },
         '& tfoot': { bg: 'pastelGreen.muted', fontWeight: 'semibold' },
       }}

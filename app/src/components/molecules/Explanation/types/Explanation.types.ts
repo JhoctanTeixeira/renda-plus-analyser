@@ -7,4 +7,8 @@ export type ExplanationProps = {
   titulo: string;
   children: ReactNode;
   fontes?: Fonte[];
+  // Botão da barra de ferramentas: mesmo tamanho e contorno dos botões ao lado
+  barra?: boolean;
+  // Diálogo sem portal, para quando o gráfico está em tela cheia
+  dentroDaTelaCheia?: boolean;
 };

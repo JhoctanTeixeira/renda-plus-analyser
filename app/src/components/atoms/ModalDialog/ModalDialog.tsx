@@ -2,19 +2,19 @@ import { Box, CloseButton, Dialog, Portal } from '@chakra-ui/react';
 import type { ModalDialogProps } from './types/ModalDialog.types';
 
 // Diálogo modal com título, corpo rolável e botão de fechar
-const ModalDialog = ({ gatilho, titulo, aberto, onAbertoChange, children }: ModalDialogProps) => (
+const ModalDialog = ({ gatilho, titulo, aberto, onAbertoChange, children, dentroDaTelaCheia = false }: ModalDialogProps) => (
   <Dialog.Root open={aberto} onOpenChange={(d) => onAbertoChange(d.open)}>
     <Dialog.Trigger asChild>
       <Box as="span" display="inline-flex">{gatilho}</Box>
     </Dialog.Trigger>
-    <Portal>
+    <Portal disabled={dentroDaTelaCheia}>
       <Dialog.Backdrop />
       <Dialog.Positioner>
-        <Dialog.Content maxW="5xl">
+        <Dialog.Content maxW="5xl" mx={4}>
           <Dialog.Header>
             <Dialog.Title fontSize="xl">{titulo}</Dialog.Title>
           </Dialog.Header>
-          <Dialog.Body fontSize="md" lineHeight="tall" maxH="70vh" overflowY="auto">
+          <Dialog.Body fontSize="sm" lineHeight="relaxed" maxH="70vh" overflowY="auto">
             {children}
           </Dialog.Body>
           <Dialog.CloseTrigger asChild>

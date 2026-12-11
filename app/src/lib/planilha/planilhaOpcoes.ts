@@ -19,6 +19,13 @@ type OpcaoImportada = {
   negocios: number | null;
   precoAcao: number | null;
   dataUltimoNegocio: string | null;
+  // Campos do formato Opções.Net. Opcionais porque opções salvas antes deles não os têm
+  distancia?: number | null;
+  vencimento?: string | null;
+  diasVencimento?: number | null;
+  premioPercentual?: number | null;
+  diasAtras?: number | null;
+  volumeTotal?: number | null;
 };
 
 type ResultadoImportacao = { opcoes: OpcaoImportada[]; ignoradas: number };
@@ -27,6 +34,60 @@ type ResultadoImportacao = { opcoes: OpcaoImportada[]; ignoradas: number };
 const LETRAS_DE_SERIE = 'ABCDEFGHIJKLMNOPQRSTUVWX';
 
 const COLUNAS_OBRIGATORIAS = ['ticker', 'strike'] as const;
+
+// Cada formato de planilha dá nome diferente às mesmas colunas. Valores em centavos (strike e prêmio sem vírgula) são divididos por 100.
+type LayoutPlanilha = {
+  ticker: string;
+  strike: string;
+  situacao: string | null;
+  premio: string;
+  vol: string;
+  dist: string;
+  negocios: string;
+  data: string;
+  vencimento: string | null;
+  diasVencimento: string | null;
+  premioPercentual: string | null;
+  diasAtras: string | null;
+  volumeTotal: string | null;
+  centavos: boolean;
+};
+
+// Cabeçalhos já normalizados (sem acento, minúsculas)
+const LAYOUTS_PLANILHA: LayoutPlanilha[] = [
+  {
+    ticker: 'ticker',
+    strike: 'strike',
+    situacao: 'a/i/otm',
+    premio: 'ultimo',
+    vol: 'vol. impl. (%)',
+    dist: 'dist. (%) do strike',
+    negocios: 'num. de neg.',
+    data: 'data/hora',
+    vencimento: null,
+    diasVencimento: null,
+    premioPercentual: null,
+    diasAtras: null,
+    volumeTotal: null,
+    centavos: false,
+  },
+  {
+    ticker: 'opcao',
+    strike: 'strike',
+    situacao: null,
+    premio: 'preco fechamento',
+    vol: 'vol. impl. ult. negocio',
+    dist: 'distancia % do strike',
+    negocios: 'numero de negocios',
+    data: 'ultimo negocio',
+    vencimento: 'vencimento',
+    diasVencimento: 'dias corridos p/ vencimento',
+    premioPercentual: 'premio como % da ultima cotacao',
+    diasAtras: 'dias atras',
+    volumeTotal: 'volume total negociado',
+    centavos: true,
+  },
+];
 
 type IndicesColunas = {
   ticker: number;
@@ -37,6 +98,12 @@ type IndicesColunas = {
   dist: number;
   negocios: number;
   data: number;
+  vencimento: number;
+  diasVencimento: number;
+  premioPercentual: number;
+  diasAtras: number;
+  volumeTotal: number;
+  centavos: boolean;
 };
 
 // Texto de uma célula, sem espaços nas pontas (célula vazia vira "")
@@ -100,17 +167,23 @@ const mesDoVencimento = (mes: number): string | null => {
 };
 
 // Acha as colunas pelo nome do cabeçalho, sem depender da posição; colunas opcionais ausentes valem -1
-const acharColunas = (cabecalho: string[]): IndicesColunas => {
-  const indice = (nome: string) => cabecalho.indexOf(nome);
+const acharColunas = (cabecalho: string[], layout: LayoutPlanilha): IndicesColunas => {
+  const indice = (nome: string | null) => (nome === null ? -1 : cabecalho.indexOf(nome));
   const colunas: IndicesColunas = {
-    ticker: indice('ticker'),
-    strike: indice('strike'),
-    situacao: indice('a/i/otm'),
-    premio: indice('ultimo'),
-    vol: indice('vol. impl. (%)'),
-    dist: indice('dist. (%) do strike'),
-    negocios: indice('num. de neg.'),
-    data: indice('data/hora'),
+    ticker: indice(layout.ticker),
+    strike: indice(layout.strike),
+    situacao: indice(layout.situacao),
+    premio: indice(layout.premio),
+    vol: indice(layout.vol),
+    dist: indice(layout.dist),
+    negocios: indice(layout.negocios),
+    data: indice(layout.data),
+    vencimento: indice(layout.vencimento),
+    diasVencimento: indice(layout.diasVencimento),
+    premioPercentual: indice(layout.premioPercentual),
+    diasAtras: indice(layout.diasAtras),
+    volumeTotal: indice(layout.volumeTotal),
+    centavos: layout.centavos,
   };
   const faltando = COLUNAS_OBRIGATORIAS.filter((nome) => colunas[nome] < 0);
   if (faltando.length > 0) {
@@ -118,6 +191,15 @@ const acharColunas = (cabecalho: string[]): IndicesColunas => {
   }
   return colunas;
 };
+
+// Formato Opções.Net: número em centésimos de percentual (-7941 é -79,41%) e texto em percentual ("+150,07" é 150,07%)
+const fracaoDaDistanciaCentavos = (valor: unknown): number | null => {
+  if (typeof valor === 'number') return Number.isFinite(valor) ? valor / 10000 : null;
+  const numero = numeroDaCelula(valor);
+  return numero === null ? null : numero / 100;
+};
+
+const dividirSe = (valor: number | null, divisor: number): number | null => (valor === null ? null : valor / divisor);
 
 const celula = (linha: unknown[], indice: number): unknown => (indice < 0 ? null : linha[indice]);
 
@@ -130,29 +212,47 @@ const situacaoDaCelula = (valor: unknown): Situacao | null => {
 const opcaoDaLinha = (linha: unknown[], colunas: IndicesColunas): OpcaoImportada | null => {
   const ticker = textoDaCelula(linha[colunas.ticker]).toUpperCase();
   const serie = interpretarTicker(ticker);
-  const strike = numeroDaCelula(linha[colunas.strike]);
+  const divisor = colunas.centavos ? 100 : 1;
+  const strike = dividirSe(numeroDaCelula(linha[colunas.strike]), divisor);
   if (!serie || strike === null) return null;
-  const distancia = fracaoDoPercentual(numeroDaCelula(celula(linha, colunas.dist)));
+  const distancia = colunas.centavos ? fracaoDaDistanciaCentavos(celula(linha, colunas.dist)) : fracaoDoPercentual(numeroDaCelula(celula(linha, colunas.dist)));
   return {
+    distancia,
+    vencimento: dataDaCelula(celula(linha, colunas.vencimento)),
+    diasVencimento: numeroDaCelula(celula(linha, colunas.diasVencimento)),
+    premioPercentual: fracaoDoPercentual(dividirSe(numeroDaCelula(celula(linha, colunas.premioPercentual)), divisor)),
+    diasAtras: numeroDaCelula(celula(linha, colunas.diasAtras)),
+    volumeTotal: numeroDaCelula(celula(linha, colunas.volumeTotal)),
     ticker,
     tipo: serie.tipo,
     mes: serie.mes,
     strike,
     situacao: situacaoDaCelula(celula(linha, colunas.situacao)),
-    premio: numeroDaCelula(celula(linha, colunas.premio)),
-    volImplicita: fracaoDoPercentual(numeroDaCelula(celula(linha, colunas.vol))),
+    premio: dividirSe(numeroDaCelula(celula(linha, colunas.premio)), divisor),
+    volImplicita: fracaoDoPercentual(dividirSe(numeroDaCelula(celula(linha, colunas.vol)), divisor)),
     negocios: numeroDaCelula(celula(linha, colunas.negocios)),
     precoAcao: precoAcaoPelaDistancia(strike, distancia),
     dataUltimoNegocio: dataDaCelula(celula(linha, colunas.data)),
   };
 };
 
+// Linha de cabeçalho e formato da planilha: a primeira linha que traz a coluna de ticker de algum formato
+const acharCabecalho = (linhas: unknown[][]): { inicio: number; layout: LayoutPlanilha } | null => {
+  for (const [inicio, linha] of linhas.entries()) {
+    const nomes = linha.map((c) => normalizarCabecalho(textoDaCelula(c)));
+    const layout = LAYOUTS_PLANILHA.find((formato) => nomes.includes(formato.ticker));
+    if (layout) return { inicio, layout };
+  }
+  return null;
+};
+
 // Lê as linhas de uma planilha (com ou sem linhas de título antes do cabeçalho) e devolve as opções reconhecidas.
 // Linhas em branco não contam como ignoradas; linhas sem série válida ou strike contam.
 const lerOpcoesPlanilha = (linhas: unknown[][]): ResultadoImportacao => {
-  const inicio = linhas.findIndex((linha) => linha.some((c) => normalizarCabecalho(textoDaCelula(c)) === 'ticker'));
-  if (inicio < 0) throw new Error('Não encontrei a coluna Ticker na planilha.');
-  const colunas = acharColunas(linhas[inicio].map((c) => normalizarCabecalho(textoDaCelula(c))));
+  const achado = acharCabecalho(linhas);
+  if (!achado) throw new Error('Não encontrei a coluna Ticker ou Opção na planilha.');
+  const { inicio, layout } = achado;
+  const colunas = acharColunas(linhas[inicio].map((c) => normalizarCabecalho(textoDaCelula(c))), layout);
 
   const opcoes: OpcaoImportada[] = [];
   let ignoradas = 0;
@@ -203,7 +303,14 @@ const mensagemDaOpcao = (opcao: OpcaoImportada): string => {
 // Chave do navegador (sessionStorage) em que a planilha importada fica, lida pelo Simulador e por Operações
 const CHAVE_OPCOES_IMPORTADAS = 'simulador-opcoes-v1';
 
+// Junta uma nova importação à lista salva: ticker já existente é atualizado no lugar, ticker novo entra no fim
+const mesclarOpcoes = (atuais: OpcaoImportada[], novas: OpcaoImportada[]): OpcaoImportada[] => {
+  const porTicker = new Map(atuais.map((opcao) => [opcao.ticker, opcao]));
+  for (const opcao of novas) porTicker.set(opcao.ticker, opcao);
+  return [...porTicker.values()];
+};
+
 export {
-  CHAVE_OPCOES_IMPORTADAS, interpretarTicker, lerOpcoesPlanilha, mesDoVencimento, acharOpcao, estadoDaOpcao, mensagemDaOpcao,
+  CHAVE_OPCOES_IMPORTADAS, interpretarTicker, lerOpcoesPlanilha, mesclarOpcoes, mesDoVencimento, acharOpcao, estadoDaOpcao, mensagemDaOpcao,
 };
 export type { OpcaoImportada, ResultadoImportacao, Situacao };

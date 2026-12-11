@@ -4,6 +4,7 @@ import type { FileAccept } from '../../../atoms/FileField/FileField';
 export type OptionsImportProps = {
   quantidade: number;
   onImportar: (opcoes: OpcaoImportada[]) => void;
+  onRemover: () => void;
 };
 
 // Planilhas da B3 em CSV ou Excel

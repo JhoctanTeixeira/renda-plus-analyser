@@ -12,7 +12,7 @@ const OptionsImport = (props: OptionsImportProps) => {
 
   return (
     <Flex gap={3} wrap="nowrap" align="flex-end">
-      <Box flexShrink={0}>
+      <Box flex={{ base: '1', md: 'none' }}>
         <FileField label="Planilha de opções" aceita={PLANILHA_ACEITA} onSelecionar={aoSelecionar} />
       </Box>
       {quantidade > 0 && (

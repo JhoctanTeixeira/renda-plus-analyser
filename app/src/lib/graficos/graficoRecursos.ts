@@ -1,5 +1,6 @@
 import { COR_SERIES } from '../constants';
 import { formatNumber } from '../formatacao/numbers';
+import { faixaEsperada } from './faixaEsperada';
 
 type Nivel = { preco: number; label: string; cor: string; estilo: 'solid' | 'dashed' };
 type MarcadorOperacao = { time: number; texto: string };
@@ -14,6 +15,16 @@ const niveisDaOpcao = (strike: number, premio: number): Nivel[] => {
   return niveis;
 };
 
+// Faixa de preço provável até o vencimento, como duas linhas (superior e inferior); vazia sem preço ou sem dias
+const niveisDaFaixa = (preco: number, vol: number, diasUteis: number): Nivel[] => {
+  if (!(preco > 0) || !(vol > 0) || !(diasUteis > 0)) return [];
+  const { superior, inferior } = faixaEsperada(preco, vol, diasUteis);
+  return [
+    { preco: superior, label: 'Faixa até vencimento', cor: COR_SERIES[5], estilo: 'dashed' },
+    { preco: inferior, label: 'Faixa até vencimento', cor: COR_SERIES[5], estilo: 'dashed' },
+  ];
+};
+
 // Data (AAAA-MM-DD, em UTC) de um instante em segundos
 const dataISO = (time: number) => new Date(time * 1000).toISOString().slice(0, 10);
 
@@ -23,16 +34,17 @@ const marcadoresDeOperacoes = (operacoes: OperacaoMarcada[], candles: { time: nu
   if (base.length < 4) return [];
   const diasDoGrafico = new Map<string, number>();
   for (const c of candles) diasDoGrafico.set(dataISO(c.time), c.time);
-  const textosPorDia = new Map<number, string[]>();
+  // Uma marcação por operação: operações do mesmo dia são empilhadas, uma legenda abaixo da outra
+  const marcacoes: MarcadorOperacao[] = [];
   for (const op of operacoes) {
     if (op.ativo.trim().toUpperCase().slice(0, 4) !== base) continue;
     const time = diasDoGrafico.get(op.data);
     if (time === undefined) continue;
     const strike = Number(op.strike.replace(',', '.'));
     if (!Number.isFinite(strike)) continue;
-    textosPorDia.set(time, [...(textosPorDia.get(time) ?? []), `${op.tipo} ${formatNumber(strike, 2)}`]);
+    marcacoes.push({ time, texto: `${op.tipo} ${formatNumber(strike, 2)}` });
   }
-  return [...textosPorDia.entries()].sort((a, b) => a[0] - b[0]).map(([time, textos]) => ({ time, texto: textos.join(' · ') }));
+  return marcacoes.sort((a, b) => a.time - b.time);
 };
 
 // Data no formato brasileiro, usada nas marcações do eixo e no rótulo do cursor
@@ -44,5 +56,5 @@ const dataDoGrafico = (time: number | string | { year: number; month: number; da
   return `${String(time.day).padStart(2, '0')}/${String(time.month).padStart(2, '0')}/${String(time.year).slice(-2)}`;
 };
 
-export { niveisDaOpcao, marcadoresDeOperacoes, dataDoGrafico };
+export { niveisDaOpcao, niveisDaFaixa, marcadoresDeOperacoes, dataDoGrafico };
 export type { Nivel, MarcadorOperacao, OperacaoMarcada };

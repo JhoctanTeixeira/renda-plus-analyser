@@ -1,20 +1,19 @@
 import { Grid, Stack, Text } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
+import { Combobox } from '../../atoms/Combobox/Combobox';
+import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { formatBRL, formatNumber, signed, parseBR } from '../../../lib/formatacao/numbers';
 import { cenariosDeVolatilidade, cenariosDoAtivo } from '../../../lib/financas/cenarios';
-import { TAXA_JUROS_REFERENCIA } from '../../../lib/simulador/simulator';
 import { effectiveStrike } from '../../../lib/simulador/strikes';
 import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
 import { AJUDA_CENARIO } from './types/PositionSimulator.types';
-import { Select } from '../../atoms/Select/Select';
 import { ScenarioTable } from './ScenarioTable/ScenarioTable';
 import { OptionQuote } from '../OptionQuote/OptionQuote';
 import type { PositionSimulatorProps } from './types/PositionSimulator.types';
 
-// Campos do lançamento (C/V, quantidade, tipo, vencimento e strike), dados do ativo, cotação da opção e cenários
-// Textos de ajuda dos cabeçalhos das tabelas de cenário
-
-const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, status }: PositionSimulatorProps) => {
+// Campos do lançamento (C/V, tipo, vencimento e strike), quantidade, preço e volatilidade, cotação da opção e cenários.
+// Os juros vêm da taxa de juros da barra de mercado.
+const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, strikes, opcaoSelecionada, status }: PositionSimulatorProps) => {
   const S = parseBR(estado.cotacao) || 40;
   const faltaCotacao = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
   const mensagem =
@@ -24,6 +23,12 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
       : temEntrada
         ? ''
         : 'Informe o preço de entrada ou importe a planilha para ver o resultado.');
+  // O strike atual entra na lista mesmo fora dos oferecidos, para o campo mostrar o valor
+  const opcoesStrike = strikes.includes(estado.strike) ? strikes : [...strikes, estado.strike].sort((a, b) => a - b);
+  const strikeEfetivo = effectiveStrike(lista, estado.strike, S);
+  const ajudaEntrada = opcaoSelecionada?.premio != null
+    ? `Vazio = prêmio da planilha, R$ ${formatNumber(opcaoSelecionada.premio, 2)}${opcaoSelecionada.dataUltimoNegocio ? ` (último negócio em ${opcaoSelecionada.dataUltimoNegocio})` : ''}.`
+    : 'Sem preço de entrada, o resultado não aparece. Importe a planilha ou digite o valor.';
 
   return (
     <Stack gap={4}>
@@ -32,27 +37,57 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
       </Text>
       {/* Operação: lado, tipo, vencimento e strike */}
       <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }} gap={4}>
-        <Select label="C/V" mostrarRotulo obrigatorio largura="100%" value={estado.lado} onChange={(v) => onChange({ lado: v as 'venda' | 'compra' })}
-          opcoes={[{ valor: 'venda', label: 'Venda' }, { valor: 'compra', label: 'Compra' }]} />
-        <Select label="Tipo" mostrarRotulo obrigatorio largura="100%" value={estado.tipo} onChange={(v) => onChange({ tipo: v as 'put' | 'call' })}
-          opcoes={[{ valor: 'put', label: 'PUT' }, { valor: 'call', label: 'CALL' }]} />
-        <Select label="Vencimento" mostrarRotulo obrigatorio largura="100%" value={estado.venc} onChange={(v) => onChange({ venc: v })}
-          opcoes={opcoesVencimento()} />
-        <Select label="Strike" mostrarRotulo obrigatorio largura="100%" value={String(estado.strike)} onChange={(v) => onChange({ strike: Number(v) })}
-          opcoes={lista.map((k) => ({ valor: String(k), label: formatNumber(k, 2) }))} />
+        <Stack gap={1}>
+          <Text fontSize="sm" fontWeight="semibold">C/V *</Text>
+          <SegmentedControl
+            label="C/V"
+            valor={estado.lado}
+            onChange={(lado) => onChange({ lado })}
+            opcoes={[{ valor: 'venda', label: 'Venda' }, { valor: 'compra', label: 'Compra' }]}
+          />
+        </Stack>
+        <Stack gap={1}>
+          <Text fontSize="sm" fontWeight="semibold">Tipo *</Text>
+          <SegmentedControl
+            label="Tipo"
+            valor={estado.tipo}
+            onChange={(tipo) => onChange({ tipo })}
+            opcoes={[{ valor: 'put', label: 'PUT' }, { valor: 'call', label: 'CALL' }]}
+          />
+        </Stack>
+        <Combobox
+          label="Vencimento"
+          mostrarRotulo
+          obrigatorio
+          largura="100%"
+          value={estado.venc}
+          onChange={(venc) => onChange({ venc })}
+          opcoes={opcoesVencimento()}
+          placeholder="Digite a data"
+        />
+        <Combobox
+          label="Strike"
+          mostrarRotulo
+          obrigatorio
+          largura="100%"
+          value={String(estado.strike)}
+          onChange={(v) => onChange({ strike: Number(v) })}
+          opcoes={opcoesStrike.map((k) => ({ valor: String(k), label: formatNumber(k, 2) }))}
+          placeholder="Digite o strike"
+        />
       </Grid>
 
-      {/* Valores: quantidade, preço de entrada, volatilidade e juros */}
-      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }} gap={4}>
+      {/* Valores: quantidade, preço de entrada e volatilidade */}
+      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }} gap={4}>
         <NumberField label="Quantidade" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
-        <NumberField label="Preço de entrada" casas={2} moeda valor={estado.entrada} onMudar={(entrada) => onChange({ entrada })} placeholder="da planilha" />
-        <NumberField label="Volatilidade (%)" casas={2} valor={estado.vol} onMudar={(vol) => onChange({ vol })} placeholder="implícita" />
-        <NumberField label="Juros (% a.a.)" casas={2} valor={estado.juros} onMudar={(juros) => onChange({ juros })} placeholder={`Selic ${formatNumber(TAXA_JUROS_REFERENCIA * 100, 2)}%`} />
+        <NumberField label="Preço de entrada" casas={2} moeda valor={estado.entrada} onMudar={(entrada) => onChange({ entrada })} placeholder="0,00" ajuda={ajudaEntrada} />
+        <NumberField label="Volatilidade (%)" casas={2} valor={estado.vol} onMudar={(vol) => onChange({ vol })} placeholder="0,00"
+          ajuda="Vazio = volatilidade implícita no preço de entrada. Sem preço de entrada, usa 32%." />
       </Grid>
       <Text fontSize="sm" color="fg.muted">{mensagem}</Text>
-      {p && effectiveStrike(lista, estado.strike, S) !== estado.strike && (
+      {p && strikeEfetivo !== estado.strike && (
         <Text fontSize="xs" color="fg.muted">
-          Strike efetivo: {formatBRL(effectiveStrike(lista, estado.strike, S))}
+          Strike efetivo: {formatBRL(strikeEfetivo)}. O strike escolhido não existe nesta série; usa o sugerido, mais próximo de R$ 2,00 abaixo da cotação.
         </Text>
       )}
 

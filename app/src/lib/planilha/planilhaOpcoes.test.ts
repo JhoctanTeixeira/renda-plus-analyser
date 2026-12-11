@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  acharOpcao, estadoDaOpcao, interpretarTicker, lerOpcoesPlanilha, mensagemDaOpcao, mesDoVencimento, type OpcaoImportada,
+  acharOpcao, estadoDaOpcao, interpretarTicker, lerOpcoesPlanilha, mensagemDaOpcao, mesclarOpcoes, mesDoVencimento, type OpcaoImportada,
 } from './planilhaOpcoes';
 
 const CABECALHO = [
@@ -141,5 +141,48 @@ describe('mensagemDaOpcao', () => {
 
   it('omite a data quando a planilha não traz', () => {
     expect(mensagemDaOpcao({ ...OPCAO, dataUltimoNegocio: null })).toBe('PETRN40: prêmio R$ 0,83, volatilidade 32,44%.');
+  });
+});
+
+describe('mesclarOpcoes', () => {
+  it('atualiza o ticker já existente no mesmo lugar e acrescenta os novos no fim', () => {
+    const atual = [{ ...OPCAO, ticker: 'PETRN40', premio: 1 }, { ...OPCAO, ticker: 'PETRN41', premio: 2 }];
+    const nova = [{ ...OPCAO, ticker: 'PETRN41', premio: 3 }, { ...OPCAO, ticker: 'PETRN42', premio: 4 }];
+    const resultado = mesclarOpcoes(atual, nova);
+    expect(resultado.map((o) => o.ticker)).toEqual(['PETRN40', 'PETRN41', 'PETRN42']);
+    expect(resultado[1].premio).toBe(3);
+  });
+
+  it('não duplica quando a mesma planilha é importada de novo', () => {
+    expect(mesclarOpcoes([OPCAO], [OPCAO])).toHaveLength(1);
+  });
+});
+
+describe('formato Opções.Net', () => {
+  const CABECALHO_NET = [
+    'Ação', 'Opção', 'FM', 'Mod.', 'Vencimento', 'Dias Corridos p/ Vencimento', 'Strike', 'Distância % do Strike',
+    'Prêmio como % da última cotação', 'Último Negócio', 'Dias Atrás', 'Preço Fechamento', 'Vol. Impl. Últ. Negócio',
+    'Número de Negócios', 'Volume Total Negociado',
+  ];
+
+  it('converte strike, prêmio e volatilidade de centavos e lê as colunas extras', () => {
+    const linha = ['PETR4', 'PETRN104', null, 'E', '19/02/2027', 71, 10298, '+150,07', 14335, '07/12/2026', 3, 5903, 9030, 1, '17.709,00'];
+    const [opcao] = lerOpcoesPlanilha([CABECALHO_NET, linha]).opcoes;
+    expect(opcao.strike).toBeCloseTo(102.98, 2);
+    expect(opcao.premio).toBeCloseTo(59.03, 2);
+    expect(opcao.volImplicita).toBeCloseTo(0.903, 4);
+    expect(opcao.distancia).toBeCloseTo(1.5007, 4);
+    expect(opcao.precoAcao).toBeCloseTo(41.18, 2);
+    expect(opcao.vencimento).toBe('19/02/2027');
+    expect(opcao.diasVencimento).toBe(71);
+    expect(opcao.premioPercentual).toBeCloseTo(1.4335, 4);
+    expect(opcao.diasAtras).toBe(3);
+    expect(opcao.volumeTotal).toBe(17709);
+  });
+
+  it('lê distância numérica em centésimos de percentual', () => {
+    const linha = ['PETR4', 'PETRN114', null, 'E', '19/02/2027', 71, 848, -7941, 2, '23/09/2026', 78, 1, 9725, 1, 100];
+    const [opcao] = lerOpcoesPlanilha([CABECALHO_NET, linha]).opcoes;
+    expect(opcao.distancia).toBeCloseTo(-0.7941, 4);
   });
 });

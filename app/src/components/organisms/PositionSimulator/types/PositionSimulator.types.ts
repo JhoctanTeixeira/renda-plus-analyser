@@ -1,5 +1,6 @@
 import type { CotacaoOpcao } from '../../../../lib/simulador/cotacaoOpcao';
 import type { PricingParams, SimulatorState } from '../../../../lib/simulador/simulator';
+import type { OpcaoImportada } from '../../../../lib/planilha/planilhaOpcoes';
 
 export type PositionSimulatorProps = {
   estado: SimulatorState;
@@ -8,6 +9,9 @@ export type PositionSimulatorProps = {
   cotacao: CotacaoOpcao | null;
   temEntrada: boolean;
   lista: number[];
+  // Strikes oferecidos na escolha, já filtrados por tipo e vencimento
+  strikes: number[];
+  opcaoSelecionada: OpcaoImportada | null;
   status: string;
 };
 

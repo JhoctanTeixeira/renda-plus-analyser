@@ -1,3 +1,6 @@
+import type { Tipo } from '../financas/blackScholes';
+import { mesDoVencimento, type OpcaoImportada } from '../planilha/planilhaOpcoes';
+
 // Strikes reais conhecidos (PETR4: lista visível na plataforma). Demais ativos recebem strikes ao redor da cotação.
 const STRIKES_REAIS: Record<string, number[]> = {
   PETR4: [32.23, 32.48, 32.73, 32.98, 33.23, 33.73, 34.23, 34.73, 34.98, 35.23, 35.48, 35.73, 35.98, 36.48, 36.73, 36.98, 37.23, 37.48],
@@ -39,4 +42,11 @@ const effectiveStrike = (lista: number[], atual: number, S: number): number => {
   return strikeSugerido(lista, S);
 };
 
-export { strikesForAsset, strikeSugerido, effectiveStrike };
+// Strikes oferecidos na escolha: os importados com o mesmo tipo e vencimento; sem eles, a lista da série
+const strikesParaEscolha = (lista: number[], opcoes: OpcaoImportada[], tipo: Tipo, venc: string): number[] => {
+  const doVencimento = opcoes.filter((opcao) => opcao.tipo === tipo && mesDoVencimento(opcao.mes) === venc).map((opcao) => opcao.strike);
+  if (doVencimento.length === 0) return lista;
+  return [...new Set(doVencimento)].sort((a, b) => a - b);
+};
+
+export { strikesForAsset, strikeSugerido, effectiveStrike, strikesParaEscolha };

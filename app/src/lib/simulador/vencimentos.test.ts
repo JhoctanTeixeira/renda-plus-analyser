@@ -15,7 +15,7 @@ describe('vencimentos', () => {
     const opcoes = opcoesVencimento();
     expect(opcoes.map((o) => o.valor)).toEqual(EXPIRATIONS);
     for (const o of opcoes) {
-      expect(o.label).toBe(`${o.valor} · ${diasDoVencimento(o.valor)} d.u.`);
+      expect(o.label).toBe(`${o.valor} · ${diasDoVencimento(o.valor)} dias úteis`);
     }
   });
 });

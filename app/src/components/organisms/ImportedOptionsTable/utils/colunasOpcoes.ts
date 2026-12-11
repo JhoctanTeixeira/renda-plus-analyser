@@ -1,11 +1,14 @@
 import { createColumnHelper } from '@tanstack/react-table';
-import { formatNumber } from '../../../../lib/formatacao/numbers';
+import { formatNumber, formatPercent } from '../../../../lib/formatacao/numbers';
 import type { OpcaoImportada } from '../../../../lib/planilha/planilhaOpcoes';
 
 const colunas = createColumnHelper<OpcaoImportada>();
 
 const SEM_VALOR = '—';
 const naoNulo = (valor: number | null, casas: number) => (valor === null ? SEM_VALOR : formatNumber(valor, casas));
+// Fração (0,3244) mostrada como percentual (32,44%)
+const percentualNulo = (valor: number | null | undefined) => (valor === null || valor === undefined ? SEM_VALOR : formatPercent(valor * 100));
+const semNulo = (valor: string | number | null | undefined) => (valor === null || valor === undefined ? SEM_VALOR : String(valor));
 
 export const COLUNAS = [
   colunas.accessor('ticker', { header: 'Código', filterFn: 'includesString' }),
@@ -26,10 +29,17 @@ export const COLUNAS = [
   }),
   colunas.accessor('premio', { header: 'Prêmio', cell: (info) => naoNulo(info.getValue(), 2) }),
   colunas.accessor('volImplicita', {
-    header: 'Vol. implícita (%)',
+    header: 'Vol. impl. (%)',
     cell: (info) => naoNulo(info.getValue() === null ? null : info.getValue()! * 100, 1),
   }),
   colunas.accessor('negocios', { header: 'Negócios', cell: (info) => info.getValue() ?? SEM_VALOR }),
   colunas.accessor('dataUltimoNegocio', { header: 'Último negócio', cell: (info) => info.getValue() ?? SEM_VALOR }),
+  colunas.accessor('precoAcao', { header: 'Preço ação', cell: (info) => naoNulo(info.getValue(), 2) }),
+  colunas.accessor('distancia', { header: 'Distância', cell: (info) => percentualNulo(info.getValue()) }),
+  colunas.accessor('vencimento', { header: 'Vencimento', cell: (info) => semNulo(info.getValue()) }),
+  colunas.accessor('diasVencimento', { header: 'Dias venc.', cell: (info) => semNulo(info.getValue()) }),
+  colunas.accessor('premioPercentual', { header: 'Prêmio %', cell: (info) => percentualNulo(info.getValue()) }),
+  colunas.accessor('diasAtras', { header: 'Dias atrás', cell: (info) => semNulo(info.getValue()) }),
+  colunas.accessor('volumeTotal', { header: 'Volume', cell: (info) => naoNulo(info.getValue() ?? null, 0) }),
 ];
 

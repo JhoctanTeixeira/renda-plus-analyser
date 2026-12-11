@@ -1,4 +1,4 @@
-import { Button, Flex, Stack, Table, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, Stack, Table, Text } from '@chakra-ui/react';
 import { flexRender } from '@tanstack/react-table';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { Select } from '../../atoms/Select/Select';
@@ -14,38 +14,44 @@ const ImportedOptionsTable = (props: ImportedOptionsTableProps) => {
   return (
     <Stack gap={3}>
       <Flex gap={3} wrap="wrap" align="flex-end">
-        <TextField
-          label="Buscar código"
-          valor={valorDoFiltro('ticker')}
-          onChange={(v) => definirFiltro('ticker', v)}
-          modo="text"
-          placeholder="ex.: PETRA"
-        />
-        <Select
-          label="Tipo"
-          mostrarRotulo
-          largura="140px"
-          value={valorDoFiltro('tipo') || 'todos'}
-          onChange={(v) => definirFiltro('tipo', v === 'todos' ? '' : v)}
-          opcoes={[
-            { valor: 'todos', label: 'Todos' },
-            { valor: 'put', label: 'PUT' },
-            { valor: 'call', label: 'CALL' },
-          ]}
-        />
-        <Select
-          label="Situação"
-          mostrarRotulo
-          largura="140px"
-          value={valorDoFiltro('situacao') || 'todas'}
-          onChange={(v) => definirFiltro('situacao', v === 'todas' ? '' : v)}
-          opcoes={[
-            { valor: 'todas', label: 'Todas' },
-            { valor: 'ITM', label: 'ITM' },
-            { valor: 'ATM', label: 'ATM' },
-            { valor: 'OTM', label: 'OTM' },
-          ]}
-        />
+        <Box w={{ base: '100%', md: 'xs' }}>
+          <TextField
+            label="Buscar código"
+            valor={valorDoFiltro('ticker')}
+            onChange={(v) => definirFiltro('ticker', v)}
+            modo="text"
+            placeholder="ex.: PETRA"
+          />
+        </Box>
+        <Box w={{ base: '100%', md: '36' }}>
+          <Select
+            label="Tipo"
+            mostrarRotulo
+            largura="140px"
+            value={valorDoFiltro('tipo') || 'todos'}
+            onChange={(v) => definirFiltro('tipo', v === 'todos' ? '' : v)}
+            opcoes={[
+              { valor: 'todos', label: 'Todos' },
+              { valor: 'put', label: 'PUT' },
+              { valor: 'call', label: 'CALL' },
+            ]}
+          />
+        </Box>
+        <Box w={{ base: '100%', md: '36' }}>
+          <Select
+            label="Situação"
+            mostrarRotulo
+            largura="140px"
+            value={valorDoFiltro('situacao') || 'todas'}
+            onChange={(v) => definirFiltro('situacao', v === 'todas' ? '' : v)}
+            opcoes={[
+              { valor: 'todas', label: 'Todas' },
+              { valor: 'ITM', label: 'ITM' },
+              { valor: 'ATM', label: 'ATM' },
+              { valor: 'OTM', label: 'OTM' },
+            ]}
+          />
+        </Box>
         <Text fontSize="sm" color="fg.muted">{linhas.length} de {opcoes.length} opções</Text>
       </Flex>
 
