@@ -537,10 +537,10 @@ const BollingerChart = () => {
             <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].texto}>{fmt(legenda.med)}</Text>{' '}
             <Text as="span" fontWeight="semibold" color={COR_ALTA}>{fmt(legenda.inf)}</Text>
             {fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
-            <BotaoBarra ariaLabel={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'} title={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'} ml={2} bg="transparent" visibility={telaCheia ? "hidden" : undefined} opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} onClick={(e) => { e.stopPropagation(); alterarCamada('bandas', !camadas.bandas); }}>
+            <BotaoBarra ariaLabel={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'} title={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'} ml={2} bg="transparent" opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} onClick={(e) => { e.stopPropagation(); alterarCamada('bandas', !camadas.bandas); }}>
               {camadas.bandas ? <LuEye /> : <LuEyeOff />}
             </BotaoBarra>
-            <BotaoBarra ariaLabel="Período e desvios" title="Período e desvios" bg="transparent" visibility={telaCheia ? "hidden" : undefined} opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} onClick={(e) => { e.stopPropagation(); setPainelParametrosAberto(true); }}>
+            <BotaoBarra ariaLabel="Período e desvios" title="Período e desvios" bg="transparent" opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} onClick={(e) => { e.stopPropagation(); setPainelParametrosAberto(true); }}>
               <LuSettings />
             </BotaoBarra>
           </Box>
