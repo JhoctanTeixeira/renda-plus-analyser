@@ -51,6 +51,7 @@ import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao, rotuloNoEixoVisivel, type Nivel } from '../../../lib/graficos/graficoRecursos';
+import { aplicarCotacaoDoDia } from '../../../lib/graficos/cotacaoDoDia';
 import { CAMADAS_PADRAO, CHAVE_CAMADAS, type CamadasGrafico, type VelaLegenda, type Legenda, type TipoGrafico, type EscalaPreco, type SeriePreco } from './types/BollingerChart.types';
 
 // Candle sob o cursor (ou o último), com a variação em relação ao fechamento anterior
@@ -157,6 +158,8 @@ const BollingerChart = () => {
   const { simbolo, historico, cotacao } = useMercado();
   const precos = historico.dados;
   const dados = useMemo(() => (precos ? (toCandles(precos) as Candle[]) : []), [precos]);
+  // Histórico com a barra do pregão atualizada pelo preço da cotação (o histórico só é buscado uma vez por dia)
+  const dadosVivos = useMemo(() => aplicarCotacaoDoDia(dados, cotacao), [dados, cotacao]);
   const [periodo, setPeriodo] = useState('');
   const [desvios, setDesvios] = useState('');
   const [tipo, setTipo] = useState<TipoGrafico>('candles');
@@ -203,6 +206,8 @@ const BollingerChart = () => {
   const [painelParametrosAberto, setPainelParametrosAberto] = useState(false);
 
   const dadosRef = useRef<Candle[]>([]);
+  // Tempo da última barra para a qual a janela já seguiu o preço atual (evita rolar a cada atualização)
+  const barraComJanelaRef = useRef<number | null>(null);
 
   // Cria o gráfico uma vez e o destrói ao sair da página
   useEffect(() => {
@@ -350,27 +355,27 @@ const BollingerChart = () => {
   // Bandas: recalculadas com o período e os desvios digitados
   useEffect(() => {
     const s = seriesRef.current;
-    dadosRef.current = dados;
-    if (!s.superior || dados.length === 0) return;
+    dadosRef.current = dadosVivos;
+    if (!s.superior || dadosVivos.length === 0) return;
     const p = Math.max(2, Math.round(parseBR(periodo)) || 20);
     const k = Math.max(0.1, parseBR(desvios) || 2);
-    const bandas = calculateBollinger(dados, p, k);
+    const bandas = calculateBollinger(dadosVivos, p, k);
     const exibirBandas = camadas.bandas;
     s.superior.setData((exibirBandas ? bandas.superior : []) as never);
     s.media?.setData((exibirBandas ? bandas.media : []) as never);
     s.inferior?.setData((exibirBandas ? bandas.inferior : []) as never);
     s.banda?.setDados(exibirBandas ? bandas.superior : [], exibirBandas ? bandas.inferior : []);
-    s.media50?.setData((camadas.media50 ? calculateBollinger(dados, 50, 0).media : []) as never);
+    s.media50?.setData((camadas.media50 ? calculateBollinger(dadosVivos, 50, 0).media : []) as never);
     // Parada, a legenda mostra os valores da última barra; ao passar o cursor, mostra os da barra apontada
-    const ultimo = dados.length - 1;
+    const ultimo = dadosVivos.length - 1;
     ultimaLegendaRef.current = {
       sup: bandas.superior.at(-1)?.value,
       med: bandas.media.at(-1)?.value,
       inf: bandas.inferior.at(-1)?.value,
-      vela: ultimo >= 0 ? velaComVariacao(dados, ultimo) : undefined,
+      vela: ultimo >= 0 ? velaComVariacao(dadosVivos, ultimo) : undefined,
     };
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
-  }, [dados, periodo, desvios, camadas.media50, camadas.bandas]);
+  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas]);
 
   // RSI em área própria: criada quando a camada está ligada e removida quando desligada
   useEffect(() => {
@@ -388,8 +393,8 @@ const BollingerChart = () => {
       s.rsi.createPriceLine({ price: 70, color: COR_BANDA, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: 'Sobrecomprada' });
       s.rsi.createPriceLine({ price: 30, color: COR_BANDA, lineWidth: 1, lineStyle: LineStyle.Dashed, axisLabelVisible: true, title: 'Sobrevendida' });
     }
-    s.rsi.setData(calculateRsi(dados) as never);
-  }, [camadas.rsi, dados]);
+    s.rsi.setData(calculateRsi(dadosVivos) as never);
+  }, [camadas.rsi, dadosVivos]);
 
   // Linha de vencimento: um ponto no dia do vencimento, com marcador (o eixo do tempo estende até ele)
   useEffect(() => {
@@ -437,7 +442,23 @@ const BollingerChart = () => {
     serie.candles?.setData(dados as never);
     serie.volume?.setData(toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) as never);
     aplicarJanela('6M', dados);
+    // A janela voltou ao histórico: a barra de hoje deve levar a janela até ela de novo
+    barraComJanelaRef.current = null;
   }, [precos, dados, aplicarJanela]);
+
+  // Preço da cotação na série principal: regrava os dados com a barra do pregão atualizada
+  useEffect(() => {
+    const serie = seriesRef.current;
+    if (!serie.candles || dadosVivos === dados) return;
+    const ehBarra = tipo === 'candles' || tipo === 'barras';
+    serie.candles.setData((ehBarra ? dadosVivos : dadosVivos.map((c) => ({ time: c.time, value: c.close }))) as never);
+    // Barra de hoje ainda fora da janela do histórico: a janela segue até ela uma vez por dia, mantendo o zoom
+    const ultimaBarra = dadosVivos[dadosVivos.length - 1];
+    if (ultimaBarra && ultimaBarra.time !== barraComJanelaRef.current) {
+      barraComJanelaRef.current = ultimaBarra.time;
+      chartRef.current?.timeScale().scrollToRealTime();
+    }
+  }, [dadosVivos, dados, tipo]);
 
   // Baixa a imagem do gráfico com a marca d'água e os níveis visíveis
   const baixarImagem = () => {

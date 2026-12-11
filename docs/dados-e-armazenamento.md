@@ -52,7 +52,7 @@ Regras:
 
 O app não usa token da brapi: as consultas são feitas sem autenticação.
 
-**Atualização da cotação.** No pregão (dias úteis, das 10h às 17h30 de Brasília, sem os feriados da B3), a cotação é consultada de novo 10 segundos depois do minuto seguinte ao horário do último negócio (`regularMarketTime`), que a brapi publica no segundo 30 de cada minuto. Se a resposta ainda traz o horário anterior, a consulta é repetida em 10 segundos. Se o horário do último negócio tem mais de 5 minutos, a consulta volta a ser de um minuto. Fora do pregão, a consulta espera a abertura seguinte. A aba em segundo plano não consulta. O cabeçalho mostra a hora do último negócio. O histórico é consultado uma vez por ativo e fica em cache por 24 horas (`lib/mercado/pregao.ts`).
+**Atualização da cotação.** No pregão (dias úteis, das 10h às 17h30 de Brasília, sem os feriados da B3), a cotação é consultada de novo 10 segundos depois do minuto seguinte ao horário do último negócio (`regularMarketTime`), que a brapi publica no segundo 30 de cada minuto. Se a resposta ainda traz o horário anterior, a consulta é repetida em 10 segundos. Se o horário do último negócio tem mais de 5 minutos, a consulta volta a ser de um minuto. Fora do pregão, a consulta espera a abertura seguinte. A aba em segundo plano não consulta. O cabeçalho mostra a hora do último negócio. O histórico é consultado uma vez por ativo e fica em cache por 24 horas (`lib/mercado/pregao.ts`). A barra do pregão de hoje no gráfico usa o preço, a abertura, a máxima e a mínima da cotação (`lib/graficos/cotacaoDoDia.ts`): se o histórico ainda não tem o dia de hoje, a barra é acrescentada, e a janela visível segue até ela uma vez por dia.
 
 ## 📄 Planilha de opções da B3
 

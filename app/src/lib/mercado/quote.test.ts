@@ -47,6 +47,9 @@ describe('toQuote', () => {
       variacao: 0.59,
       variacaoPercentual: 1.45,
       horarioUltimoNegocio: '2026-12-11T16:30:30.000Z',
+      abertura: null,
+      maxima: null,
+      minima: null,
     });
   });
 
@@ -59,6 +62,9 @@ describe('toQuote', () => {
       variacao: 0.59,
       variacaoPercentual: 1.45,
       horarioUltimoNegocio: '2026-12-11T16:30:30.000Z',
+      abertura: null,
+      maxima: null,
+      minima: null,
     });
   });
 
