@@ -29,7 +29,7 @@ const ReturnCalculator = () => {
         <NumberField label="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="strike × qtd" ajuda="Vazio: a garantia é o strike × quantidade." />
         <NumberField label="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" ajuda="Vazio: a opção não é exercida. Preencha para calcular o resultado se a ação fechar nesse preço." />
         <NumberField label="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" ajuda="Vazio: sem recompra. Preencha o preço pago para recomprar a opção antes do vencimento." />
-        <NumberField label="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" ajuda="Vazio: sem dias, não há anualizado nem juros." />
+        <NumberField label="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" ajuda="Vem do vencimento escolhido no simulador, contado a partir de hoje. Pode digitar outro valor. Vazio: sem dias, não há anualizado nem juros." />
         <NumberField label="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 14,5" ajuda="É a mesma taxa base da barra de mercado: alterar aqui altera lá." />
       </Grid>
 

@@ -1,5 +1,6 @@
 import { useContext, useMemo, useState } from 'react';
 import { calculate } from '../../../../lib/financas/calculator';
+import { diasCorridosAte, hojeComoTexto } from '../../../../lib/datas/diasUteis';
 import { parseBR } from '../../../../lib/formatacao/numbers';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { ContextoValoresSimulacao } from '../../../../lib/simulador/valoresSimulacao';
@@ -13,19 +14,28 @@ const useCalculadoraRetorno = () => {
   const [garantiaManual, setGarantiaManual] = useState('');
   const [preco, setPreco] = useState('');
   const [recompra, setRecompra] = useState('');
-  const [dias, setDias] = useState('');
   // Taxa da Renda Plus é a taxa base de juros global (campo no topo da página)
   const { taxaBase, setTaxaBase } = useMercado();
 
   // Prêmio, quantidade e strike seguem o simulador a cada mudança nele; depois, os campos continuam editáveis
   const { valores } = useContext(ContextoValoresSimulacao);
   const [valoresVistos, setValoresVistos] = useState(valores);
+  // Dias digitados pelo usuário; nulo enquanto o campo segue o vencimento do simulador
+  const [diasDigitados, setDiasDigitados] = useState<string | null>(null);
   if (valoresVistos !== valores) {
     setValoresVistos(valores);
     setPremio(valores.premio);
     setQtd(valores.qtd);
     setStrike(valores.strike);
+    // Vencimento novo no simulador: os dias voltam a ser contados até ele
+    if (valoresVistos.venc !== valores.venc) setDiasDigitados(null);
   }
+
+  // Dias corridos de hoje (fixo ao abrir a página) até o vencimento do simulador
+  const [hoje] = useState(() => hojeComoTexto());
+  const diasDoVencimento = diasCorridosAte(valores.venc, hoje);
+  const dias = diasDigitados ?? (diasDoVencimento === null ? '' : String(diasDoVencimento));
+  const setDias = (novo: string) => setDiasDigitados(novo);
 
   const { resultado, valido } = useMemo(() => {
     const valido = entradasValidas({ premio, qtd, strike, garantiaManual, recompra, dias });

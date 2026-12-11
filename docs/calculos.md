@@ -1,6 +1,6 @@
 # Cálculos
 
-Última atualização: 2026-12-10
+Última atualização: 2026-12-11
 
 Cada fórmula fica em `app/src/lib/` como função pura e tem teste em `*.test.ts`. Ao mudar uma fórmula, mude o teste junto e atualize este documento.
 
@@ -67,6 +67,7 @@ Os ganhos (`EarningsSummary`) são somas e médias sobre o campo Lote de cada li
 - `diasUteisAte(venc)`: dias úteis de hoje até o vencimento, contando hoje e o vencimento. Zero se o vencimento já passou.
 - `diasUteisEntre(inicio, fim)`: dias úteis entre duas datas dd/mm/aaaa, contando as duas.
 - `diasCorridosEntre(inicio, fim)`: dias corridos entre duas datas, sem valor negativo.
+- `diasCorridosAte(venc, hoje)`: dias corridos de hoje até o vencimento. Nulo se o vencimento está incompleto ou já passou. A calculadora de retorno usa como valor inicial do campo "Dias corridos até o vencimento", que o usuário pode alterar.
 - `somarDiasCorridos(data, n)`: soma dias corridos a uma data dd/mm/aaaa.
 - `hojeComoTexto()`: data de hoje em dd/mm/aaaa.
 
