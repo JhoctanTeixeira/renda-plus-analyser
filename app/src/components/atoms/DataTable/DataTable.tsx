@@ -13,7 +13,7 @@ const DataTable = ({ children }: DataTableProps) => {
   return (
     <Stack gap={1}>
       {temRolagem && <Text fontSize="xs" color="fg.muted">Tabela mais larga que a tela: role para o lado para ver todas as colunas.</Text>}
-      <Box ref={caixaRef} borderWidth="1px" borderColor="border.emphasized" rounded="md" overflowX={temRolagem ? 'scroll' : 'auto'}>
+      <Box ref={caixaRef} borderWidth="1px" borderColor="border.emphasized" rounded="md" overflowX={temRolagem ? 'scroll' : 'auto'} overflowY="auto" maxH={{ base: '60vh', md: '70vh' }}>
         <Table.Root
           size="sm"
           variant="line"
@@ -21,6 +21,8 @@ const DataTable = ({ children }: DataTableProps) => {
           tableLayout="auto"
           css={{
             '& thead': { bg: 'pastelGreen.subtle' },
+            // Cabeçalho fixo ao rolar a tabela na vertical
+            '& thead th': { position: 'sticky', top: 0, zIndex: 1, bg: 'pastelGreen.subtle' },
             '& th': { color: 'fg.muted', fontWeight: 'semibold', fontSize: 'xs', textTransform: 'uppercase', letterSpacing: 'normal', whiteSpace: 'normal' },
             '& tbody tr:nth-of-type(even)': { bg: 'bg.muted' },
             '& tr': { borderBottomWidth: '1px', borderColor: 'border.emphasized' },

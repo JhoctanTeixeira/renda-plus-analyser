@@ -7,7 +7,7 @@ const SectionHeader = ({ titulo, subtitulo, icone, explicacao }: SectionHeaderPr
     <Stack gap={1}>
       <Flex align="center" gap={2}>
         {icone && <Flex as="span" color="pastelGreen.fg" fontSize="lg">{icone}</Flex>}
-        <Heading size={{ base: "md", md: "lg" }}>{titulo}</Heading>
+        <Heading size={{ base: "sm", md: "md" }} textTransform="uppercase" letterSpacing="wider">{titulo}</Heading>
       </Flex>
       {subtitulo && <Text fontSize={{ base: "xs", md: "sm" }} color="fg.muted">{subtitulo}</Text>}
     </Stack>

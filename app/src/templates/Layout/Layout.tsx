@@ -2,9 +2,9 @@ import { useRolagemAoTrocarPagina } from './hooks/useRolagemAoTrocarPagina';
 import { Box, Button, Container, Flex, Grid, Image, Link, Stack, Text } from '@chakra-ui/react';
 import { useLocation } from 'react-router';
 import { LuGithub, LuLinkedin, LuMoon, LuSun } from 'react-icons/lu';
-import { MenuLink } from '../../components/molecules/MenuLink/MenuLink';
+import { MenuNavegacao } from '../../components/molecules/MenuNavegacao/MenuNavegacao';
+import { FaixaCotacao } from '../../components/molecules/FaixaCotacao/FaixaCotacao';
 import { AUTOR, COR_FUNDO } from '../../lib/constants';
-import { MENU_ITEMS } from '../../lib/navegacao/navigation';
 import { useColorMode } from '../../lib/tema/hooks/useColorMode';
 import type { LayoutProps } from './types/Layout.types';
 
@@ -17,62 +17,57 @@ const Layout = ({ children }: LayoutProps) => {
 
   useRolagemAoTrocarPagina(pathname, hash);
   return (
-    <Flex direction="column" minH="100vh">
-      <Box as="nav" position="sticky" top={0} zIndex={10} borderBottomWidth="1px" py={2} bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
-        <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
-          {/* Celular: título e modo na primeira linha, menu rolável embaixo. Desktop: tudo numa linha. */}
-          <Flex direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} gap={{ base: 2, md: 4 }}>
-            <Flex display={{ base: 'flex', md: 'contents' }} justify="space-between" align="center" gap={3} minW={0}>
-              <Flex align="center" gap={2} minW={0} order={{ md: 0 }}>
-                <Image src="/favicon.svg" alt="" boxSize={{ base: 6, md: 7 }} flexShrink={0} />
-                <Text fontWeight="bold" fontSize={{ base: 'sm', md: 'md' }} truncate>
-                  Renda Plus Analyser
-                </Text>
-              </Flex>
-              <Button
-                colorPalette="pastelGreen"
-                order={{ md: 2 }}
-                flexShrink={0}
-                size="sm"
-                variant="outline"
-                aria-label={modo === 'escuro' ? 'Usar modo claro' : 'Usar modo escuro'}
-                onClick={alternar}
-              >
-                {modo === 'escuro' ? <LuSun /> : <LuMoon />}
-                <Text as="span" hideBelow="sm" ml={1}>
-                  {modo === 'escuro' ? 'Claro' : 'Escuro'}
-                </Text>
-              </Button>
-            </Flex>
-            <Flex
-              as="ul"
-              listStyleType="none"
-              flex="1"
-              minW={0}
-              order={{ md: 1 }}
-              justify={{ md: 'center' }}
-              gap={{ base: 4, md: 5 }}
-              overflowX="auto"
-              whiteSpace="nowrap"
-              css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}
-            >
-              {MENU_ITEMS.map((item) => (
-                <Box as="li" key={item.caminho} flexShrink={0}>
-                  <MenuLink caminho={item.caminho} fontWeight="medium" fontSize="sm" minH="8" display="inline-flex" alignItems="center">
-                    {item.label}
-                  </MenuLink>
-                </Box>
-              ))}
-            </Flex>
-          </Flex>
-        </Container>
+    <Flex minH="100vh">
+      <Box
+        as="aside"
+        display={{ base: 'none', md: 'block' }}
+        w="56"
+        flexShrink={0}
+        position="sticky"
+        top={0}
+        h="100vh"
+        overflowY="auto"
+        borderRightWidth="1px"
+        px={3}
+        py={5}
+        bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}
+      >
+        <Flex align="center" gap={2} mb={6} px={2}>
+          <Image src="/favicon.svg" alt="" boxSize={7} flexShrink={0} />
+          <Text fontWeight="bold">Renda Plus Analyser</Text>
+        </Flex>
+        <MenuNavegacao orientacao="lateral" />
       </Box>
 
-      <Container maxW={{ base: '1440px', '2xl': '2240px' }} px={4} py={8} flex="1">
-        {children}
-      </Container>
+      <Flex direction="column" flex="1" minW={0}>
+        <Box as="header" position="sticky" top={0} zIndex={10} borderBottomWidth="1px" py={2} px={4} bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
+          {/* Celular: logo, faixa de cotação e modo na mesma linha. Desktop: a faixa fica centralizada entre o título e o modo */}
+          <Flex align="center" gap={3} minW={0}>
+            <Image src="/favicon.svg" alt="" boxSize={6} flexShrink={0} display={{ base: 'block', md: 'none' }} />
+            <Flex flex="1" minW={0} justify="center">
+              <FaixaCotacao />
+            </Flex>
+            <Button
+              colorPalette="pastelGreen"
+              flexShrink={0}
+              size="sm"
+              variant="outline"
+              aria-label={modo === 'escuro' ? 'Usar modo claro' : 'Usar modo escuro'}
+              onClick={alternar}
+            >
+              {modo === 'escuro' ? <LuSun /> : <LuMoon />}
+              <Text as="span" hideBelow="sm" ml={1}>
+                {modo === 'escuro' ? 'Claro' : 'Escuro'}
+              </Text>
+            </Button>
+          </Flex>
+        </Box>
 
-      <Box as="footer" borderTopWidth="1px" py={8} mt={8}>
+        <Container maxW={{ base: '1440px', '2xl': '2240px' }} px={4} py={8} pb={{ base: 24, md: 8 }} flex="1">
+          {children}
+        </Container>
+
+      <Box as="footer" borderTopWidth="1px" pb={{ base: 24, md: 8 }} pt={8} mt={8}>
         <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
           <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={8}>
             <Stack gap={3}>
@@ -109,6 +104,11 @@ const Layout = ({ children }: LayoutProps) => {
             © {ANO_ATUAL} {AUTOR.nome}
           </Text>
         </Container>
+      </Box>
+      </Flex>
+
+      <Box position="fixed" bottom={0} left={0} right={0} zIndex={20} display={{ base: 'block', md: 'none' }} borderTopWidth="1px" bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
+        <MenuNavegacao orientacao="inferior" />
       </Box>
     </Flex>
   );

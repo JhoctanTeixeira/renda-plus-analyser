@@ -55,14 +55,14 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Fonte única do site: **Fira Code** (monoespaçada), importada em `src/main.tsx` pelo pacote `@fontsource-variable/fira-code`. A família fica no token `fonts` de `src/theme.ts` (`body`, `heading`, `mono`).
 - Não carregar outra fonte, nem por link externo, e não escrever `fontFamily` em componente: o texto herda a fonte do tema.
 - Tamanho e peso pelos tokens do Chakra (`xs`, `sm`, `md`, `lg`, `xl`; `fontWeight="semibold"`). Não usar `px` nem tamanho fixo em componente.
-- Títulos de seção seguem o padrão de Layout (`Heading size="lg"`); subtítulos `size="md"`.
+- Títulos de seção seguem o padrão do `SectionHeader` (caixa alta pequena); subtítulos `size="md"`.
 - Fonte monoespaçada: valores numéricos alinham em colunas. Não trocar a fonte de números.
 - Textos em português com acentos corretos. Tooltips e legendas usam texto normal (`textTransform="none"`), mesmo dentro de cabeçalho de tabela.
 - Contraste do texto segue a regra de cores (4,5:1).
 
 ## Layout e padrões
 
-- Cabeçalho de cada cartão com `SectionHeader` (`molecules/`): título principal em `Heading size="lg"` e, logo abaixo, um subtítulo curto em `fg.muted`. Títulos compostos com iniciais maiúsculas (ex.: "Simulador de Opções"). Subtítulos de blocos internos do cartão continuam `Heading size="md" mb={2}`. Largura máxima de 1440px (já no `Layout`).
+- Cabeçalho de cada cartão com `SectionHeader` (`molecules/`): título principal em caixa alta pequena (`Heading` com `textTransform="uppercase"`, `size` sm no celular e md no desktop) e, logo abaixo, um subtítulo curto em `fg.muted`. O texto do título segue com iniciais maiúsculas (ex.: "Simulador de Opções"); a caixa alta é só de exibição. Subtítulos de blocos internos do cartão continuam `Heading size="md" mb={2}`. Largura máxima de 1440px (já no `Layout`).
 - Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Espaçamento interno `gap={5}`.
 - Ordem dentro do cartão: título e subtítulo → `Explanation` recolhida, logo abaixo do título → campos (agrupados) → resultado (`Kpi`, em destaque) → tabelas e gráficos → ações secundárias (ex.: "Limpar campos", ao lado do seletor de visão).
 - Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Texto sem rótulo em tabela: `TextInput`. Cor sem rótulo: `ColorInput`. Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
@@ -170,7 +170,7 @@ Padrões de arquitetura para lógica de tela e de dados, válidos para qualquer 
 - Referências (Banco Central, B3 Bora Investir) ficam como links no próprio `Explanation` de cada seção.
 - Valor de referência no código (ex.: `TAXA_JUROS_REFERENCIA`) é uma constante escrita à mão. Quando mudar, atualizar a constante e a documentação.
 - **Não inventar dados de mercado, números de operações ou taxas.** Valores de exemplo só entram como dados iniciais explicitados (ex.: `INICIAIS` em `operacoes.ts`) e ficam documentados.
-- Conteúdo educacional. Não dar recomendação de investimento. O aviso fica no rodapé do `Layout`.
+- Conteúdo educacional. Não dar recomendação de investimento. O aviso fica no rodapé do `Layout`. O topo do site mostra ticker, preço e variação (`FaixaCotacao`), que pisca quando o preço muda.
 
 ## Testes
 
@@ -190,7 +190,7 @@ Pedidos que se repetiram ao longo do trabalho e viram regra:
 - **Gráficos do simulador**: o gráfico só aparece depois que a visão (2D, 3D ou Basket) é escolhida, com um aviso no lugar. Os campos de posição ficam visíveis o tempo todo.
 - **Controles de tempo e volatilidade**: "Passagem do tempo" tem controle de data entre a data inicial (último negócio da opção importada, ou hoje) e o vencimento; "Variação da volatilidade" tem controle de volatilidade em percentual. O gráfico muda conforme o controle.
 - **Valores de exemplo**: exemplos iniciais devem ser realistas e documentados no código (ex.: a cesta padrão). Campo vazio que zera o resultado precisa ser explicado no diálogo de ajuda do cartão.
-- **Menu**: só páginas aparecem no menu. Seções dentro de uma página (ex.: Simulador, Calculadora, Ganhos) não viram item de menu. A página inicial se chama "Home".
+- **Menu**: coluna lateral no desktop e barra inferior com ícones no celular (`MenuNavegacao`). Só páginas aparecem no menu. Seções dentro de uma página (ex.: Simulador, Calculadora, Ganhos) não viram item de menu. A página inicial se chama "Home".
 - **Informação só uma vez**: não repetir na mesma tela o que já aparece em outro lugar (título que repete campo, contagem que repete a tabela, texto de status que repete o botão).
 - **Remover**: botão de remover é só ícone, vermelho, com contorno (`IconButton` `variant="outline"` `colorPalette="red"`), com `aria-label` e `title`. Não usar texto junto ao ícone.
 - **Valores fictícios**: exemplos com números inventados são marcados como "Exemplo ilustrativo" nas explicações.
@@ -219,7 +219,7 @@ A pasta `docs/` documenta arquitetura, cálculos, dados e desenvolvimento. Ao en
 
 ## Pendências conhecidas
 
-1. **Paleta de marca**: provisória em verde pastel (`pastelGreen` em `src/theme.ts`), usada em botões principais, seleção, bordas dos cartões e destaques. Os demais tons são os padrões do Chakra. Trocar a paleta muda só `theme.ts`.
+1. **Paleta de marca**: provisória em azul-petróleo (token `pastelGreen`, nome mantido, em `src/theme.ts`), usada em botões principais, seleção, bordas dos cartões e destaques. Os demais tons são os padrões do Chakra. Trocar a paleta muda só `theme.ts`.
 2. **Aviso legal** no rodapé (texto a definir).
 3. **Testes de interface**: há um teste de componente (`Explanation`) com Testing Library. Falta cobrir os fluxos principais do simulador e da barra de mercado.
 4. **Verificação visual** de gráficos, tabelas e 3D no navegador.

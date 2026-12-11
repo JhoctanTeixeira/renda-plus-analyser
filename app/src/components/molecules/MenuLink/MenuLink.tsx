@@ -8,7 +8,7 @@ const MenuLink = ({ caminho, children, ...propsDoLink }: MenuLinkProps) => {
   return (
     <Link
       asChild
-      css={{ '&[aria-current=page]': { color: 'pastelGreen.fg', textDecoration: 'underline' } }}
+      css={{ '&[aria-current=page]': { color: 'pastelGreen.fg', bg: 'pastelGreen.muted', fontWeight: 'semibold' } }}
       {...propsDoLink}
     >
       {ehAncora ? <RouterLink to={caminho}>{children}</RouterLink> : <NavLink to={caminho}>{children}</NavLink>}

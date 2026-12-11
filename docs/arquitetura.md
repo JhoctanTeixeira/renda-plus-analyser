@@ -78,7 +78,7 @@ flowchart TB
 ```
 
 - **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select`, `DataTable`, `NumberField`, `FileField`). Páginas e organismos não usam `.Root` diretamente.
-- **Moléculas** combinam átomos sem regra de negócio: `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `ParametersPopover`, `QuoteTooltip`, `ViewExplanation`.
+- **Moléculas** combinam átomos sem regra de negócio: `MenuNavegacao` (coluna lateral e barra inferior), `FaixaCotacao` (preço e variação no topo), `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `ParametersPopover`, `QuoteTooltip`, `ViewExplanation`.
 - **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `MarketBar`, `OptionsImport`.
 
 Regras completas de classificação e de interface estão no `CLAUDE.md`.
@@ -113,7 +113,7 @@ flowchart LR
 | `/projecao` | `ProjectionPage` | Patrimônio: projeção mês a mês |
 | qualquer outro | redireciona para `/` | |
 
-O menu mostra só páginas. Seções dentro de uma página (Simulador, Calculadora e Ganhos) não aparecem nele. A regra de rotas está no `CLAUDE.md`, e o `netlify.toml` envia todo endereço para o `index.html`.
+O menu mostra só páginas, na coluna lateral do desktop e na barra inferior do celular. Seções dentro de uma página (Simulador, Calculadora e Ganhos) não aparecem nele. A regra de rotas está no `CLAUDE.md`, e o `netlify.toml` envia todo endereço para o `index.html`.
 
 ## 🧮 Simulador de opções
 
@@ -188,7 +188,7 @@ A dica do gráfico de linhas (`QuoteTooltip`) mostra a data de hoje, a cotação
 ## 🌗 Tema e modo claro/escuro
 
 - Modo escuro é o padrão. O `next-themes` (em `providers/ColorModeProvider`) guarda a escolha em `localStorage` (chave `renda-plus-tema`) e põe a classe `dark` ou `light` no `<html>`. O hook `useColorMode` (em `lib/tema/hooks/`) expõe `modo` e `alternar`.
-- Cores fixas ficam em `lib/constants.ts`. Componentes usam tokens do Chakra ou a paleta `pastelGreen` do `theme.ts`.
+- Cores fixas ficam em `lib/constants.ts`. Componentes usam tokens do Chakra ou a paleta `pastelGreen` (azul-petróleo, nome mantido) do `theme.ts`.
 - Linhas e candles de ganho, perda e séries usam uma cor só nos dois modos, com pelo menos 3:1 contra o fundo claro e o escuro. Texto que aparece no gráfico (valores da legenda) usa `COR_GRAFICO[modo]` (`altaTexto` e `baixaTexto`), com pelo menos 4,5:1. Transparência de cor em gráfico passa por `lib/graficos/cores.ts` (`comAlpha`).
 - Gráficos leem o modo com `useModo()` e escolhem as cores de `COR_GRAFICO[modo]`.
 

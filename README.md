@@ -124,7 +124,7 @@ Todas as fórmulas, com casos e limitações, estão em [docs/calculos.md](docs/
 ## 🗺️ Próximos passos
 
 - ⚖️ Aviso legal no rodapé (texto a definir)
-- 🎨 Paleta de marca definitiva (o verde pastel é provisório)
+- 🎨 Paleta de marca definitiva (o azul-petróleo é provisório)
 - 🧪 Testes automáticos de interface
 - 🔎 Confirmar a premissa de 1 ponto percentual nas colunas "c/ RF" de Operações (ver [calculos.md](docs/calculos.md))
 

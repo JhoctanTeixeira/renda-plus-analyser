@@ -1,20 +1,21 @@
 import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
 import { COR_ALTA, COR_BAIXA, COR_FUNDO } from './lib/constants';
+import { comAlpha } from './lib/graficos/cores';
 
-// Paleta de destaque em verde pastel: usada por botões principais, seleção, bordas dos cartões e destaques.
+// Paleta de destaque em azul-petróleo (nome do token mantido como pastelGreen): botões principais, seleção, bordas dos cartões e destaques.
 // Uso nos componentes: colorPalette="pastelGreen" (botões) ou "pastelGreen.solid" (tokens).
 const VERDE_PASTEL = {
-  50: { value: '#f3faf6' },
-  100: { value: '#e6f5ec' },
-  200: { value: '#cdeedb' },
-  300: { value: '#b3e5c8' },
-  400: { value: '#9fdbb9' },
-  500: { value: '#8ccfa9' },
-  600: { value: '#5fae85' },
-  700: { value: '#3f8a64' },
-  800: { value: '#2d6749' },
-  900: { value: '#204a35' },
-  950: { value: '#142f22' },
+  50: { value: '#f2f9fa' },
+  100: { value: '#e4f2f4' },
+  200: { value: '#c9e5e9' },
+  300: { value: '#a8d5dc' },
+  400: { value: '#84c3cd' },
+  500: { value: '#60b1be' },
+  600: { value: '#4499a7' },
+  700: { value: '#377b86' },
+  800: { value: '#2b6169' },
+  900: { value: '#214950' },
+  950: { value: '#163236' },
 };
 
 // Fundo da página: off-white no modo claro e azul-escuro no modo escuro
@@ -27,7 +28,7 @@ const config = defineConfig({
     html: {
       fontSize: { base: '81.25%', md: '100%' },
     },
-    // Barra de rolagem em verde da marca, com cantos arredondados e trilha transparente.
+    // Barra de rolagem na cor da marca, com cantos arredondados e trilha transparente.
     // Polegar com pelo menos 3:1 contra o fundo nos dois modos.
     '*::-webkit-scrollbar': { width: '10px', height: '10px' },
     '*::-webkit-scrollbar-track': { background: 'transparent' },
@@ -45,6 +46,11 @@ const config = defineConfig({
     },
   },
   theme: {
+    // Pisca da faixa de cotação quando o preço muda: azul para alta e vermelhão para baixa (texto da variação continua visível)
+    keyframes: {
+      pulsoAlta: { '0%': { backgroundColor: comAlpha(COR_ALTA, 0.25) }, '100%': { backgroundColor: 'transparent' } },
+      pulsoBaixa: { '0%': { backgroundColor: comAlpha(COR_BAIXA, 0.25) }, '100%': { backgroundColor: 'transparent' } },
+    },
     tokens: {
       colors: { pastelGreen: VERDE_PASTEL },
       // Fira Code em todo o site: texto, títulos e números
@@ -70,13 +76,13 @@ const config = defineConfig({
           error: { value: { _light: '{colors.red.700}', _dark: '{colors.red.400}' } },
         },
         pastelGreen: {
-          solid: { value: '{colors.pastelGreen.600}' },
-          contrast: { value: { base: '{colors.pastelGreen.950}', _dark: '{colors.pastelGreen.950}' } },
+          solid: { value: '{colors.pastelGreen.700}' },
+          contrast: { value: '{colors.white}' },
           fg: { value: { base: '{colors.pastelGreen.800}', _dark: '{colors.pastelGreen.200}' } },
           muted: { value: { base: '{colors.pastelGreen.100}', _dark: '{colors.pastelGreen.900}' } },
           subtle: { value: { base: '{colors.pastelGreen.50}', _dark: '{colors.pastelGreen.950}' } },
           emphasized: { value: { base: '{colors.pastelGreen.200}', _dark: '{colors.pastelGreen.800}' } },
-          focusRing: { value: { base: '{colors.pastelGreen.500}', _dark: '{colors.pastelGreen.400}' } },
+          focusRing: { value: { base: '{colors.pastelGreen.700}', _dark: '{colors.pastelGreen.400}' } },
           border: { value: { base: '{colors.pastelGreen.300}', _dark: '{colors.pastelGreen.800}' } },
         },
       },

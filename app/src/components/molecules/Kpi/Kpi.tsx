@@ -18,7 +18,7 @@ const Kpi = ({ label, valor, destaque = false, cor, icone }: KpiProps) => (
         {label}
       </Stat.Label>
     </Flex>
-    <Stat.ValueText fontSize={destaque ? { base: 'lg', md: '2xl' } : { base: 'md', md: 'xl' }} fontWeight="bold" color={cor ?? 'fg'}>
+    <Stat.ValueText fontSize={destaque ? { base: 'xl', md: '3xl' } : { base: 'md', md: 'xl' }} fontWeight="bold" color={cor ?? 'fg'}>
       {valor}
     </Stat.ValueText>
   </Stat.Root>

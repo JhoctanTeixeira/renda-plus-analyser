@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { Box, Flex, Image, Text } from '@chakra-ui/react';
-import { corDoValor, formatBRL, formatCompact, formatNumber, formatPercent } from '../../../lib/formatacao/numbers';
+import { Flex, Image, Text } from '@chakra-ui/react';
+import { formatCompact } from '../../../lib/formatacao/numbers';
 import { horaDeBrasilia } from '../../../lib/mercado/pregao';
 import type { QuoteHeaderProps } from './types/QuoteHeader.types';
 
-const comSinal = (valor: number, texto: string) => (valor > 0 ? '+' : '') + texto;
-
-// Logo, nome da empresa e as ações na primeira linha; preço e variação do dia na linha de baixo. Sem logo (ou se ela não carregar), mostra o ticker em um quadro
+// Logo, nome da empresa, horário do último negócio e as ações. Preço e variação ficam na faixa do topo. Sem logo (ou se ela não carregar), mostra o ticker em um quadro
 const QuoteHeader = ({ cotacao, compacto = false, acoes, complemento, ocultarNome = false }: QuoteHeaderProps) => {
   const [logoFalhou, setLogoFalhou] = useState(false);
   const mostrarLogo = cotacao.logo && !logoFalhou;
@@ -35,17 +33,6 @@ const QuoteHeader = ({ cotacao, compacto = false, acoes, complemento, ocultarNom
       </Flex>
       {complemento}
       </Flex>
-      <Box minW={0} display={compacto ? { base: 'block', md: 'none' } : 'block'} {...(compacto ? { borderWidth: '1px', borderColor: 'transparent', px: 0, lineHeight: 'shorter' } : {})}>
-        <Text fontSize={compacto ? 'xs' : 'sm'} color="fg.muted">
-          {cotacao.ticker} · {compacto ? formatNumber(cotacao.preco, 2) : formatBRL(cotacao.preco)}
-          {cotacao.variacao !== null && cotacao.variacaoPercentual !== null && (
-            <Text as="span" ml={2} color={corDoValor(cotacao.variacao)}>
-              {comSinal(cotacao.variacao, formatNumber(cotacao.variacao, 2))} (
-              {comSinal(cotacao.variacaoPercentual, formatPercent(cotacao.variacaoPercentual))})
-            </Text>
-          )}
-        </Text>
-      </Box>
     </Flex>
   );
 };
