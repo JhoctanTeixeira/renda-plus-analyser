@@ -1,3 +1,4 @@
+import { useCallback, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { fetchCotacao, fetchHistorico } from '../../../lib/mercado/brapi';
 import { fetchSelic } from '../../../lib/mercado/selic';
@@ -31,7 +32,22 @@ const useConsultasMercado = (simbolo: string) => {
     retry: shouldRetry,
     retryDelay,
   });
-  return { cotacao, historico, selic: selicQuery.data ?? null };
+  // Lupa do ticker: sempre busca de novo a cotação; o histórico só no primeiro clique de cada ticker (depois segue o cache de 24h)
+  const { refetch: recarregarCotacao } = cotacao;
+  const { refetch: recarregarHistorico } = historico;
+  const historicoJaRecarregado = useRef<Set<string>>(new Set());
+  const recarregarCotacaoEHistoricoNaPrimeiraVez = useCallback(async () => {
+    await recarregarCotacao();
+    if (historicoJaRecarregado.current.has(simbolo)) return;
+    historicoJaRecarregado.current.add(simbolo);
+    await recarregarHistorico();
+  }, [simbolo, recarregarCotacao, recarregarHistorico]);
+  return {
+    cotacao,
+    historico,
+    selic: selicQuery.data ?? null,
+    recarregarPelaLupa: recarregarCotacaoEHistoricoNaPrimeiraVez,
+  };
 };
 
 export { useConsultasMercado };

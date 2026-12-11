@@ -14,7 +14,7 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
   const [opcoes, setOpcoes] = usePersistido<OpcaoImportada[]>(CHAVE_OPCOES_IMPORTADAS, [], sessionStorage);
 
-  const { cotacao, historico, selic } = useConsultasMercado(simbolo);
+  const { cotacao, historico, selic, recarregarPelaLupa } = useConsultasMercado(simbolo);
 
   const valor: ValorMercado = useMemo(
     () => ({
@@ -22,7 +22,10 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
       setTicker,
       buscar: () => {
         const novo = ticker.trim().toUpperCase();
-        if (novo) setSimbolo(novo);
+        if (!novo) return;
+        // Mesmo ticker: a lupa busca de novo a cotação (e o histórico no primeiro clique), mesmo com o cache válido
+        if (novo === simbolo) void recarregarPelaLupa();
+        else setSimbolo(novo);
       },
       simbolo,
       historico: {
@@ -37,7 +40,22 @@ const MercadoProvider = ({ children }: { children: ReactNode }) => {
       opcoes,
       setOpcoes,
     }),
-    [selic, ticker, simbolo, cotacao.data, cotacao.isFetching, cotacao.error, historico.data, historico.isFetching, historico.error, taxaBase, setTaxaBase, opcoes, setOpcoes],
+    [
+      selic,
+      ticker,
+      simbolo,
+      recarregarPelaLupa,
+      cotacao.data,
+      cotacao.isFetching,
+      cotacao.error,
+      historico.data,
+      historico.isFetching,
+      historico.error,
+      taxaBase,
+      setTaxaBase,
+      opcoes,
+      setOpcoes,
+    ],
   );
 
   return <ContextoMercado.Provider value={valor}>{children}</ContextoMercado.Provider>;
