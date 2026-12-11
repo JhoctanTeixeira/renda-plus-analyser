@@ -56,5 +56,9 @@ const dataDoGrafico = (time: number | string | { year: number; month: number; da
   return `${String(time.day).padStart(2, '0')}/${String(time.month).padStart(2, '0')}/${String(time.year).slice(-2)}`;
 };
 
-export { niveisDaOpcao, niveisDaFaixa, marcadoresDeOperacoes, dataDoGrafico };
+// Em tela cheia, o eixo de preço mostra o rótulo do strike e do equilíbrio; os da faixa esperada ficam ocultos para não poluir a escala
+const ROTULOS_EM_TELA_CHEIA = ['Strike', 'Equilíbrio'];
+const rotuloNoEixoVisivel = (nivel: Nivel, telaCheia: boolean): boolean => !telaCheia || ROTULOS_EM_TELA_CHEIA.includes(nivel.label);
+
+export { niveisDaOpcao, niveisDaFaixa, marcadoresDeOperacoes, dataDoGrafico, rotuloNoEixoVisivel };
 export type { Nivel, MarcadorOperacao, OperacaoMarcada };

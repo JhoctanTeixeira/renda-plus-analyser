@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao } from './graficoRecursos';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao, rotuloNoEixoVisivel } from './graficoRecursos';
 
 // 2025-07-03 00:00 UTC e 2025-07-04 00:00 UTC em segundos
 const DIA_1 = Date.UTC(2025, 6, 3) / 1000;
@@ -70,5 +70,21 @@ describe('niveisDaFaixa', () => {
     expect(niveisDaFaixa(0, 0.3, 60)).toEqual([]);
     expect(niveisDaFaixa(40, 0, 60)).toEqual([]);
     expect(niveisDaFaixa(40, 0.3, 0)).toEqual([]);
+  });
+});
+
+describe('rotuloNoEixoVisivel', () => {
+  const strike = { preco: 37.48, label: 'Strike', cor: '#000', estilo: 'solid' as const };
+  const equilibrio = { preco: 36.28, label: 'Equilíbrio', cor: '#000', estilo: 'dashed' as const };
+  const faixa = { preco: 44, label: 'Faixa até vencimento', cor: '#000', estilo: 'dashed' as const };
+
+  it('fora da tela cheia, todos os níveis mostram o rótulo no eixo', () => {
+    expect([strike, equilibrio, faixa].every((n) => rotuloNoEixoVisivel(n, false))).toBe(true);
+  });
+
+  it('em tela cheia, strike e equilíbrio mostram o rótulo; a faixa esperada não', () => {
+    expect(rotuloNoEixoVisivel(strike, true)).toBe(true);
+    expect(rotuloNoEixoVisivel(equilibrio, true)).toBe(true);
+    expect(rotuloNoEixoVisivel(faixa, true)).toBe(false);
   });
 });

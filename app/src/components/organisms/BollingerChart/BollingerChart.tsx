@@ -50,7 +50,7 @@ import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersP
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao, type Nivel } from '../../../lib/graficos/graficoRecursos';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao, rotuloNoEixoVisivel, type Nivel } from '../../../lib/graficos/graficoRecursos';
 import { CAMADAS_PADRAO, CHAVE_CAMADAS, type CamadasGrafico, type VelaLegenda, type Legenda, type TipoGrafico, type EscalaPreco, type SeriePreco } from './types/BollingerChart.types';
 
 // Candle sob o cursor (ou o último), com a variação em relação ao fechamento anterior
@@ -299,8 +299,7 @@ const BollingerChart = () => {
         color: n.cor,
         lineWidth: 1,
         lineStyle: n.estilo === 'dashed' ? LineStyle.Dashed : LineStyle.Solid,
-        // Em tela cheia, só o strike mostra o rótulo no eixo: menos texto apertado na escala
-        axisLabelVisible: !telaCheia || n.label === 'Strike',
+        axisLabelVisible: rotuloNoEixoVisivel(n, telaCheia),
         title: n.label,
       }),
     );

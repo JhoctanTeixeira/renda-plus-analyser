@@ -70,17 +70,18 @@ const useSimulador = () => {
     }),
     [estadoGlobal, strikeAtual, estado.vol, p],
   );
-  // Prêmio, quantidade e strike vão para a calculadora de retorno como ponto de partida
+  const cotacao = useMemo(() => (p ? cotacaoDaOpcao(p, opcaoSelecionada) : null), [p, opcaoSelecionada]);
+
+  // Preço simulado, quantidade e strike vão para a calculadora de retorno como ponto de partida
   const { publicar } = useContext(ContextoValoresSimulacao);
   useEffect(() => {
     const ativo = estado.ativo.trim().toUpperCase();
     publicar(
       vazio
         ? { ...VALORES_VAZIOS, ativo, venc: estado.venc }
-        : { ativo, premio: entradaEfetiva, qtd: estado.qtd, strike: formatNumber(strikeAtual, 2), vol: p ? formatNumber(p.vol * 100, 2) : '', venc: estado.venc },
+        : { ativo, premio: cotacao ? formatNumber(cotacao.linha.precoSimulado, 2) : '', qtd: estado.qtd, strike: formatNumber(strikeAtual, 2), vol: p ? formatNumber(p.vol * 100, 2) : '', venc: estado.venc },
     );
-  }, [publicar, vazio, p, entradaEfetiva, estado.qtd, estado.ativo, estado.venc, strikeAtual]);
-  const cotacao = useMemo(() => (p ? cotacaoDaOpcao(p, opcaoSelecionada) : null), [p, opcaoSelecionada]);
+  }, [publicar, vazio, p, cotacao, estado.qtd, estado.ativo, estado.venc, strikeAtual]);
 
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
   // A cotação só é preenchida se estiver vazia, para não sobrescrever uma cotação atual buscada na brapi.

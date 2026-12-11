@@ -19,6 +19,8 @@ Cada fórmula fica em `app/src/lib/` como função pura e tem teste em `*.test.t
 
 Obrigatórios: prêmio, quantidade e strike. Dias são opcionais, e quantidade e dias precisam ser inteiros.
 
+O prêmio inicial é o preço simulado da opção no simulador (coluna Simulado, Preço, de hoje). Sem posição válida no simulador, o campo começa vazio. O usuário pode alterar o valor.
+
 ## 💰 Projeção de patrimônio (`lib/projection.ts`)
 
 - **SELIC:** o valor digitado é anual. A conversão para o mês é `(1 + SELIC)^(1/12) − 1`.
