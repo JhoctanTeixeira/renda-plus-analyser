@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao, rotuloNoEixoVisivel } from './graficoRecursos';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaFaixa52Semanas, niveisDaOpcao, rotuloNoEixoVisivel } from './graficoRecursos';
 
 // 2025-07-03 00:00 UTC e 2025-07-04 00:00 UTC em segundos
 const DIA_1 = Date.UTC(2025, 6, 3) / 1000;
@@ -86,5 +86,17 @@ describe('rotuloNoEixoVisivel', () => {
     expect(rotuloNoEixoVisivel(strike, true)).toBe(true);
     expect(rotuloNoEixoVisivel(equilibrio, true)).toBe(true);
     expect(rotuloNoEixoVisivel(faixa, true)).toBe(false);
+  });
+});
+
+describe('niveisDaFaixa52Semanas', () => {
+  it('cria a mínima e a máxima de 52 semanas', () => {
+    const niveis = niveisDaFaixa52Semanas(29.53, 59.79);
+    expect(niveis.map((n) => [n.label, n.preco])).toEqual([['Mínima 52 semanas', 29.53], ['Máxima 52 semanas', 59.79]]);
+  });
+
+  it('sem valor válido, não cria linha', () => {
+    expect(niveisDaFaixa52Semanas(null, null)).toEqual([]);
+    expect(niveisDaFaixa52Semanas(0, 59.79).map((n) => n.label)).toEqual(['Máxima 52 semanas']);
   });
 });

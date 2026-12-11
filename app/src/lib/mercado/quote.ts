@@ -10,6 +10,9 @@ type CamposCotacao = {
   regularMarketOpen?: number;
   regularMarketDayHigh?: number;
   regularMarketDayLow?: number;
+  fiftyTwoWeekLow?: number;
+  fiftyTwoWeekHigh?: number;
+  regularMarketVolume?: number;
 };
 
 // Resposta do endpoint de cotação da brapi: os campos vêm dentro de "data" (também aceitamos no nível do item)
@@ -31,6 +34,11 @@ type Cotacao = {
   abertura: number | null;
   maxima: number | null;
   minima: number | null;
+  // Mínima e máxima dos últimos 52 semanas
+  minima52: number | null;
+  maxima52: number | null;
+  // Quantidade negociada no pregão de hoje
+  volume: number | null;
 };
 
 // Converte a resposta da brapi em cotação. Sem preço, avisa em vez de devolver valor inventado.
@@ -49,6 +57,9 @@ const toQuote = (resposta: RespostaCotacao): Cotacao => {
     abertura: campos.regularMarketOpen ?? null,
     maxima: campos.regularMarketDayHigh ?? null,
     minima: campos.regularMarketDayLow ?? null,
+    minima52: campos.fiftyTwoWeekLow ?? null,
+    maxima52: campos.fiftyTwoWeekHigh ?? null,
+    volume: campos.regularMarketVolume ?? null,
   };
 };
 

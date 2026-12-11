@@ -50,6 +50,9 @@ describe('toQuote', () => {
       abertura: null,
       maxima: null,
       minima: null,
+      minima52: null,
+      maxima52: null,
+      volume: null,
     });
   });
 
@@ -65,7 +68,15 @@ describe('toQuote', () => {
       abertura: null,
       maxima: null,
       minima: null,
+      minima52: null,
+      maxima52: null,
+      volume: null,
     });
+  });
+
+  it('lê o volume do dia de regularMarketVolume', () => {
+    const resposta = { results: [{ symbol: 'PETR4', data: { regularMarketPrice: 41.18, regularMarketVolume: 45123456 } }] };
+    expect(toQuote(resposta)).toMatchObject({ volume: 45123456 });
   });
 
   it('usa o nome curto quando o nome longo não vem', () => {

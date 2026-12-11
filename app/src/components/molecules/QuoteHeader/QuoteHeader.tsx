@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Box, Flex, Image, Text } from '@chakra-ui/react';
-import { corDoValor, formatBRL, formatNumber, formatPercent } from '../../../lib/formatacao/numbers';
+import { corDoValor, formatBRL, formatCompact, formatNumber, formatPercent } from '../../../lib/formatacao/numbers';
 import { horaDeBrasilia } from '../../../lib/mercado/pregao';
 import type { QuoteHeaderProps } from './types/QuoteHeader.types';
 
@@ -28,6 +28,7 @@ const QuoteHeader = ({ cotacao, compacto = false, acoes, complemento, ocultarNom
         {cotacao.horarioUltimoNegocio && (
           <Text fontSize="xs" color="fg.muted" flexShrink={0} whiteSpace="nowrap">
             último negócio {horaDeBrasilia(cotacao.horarioUltimoNegocio)}
+            {cotacao.volume !== null && ` · volume ${formatCompact(cotacao.volume)}`}
           </Text>
         )}
         {acoes}

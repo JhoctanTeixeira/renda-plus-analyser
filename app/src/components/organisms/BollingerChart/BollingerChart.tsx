@@ -50,7 +50,7 @@ import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersP
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaOpcao, rotuloNoEixoVisivel, type Nivel } from '../../../lib/graficos/graficoRecursos';
+import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaFaixa52Semanas, niveisDaOpcao, rotuloNoEixoVisivel, type Nivel } from '../../../lib/graficos/graficoRecursos';
 import { aplicarCotacaoDoDia } from '../../../lib/graficos/cotacaoDoDia';
 import { CAMADAS_PADRAO, CHAVE_CAMADAS, type CamadasGrafico, type VelaLegenda, type Legenda, type TipoGrafico, type EscalaPreco, type SeriePreco } from './types/BollingerChart.types';
 
@@ -180,14 +180,19 @@ const BollingerChart = () => {
   const { valores } = useContext(ContextoValoresSimulacao);
   // Strike e prêmio do simulador valem para o gráfico só quando o ativo do simulador é o que está no gráfico
   // Faixa esperada até o vencimento usa a volatilidade e os dias úteis do simulador, com o último fechamento como preço
+  const minima52 = cotacao?.minima52 ?? null;
+  const maxima52 = cotacao?.maxima52 ?? null;
   const niveis = useMemo(() => {
-    if (!simbolo || valores.ativo.trim().toUpperCase() !== simbolo) return [];
     const ultimo = dados[dados.length - 1]?.close ?? 0;
-    return [
-      ...niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio)),
-      ...(camadas.faixa ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : []),
-    ];
-  }, [simbolo, valores, dados, camadas.faixa]);
+    const doSimulador = simbolo && valores.ativo.trim().toUpperCase() === simbolo
+      ? [
+          ...niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio)),
+          ...(camadas.faixa ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : []),
+        ]
+      : [];
+    const semanas = camadas.faixa52 ? niveisDaFaixa52Semanas(minima52, maxima52) : [];
+    return [...doSimulador, ...semanas];
+  }, [simbolo, valores, dados, camadas.faixa, camadas.faixa52, minima52, maxima52]);
   // Vencimento do simulador no tempo dos candles; nulo quando o ativo do simulador não é o do gráfico
   const vencimentoNoGrafico = useMemo(
     () => (camadas.vencimento && simbolo && valores.ativo.trim().toUpperCase() === simbolo ? tempoDoVencimento(valores.venc) : null),
@@ -524,6 +529,7 @@ const BollingerChart = () => {
                   camadas={[
                     { valor: 'bandas', label: 'Bandas de Bollinger', marcado: camadas.bandas, onMudar: (m) => alterarCamada('bandas', m) },
                     { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
+                    { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
                     { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
                     { valor: 'rsi', label: 'RSI (14)', marcado: camadas.rsi, onMudar: (m) => alterarCamada('rsi', m) },
                     { valor: 'vencimento', label: 'Data de vencimento da opção', marcado: camadas.vencimento, onMudar: (m) => alterarCamada('vencimento', m) },

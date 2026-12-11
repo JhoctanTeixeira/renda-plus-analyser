@@ -25,6 +25,14 @@ const niveisDaFaixa = (preco: number, vol: number, diasUteis: number): Nivel[] =
   ];
 };
 
+// Mínima e máxima dos últimos 52 semanas, como duas linhas (a camada começa desligada)
+const niveisDaFaixa52Semanas = (minima: number | null, maxima: number | null): Nivel[] => {
+  const niveis: Nivel[] = [];
+  if (minima !== null && minima > 0) niveis.push({ preco: minima, label: 'Mínima 52 semanas', cor: COR_SERIES[6], estilo: 'dashed' });
+  if (maxima !== null && maxima > 0) niveis.push({ preco: maxima, label: 'Máxima 52 semanas', cor: COR_SERIES[6], estilo: 'dashed' });
+  return niveis;
+};
+
 // Data (AAAA-MM-DD, em UTC) de um instante em segundos
 const dataISO = (time: number) => new Date(time * 1000).toISOString().slice(0, 10);
 
@@ -60,5 +68,5 @@ const dataDoGrafico = (time: number | string | { year: number; month: number; da
 const ROTULOS_EM_TELA_CHEIA = ['Strike', 'Equilíbrio'];
 const rotuloNoEixoVisivel = (nivel: Nivel, telaCheia: boolean): boolean => !telaCheia || ROTULOS_EM_TELA_CHEIA.includes(nivel.label);
 
-export { niveisDaOpcao, niveisDaFaixa, marcadoresDeOperacoes, dataDoGrafico, rotuloNoEixoVisivel };
+export { niveisDaOpcao, niveisDaFaixa, niveisDaFaixa52Semanas, marcadoresDeOperacoes, dataDoGrafico, rotuloNoEixoVisivel };
 export type { Nivel, MarcadorOperacao, OperacaoMarcada };
