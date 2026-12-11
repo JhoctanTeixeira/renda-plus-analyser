@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { cenariosDeVolatilidade, cenariosDoAtivo } from './cenarios';
 
-const P = { tipo: 'put' as const, S: 40, K: 37.48, r: 0.1375, entrada: 0.75, diasAte: 46, qtd: 200, signed: -1, volImp: 0.32, vol: 0.32 };
+const P = { tipo: 'put' as const, S: 40, K: 37.48, r: 0.1375, venc: '19/02/2027', entrada: 0.75, diasAte: 46, qtd: 200, signed: -1, volImp: 0.32, vol: 0.32 };
 
 describe('cenários da posição', () => {
   it('cria quatro cenários de preço, cada um com o preço da ação daquele cenário', () => {

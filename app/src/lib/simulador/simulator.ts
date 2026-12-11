@@ -1,6 +1,7 @@
 import { parseBR } from '../formatacao/numbers';
 import type { Tipo } from '../financas/blackScholes';
 import { diasDoVencimento } from './vencimentos';
+import { diasUteisEntre } from '../datas/diasUteis';
 import { impliedVolatility } from '../financas/blackScholes';
 import type { ParamsPosicao } from '../financas/position';
 
@@ -34,6 +35,7 @@ type PricingParams = {
   S: number;
   K: number;
   r: number;
+  venc: string;
   entrada: number;
   diasAte: number;
   qtd: number;
@@ -42,18 +44,34 @@ type PricingParams = {
   vol: number;
 };
 
-const simulatorParams = (e: SimulatorState): PricingParams => {
+// Negócio da planilha: preço da ação e data do negócio em que o prêmio foi fechado
+type UltimoNegocio = { precoAcao: number | null; data: string | null };
+
+// Volatilidade implícita de um prêmio. Um prêmio de negócio da planilha usa a ação e os dias úteis daquele dia, não os de hoje.
+const volatilidadeDoPremio = (
+  p: Pick<PricingParams, 'tipo' | 'S' | 'K' | 'r' | 'venc' | 'diasAte'>,
+  premio: number,
+  negocio: UltimoNegocio | null,
+): number | null => {
+  if (negocio && negocio.precoAcao !== null && negocio.data) {
+    return impliedVolatility(p.tipo, negocio.precoAcao, p.K, diasUteisEntre(negocio.data, p.venc) / 252, p.r, premio);
+  }
+  return impliedVolatility(p.tipo, p.S, p.K, p.diasAte / 252, p.r, premio);
+};
+
+const simulatorParams = (e: SimulatorState, negocioDaEntrada: UltimoNegocio | null = null): PricingParams => {
   const S = parseBR(e.cotacao) || 0;
   const K = e.strike;
   // Juros digitados (% a.a.); campo vazio usa a Selic de referência
   const r = e.juros.trim() === '' ? TAXA_JUROS_REFERENCIA : parseBR(e.juros) / 100;
   const entrada = parseBR(e.entrada) || 0;
   const diasAte = diasDoVencimento(e.venc);
-  const volImp = impliedVolatility(e.tipo, S, K, diasAte / 252, r, entrada);
+  const base = { tipo: e.tipo, S, K, r, venc: e.venc, entrada, diasAte };
+  const volImp = volatilidadeDoPremio(base, entrada, negocioDaEntrada);
   // Volatilidade digitada (ou da planilha) tem prioridade; vazia, usa a implícita no prêmio
   const volDigitada = parseBR(e.vol) / 100;
   return {
-    tipo: e.tipo, S, K, r, entrada, diasAte,
+    ...base,
     qtd: parseBR(e.qtd) || 0,
     signed: e.lado === 'venda' ? -1 : 1,
     volImp,
@@ -80,5 +98,5 @@ const paramsPerna = (g: SavedLeg, S: number, r: number, volDaPlanilha: number | 
   return { tipo: g.tipo, signed: g.cv === 'venda' ? -1 : 1, K: strike, qtd, entrada, r, du, vol };
 };
 
-export { DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, simulatorParams, positionParams, paramsPerna };
-export type { SavedLeg, SimulatorState, PricingParams, ParamsPerna };
+export { DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, simulatorParams, positionParams, paramsPerna, volatilidadeDoPremio };
+export type { SavedLeg, SimulatorState, PricingParams, ParamsPerna, UltimoNegocio };

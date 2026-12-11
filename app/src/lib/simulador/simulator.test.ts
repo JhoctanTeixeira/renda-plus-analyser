@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { paramsPerna, simulatorParams, TAXA_JUROS_REFERENCIA, type SimulatorState, type SavedLeg } from './simulator';
 import { DATA_DO_CONTROLE, curveDefinitions } from './curvas';
 import { effectiveStrike, strikeSugerido, strikesForAsset } from './strikes';
+import { volatilidadeDoPremio } from './simulator';
+import { bs } from '../financas/blackScholes';
 
 const ESTADO: SimulatorState = {
   ativo: 'PETR4', cotacao: '40,59', juros: '13,75', lado: 'venda', tipo: 'put', venc: '19/02/2027',
@@ -72,7 +74,7 @@ describe('paramsPerna: volatilidade da perna', () => {
 });
 
 describe('curveDefinitions: curvas da tabela nos modos de tempo e de volatilidade', () => {
-  const P = { tipo: 'put' as const, S: 41.41, K: 37.48, r: 0.1375, entrada: 0.75, diasAte: 46, qtd: 200, signed: -1, volImp: 0.32, vol: 0.32 };
+  const P = { tipo: 'put' as const, S: 41.41, K: 37.48, r: 0.1375, venc: '19/02/2027', entrada: 0.75, diasAte: 46, qtd: 200, signed: -1, volImp: 0.32, vol: 0.32 };
   const CURVA = { ver: true, cor: '#0072B2', tipo: 'pl' as const, data: 'hoje', vol: '' };
 
   it('no modo de tempo, a linha com Data do controle usa a data escolhida', () => {
@@ -99,5 +101,32 @@ describe('curveDefinitions: curvas da tabela nos modos de tempo e de volatilidad
 
   it('linhas ocultas não viram curvas', () => {
     expect(curveDefinitions('tempo', P, [{ ...CURVA, ver: false }], 20)).toEqual([]);
+  });
+});
+
+describe('volatilidadeDoPremio: volatilidade implícita no preço de entrada', () => {
+  const r = 0.1375;
+  const P = { tipo: 'put' as const, S: 40.26, K: 37.48, r, venc: '19/02/2027', diasAte: 45 };
+
+  it('com o último negócio, usa a ação do dia do negócio e os dias úteis desde ele', () => {
+    const vol = volatilidadeDoPremio(P, 0.54, { precoAcao: 41.42, data: '10/12/2026' });
+    // 46 dias úteis entre 10/12/2026 e 19/02/2027: o preço de Black-Scholes com essa volatilidade reproduz o prêmio
+    expect(bs('put', 41.42, 37.48, 46 / 252, vol!, r).preco).toBeCloseTo(0.54, 3);
+  });
+
+  it('sem negócio, usa a ação de hoje e os dias até o vencimento', () => {
+    const vol = volatilidadeDoPremio(P, 0.54, null);
+    expect(bs('put', 40.26, 37.48, 45 / 252, vol!, r).preco).toBeCloseTo(0.54, 3);
+  });
+
+  it('com negócio sem preço da ação, cai para a ação de hoje', () => {
+    expect(volatilidadeDoPremio(P, 0.54, { precoAcao: null, data: '10/12/2026' })).toBe(
+      volatilidadeDoPremio(P, 0.54, null),
+    );
+  });
+
+  it('com a ação abaixo do preço do negócio, o simulado sobe acima do prêmio do negócio', () => {
+    const vol = volatilidadeDoPremio(P, 0.54, { precoAcao: 41.42, data: '10/12/2026' });
+    expect(bs('put', 40.26, 37.48, 45 / 252, vol!, r).preco).toBeGreaterThan(0.54);
   });
 });

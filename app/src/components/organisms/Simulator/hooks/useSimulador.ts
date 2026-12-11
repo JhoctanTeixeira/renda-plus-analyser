@@ -52,9 +52,23 @@ const useSimulador = () => {
   const entradaEfetiva = estado.entrada.trim() !== '' ? estado.entrada : opcaoSelecionada?.premio != null ? formatNumber(opcaoSelecionada.premio, 2) : '';
   const temEntrada = entradaEfetiva !== '';
   const vazio = !camposMinimosPreenchidos(estado.cotacao, estado.qtd);
+  // Sem preço de entrada digitado, o prêmio é o do último negócio da planilha: sua volatilidade usa a ação daquele dia
+  const negocioDaEntrada = useMemo(
+    () => (estado.entrada.trim() === '' && opcaoSelecionada ? { precoAcao: opcaoSelecionada.precoAcao, data: opcaoSelecionada.dataUltimoNegocio } : null),
+    [estado.entrada, opcaoSelecionada],
+  );
   const p = useMemo(
-    () => (vazio ? null : simulatorParams({ ...estadoGlobal, entrada: entradaEfetiva, strike: strikeAtual })),
-    [estadoGlobal, entradaEfetiva, strikeAtual, vazio],
+    () => (vazio ? null : simulatorParams({ ...estadoGlobal, entrada: entradaEfetiva, strike: strikeAtual }, negocioDaEntrada)),
+    [estadoGlobal, entradaEfetiva, strikeAtual, vazio, negocioDaEntrada],
+  );
+  // A volatilidade aparece no campo mesmo sem ser digitada: é a implícita no preço de entrada, a que o cálculo usa
+  const estadoPosicao = useMemo(
+    () => ({
+      ...estadoGlobal,
+      strike: strikeAtual,
+      vol: estado.vol.trim() !== '' ? estado.vol : p?.volImp != null ? formatNumber(p.volImp * 100, 2) : '',
+    }),
+    [estadoGlobal, strikeAtual, estado.vol, p],
   );
   // Prêmio, quantidade e strike vão para a calculadora de retorno como ponto de partida
   const { publicar } = useContext(ContextoValoresSimulacao);
@@ -106,7 +120,7 @@ const useSimulador = () => {
 
   return {
     visao, setVisao, estado, modo, setModo, curvas, setCurvas, pernas, setPernas, status,
-    estadoGlobal, strikeAtual, lista, strikes, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
+    estadoGlobal, estadoPosicao, strikeAtual, lista, strikes, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
   };
 };
 

@@ -16,7 +16,7 @@ import type { View } from './types/Simulator.types';
 const Simulator = () => {
   const {
     visao, setVisao, estado, modo, setModo, curvas, setCurvas, pernas, setPernas, status,
-    estadoGlobal, strikeAtual, lista, strikes, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
+    estadoPosicao, lista, strikes, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
   } = useSimulador();
 
   return (
@@ -71,7 +71,7 @@ const Simulator = () => {
       />
 
       <PositionSimulator
-        estado={{ ...estadoGlobal, strike: strikeAtual }}
+        estado={estadoPosicao}
         onChange={aoMudarPosicao}
         p={p}
         cotacao={cotacao}

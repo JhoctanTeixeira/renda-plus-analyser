@@ -1,7 +1,6 @@
-import { impliedVolatility } from '../financas/blackScholes';
 import { position } from '../financas/position';
 import type { OpcaoImportada, Situacao } from '../planilha/planilhaOpcoes';
-import { positionParams, type PricingParams } from './simulator';
+import { positionParams, volatilidadeDoPremio, type PricingParams } from './simulator';
 
 // Uma linha da cotação no formato da corretora: preço simulado, último negócio e gregas por opção
 type LinhaCotacao = {
@@ -30,7 +29,8 @@ const cotacaoDaOpcao = (p: PricingParams, opcao: OpcaoImportada | null): Cotacao
   const porOpcao = position({ ...positionParams(p), qtd: 1 }, p.S, p.vol, p.diasAte);
   const precoSimulado = arredondarCentavos(porOpcao.preco);
   const premioUltimo = opcao?.premio ?? null;
-  const volUltimo = premioUltimo !== null ? impliedVolatility(p.tipo, p.S, p.K, p.diasAte / 252, p.r, premioUltimo) : null;
+  const negocio = opcao ? { precoAcao: opcao.precoAcao, data: opcao.dataUltimoNegocio } : null;
+  const volUltimo = premioUltimo !== null ? volatilidadeDoPremio(p, premioUltimo, negocio) : null;
   const vega = porOpcao.vega * 100;
   return {
     linha: {

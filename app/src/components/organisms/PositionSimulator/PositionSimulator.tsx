@@ -82,7 +82,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
         <NumberField label="Quantidade" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
         <NumberField label="Preço de entrada" casas={2} moeda valor={estado.entrada} onMudar={(entrada) => onChange({ entrada })} placeholder="0,00" ajuda={ajudaEntrada} />
         <NumberField label="Volatilidade (%)" casas={2} valor={estado.vol} onMudar={(vol) => onChange({ vol })} placeholder="0,00"
-          ajuda="Vazio = volatilidade implícita no preço de entrada. Sem preço de entrada, usa 32%." />
+          ajuda="Mostra a volatilidade implícita no preço de entrada, que o cálculo usa. Digite outra para substituir. Sem preço de entrada, usa 32%." />
       </Grid>
       <Text fontSize="sm" color="fg.muted">{mensagem}</Text>
       {p && strikeEfetivo !== estado.strike && (

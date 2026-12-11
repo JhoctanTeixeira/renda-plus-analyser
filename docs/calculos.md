@@ -93,6 +93,10 @@ Mostra a data de hoje, a cotação de referência (preço atual), a cotação so
 
 Usa o prêmio e o strike da planilha importada para calcular a volatilidade implícita e a posição com `impliedVolatility` e `position`. O resultado aparece na tabela de cotação do simulador.
 
+A volatilidade do último negócio (`volatilidadeDoPremio`, em `lib/simulador/simulator.ts`) usa a cotação da ação e a data do próprio negócio, com os dias úteis entre essa data e o vencimento (base 252). Se a planilha não traz a cotação da ação, usa a cotação de hoje e os dias até o vencimento.
+
+Sem preço de entrada digitado, o simulador usa o prêmio do último negócio e mostra a volatilidade implícita no campo Volatilidade, que o cálculo usa. Digitar outra volatilidade substitui esse valor.
+
 ## 🌊 Faixa esperada até o vencimento e outros recursos do gráfico (`lib/graficos/faixaEsperada.ts`, `lib/graficos/rsi.ts`)
 
 - **Faixa esperada:** `superior = preço × e^(vol × √(dias úteis ÷ 252))` e `inferior = preço × e^(−vol × √(dias úteis ÷ 252))`. O preço é o último fechamento, a volatilidade e os dias úteis vêm do simulador (vencimento na lista da plataforma). É uma estimativa pelo modelo lognormal, não uma previsão.
