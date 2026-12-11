@@ -6,9 +6,12 @@ type CalculatorInput = {
   garantia: number; // NaN = não informada: strike × quantidade
   preco: number; // preço da ação no vencimento (NaN = não informado: sem exercício)
   recompra: number; // NaN = sem recompra
-  dias: number; // NaN = não informado
+  dias: number; // dias úteis até o vencimento; NaN = não informado
   taxa: number; // decimal ao ano (ex.: 0,1375); NaN = sem juros
 };
+
+// Dias úteis por ano, a mesma base do simulador (B3): juros e anualizado usam esta base
+const BASE_DIAS_ANO = 252;
 
 type CalculatorResult = {
   garantia: number;
@@ -36,7 +39,7 @@ const calculate = (e: CalculatorInput): CalculatorResult => {
   const temDias = Number.isFinite(e.dias) && e.dias > 0;
   const retorno = (resultado / garantia) * 100;
   const maximo = (premioTotal / garantia) * 100;
-  const juros = Number.isFinite(e.taxa) && temDias ? garantia * ((1 + e.taxa) ** (e.dias / 365) - 1) : 0;
+  const juros = Number.isFinite(e.taxa) && temDias ? garantia * ((1 + e.taxa) ** (e.dias / BASE_DIAS_ANO) - 1) : 0;
   const total = ((resultado + juros) / garantia) * 100;
 
   return {
@@ -44,11 +47,11 @@ const calculate = (e: CalculatorInput): CalculatorResult => {
     premioTotal,
     resultado,
     retorno,
-    anual: temDias ? (retorno * 365) / e.dias : NaN,
+    anual: temDias ? (retorno * BASE_DIAS_ANO) / e.dias : NaN,
     maximo,
     juros,
     total,
-    anualTotal: temDias ? (total * 365) / e.dias : NaN,
+    anualTotal: temDias ? (total * BASE_DIAS_ANO) / e.dias : NaN,
   };
 };
 

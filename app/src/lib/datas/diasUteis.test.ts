@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { diasCorridosAte, diasCorridosEntre, diasUteisAte, diasUteisEntre, somarDiasCorridos } from './diasUteis';
+import { diasCorridosEntre, diasUteisAte, diasUteisAteVencimento, diasUteisEntre, somarDiasCorridos } from './diasUteis';
 
 // Meio-dia local: evita qualquer diferença de fuso ao montar a data de hoje
 const em = (ano: number, mes: number, dia: number) => new Date(ano, mes - 1, dia, 12);
@@ -50,10 +50,10 @@ describe('datas do controle de tempo', () => {
     expect(diasCorridosEntre('19/02/2027', '10/12/2026')).toBe(0);
   });
 
-  it('conta os dias corridos de hoje até o vencimento, e dá nulo se o vencimento já passou ou está vazio', () => {
-    expect(diasCorridosAte('15/01/2027', '11/12/2026')).toBe(35);
-    expect(diasCorridosAte('10/12/2026', '11/12/2026')).toBeNull();
-    expect(diasCorridosAte('', '11/12/2026')).toBeNull();
+  it('conta os dias úteis até o vencimento como o simulador, e dá nulo se o vencimento já passou ou está vazio', () => {
+    expect(diasUteisAteVencimento('19/02/2027', '11/12/2026')).toBe(45);
+    expect(diasUteisAteVencimento('10/12/2026', '11/12/2026')).toBeNull();
+    expect(diasUteisAteVencimento('', '11/12/2026')).toBeNull();
   });
 
   it('conta dias úteis entre duas datas, incluindo as duas', () => {

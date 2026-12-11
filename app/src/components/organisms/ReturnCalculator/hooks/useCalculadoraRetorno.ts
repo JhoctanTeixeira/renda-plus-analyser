@@ -1,6 +1,6 @@
 import { useContext, useMemo, useState } from 'react';
 import { calculate } from '../../../../lib/financas/calculator';
-import { diasCorridosAte, hojeComoTexto } from '../../../../lib/datas/diasUteis';
+import { diasUteisAteVencimento, hojeComoTexto } from '../../../../lib/datas/diasUteis';
 import { parseBR } from '../../../../lib/formatacao/numbers';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { ContextoValoresSimulacao } from '../../../../lib/simulador/valoresSimulacao';
@@ -31,9 +31,9 @@ const useCalculadoraRetorno = () => {
     if (valoresVistos.venc !== valores.venc) setDiasDigitados(null);
   }
 
-  // Dias corridos de hoje (fixo ao abrir a página) até o vencimento do simulador
+  // Dias úteis de hoje (fixo ao abrir a página) até o vencimento do simulador, a mesma contagem do simulador
   const [hoje] = useState(() => hojeComoTexto());
-  const diasDoVencimento = diasCorridosAte(valores.venc, hoje);
+  const diasDoVencimento = diasUteisAteVencimento(valores.venc, hoje);
   const dias = diasDigitados ?? (diasDoVencimento === null ? '' : String(diasDoVencimento));
   const setDias = (novo: string) => setDiasDigitados(novo);
 

@@ -26,6 +26,21 @@ type OpcaoImportada = {
   premioPercentual?: number | null;
   diasAtras?: number | null;
   volumeTotal?: number | null;
+  // Colunas do formato da B3 que o Opções.Net não traz. Opcionais pelo mesmo motivo
+  fm?: string | null;
+  modelo?: string | null;
+  variacao?: number | null;
+  delta?: number | null;
+  gamma?: number | null;
+  thetaDolar?: number | null;
+  thetaPercentual?: number | null;
+  vega?: number | null;
+  iq?: number | null;
+  coberto?: number | null;
+  travado?: number | null;
+  descoberto?: number | null;
+  titulares?: number | null;
+  lancadores?: number | null;
 };
 
 type ResultadoImportacao = { opcoes: OpcaoImportada[]; ignoradas: number };
@@ -34,6 +49,26 @@ type ResultadoImportacao = { opcoes: OpcaoImportada[]; ignoradas: number };
 const LETRAS_DE_SERIE = 'ABCDEFGHIJKLMNOPQRSTUVWX';
 
 const COLUNAS_OBRIGATORIAS = ['ticker', 'strike'] as const;
+
+// Campos que só o formato da B3 traz, com o cabeçalho da coluna já normalizado
+const CABECALHOS_EXTRAS = {
+  fm: 'f.m.',
+  modelo: 'mod.',
+  variacao: 'var. (%)',
+  delta: 'delta',
+  gamma: 'gamma',
+  thetaDolar: 'theta ($)',
+  thetaPercentual: 'theta (%)',
+  vega: 'vega',
+  iq: 'iq',
+  coberto: 'coberto',
+  travado: 'travado',
+  descoberto: 'descob.',
+  titulares: 'tit.',
+  lancadores: 'lanc.',
+} as const;
+
+type CampoExtra = keyof typeof CABECALHOS_EXTRAS;
 
 // Cada formato de planilha dá nome diferente às mesmas colunas. Valores em centavos (strike e prêmio sem vírgula) são divididos por 100.
 type LayoutPlanilha = {
@@ -51,6 +86,7 @@ type LayoutPlanilha = {
   diasAtras: string | null;
   volumeTotal: string | null;
   centavos: boolean;
+  extras: Partial<Record<CampoExtra, string>>;
 };
 
 // Cabeçalhos já normalizados (sem acento, minúsculas)
@@ -68,8 +104,9 @@ const LAYOUTS_PLANILHA: LayoutPlanilha[] = [
     diasVencimento: null,
     premioPercentual: null,
     diasAtras: null,
-    volumeTotal: null,
+    volumeTotal: 'vol. financeiro',
     centavos: false,
+    extras: CABECALHOS_EXTRAS,
   },
   {
     ticker: 'opcao',
@@ -86,6 +123,7 @@ const LAYOUTS_PLANILHA: LayoutPlanilha[] = [
     diasAtras: 'dias atras',
     volumeTotal: 'volume total negociado',
     centavos: true,
+    extras: {},
   },
 ];
 
@@ -104,6 +142,7 @@ type IndicesColunas = {
   diasAtras: number;
   volumeTotal: number;
   centavos: boolean;
+  extras: Record<CampoExtra, number>;
 };
 
 // Texto de uma célula, sem espaços nas pontas (célula vazia vira "")
@@ -169,6 +208,10 @@ const mesDoVencimento = (mes: number): string | null => {
 // Acha as colunas pelo nome do cabeçalho, sem depender da posição; colunas opcionais ausentes valem -1
 const acharColunas = (cabecalho: string[], layout: LayoutPlanilha): IndicesColunas => {
   const indice = (nome: string | null) => (nome === null ? -1 : cabecalho.indexOf(nome));
+  const extras = Object.fromEntries((Object.keys(CABECALHOS_EXTRAS) as CampoExtra[]).map((campo) => [campo, indice(layout.extras[campo] ?? null)])) as Record<
+    CampoExtra,
+    number
+  >;
   const colunas: IndicesColunas = {
     ticker: indice(layout.ticker),
     strike: indice(layout.strike),
@@ -184,6 +227,7 @@ const acharColunas = (cabecalho: string[], layout: LayoutPlanilha): IndicesColun
     diasAtras: indice(layout.diasAtras),
     volumeTotal: indice(layout.volumeTotal),
     centavos: layout.centavos,
+    extras,
   };
   const faltando = COLUNAS_OBRIGATORIAS.filter((nome) => colunas[nome] < 0);
   if (faltando.length > 0) {
@@ -207,6 +251,33 @@ const celula = (linha: unknown[], indice: number): unknown => (indice < 0 ? null
 const situacaoDaCelula = (valor: unknown): Situacao | null => {
   const texto = textoDaCelula(valor).toUpperCase();
   return SITUACOES.find((situacao) => situacao === texto) ?? null;
+};
+
+// Texto da célula, ou null quando vazia
+const textoOuNulo = (valor: unknown): string | null => {
+  const texto = textoDaCelula(valor);
+  return texto === '' ? null : texto;
+};
+
+// Colunas que só o formato da B3 traz: F.M. e Mod. são texto; Var. (%) e Theta (%) são percentuais
+const camposExtras = (linha: unknown[], colunas: IndicesColunas): Partial<OpcaoImportada> => {
+  const numero = (campo: Exclude<CampoExtra, 'fm' | 'modelo'>) => numeroDaCelula(celula(linha, colunas.extras[campo]));
+  return {
+    fm: textoOuNulo(celula(linha, colunas.extras.fm)),
+    modelo: textoOuNulo(celula(linha, colunas.extras.modelo)),
+    variacao: fracaoDoPercentual(numero('variacao')),
+    delta: numero('delta'),
+    gamma: numero('gamma'),
+    thetaDolar: numero('thetaDolar'),
+    thetaPercentual: fracaoDoPercentual(numero('thetaPercentual')),
+    vega: numero('vega'),
+    iq: numero('iq'),
+    coberto: numero('coberto'),
+    travado: numero('travado'),
+    descoberto: numero('descoberto'),
+    titulares: numero('titulares'),
+    lancadores: numero('lancadores'),
+  };
 };
 
 const opcaoDaLinha = (linha: unknown[], colunas: IndicesColunas): OpcaoImportada | null => {
@@ -233,6 +304,7 @@ const opcaoDaLinha = (linha: unknown[], colunas: IndicesColunas): OpcaoImportada
     negocios: numeroDaCelula(celula(linha, colunas.negocios)),
     precoAcao: precoAcaoPelaDistancia(strike, distancia),
     dataUltimoNegocio: dataDaCelula(celula(linha, colunas.data)),
+    ...camposExtras(linha, colunas),
   };
 };
 
@@ -303,10 +375,18 @@ const mensagemDaOpcao = (opcao: OpcaoImportada): string => {
 // Chave do navegador (sessionStorage) em que a planilha importada fica, lida pelo Simulador e por Operações
 const CHAVE_OPCOES_IMPORTADAS = 'simulador-opcoes-v1';
 
-// Junta uma nova importação à lista salva: ticker já existente é atualizado no lugar, ticker novo entra no fim
+// Campos que a planilha trouxe (sem os vazios), para não apagar o que outra planilha já preencheu
+const camposPreenchidos = (opcao: OpcaoImportada): Partial<OpcaoImportada> =>
+  Object.fromEntries(Object.entries(opcao).filter(([, valor]) => valor !== null && valor !== undefined)) as Partial<OpcaoImportada>;
+
+// Junta uma nova importação à lista salva pelo ticker: o ticker já existente é atualizado no lugar, sem duplicar, e os
+// campos que a planilha nova não traz continuam. Assim o formato Opções.Net e o da B3 se completam para o mesmo ticker.
 const mesclarOpcoes = (atuais: OpcaoImportada[], novas: OpcaoImportada[]): OpcaoImportada[] => {
   const porTicker = new Map(atuais.map((opcao) => [opcao.ticker, opcao]));
-  for (const opcao of novas) porTicker.set(opcao.ticker, opcao);
+  for (const nova of novas) {
+    const antiga = porTicker.get(nova.ticker);
+    porTicker.set(nova.ticker, antiga ? { ...antiga, ...camposPreenchidos(nova) } : nova);
+  }
   return [...porTicker.values()];
 };
 

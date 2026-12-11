@@ -29,7 +29,7 @@ const ReturnCalculator = () => {
         <NumberField label="Garantia (opcional)" valor={garantiaManual} onMudar={setGarantiaManual} casas={2} moeda placeholder="strike × qtd" ajuda="Vazio: a garantia é o strike × quantidade." />
         <NumberField label="Preço da ação no vencimento" valor={preco} onMudar={setPreco} casas={2} moeda placeholder="sem exercício" ajuda="Vazio: a opção não é exercida. Preencha para calcular o resultado se a ação fechar nesse preço." />
         <NumberField label="Recompra por opção (opcional)" valor={recompra} onMudar={setRecompra} casas={2} moeda placeholder="sem recompra" ajuda="Vazio: sem recompra. Preencha o preço pago para recomprar a opção antes do vencimento." />
-        <NumberField label="Dias corridos até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" ajuda="Vem do vencimento escolhido no simulador, contado a partir de hoje. Pode digitar outro valor. Vazio: sem dias, não há anualizado nem juros." />
+        <NumberField label="Dias úteis até o vencimento" valor={dias} onMudar={setDias} casas={0} placeholder="ex.: 60" ajuda="Vem do vencimento escolhido no simulador, contando dias úteis a partir de hoje (base 252, como no simulador). Pode digitar outro valor. Vazio: sem dias, não há anualizado nem juros." />
         <NumberField label="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 14,5" ajuda="É a mesma taxa base da barra de mercado: alterar aqui altera lá." />
       </Grid>
 
@@ -50,7 +50,7 @@ const ReturnCalculator = () => {
       <Collapsible titulo="Exemplos de cálculo do retorno">
         <Stack gap={3}>
           <Text fontSize="sm" color="fg.muted">
-            Premissas: strike de R$ 30,00, prêmio de R$ 1,20, 100 opções, garantia de R$ 3.000,00 e 30 dias corridos até o vencimento. Os exemplos não
+            Premissas: strike de R$ 30,00, prêmio de R$ 1,20, 100 opções, garantia de R$ 3.000,00 e 30 dias úteis até o vencimento. Os exemplos não
             consideram custos nem impostos.
           </Text>
           <DataTable>
@@ -63,20 +63,20 @@ const ReturnCalculator = () => {
               </Table.Row>
             </Table.Header>
             <Table.Body>
-              <Table.Row><Table.Cell>Ação em R$ 32,00 no vencimento (sem exercício)</Table.Cell><Table.Cell>R$ 120,00</Table.Cell><Table.Cell>4,00%</Table.Cell><Table.Cell>48,67%</Table.Cell></Table.Row>
-              <Table.Row><Table.Cell>Ação em R$ 28,00 no vencimento (exercido)</Table.Cell><Table.Cell>−R$ 80,00</Table.Cell><Table.Cell>−2,67%</Table.Cell><Table.Cell>−32,44%</Table.Cell></Table.Row>
-              <Table.Row><Table.Cell>Recompra a R$ 0,40 após 10 dias</Table.Cell><Table.Cell>R$ 80,00</Table.Cell><Table.Cell>2,67%</Table.Cell><Table.Cell>97,33%</Table.Cell></Table.Row>
+              <Table.Row><Table.Cell>Ação em R$ 32,00 no vencimento (sem exercício)</Table.Cell><Table.Cell>R$ 120,00</Table.Cell><Table.Cell>4,00%</Table.Cell><Table.Cell>33,60%</Table.Cell></Table.Row>
+              <Table.Row><Table.Cell>Ação em R$ 28,00 no vencimento (exercido)</Table.Cell><Table.Cell>−R$ 80,00</Table.Cell><Table.Cell>−2,67%</Table.Cell><Table.Cell>−22,40%</Table.Cell></Table.Row>
+              <Table.Row><Table.Cell>Recompra a R$ 0,40 após 10 dias úteis</Table.Cell><Table.Cell>R$ 80,00</Table.Cell><Table.Cell>2,67%</Table.Cell><Table.Cell>67,20%</Table.Cell></Table.Row>
             </Table.Body>
           </DataTable>
           <Collapsible titulo="Passo a passo do cálculo">
             <Text>
-              (1) Sem exercício: resultado = (1,20 − 0,00) × 100 = R$ 120,00; retorno = 120 ÷ 3.000 = 4,00%; anualizado = 4,00% × 365 ÷ 30 = 48,67%.
+              (1) Sem exercício: resultado = (1,20 − 0,00) × 100 = R$ 120,00; retorno = 120 ÷ 3.000 = 4,00%; anualizado = 4,00% × 252 ÷ 30 = 33,60%.
             </Text>
             <Text>
-              (2) Exercido com preço de R$ 28,00: resultado = (1,20 − (30,00 − 28,00)) × 100 = −R$ 80,00; retorno = −2,67%; anualizado = −32,44%.
+              (2) Exercido com preço de R$ 28,00: resultado = (1,20 − (30,00 − 28,00)) × 100 = −R$ 80,00; retorno = −2,67%; anualizado = −2,67% × 252 ÷ 30 = −22,40%.
             </Text>
             <Text>
-              (3) Recompra a R$ 0,40 após 10 dias: resultado = (1,20 − 0,40) × 100 = R$ 80,00; retorno = 2,67%; anualizado = 2,67% × 365 ÷ 10 = 97,33%.
+              (3) Recompra a R$ 0,40 após 10 dias úteis: resultado = (1,20 − 0,40) × 100 = R$ 80,00; retorno = 2,67%; anualizado = 2,67% × 252 ÷ 10 = 67,20%.
             </Text>
           </Collapsible>
           <Text fontSize="xs" color="fg.muted">Fonte: cálculo interno da tabela de operações, sem fonte externa. Quanto menor o prazo, maior o anualizado: use para comparar, não como promessa.</Text>

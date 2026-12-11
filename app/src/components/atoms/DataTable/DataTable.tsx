@@ -1,10 +1,10 @@
 import { Box, Table } from '@chakra-ui/react';
 import type { DataTableProps } from './types/DataTable.types';
 
-// Tabela de largura total: as colunas se ajustam ao espaço, sem rolagem horizontal.
+// Tabela de largura total: as colunas se ajustam ao espaço, sem rolagem horizontal (exceto quando rolavel, para tabelas largas).
 // Cabeçalho em verde pastel suave, linhas alternadas e total destacado, usando os tokens do tema.
-const DataTable = ({ children }: DataTableProps) => (
-  <Box borderWidth="1px" borderColor="border.emphasized" rounded="md" overflowX={{ base: 'auto', md: 'hidden' }}>
+const DataTable = ({ children, rolavel = false }: DataTableProps) => (
+  <Box borderWidth="1px" borderColor="border.emphasized" rounded="md" overflowX={rolavel ? 'auto' : { base: 'auto', md: 'hidden' }}>
     <Table.Root
       size="sm"
       variant="line"

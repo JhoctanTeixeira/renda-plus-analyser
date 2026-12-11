@@ -13,9 +13,9 @@ Cada fórmula fica em `app/src/lib/` como função pura e tem teste em `*.test.t
 | Resultado | com recompra: `(prêmio − recompra) × quantidade`. Sem recompra, com preço da ação abaixo do strike (exercício): `(prêmio − (strike − preço)) × quantidade`. Nos demais casos: prêmio total |
 | Retorno da operação | `resultado ÷ garantia × 100` |
 | Retorno máximo | `prêmio total ÷ garantia × 100` |
-| Juros da garantia | `garantia × ((1 + taxa)^(dias ÷ 365) − 1)`, só com dias informados |
+| Juros da garantia | `garantia × ((1 + taxa)^(dias ÷ 252) − 1)`, só com dias úteis informados (base 252, como o simulador) |
 | Retorno total (com juros) | `(resultado + juros) ÷ garantia × 100` |
-| Anualizado (simples) | `retorno × 365 ÷ dias`, só com dias informados |
+| Anualizado (simples) | `retorno × 252 ÷ dias`, só com dias úteis informados |
 
 Obrigatórios: prêmio, quantidade e strike. Dias são opcionais, e quantidade e dias precisam ser inteiros.
 
@@ -67,7 +67,7 @@ Os ganhos (`EarningsSummary`) são somas e médias sobre o campo Lote de cada li
 - `diasUteisAte(venc)`: dias úteis de hoje até o vencimento, contando hoje e o vencimento. Zero se o vencimento já passou.
 - `diasUteisEntre(inicio, fim)`: dias úteis entre duas datas dd/mm/aaaa, contando as duas.
 - `diasCorridosEntre(inicio, fim)`: dias corridos entre duas datas, sem valor negativo.
-- `diasCorridosAte(venc, hoje)`: dias corridos de hoje até o vencimento. Nulo se o vencimento está incompleto ou já passou. A calculadora de retorno usa como valor inicial do campo "Dias corridos até o vencimento", que o usuário pode alterar.
+- `diasUteisAteVencimento(venc, hoje)`: dias úteis de hoje até o vencimento, contando os dois, como o simulador. Nulo se o vencimento está incompleto ou já passou. A calculadora de retorno usa como valor inicial do campo "Dias úteis até o vencimento", que o usuário pode alterar.
 - `somarDiasCorridos(data, n)`: soma dias corridos a uma data dd/mm/aaaa.
 - `hojeComoTexto()`: data de hoje em dd/mm/aaaa.
 

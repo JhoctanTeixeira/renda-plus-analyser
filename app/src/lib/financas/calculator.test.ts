@@ -27,8 +27,14 @@ describe('calculate', () => {
     expect(r.garantia).toBeCloseTo(3873, 2);
     expect(r.resultado).toBeCloseTo(76, 2);
     expect(r.retorno).toBeCloseTo(1.9623, 3);
-    expect(r.juros).toBeCloseTo(41.23, 2);
+    expect(r.juros).toBeCloseTo(59.86, 2);
     expect(r.maximo).toBeCloseTo(1.9623, 3);
+  });
+  it('juros e anualizado usam 252 dias úteis por ano, como o simulador', () => {
+    const r = calculate(base);
+    expect(r.anual).toBeCloseTo((r.retorno * 252) / 30, 6);
+    expect(r.anualTotal).toBeCloseTo((r.total * 252) / 30, 6);
+    expect(r.juros).toBeCloseTo(3873 * ((1.1375 ** (30 / 252)) - 1), 6);
   });
   it('com preço abaixo do strike, desconta a perda', () => {
     const r = calculate({ ...base, preco: 35 });

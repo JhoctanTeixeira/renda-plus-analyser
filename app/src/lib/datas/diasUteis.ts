@@ -40,10 +40,10 @@ const diasCorridosEntre = (inicio: string, fim: string): number =>
 
 const DATA_DO_TEXTO = /^\d{2}\/\d{2}\/\d{4}$/;
 
-// Dias corridos de hoje até o vencimento (dd/mm/aaaa); nulo se o vencimento está incompleto ou já passou
-const diasCorridosAte = (vencimento: string, hoje: string): number | null => {
+// Dias úteis de hoje até o vencimento, contando os dois (a mesma contagem do simulador); nulo se o vencimento está incompleto ou já passou
+const diasUteisAteVencimento = (vencimento: string, hoje: string): number | null => {
   if (!DATA_DO_TEXTO.test(vencimento) || dataDoTexto(vencimento) < dataDoTexto(hoje)) return null;
-  return diasCorridosEntre(hoje, vencimento);
+  return diasUteisEntre(hoje, vencimento);
 };
 
 // Dias úteis entre duas datas dd/mm/aaaa, contando as duas; zero se o fim vem antes do início
@@ -59,4 +59,4 @@ const diasUteisEntre = (inicio: string, fim: string): number => {
 // Dias úteis de hoje até o vencimento, contando hoje e o vencimento; zero se o vencimento já passou
 const diasUteisAte = (vencimento: string, agora: Date = new Date()): number => diasUteisEntre(hojeComoTexto(agora), vencimento);
 
-export { diasCorridosAte, diasUteisAte, diasUteisEntre, diasCorridosEntre, hojeComoTexto, somarDiasCorridos };
+export { diasUteisAteVencimento, diasUteisAte, diasUteisEntre, diasCorridosEntre, hojeComoTexto, somarDiasCorridos };

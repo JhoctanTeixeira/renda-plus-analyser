@@ -55,7 +55,7 @@ const ImportedOptionsTable = (props: ImportedOptionsTableProps) => {
         <Text fontSize="sm" color="fg.muted">{linhas.length} de {opcoes.length} opções</Text>
       </Flex>
 
-      <DataTable>
+      <DataTable rolavel>
         <Table.Header>
           {tabela.getHeaderGroups().map((grupo) => (
             <Table.Row key={grupo.id}>

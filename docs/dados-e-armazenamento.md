@@ -1,6 +1,6 @@
 # 🗄️ Dados e armazenamento
 
-Última atualização: 2026-12-10
+Última atualização: 2026-12-11
 
 Não há servidor. Tudo o que o usuário digita fica no navegador deste computador.
 
@@ -74,6 +74,8 @@ flowchart LR
 - O usuário importa a planilha pela barra do topo da Home (`OptionsImport`).
 - `lib/csv.ts` detecta o separador (`;` ou `,`) e lê o texto.
 - `lib/planilhaOpcoes.ts` converte as linhas em opções, com prêmio, strike, vencimento, volatilidade implícita e situação (ITM, ATM ou OTM).
+- Dois formatos são reconhecidos: o da B3 (cabeçalho "Ticker", com gregas, variação e posições) e o Opções.Net (cabeçalho "Opção", com vencimento e distância em centésimos). Cada um preenche as colunas que o outro não traz.
+- Importar de novo, ou importar o outro formato, atualiza a opção pelo código (ticker) sem duplicar. Campo vazio na planilha nova não apaga o valor que já estava salvo.
 - Os dados ficam só no `sessionStorage`. Ao fechar a aba, somem.
 - Só erros e o aviso de linhas ignoradas aparecem na tela. A quantidade importada aparece na página Opções.
 

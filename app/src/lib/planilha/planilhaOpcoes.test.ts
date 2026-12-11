@@ -186,3 +186,42 @@ describe('formato Opções.Net', () => {
     expect(opcao.distancia).toBeCloseTo(-0.7941, 4);
   });
 });
+
+describe('formato da B3 e junção com o Opções.Net', () => {
+  const CABECALHO_NET = [
+    'Ação', 'Opção', 'FM', 'Mod.', 'Vencimento', 'Dias Corridos p/ Vencimento', 'Strike', 'Distância % do Strike',
+    'Prêmio como % da última cotação', 'Último Negócio', 'Dias Atrás', 'Preço Fechamento', 'Vol. Impl. Últ. Negócio',
+    'Número de Negócios', 'Volume Total Negociado',
+  ];
+  const CABECALHO_B3 = [
+    'Ticker', 'F.M.', 'Mod.', 'Strike', 'A/I/OTM', 'Dist. (%) do Strike', 'Último', 'Var. (%)', 'Data/Hora', 'Núm. de Neg.',
+    'Vol. Financeiro', 'Vol. Impl. (%)', 'Delta', 'Gamma', 'Theta ($)', 'Theta (%)', 'Vega', 'IQ', 'Coberto', 'Travado', 'Descob.', 'Tit.', 'Lanç.',
+  ];
+  // Linha real da planilha de PETR4 (PETRN384), com todas as colunas
+  const LINHA_PETRN384 = ['PETRN384', null, 'E', 37.23, 'OTM', -0.1012, 0.47, -0.3974, '10/12/2026', 1, 94, 0.3261, -0.1491, 0.0406, -0.0111, -0.0236, 4.0756, 0.5, 0, 0, 7200, 2, 4];
+
+  it('lê as colunas extras da B3 e usa Vol. Financeiro como volume', () => {
+    const [opcao] = lerOpcoesPlanilha([CABECALHO_B3, LINHA_PETRN384]).opcoes;
+    expect(opcao.volumeTotal).toBe(94);
+    expect(opcao.fm).toBeNull();
+    expect(opcao.modelo).toBe('E');
+    expect(opcao.variacao).toBeCloseTo(-0.3974, 4);
+    expect(opcao.delta).toBeCloseTo(-0.1491, 4);
+    expect(opcao.thetaDolar).toBeCloseTo(-0.0111, 4);
+    expect(opcao.thetaPercentual).toBeCloseTo(-0.0236, 4);
+    expect(opcao.vega).toBeCloseTo(4.0756, 4);
+    expect(opcao.travado).toBe(0);
+    expect(opcao.descoberto).toBe(7200);
+    expect(opcao.lancadores).toBe(4);
+  });
+
+  it('junta as duas planilhas pelo ticker, em qualquer ordem, sem duplicar e sem apagar o que a outra traz', () => {
+    const net = lerOpcoesPlanilha([CABECALHO_NET, ['PETR4', 'PETRN104', null, 'E', '19/02/2027', 71, 10298, '+150,07', 14335, '07/12/2026', 3, 5903, 9030, 1, '17.709,00']]).opcoes;
+    const b3 = lerOpcoesPlanilha([CABECALHO_B3, ['PETRN104', null, 'E', 102.98, 'OTM', 0, 0.5, 0, '07/12/2026', 1, 100, 0.3, -0.2, 0.04, -0.01, -0.02, 4, 0.5, 0, 0, 0, 0, 0]]).opcoes;
+    for (const resultado of [mesclarOpcoes(net, b3), mesclarOpcoes(b3, net)]) {
+      expect(resultado).toHaveLength(1);
+      expect(resultado[0].vencimento).toBe('19/02/2027');
+      expect(resultado[0].delta).toBe(-0.2);
+    }
+  });
+});

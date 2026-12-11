@@ -41,5 +41,20 @@ export const COLUNAS = [
   colunas.accessor('premioPercentual', { header: 'Prêmio %', cell: (info) => percentualNulo(info.getValue()) }),
   colunas.accessor('diasAtras', { header: 'Dias atrás', cell: (info) => semNulo(info.getValue()) }),
   colunas.accessor('volumeTotal', { header: 'Volume', cell: (info) => naoNulo(info.getValue() ?? null, 0) }),
+  // Colunas que só o formato da B3 traz, com os nomes da planilha
+  colunas.accessor('fm', { header: 'F.M.', cell: (info) => semNulo(info.getValue()) }),
+  colunas.accessor('modelo', { header: 'Mod.', cell: (info) => semNulo(info.getValue()) }),
+  colunas.accessor('variacao', { header: 'Var. (%)', cell: (info) => percentualNulo(info.getValue()) }),
+  colunas.accessor('delta', { header: 'Delta', cell: (info) => naoNulo(info.getValue() ?? null, 4) }),
+  colunas.accessor('gamma', { header: 'Gamma', cell: (info) => naoNulo(info.getValue() ?? null, 4) }),
+  colunas.accessor('thetaDolar', { header: 'Theta ($)', cell: (info) => naoNulo(info.getValue() ?? null, 4) }),
+  colunas.accessor('thetaPercentual', { header: 'Theta (%)', cell: (info) => percentualNulo(info.getValue()) }),
+  colunas.accessor('vega', { header: 'Vega', cell: (info) => naoNulo(info.getValue() ?? null, 4) }),
+  colunas.accessor('iq', { header: 'IQ', cell: (info) => naoNulo(info.getValue() ?? null, 2) }),
+  colunas.accessor('coberto', { header: 'Coberto', cell: (info) => naoNulo(info.getValue() ?? null, 0) }),
+  colunas.accessor('travado', { header: 'Travado', cell: (info) => naoNulo(info.getValue() ?? null, 0) }),
+  colunas.accessor('descoberto', { header: 'Descob.', cell: (info) => naoNulo(info.getValue() ?? null, 0) }),
+  colunas.accessor('titulares', { header: 'Tit.', cell: (info) => naoNulo(info.getValue() ?? null, 0) }),
+  colunas.accessor('lancadores', { header: 'Lanç.', cell: (info) => naoNulo(info.getValue() ?? null, 0) }),
 ];
 
