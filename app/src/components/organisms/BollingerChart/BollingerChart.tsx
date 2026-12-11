@@ -22,7 +22,7 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import { Box, Button, Flex, List, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, List, Stack, Text } from '@chakra-ui/react';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
@@ -56,7 +56,7 @@ import { aplicarCotacaoDoDia } from '../../../lib/graficos/cotacaoDoDia';
 import { inicioDoUltimoDia } from '../../../lib/graficos/sessao';
 import { useSerieDoIntervalo } from '../../../lib/mercado/hooks/useSerieDoIntervalo';
 import { INTERVALOS, INTERVALO_PADRAO, intervaloDe } from '../../../lib/mercado/intervalos';
-import { Select } from '../../atoms/Select/Select';
+import { SeletorDeTempo } from '../../molecules/SeletorDeTempo/SeletorDeTempo';
 import { CAMADAS_PADRAO, CHAVE_CAMADAS, type CamadasGrafico, type VelaLegenda, type Legenda, type TipoGrafico, type EscalaPreco, type SeriePreco } from './types/BollingerChart.types';
 
 // Candle sob o cursor (ou o último), com a variação em relação ao fechamento anterior
@@ -604,29 +604,8 @@ const BollingerChart = () => {
       <Flex px={3} py={{ base: 1, md: 2 }} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.panel" flexShrink={0}>
         {erroDoIntervalo && <Text fontSize="sm" color="fg.error" py={1}>Intervalo indisponível para {simbolo} com o acesso atual da brapi. Escolha outro intervalo.</Text>}
         <Flex wrap="wrap" align="center" justify="space-between" gap={2} w="100%">
-        <Select label="Intervalo" largura="112px" value={intervalo} onChange={escolherIntervalo} opcoes={INTERVALOS.map((i) => ({ valor: i.valor, label: i.label }))} />
-        <Flex gap={{ base: 0, md: 1 }} wrap={{ base: "nowrap", md: "wrap" }} justify="center" flex={{ base: "1 1 100%", md: "none" }} minW={0} w={{ base: "100%", md: "auto" }} role="group" aria-label="Período do gráfico">
-          {CHART_WINDOWS.map((j) => {
-            const ativo = j.valor === janela;
-            return (
-              <Button
-                key={j.valor}
-                size="xs"
-                flex={{ base: "1", md: "none" }}
-                px={{ base: 1, md: undefined }}
-                minW={{ base: 0, md: undefined }}
-                variant="ghost"
-                colorPalette="pastelGreen"
-                color={ativo ? 'pastelGreen.fg' : 'fg.muted'}
-                fontWeight={ativo ? 'semibold' : 'normal'}
-                aria-pressed={ativo}
-                onClick={() => escolherJanela(j.valor)}
-              >
-                {j.label}
-              </Button>
-            );
-          })}
-        </Flex>
+        <SeletorDeTempo nomeDoGrupo="Intervalo do candle" opcoes={INTERVALOS} valor={intervalo} aoEscolher={escolherIntervalo} />
+        <SeletorDeTempo nomeDoGrupo="Período do gráfico" opcoes={CHART_WINDOWS} valor={janela} aoEscolher={escolherJanela} distribuirNoCelular />
       <Flex position={{ base: "static", md: "absolute" }} top={{ md: 2 }} right={{ md: 16 }} gap={2} zIndex={10} align="center" w="auto" justify="flex-start">
             <Explanation barra dentroDaTelaCheia={telaCheia} titulo="Gráfico"
             fontes={[
