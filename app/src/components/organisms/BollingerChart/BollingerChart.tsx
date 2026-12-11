@@ -44,7 +44,6 @@ import { useOrientacao } from '../../../lib/tela/hooks/useOrientacao';
 import { useColorMode } from '../../../lib/tema/hooks/useColorMode';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
-import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
 import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
@@ -489,11 +488,6 @@ const BollingerChart = () => {
 
   return (
     <Stack gap={4} mb={{ base: -4, md: -6 }}>
-      <Box>
-        <SectionHeader titulo="Gráfico" icone={<LuChartCandlestick />} subtitulo="Bandas de Bollinger sobre os candles diários do ativo"
-        />
-      </Box>
-
       <Box
         ref={molduraRef}
         mx={{ base: -2, md: -3 }}
