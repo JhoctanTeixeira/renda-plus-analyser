@@ -8,6 +8,8 @@ import type { Surface3DProps } from '../types/Surface3D.types';
 const useSuperficie3D = ({ p }: Surface3DProps) => {
   const divRef = useRef<HTMLDivElement>(null);
   const [volPct, setVolPct] = useState<number | null>(null);
+  // Falso até o Plotly desenhar a primeira vez: enquanto isso, a área mostra o carregamento
+  const [pronto, setPronto] = useState(false);
   const volAtual = volPct ?? Math.round(p.vol * 100);
   const { modo } = useColorMode();
 
@@ -34,6 +36,7 @@ const useSuperficie3D = ({ p }: Surface3DProps) => {
         } as never,
         { responsive: true, displayModeBar: false },
       );
+      setPronto(true);
     };
     void desenhar();
     return () => {
@@ -41,7 +44,7 @@ const useSuperficie3D = ({ p }: Surface3DProps) => {
     };
   }, [p, volAtual, modo]);
 
-  return { divRef, volAtual, setVolPct };
+  return { divRef, volAtual, setVolPct, pronto };
 };
 
 export { useSuperficie3D };

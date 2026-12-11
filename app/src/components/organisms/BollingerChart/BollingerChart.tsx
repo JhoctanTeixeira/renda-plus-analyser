@@ -33,6 +33,7 @@ import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
 import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
 import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_MEDIA_50, COR_PRECO_ATUAL, COR_SERIES, COR_VENCIMENTO, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
 import { comAlpha } from '../../../lib/graficos/cores';
+import { CarregandoBloco } from '../../molecules/CarregandoBloco/CarregandoBloco';
 import { LuCamera, LuEye, LuEyeOff, LuSettings, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuTriangleAlert } from 'react-icons/lu';
 import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/graficos/chartWindow';
@@ -505,6 +506,7 @@ const BollingerChart = () => {
         h={telaCheia ? '100dvh' : undefined}
       >
       <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow={telaCheia ? 'hidden' : 'visible'}>
+        {historico.carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
         <Stack position="absolute" top={{ base: 0, md: 2 }} left={3} zIndex={10} gap={{ base: 0, md: 1 }} maxW={{ base: "60%", md: "75%" }} pointerEvents="none">
           {cotacao && (
             <ParametersPopover

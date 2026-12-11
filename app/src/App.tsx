@@ -6,6 +6,7 @@ import { Layout } from './templates/Layout/Layout';
 import { ColorModeProvider } from './providers/ColorModeProvider/ColorModeProvider';
 import { MarketProvider } from './providers/MarketProvider/MarketProvider';
 import { Home } from './pages/Home';
+import { CarregandoBloco } from './components/molecules/CarregandoBloco/CarregandoBloco';
 // Páginas que não são a inicial carregam só quando o usuário as abre, para reduzir o primeiro carregamento
 const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })));
 const OptionsPage = lazy(() => import('./pages/OptionsPage').then((m) => ({ default: m.OptionsPage })));
@@ -18,7 +19,7 @@ const App = () => (
       <MarketProvider>
       <BrowserRouter>
         <Layout>
-          <Suspense fallback={null}>
+          <Suspense fallback={<CarregandoBloco rotulo="Carregando página" altura="60vh" />}>
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/guia" element={<GuidePage />} />
