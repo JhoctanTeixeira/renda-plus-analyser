@@ -14,10 +14,10 @@ type DefCurva = { cor: string; tipo: SavedCurve['tipo']; restante: number; vol: 
 type SimulatorMode = 'datas' | 'tempo' | 'vol';
 
 const DEFAULT_CURVES: SavedCurve[] = [
-  { ver: true, cor: '#0072B2', tipo: 'pl', data: 'hoje', vol: '' },
-  { ver: true, cor: '#D55E00', tipo: 'delta', data: 'hoje', vol: '' },
-  { ver: true, cor: '#8C5A00', tipo: 'theta', data: 'hoje', vol: '' },
-  { ver: true, cor: '#009E73', tipo: 'pl', data: '19/02/2027', vol: '' },
+  { ver: true, cor: COR_SERIES[0], tipo: 'pl', data: 'hoje', vol: '' },
+  { ver: true, cor: COR_SERIES[1], tipo: 'delta', data: 'hoje', vol: '' },
+  { ver: true, cor: COR_SERIES[4], tipo: 'theta', data: 'hoje', vol: '' },
+  { ver: true, cor: COR_SERIES[2], tipo: 'pl', data: '19/02/2027', vol: '' },
 ];
 
 const CURVE_COLORS = COR_SERIES;

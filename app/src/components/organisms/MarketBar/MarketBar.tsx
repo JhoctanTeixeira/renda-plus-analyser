@@ -22,7 +22,7 @@ const MarketBar = () => {
           <LuSearch />
         </IconButton>
         {aviso && (
-          <Text fontSize="sm" color={historico.erro ? 'red.fg' : 'fg.muted'} pb={2}>{aviso}</Text>
+          <Text fontSize="sm" color={historico.erro ? 'fg.error' : 'fg.muted'} pb={2}>{aviso}</Text>
         )}
       </Flex>
       <Box w={{ base: 'auto', sm: 'xs' }} flex={{ base: '1 1 0', sm: 'none' }} minW={{ base: '10rem', md: '40' }}>

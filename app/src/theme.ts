@@ -1,5 +1,5 @@
 import { createSystem, defaultConfig, defineConfig } from '@chakra-ui/react';
-import { COR_FUNDO } from './lib/constants';
+import { COR_ALTA, COR_BAIXA, COR_FUNDO } from './lib/constants';
 
 // Paleta de destaque em verde pastel: usada por botões principais, seleção, bordas dos cartões e destaques.
 // Uso nos componentes: colorPalette="pastelGreen" (botões) ou "pastelGreen.solid" (tokens).
@@ -58,15 +58,19 @@ const config = defineConfig({
       colors: {
         // Ganho e perda: azul e vermelhão, com tom claro no modo escuro. Texto com 4,5:1 e barras com 3:1.
         ganho: {
-          fg: { value: { base: '#0072B2', _dark: '#56B4E9' } },
-          solid: { value: { base: '#0072B2', _dark: '#56B4E9' } },
+          fg: { value: { base: COR_ALTA, _dark: '#56B4E9' } },
+          solid: { value: { base: COR_ALTA, _dark: '#56B4E9' } },
         },
         perda: {
-          fg: { value: { base: '#A03F00', _dark: '#E8793A' } },
-          solid: { value: { base: '#A03F00', _dark: '#E8793A' } },
+          fg: { value: { base: COR_BAIXA, _dark: '#E8793A' } },
+          solid: { value: { base: COR_BAIXA, _dark: '#E8793A' } },
+        },
+        // Erro de campo e de formulário: vermelho escuro no claro, para o texto ter 4,5:1
+        fg: {
+          error: { value: { _light: '{colors.red.700}', _dark: '{colors.red.400}' } },
         },
         pastelGreen: {
-          solid: { value: { base: '{colors.pastelGreen.300}', _dark: '{colors.pastelGreen.600}' } },
+          solid: { value: '{colors.pastelGreen.600}' },
           contrast: { value: { base: '{colors.pastelGreen.950}', _dark: '{colors.pastelGreen.950}' } },
           fg: { value: { base: '{colors.pastelGreen.800}', _dark: '{colors.pastelGreen.200}' } },
           muted: { value: { base: '{colors.pastelGreen.100}', _dark: '{colors.pastelGreen.900}' } },

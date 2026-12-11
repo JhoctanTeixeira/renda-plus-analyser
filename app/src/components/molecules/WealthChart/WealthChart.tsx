@@ -9,8 +9,8 @@ const WealthChart = ({ meses }: WealthChartProps) => {
   const chart = useChart({
     data: linhas,
     series: [
-      { name: 'investido', color: 'blue.solid', label: 'Valor investido' },
-      { name: 'comJuros', color: 'pastelGreen.solid', label: 'Total com juros' },
+      { name: 'investido', color: 'fg.muted', label: 'Valor investido' },
+      { name: 'comJuros', color: 'ganho.solid', label: 'Total com juros' },
     ],
   });
 
@@ -19,8 +19,8 @@ const WealthChart = ({ meses }: WealthChartProps) => {
       <ResponsiveContainer width="100%" height="100%">
       <LineChart data={chart.data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
         <CartesianGrid stroke={chart.color('border')} vertical={false} />
-        <XAxis dataKey={chart.key('mes')} tickLine={false} axisLine={false} minTickGap={24} />
-        <YAxis tickFormatter={formatCompact} tickLine={false} axisLine={false} width="auto" />
+        <XAxis dataKey={chart.key('mes')} tick={{ fill: chart.color('fg.muted') }} tickLine={false} axisLine={false} minTickGap={24} />
+        <YAxis tickFormatter={formatCompact} tick={{ fill: chart.color('fg.muted') }} tickLine={false} axisLine={false} width="auto" />
         <Tooltip
           cursor={{ stroke: chart.color('border.emphasized'), strokeDasharray: '4 4' }}
           animationDuration={100}

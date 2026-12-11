@@ -189,6 +189,7 @@ A dica do gráfico de linhas (`QuoteTooltip`) mostra a data de hoje, a cotação
 
 - Modo escuro é o padrão. O `next-themes` (em `providers/ColorModeProvider`) guarda a escolha em `localStorage` (chave `renda-plus-tema`) e põe a classe `dark` ou `light` no `<html>`. O hook `useColorMode` (em `lib/tema/hooks/`) expõe `modo` e `alternar`.
 - Cores fixas ficam em `lib/constants.ts`. Componentes usam tokens do Chakra ou a paleta `pastelGreen` do `theme.ts`.
+- Linhas e candles de ganho, perda e séries usam uma cor só nos dois modos, com pelo menos 3:1 contra o fundo claro e o escuro. Texto que aparece no gráfico (valores da legenda) usa `COR_GRAFICO[modo]` (`altaTexto` e `baixaTexto`), com pelo menos 4,5:1. Transparência de cor em gráfico passa por `lib/graficos/cores.ts` (`comAlpha`).
 - Gráficos leem o modo com `useModo()` e escolhem as cores de `COR_GRAFICO[modo]`.
 
 ## ⚠️ Pontos de atenção

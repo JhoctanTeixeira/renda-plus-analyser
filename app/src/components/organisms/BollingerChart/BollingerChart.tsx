@@ -32,6 +32,7 @@ import { calculateRsi } from '../../../lib/graficos/rsi';
 import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
 import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
 import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_MEDIA_50, COR_PRECO_ATUAL, COR_SERIES, COR_VENCIMENTO, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
+import { comAlpha } from '../../../lib/graficos/cores';
 import { LuCamera, LuEye, LuEyeOff, LuSettings, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuTriangleAlert } from 'react-icons/lu';
 import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
 import { windowInterval, CHART_WINDOWS } from '../../../lib/graficos/chartWindow';
@@ -93,15 +94,15 @@ const criarSerie = (chart: IChartApi, tipo: TipoGrafico, velas: Candle[], autosc
     return s as unknown as SeriePreco;
   }
   if (tipo === 'area') {
-    const s = chart.addSeries(AreaSeries, { lineColor: COR_SERIES[2], topColor: 'rgba(0, 158, 115, 0.35)', bottomColor: 'rgba(0, 158, 115, 0.02)', lineWidth: 2, priceLineVisible: false, ...extra });
+    const s = chart.addSeries(AreaSeries, { lineColor: COR_SERIES[2], topColor: comAlpha(COR_SERIES[2], 0.35), bottomColor: comAlpha(COR_SERIES[2], 0.02), lineWidth: 2, priceLineVisible: false, ...extra });
     s.setData(porFechamento as never);
     return s as unknown as SeriePreco;
   }
   if (tipo === 'baseline') {
     const s = chart.addSeries(BaselineSeries, {
       baseValue: { type: 'price', price: base },
-      topLineColor: COR_ALTA, topFillColor1: 'rgba(0, 114, 178, 0.25)', topFillColor2: 'rgba(0, 114, 178, 0.02)',
-      bottomLineColor: COR_BAIXA, bottomFillColor1: 'rgba(213, 94, 0, 0.02)', bottomFillColor2: 'rgba(213, 94, 0, 0.25)',
+      topLineColor: COR_ALTA, topFillColor1: comAlpha(COR_ALTA, 0.25), topFillColor2: comAlpha(COR_ALTA, 0.02),
+      bottomLineColor: COR_BAIXA, bottomFillColor1: comAlpha(COR_BAIXA, 0.02), bottomFillColor2: comAlpha(COR_BAIXA, 0.25),
       lineWidth: 2, priceLineVisible: false, ...extra,
     });
     s.setData(porFechamento as never);
@@ -353,7 +354,7 @@ const BollingerChart = () => {
   // Ticker de fundo no gráfico, como marca d'água
   useEffect(() => {
     marcaRef.current?.applyOptions({
-      lines: simbolo ? [{ text: simbolo, color: 'rgba(127, 127, 127, 0.12)', fontSize: 48 }] : [],
+      lines: simbolo ? [{ text: simbolo, color: comAlpha(COR_MEDIA, 0.12), fontSize: 48 }] : [],
     });
   }, [simbolo]);
 
@@ -559,9 +560,9 @@ const BollingerChart = () => {
         {legenda.sup !== undefined && (
           <Box className="group" alignSelf="flex-start" fontSize="xs" whiteSpace="nowrap" pointerEvents="auto" cursor="pointer" title="Período e desvios" onClick={() => setPainelParametrosAberto(true)} borderWidth="1px" borderColor="transparent" rounded="sm" px={0} py={0} _hover={{ borderColor: 'pastelGreen.500' }}>
             <Text as="b">BB {periodo || 20}<Box as="span" display={{ base: 'none', md: 'inline' }}> SMA close {desvios || 2}</Box></Text>{' '}
-            <Text as="span" fontWeight="semibold" color={COR_BAIXA}>{fmt(legenda.sup)}</Text>{' '}
+            <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].baixaTexto}>{fmt(legenda.sup)}</Text>{' '}
             <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].texto}>{fmt(legenda.med)}</Text>{' '}
-            <Text as="span" fontWeight="semibold" color={COR_ALTA}>{fmt(legenda.inf)}</Text>
+            <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].altaTexto}>{fmt(legenda.inf)}</Text>
             {fixado && <Text as="span" color="fg.muted"> · fixado</Text>}
             <BotaoBarra ariaLabel={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'} title={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'} ml={2} bg="transparent" opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} onClick={(e) => { e.stopPropagation(); alterarCamada('bandas', !camadas.bandas); }}>
               {camadas.bandas ? <LuEye /> : <LuEyeOff />}
@@ -720,7 +721,7 @@ const BollingerChart = () => {
               </BotaoBarra>
             </InfoTooltip>
             <InfoTooltip texto={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'} sublinhado={false}>
-              <BotaoBarra ariaLabel={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'} {...(sugerirTelaCheia ? { bg: 'pastelGreen.solid', color: 'bg' } : {})} onClick={alternarTelaCheia}>
+              <BotaoBarra ariaLabel={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'} {...(sugerirTelaCheia ? { bg: 'pastelGreen.solid', color: 'pastelGreen.contrast' } : {})} onClick={alternarTelaCheia}>
                 {telaCheia ? <LuMinimize /> : <LuMaximize />}
               </BotaoBarra>
             </InfoTooltip>
