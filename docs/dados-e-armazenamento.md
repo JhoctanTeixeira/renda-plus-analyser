@@ -46,7 +46,7 @@ Regras:
 
 | Fonte | Uso | Módulo |
 | --- | --- | --- |
-| 📡 brapi (`brapi.dev`) | Cotação, nome, logo e histórico diário (candles e volume), numa requisição a `/api/quote/{ticker}` com `range` e `interval` | `lib/brapi.ts` |
+| 📡 brapi (`brapi.dev`) | Cotação, nome, logo e candles (e volume) em cada intervalo, numa requisição a `/api/quote/{ticker}` com `range` e `interval`. Diário: 5 anos; intradiário (1 a 60 min): período curto, conforme `lib/mercado/intervalos.ts`. Intervalos e períodos que o plano sem token recusar mostram aviso no gráfico | `lib/mercado/brapi.ts` e `lib/mercado/intervalos.ts` |
 | 🏦 Banco Central do Brasil | Selic meta (série 432 do SGS), consulta de 365 dias até hoje; data do último ajuste | Taxa base da barra de mercado |
 | 🎓 B3 Bora Investir | Referência de conceitos (apenas links) | Explicações de cada seção |
 

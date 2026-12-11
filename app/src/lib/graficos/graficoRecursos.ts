@@ -64,9 +64,17 @@ const dataDoGrafico = (time: number | string | { year: number; month: number; da
   return `${String(time.day).padStart(2, '0')}/${String(time.month).padStart(2, '0')}/${String(time.year).slice(-2)}`;
 };
 
+// Data e hora de Brasília, para os candles intradiários (o eixo mostra a data junto da hora)
+const dataEHoraDoGrafico = (time: number | string | { year: number; month: number; day: number }) => {
+  if (typeof time !== 'number') return dataDoGrafico(time);
+  const data = new Date(time * 1000).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
+  const hora = new Date(time * 1000).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  return `${data} ${hora}`;
+};
+
 // Em tela cheia, o eixo de preço mostra o rótulo do strike e do equilíbrio; os da faixa esperada ficam ocultos para não poluir a escala
 const ROTULOS_EM_TELA_CHEIA = ['Strike', 'Equilíbrio'];
 const rotuloNoEixoVisivel = (nivel: Nivel, telaCheia: boolean): boolean => !telaCheia || ROTULOS_EM_TELA_CHEIA.includes(nivel.label);
 
-export { niveisDaOpcao, niveisDaFaixa, niveisDaFaixa52Semanas, marcadoresDeOperacoes, dataDoGrafico, rotuloNoEixoVisivel };
+export { niveisDaOpcao, niveisDaFaixa, niveisDaFaixa52Semanas, marcadoresDeOperacoes, dataDoGrafico, dataEHoraDoGrafico, rotuloNoEixoVisivel };
 export type { Nivel, MarcadorOperacao, OperacaoMarcada };

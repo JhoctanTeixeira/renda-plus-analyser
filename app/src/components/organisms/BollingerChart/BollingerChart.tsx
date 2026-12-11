@@ -51,8 +51,12 @@ import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersP
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaFaixa52Semanas, niveisDaOpcao, rotuloNoEixoVisivel, type Nivel } from '../../../lib/graficos/graficoRecursos';
+import { dataDoGrafico, dataEHoraDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaFaixa52Semanas, niveisDaOpcao, rotuloNoEixoVisivel, type Nivel } from '../../../lib/graficos/graficoRecursos';
 import { aplicarCotacaoDoDia } from '../../../lib/graficos/cotacaoDoDia';
+import { inicioDoUltimoDia } from '../../../lib/graficos/sessao';
+import { useSerieDoIntervalo } from '../../../lib/mercado/hooks/useSerieDoIntervalo';
+import { INTERVALOS, INTERVALO_PADRAO, intervaloDe } from '../../../lib/mercado/intervalos';
+import { Select } from '../../atoms/Select/Select';
 import { CAMADAS_PADRAO, CHAVE_CAMADAS, type CamadasGrafico, type VelaLegenda, type Legenda, type TipoGrafico, type EscalaPreco, type SeriePreco } from './types/BollingerChart.types';
 
 // Candle sob o cursor (ou o último), com a variação em relação ao fechamento anterior
@@ -157,10 +161,18 @@ const BollingerChart = () => {
 
   const { modo } = useColorMode();
   const { simbolo, historico, cotacao } = useMercado();
-  const precos = historico.dados;
+  // Intervalo escolhido: o diário vem do histórico global; os demais são buscados à parte
+  const [intervalo, setIntervalo] = useState(INTERVALO_PADRAO);
+  const serieIntervalo = useSerieDoIntervalo(simbolo, intervalo, cotacao !== null);
+  const ehDiario = intervalo === INTERVALO_PADRAO;
+  const ehIntradiario = intervaloDe(intervalo).intradiario;
+  const precos = ehDiario ? historico.dados : (serieIntervalo.data ?? null);
+  const carregando = ehDiario ? historico.carregando : serieIntervalo.isPending;
+  const erroDoIntervalo = !ehDiario && serieIntervalo.isError;
   const dados = useMemo(() => (precos ? (toCandles(precos) as Candle[]) : []), [precos]);
   // Histórico com a barra do pregão atualizada pelo preço da cotação (o histórico só é buscado uma vez por dia)
-  const dadosVivos = useMemo(() => aplicarCotacaoDoDia(dados, cotacao), [dados, cotacao]);
+  // A barra do pregão só se aplica ao diário: os candles intradiários já vêm com o preço atual
+  const dadosVivos = useMemo(() => (ehDiario ? aplicarCotacaoDoDia(dados, cotacao) : dados), [ehDiario, dados, cotacao]);
   const [periodo, setPeriodo] = useState('');
   const [desvios, setDesvios] = useState('');
   const [tipo, setTipo] = useState<TipoGrafico>('candles');
@@ -200,6 +212,10 @@ const BollingerChart = () => {
     [simbolo, valores, camadas.vencimento],
   );
   const [janela, setJanela] = useState('6M');
+  // Janela atual para as rotinas que rodam fora de um clique (ex.: chegada de dados novos)
+  const janelaAtualRef = useRef('6M');
+  // Candles intradiários mostram data e hora no eixo; o diário, só a data
+  const intradiarioRef = useRef(false);
   const [legenda, setLegenda] = useState<Legenda>({});
   // Valores da última barra: a legenda mostra estes quando o cursor não está sobre o gráfico
   const ultimaLegendaRef = useRef<Legenda>({});
@@ -227,7 +243,7 @@ const BollingerChart = () => {
         horzLine: { style: LineStyle.Dashed },
       },
       localization: { locale: 'pt-BR', priceFormatter: (p: number) => formatNumber(p, 2), dateFormat: 'dd/MM/yyyy' },
-      timeScale: { rightOffset: 6, tickMarkFormatter: (time: Time) => dataDoGrafico(time) },
+      timeScale: { rightOffset: 6, tickMarkFormatter: (time: Time) => (intradiarioRef.current ? dataEHoraDoGrafico(time) : dataDoGrafico(time)) },
     });
     // Candles ocupam a parte de cima; o volume fica numa faixa embaixo
     chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.26 } });
@@ -428,7 +444,7 @@ const BollingerChart = () => {
       const ultimo = lista[lista.length - 1].time;
       const vencimentoProximo = vencimentoNoGrafico !== null && vencimentoNoGrafico - ultimo <= DIAS_ATE_VENCIMENTO_NA_JANELA * 86400;
       const fim = vencimentoProximo ? vencimentoNoGrafico : ultimo;
-      const intervalo = windowInterval(valor, fim);
+      const intervalo = windowInterval(valor, fim, inicioDoUltimoDia(lista));
       if (!intervalo) {
         chart.timeScale().fitContent();
         return;
@@ -443,14 +459,20 @@ const BollingerChart = () => {
   // Dados globais novos: atualiza candles, volume e a janela visível
   useEffect(() => {
     const serie = seriesRef.current;
-    if (!precos) return;
     fixadoRef.current = false;
+    // Sem dados (intervalo ainda carregando), limpa o gráfico em vez de mostrar o intervalo anterior
     serie.candles?.setData(dados as never);
-    serie.volume?.setData(toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) as never);
-    aplicarJanela('6M', dados);
-    // A janela voltou ao histórico: a barra de hoje deve levar a janela até ela de novo
+    serie.volume?.setData((precos ? toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) : []) as never);
+    if (dados.length > 0) aplicarJanela(janelaAtualRef.current, dados);
+    // Dados novos: a barra de hoje deve levar a janela até ela de novo
     barraComJanelaRef.current = null;
   }, [precos, dados, aplicarJanela]);
+
+  // Eixo de tempo com hora nos candles intradiários
+  useEffect(() => {
+    intradiarioRef.current = ehIntradiario;
+    chartRef.current?.applyOptions({ timeScale: { timeVisible: ehIntradiario } });
+  }, [ehIntradiario]);
 
   // Preço da cotação na série principal: regrava os dados com a barra do pregão atualizada
   useEffect(() => {
@@ -483,7 +505,16 @@ const BollingerChart = () => {
 
   const escolherJanela = (valor: string) => {
     setJanela(valor);
+    janelaAtualRef.current = valor;
     aplicarJanela(valor, dados);
+  };
+
+  // Trocar o intervalo volta à janela padrão dele: 1D para intradiário, 6M para os demais
+  const escolherIntervalo = (valor: string) => {
+    const padrao = intervaloDe(valor).intradiario ? '1D' : '6M';
+    setIntervalo(valor);
+    setJanela(padrao);
+    janelaAtualRef.current = padrao;
   };
 
   return (
@@ -500,7 +531,7 @@ const BollingerChart = () => {
         h={telaCheia ? '100dvh' : undefined}
       >
       <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow={telaCheia ? 'hidden' : 'visible'}>
-        {historico.carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
+        {carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
         <Stack position={{ base: 'static', md: 'absolute' }} top={{ base: 'auto', md: 2 }} left={{ base: 'auto', md: 3 }} zIndex={{ base: 'auto', md: 10 }} gap={{ base: 2, md: 1 }} maxW={{ base: '100%', md: '75%' }} pointerEvents={{ base: 'auto', md: 'none' }}>
           {cotacao && (
             <ParametersPopover
@@ -571,8 +602,10 @@ const BollingerChart = () => {
         </Stack>
         <Box ref={divRef} w="100%" pl={{ base: 3, md: 0 }} h={telaCheia ? undefined : 'auto'} aspectRatio={telaCheia ? undefined : { base: '4/3', md: '5/2' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
       <Flex px={3} py={{ base: 1, md: 2 }} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.panel" flexShrink={0}>
-        <Flex wrap={{ base: "nowrap", md: "wrap" }} align="center" justify="space-between" gap={2} w="100%">
-        <Flex gap={{ base: 0, md: 1 }} wrap={{ base: "nowrap", md: "wrap" }} justify="center" flex={{ base: "1 1 0", md: "none" }} minW={0} w={{ base: "100%", md: "auto" }} role="group" aria-label="Período do gráfico">
+        {erroDoIntervalo && <Text fontSize="sm" color="fg.error" py={1}>Intervalo indisponível para {simbolo} com o acesso atual da brapi. Escolha outro intervalo.</Text>}
+        <Flex wrap="wrap" align="center" justify="space-between" gap={2} w="100%">
+        <Select label="Intervalo" largura="112px" value={intervalo} onChange={escolherIntervalo} opcoes={INTERVALOS.map((i) => ({ valor: i.valor, label: i.label }))} />
+        <Flex gap={{ base: 0, md: 1 }} wrap={{ base: "nowrap", md: "wrap" }} justify="center" flex={{ base: "1 1 100%", md: "none" }} minW={0} w={{ base: "100%", md: "auto" }} role="group" aria-label="Período do gráfico">
           {CHART_WINDOWS.map((j) => {
             const ativo = j.valor === janela;
             return (
@@ -611,8 +644,8 @@ const BollingerChart = () => {
             </ExplanationItem>
             <ExplanationItem icone={<LuMousePointerClick />}>
               <Text mb={2}>
-              Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda. Os candles usam a
-              cotação diária retornada pela brapi.
+              Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda. Os candles usam o
+              intervalo escolhido: o diário vem do histórico da brapi e os intradiários, de uma consulta à parte.
               </Text>
             </ExplanationItem>
         

@@ -109,7 +109,7 @@ flowchart LR
 | `/` | `Home` | Barra de mercado, gráfico de Bollinger, simulador e calculadora de retorno |
 | `/guia` | `GuidePage` | Guia da PUT coberta, passo a passo |
 | `/operacoes` | `OperationsPage` | Tabela de operações e, logo abaixo, os ganhos (âncora `#ganhos`) |
-| `/opcoes` | `OptionsPage` | Opções importadas da planilha, com busca, filtros e ordenação |
+| `/opcoes` | `OptionsPage` | Opções importadas da planilha, com busca, filtros, ordenação e paginação |
 | `/projecao` | `ProjectionPage` | Patrimônio: projeção mês a mês |
 | qualquer outro | redireciona para `/` | |
 
@@ -172,7 +172,7 @@ sequenceDiagram
 
 | Gráfico | Biblioteca | Onde |
 | --- | --- | --- |
-| 🕯️ Candles, bandas e volume | lightweight-charts | `BollingerChart`; faixa entre bandas em `lib/bandaPreenchida.ts` |
+| 🕯️ Candles, bandas e volume | lightweight-charts | `BollingerChart`; faixa entre bandas em `lib/bandaPreenchida.ts`. O seletor de intervalo troca a série: diário vem do histórico global, os demais de `useSerieDoIntervalo` (cada um com o período de `lib/mercado/intervalos.ts`) |
 | 📈 Linhas (curvas e patrimônio) | `@chakra-ui/charts` (Recharts 3) | `LineChart` (simulador) e `WealthChart` (patrimônio), dentro de `ResponsiveContainer` |
 | 🧊 Superfície 3D | Plotly, sob demanda | `Surface3D` |
 

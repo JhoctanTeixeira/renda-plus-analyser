@@ -10,6 +10,18 @@ const naoNulo = (valor: number | null, casas: number) => (valor === null ? SEM_V
 const percentualNulo = (valor: number | null | undefined) => (valor === null || valor === undefined ? SEM_VALOR : formatPercent(valor * 100));
 const semNulo = (valor: string | number | null | undefined) => (valor === null || valor === undefined ? SEM_VALOR : String(valor));
 
+// Explicação das colunas com nome técnico, mostrada ao passar o mouse ou tocar no cabeçalho
+export const AJUDA_COLUNAS: Partial<Record<string, string>> = {
+  volImplicita: 'Volatilidade implícita: a volatilidade embutida no preço da opção, em percentual ao ano.',
+  premioPercentual: 'Prêmio dividido pelo preço do ativo, em percentual.',
+  distancia: 'Distância do strike ao preço atual do ativo: (strike − preço) ÷ preço. Negativo: o strike está abaixo do preço.',
+  delta: 'Sensibilidade da opção ao preço do ativo: quanto o prêmio varia para cada R$ 1 de variação.',
+  gamma: 'Variação do delta quando o preço do ativo se move.',
+  thetaDolar: 'Quanto a opção perde de valor por dia, em reais.',
+  thetaPercentual: 'Quanto a opção perde de valor por dia, em percentual.',
+  vega: 'Sensibilidade da opção à volatilidade implícita.',
+};
+
 export const COLUNAS = [
   colunas.accessor('ticker', { header: 'Código', filterFn: 'includesString' }),
   colunas.accessor('tipo', {
@@ -29,7 +41,7 @@ export const COLUNAS = [
   }),
   colunas.accessor('premio', { header: 'Prêmio', cell: (info) => naoNulo(info.getValue(), 2) }),
   colunas.accessor('volImplicita', {
-    header: 'Vol. impl. (%)',
+    header: 'Vol. implícita',
     cell: (info) => naoNulo(info.getValue() === null ? null : info.getValue()! * 100, 1),
   }),
   colunas.accessor('negocios', { header: 'Negócios', cell: (info) => info.getValue() ?? SEM_VALOR }),

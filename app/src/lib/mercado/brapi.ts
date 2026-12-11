@@ -13,16 +13,19 @@ const brapi = createHttpClient({ baseURL: 'https://brapi.dev/api' });
 const fetchCotacao = (ticker: string, signal?: AbortSignal): Promise<RespostaCotacao> =>
   brapi.get<RespostaCotacao>(`/quote/${encodeURIComponent(ticker)}`, { signal });
 
-// Série diária com datas: o mesmo endereço, pedindo range e interval
-const fetchHistorico = async (ticker: string, range: string, signal?: AbortSignal): Promise<PriceHistory[]> => {
+// Série de candles com o intervalo e o período pedidos (mesmo endereço, parâmetros range e interval)
+const fetchSerie = async (ticker: string, range: string, interval: string, signal?: AbortSignal): Promise<PriceHistory[]> => {
   const resposta = await brapi.get<RespostaHistorico>(`/quote/${encodeURIComponent(ticker)}`, {
-    params: { range, interval: '1d' },
+    params: { range, interval },
     signal,
   });
   const historico = resposta.results?.[0]?.historicalDataPrice ?? [];
   if (historico.length === 0) throw new Error('sem dados para ' + ticker);
   return historico;
 };
+
+// Série diária com datas
+const fetchHistorico = (ticker: string, range: string, signal?: AbortSignal): Promise<PriceHistory[]> => fetchSerie(ticker, range, '1d', signal);
 
 // Dia com algum preço vazio (null) não pode ir ao gráfico: o lightweight-charts recusa o conjunto inteiro
 const temPrecoCompleto = (p: PriceHistory) =>
@@ -55,5 +58,5 @@ const toVolumeBars = (precos: PriceHistory[], corAlta: string, corBaixa: string)
     .sort((a, b) => a.time - b.time)
     .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);
 
-export { fetchCotacao, fetchHistorico, toCandles, toVolumeBars };
+export { fetchCotacao, fetchHistorico, fetchSerie, toCandles, toVolumeBars };
 export type { PriceHistory };

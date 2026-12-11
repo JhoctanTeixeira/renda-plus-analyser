@@ -2,6 +2,7 @@ import { useState } from 'react';
 import {
   getCoreRowModel,
   getFilteredRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useReactTable,
   type ColumnFiltersState,
@@ -9,6 +10,7 @@ import {
 } from '@tanstack/react-table';
 import type { ImportedOptionsTableProps } from '../types/ImportedOptionsTable.types';
 import { COLUNAS } from '../utils/colunasOpcoes';
+import { TAMANHO_PADRAO_DE_PAGINA } from '../../../../lib/tabela/paginacao';
 
 // Tabela das opções importadas: ordenação, filtros e linhas visíveis
 const useTabelaOpcoes = ({ opcoes }: ImportedOptionsTableProps) => {
@@ -27,6 +29,9 @@ const useTabelaOpcoes = ({ opcoes }: ImportedOptionsTableProps) => {
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
+    getPaginationRowModel: getPaginationRowModel(),
+    // Ao filtrar, a tabela volta para a primeira página (comportamento padrão do TanStack Table)
+    initialState: { pagination: { pageIndex: 0, pageSize: TAMANHO_PADRAO_DE_PAGINA } },
   });
 
   const valorDoFiltro = (id: string) => (filtros.find((f) => f.id === id)?.value as string | undefined) ?? '';
@@ -36,9 +41,11 @@ const useTabelaOpcoes = ({ opcoes }: ImportedOptionsTableProps) => {
       return valor ? [...semEste, { id, value: valor }] : semEste;
     });
 
+  // Linhas da página atual, e o total depois dos filtros (para a contagem e a paginação)
   const linhas = tabela.getRowModel().rows;
+  const totalFiltrado = tabela.getFilteredRowModel().rows.length;
 
-  return { tabela, valorDoFiltro, definirFiltro, linhas };
+  return { tabela, valorDoFiltro, definirFiltro, linhas, totalFiltrado };
 };
 
 export { useTabelaOpcoes };

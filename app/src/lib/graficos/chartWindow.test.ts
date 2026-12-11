@@ -20,3 +20,20 @@ describe('intervaloJanela', () => {
     expect(windowInterval('XYZ', fim)).toBeNull();
   });
 });
+
+describe('janela 1D e 1S', () => {
+  const fim = Date.UTC(2026, 11, 11, 17, 55) / 1000;
+
+  it('1D começa no primeiro candle do último pregão', () => {
+    const inicio = Date.UTC(2026, 11, 11, 13, 0) / 1000;
+    expect(windowInterval('1D', fim, inicio)).toEqual({ de: inicio, ate: fim });
+  });
+
+  it('1D sem o início do pregão recua um dia', () => {
+    expect(windowInterval('1D', fim)).toEqual({ de: fim - DIA, ate: fim });
+  });
+
+  it('1S recua sete dias', () => {
+    expect(windowInterval('1S', fim)).toEqual({ de: fim - 7 * DIA, ate: fim });
+  });
+});
