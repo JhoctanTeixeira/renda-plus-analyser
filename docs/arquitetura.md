@@ -1,6 +1,6 @@
 # 🏗️ Arquitetura técnica
 
-Última atualização: 2026-12-11
+Última atualização: 2026-12-12
 
 ## 🧭 Visão geral
 
@@ -79,7 +79,7 @@ flowchart TB
 
 - **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select`, `DataTable`, `NumberField`, `FileField`). Páginas e organismos não usam `.Root` diretamente.
 - **Moléculas** combinam átomos sem regra de negócio: `MenuNavegacao` (coluna lateral e barra inferior), `FaixaCotacao` (preço e variação no topo), `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `ParametersPopover`, `QuoteTooltip`, `ViewExplanation`.
-- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `MarketBar`, `OptionsImport`.
+- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `OptionsImport`.
 
 Regras completas de classificação e de interface estão no `CLAUDE.md`.
 
@@ -106,7 +106,7 @@ flowchart LR
 
 | Caminho | Página | Conteúdo |
 | --- | --- | --- |
-| `/` | `Home` | Barra de mercado, gráfico de Bollinger, simulador e calculadora de retorno |
+| `/` | `Home` | Gráfico de Bollinger, simulador e calculadora de retorno |
 | `/guia` | `GuidePage` | Guia da PUT coberta, passo a passo |
 | `/operacoes` | `OperationsPage` | Tabela de operações e, logo abaixo, os ganhos (âncora `#ganhos`) |
 | `/opcoes` | `OptionsPage` | Opções importadas da planilha, com busca, filtros, ordenação e paginação |
@@ -148,18 +148,18 @@ flowchart TB
 1. **Campos:** cada campo guarda texto e, quando precisa de número, converte com `parseBR` (`lib/formatacao/numbers.ts`).
 2. **Persistência:** o que precisa sobreviver ao recarregamento passa por `usePersistido` (`lib/usePersistido.ts`), em `localStorage` ou `sessionStorage` (veja [dados-e-armazenamento.md](dados-e-armazenamento.md)).
 3. **Fórmulas:** ficam em `lib/` como funções puras. Os componentes só chamam essas funções e mostram o resultado.
-4. **Mercado global:** `MarketProvider` (em `providers/`, acima das rotas) guarda o ticker, a cotação, o histórico, a taxa base de juros e as opções importadas. A barra do topo da Home (`MarketBar`) controla ticker, taxa e planilha; o gráfico e o simulador só leem esse estado.
+4. **Mercado global:** `MarketProvider` (em `providers/`, acima das rotas) guarda o ticker, a cotação, o histórico, a taxa base de juros e as opções importadas. O topo da Home mostra ticker e taxa, as abas do gráfico escolhem o ticker, e a página Opções importa a planilha; o gráfico e o simulador só leem esse estado.
 
 ```mermaid
 sequenceDiagram
     autonumber
     actor U as 👤 Usuário
-    participant B as 📊 MarketBar
+    participant B as 📊 Abas do gráfico
     participant M as 🧠 MarketProvider
     participant Q as 🗄️ TanStack Query
     participant API as 📡 brapi
-    U->>B: digita o ticker e clica em Carregar
-    B->>M: buscar()
+    U->>B: escolhe ou digita o ticker
+    B->>M: escolherTicker(ticker)
     M->>Q: cotação (atualizada a cada minuto no pregão) e histórico (cache 24 h)
     Q->>API: GET /api/quote/{ticker}
     API-->>Q: cotação, logo e candles diários

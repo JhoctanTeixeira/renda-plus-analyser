@@ -73,7 +73,7 @@ flowchart LR
     classDef view fill:#1d4ed8,stroke:#1e3a8a,color:#fff,stroke-width:2px
 ```
 
-- O usuário importa a planilha pela barra do topo da Home (`OptionsImport`).
+- O usuário importa a planilha na página Opções (`OptionsImport`).
 - `lib/csv.ts` detecta o separador (`;` ou `,`) e lê o texto.
 - `lib/planilhaOpcoes.ts` converte as linhas em opções, com prêmio, strike, vencimento, volatilidade implícita e situação (ITM, ATM ou OTM).
 - Dois formatos são reconhecidos: o da B3 (cabeçalho "Ticker", com gregas, variação e posições) e o Opções.Net (cabeçalho "Opção", com vencimento e distância em centésimos). Cada um preenche as colunas que o outro não traz.

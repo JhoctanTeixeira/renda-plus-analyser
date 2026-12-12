@@ -6,6 +6,8 @@ import { useTelaCheiaDaPagina } from './hooks/useTelaCheiaDaPagina';
 import { usePersistido } from '../../lib/persistencia/hooks/usePersistido';
 import { MenuNavegacao } from '../../components/molecules/MenuNavegacao/MenuNavegacao';
 import { FaixaCotacao } from '../../components/molecules/FaixaCotacao/FaixaCotacao';
+import { MenuCabecalho } from '../../components/molecules/MenuCabecalho/MenuCabecalho';
+import type { MenuCabecalhoAcao } from '../../components/molecules/MenuCabecalho/types/MenuCabecalho.types';
 import { useMercado } from '../../lib/mercado/hooks/useMercado';
 import { AUTOR, COR_FUNDO } from '../../lib/constants';
 import { useColorMode } from '../../lib/tema/hooks/useColorMode';
@@ -22,6 +24,16 @@ const Layout = ({ children }: LayoutProps) => {
   const { pathname, hash } = useLocation();
 
   useRolagemAoTrocarPagina(pathname, hash);
+
+  // Ações do cabeçalho: no celular, ficam no menu sanduíche
+  const acoesDoCabecalho: MenuCabecalhoAcao[] = [
+    { valor: 'recarregar', label: 'Recarregar cotação e gráfico', icone: <LuRefreshCw />, onSelecionar: buscar },
+    ...(suportada
+      ? [{ valor: 'telaCheia', label: telaCheia ? 'Sair da tela cheia' : 'Tela cheia', icone: telaCheia ? <LuMinimize /> : <LuMaximize />, onSelecionar: alternarTelaCheia }]
+      : []),
+    { valor: 'modo', label: modo === 'escuro' ? 'Modo claro' : 'Modo escuro', icone: modo === 'escuro' ? <LuSun /> : <LuMoon />, onSelecionar: alternar },
+  ];
+
   return (
     <Flex minH="100vh">
       <Box
@@ -68,43 +80,48 @@ const Layout = ({ children }: LayoutProps) => {
             <Flex flex="1" minW={0} justify="center">
               <FaixaCotacao />
             </Flex>
-            <IconButton
-              colorPalette="pastelGreen"
-              flexShrink={0}
-              size="sm"
-              variant="outline"
-              aria-label="Recarregar cotação e gráfico"
-              title="Recarregar cotação e gráfico"
-              onClick={buscar}
-            >
-              <LuRefreshCw />
-            </IconButton>
-            {suportada && (
+            <Flex display={{ base: 'none', md: 'flex' }} align="center" gap={3} flexShrink={0}>
               <IconButton
                 colorPalette="pastelGreen"
                 flexShrink={0}
                 size="sm"
                 variant="outline"
-                aria-label={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
-                title={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
-                onClick={alternarTelaCheia}
+                aria-label="Recarregar cotação e gráfico"
+                title="Recarregar cotação e gráfico"
+                onClick={buscar}
               >
-                {telaCheia ? <LuMinimize /> : <LuMaximize />}
+                <LuRefreshCw />
               </IconButton>
-            )}
-            <Button
-              colorPalette="pastelGreen"
-              flexShrink={0}
-              size="sm"
-              variant="outline"
-              aria-label={modo === 'escuro' ? 'Usar modo claro' : 'Usar modo escuro'}
-              onClick={alternar}
-            >
-              {modo === 'escuro' ? <LuSun /> : <LuMoon />}
-              <Text as="span" hideBelow="sm" ml={1}>
-                {modo === 'escuro' ? 'Claro' : 'Escuro'}
-              </Text>
-            </Button>
+              {suportada && (
+                <IconButton
+                  colorPalette="pastelGreen"
+                  flexShrink={0}
+                  size="sm"
+                  variant="outline"
+                  aria-label={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
+                  title={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
+                  onClick={alternarTelaCheia}
+                >
+                  {telaCheia ? <LuMinimize /> : <LuMaximize />}
+                </IconButton>
+              )}
+              <Button
+                colorPalette="pastelGreen"
+                flexShrink={0}
+                size="sm"
+                variant="outline"
+                aria-label={modo === 'escuro' ? 'Usar modo claro' : 'Usar modo escuro'}
+                onClick={alternar}
+              >
+                {modo === 'escuro' ? <LuSun /> : <LuMoon />}
+                <Text as="span" hideBelow="sm" ml={1}>
+                  {modo === 'escuro' ? 'Claro' : 'Escuro'}
+                </Text>
+              </Button>
+            </Flex>
+            <Box display={{ base: 'block', md: 'none' }} flexShrink={0}>
+              <MenuCabecalho acoes={acoesDoCabecalho} />
+            </Box>
           </Flex>
         </Box>
 

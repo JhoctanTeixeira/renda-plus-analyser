@@ -12,7 +12,7 @@ O código fica em `app/` (Vite + React 19 + TypeScript).
 
 - **Chakra UI v3**: sistema principal de componentes (`Box`, `Flex`, `Grid`, `Stack`, `Button`, `Input`, `Heading`, `Text`).
 - **next-themes**: guarda e aplica o modo claro e escuro (classe `dark` ou `light` no `<html>`), como o Chakra v3 recomenda.
-- **Rotas (react-router)**: a Home (`/`) reúne barra de mercado, gráfico, simulador e calculadora. Cada outra página tem rota própria: Guia PUT (`/guia`), Operações com ganhos (`/operacoes`), Opções importadas (`/opcoes`) e Patrimônio (`/projecao`). O menu mostra só páginas; seções como Simulador, Calculadora e Ganhos não têm item próprio. O Netlify manda todo endereço para o `index.html` (`netlify.toml`).
+- **Rotas (react-router)**: a Home (`/`) reúne gráfico, simulador e calculadora. Cada outra página tem rota própria: Guia PUT (`/guia`), Operações com ganhos (`/operacoes`), Opções importadas (`/opcoes`) e Patrimônio (`/projecao`). O menu mostra só páginas; seções como Simulador, Calculadora e Ganhos não têm item próprio. O Netlify manda todo endereço para o `index.html` (`netlify.toml`).
 - **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
 - **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
 - **@chakra-ui/charts** (sobre **Recharts** 3): gráficos de linha, como a evolução do patrimônio. Usa `Chart.Root`, `useChart`, `Chart.Legend` e `Chart.Tooltip`, com cores pelos tokens do tema. O gráfico fica dentro de `ResponsiveContainer`.
@@ -165,7 +165,7 @@ Padrões de arquitetura para lógica de tela e de dados, válidos para qualquer 
 
 ## Dados e fontes
 
-- Cotações e histórico: API da brapi (`src/lib/brapi.ts`), sem token. O histórico só é pedido depois que a cotação termina (a brapi responde 429 a requisições juntas). Erros aparecem na barra de mercado com o ticker.
+- Cotações e histórico: API da brapi (`src/lib/brapi.ts`), sem token. O histórico só é pedido depois que a cotação termina (a brapi responde 429 a requisições juntas). Desde que a barra de mercado saiu da Home, erros de consulta não têm aviso próprio na página.
 - Selic: a série 432 do Banco Central (`src/lib/mercado/selic.ts`, consulta por intervalo de 365 dias até hoje) define a taxa de juros inicial, mostrada no topo, ao lado do ticker (só leitura) e nos campos de taxa das seções (calculadora e projeção). A barra mostra a data do último ajuste ("vigente desde"). Não usa datas futuras (reuniões já publicadas). A taxa é uma só para a página: digitar outra taxa em qualquer seção a altera em todas, e fica salva em `renda-plus-taxa-base-v1`; campo vazio volta a seguir a Selic. Se a consulta falhar, a taxa começa em 13,75.
 - Referências (Banco Central, B3 Bora Investir) ficam como links no próprio `Explanation` de cada seção.
 - Valor de referência no código (ex.: `TAXA_JUROS_REFERENCIA`) é uma constante escrita à mão. Quando mudar, atualizar a constante e a documentação.
@@ -221,7 +221,7 @@ A pasta `docs/` documenta arquitetura, cálculos, dados e desenvolvimento. Ao en
 
 1. **Paleta de marca**: provisória em azul-petróleo (token `pastelGreen`, nome mantido, em `src/theme.ts`), usada em botões principais, seleção, bordas dos cartões e destaques. Os demais tons são os padrões do Chakra. Trocar a paleta muda só `theme.ts`.
 2. **Aviso legal** no rodapé (texto a definir).
-3. **Testes de interface**: há um teste de componente (`Explanation`) com Testing Library. Falta cobrir os fluxos principais do simulador e da barra de mercado.
+3. **Testes de interface**: há um teste de componente (`Explanation`) com Testing Library. Falta cobrir os fluxos principais do simulador e do topo.
 4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
 5. **Simulador:** os campos de posição não são restaurados ao abrir a página (decisão de origem; revisar se for útil).
 6. **SOLID e clean code**: já separados em `lib` e hooks o simulador, a cesta, as curvas, os cenários, os ganhos, a projeção, a tabela de opções importadas, a superfície 3D, a calculadora e o gráfico (relógio e tela cheia). Falta separar a lógica de `BollingerChart` (ciclo de vida do gráfico) e de `PutGuide`, e os tipos e constantes que ainda declaram tipos em `lib`.
