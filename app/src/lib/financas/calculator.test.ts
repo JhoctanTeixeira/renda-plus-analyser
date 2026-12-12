@@ -51,3 +51,15 @@ describe('calculate', () => {
     expect(r.anualTotal).toBeNaN();
   });
 });
+
+describe('premio mais juros', () => {
+  it('soma o prêmio (resultado) com os juros da garantia', () => {
+    const r = calculate(base);
+    expect(r.premioMaisJuros).toBeCloseTo(r.resultado + r.juros, 6);
+  });
+  it('sem dias até o vencimento, a soma é só o prêmio', () => {
+    const r = calculate({ ...base, dias: NaN });
+    expect(r.juros).toBe(0);
+    expect(r.premioMaisJuros).toBeCloseTo(r.resultado, 6);
+  });
+});

@@ -21,6 +21,7 @@ type CalculatorResult = {
   anual: number;
   maximo: number;
   juros: number;
+  premioMaisJuros: number;
   total: number;
   anualTotal: number;
 };
@@ -50,6 +51,7 @@ const calculate = (e: CalculatorInput): CalculatorResult => {
     anual: temDias ? (retorno * BASE_DIAS_ANO) / e.dias : NaN,
     maximo,
     juros,
+    premioMaisJuros: resultado + juros,
     total,
     anualTotal: temDias ? (total * BASE_DIAS_ANO) / e.dias : NaN,
   };

@@ -2,7 +2,7 @@
 
 > Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus.
 
-Última atualização: 2026-12-11
+Última atualização: 2026-12-12
 
 ## 🧭 Visão geral
 
@@ -118,6 +118,7 @@ Na planilha, a letra da série indica tipo e mês (A a L são calls, M a X são 
 | 📊 Resultado | com recompra: (prêmio − recompra) × quantidade; com exercício: (prêmio − (strike − preço)) × quantidade; senão: prêmio total |
 | 📈 Retorno total (com juros) | (resultado + juros) ÷ garantia × 100 |
 | 🏦 Juros da garantia | garantia × ((1 + taxa)^(dias ÷ 365) − 1) |
+| ➕ Prêmio + RF | prêmio (resultado) + juros da garantia |
 
 Todas as fórmulas, com casos e limitações, estão em [docs/calculos.md](docs/calculos.md).
 

@@ -1,4 +1,4 @@
-import { LuPercent, LuLock, LuCoins, LuCalendarClock, LuLandmark, LuTrendingUp } from 'react-icons/lu';
+import { LuPercent, LuLock, LuCoins, LuCalendarClock, LuLandmark, LuPlus, LuTrendingUp } from 'react-icons/lu';
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import { useCalculadoraRetorno } from './hooks/useCalculadoraRetorno';
@@ -43,7 +43,10 @@ const ReturnCalculator = () => {
         <Kpi icone={<LuPercent />} label="Retorno da operação" valor={r ? formatPercent(r.retorno) : TRACO} destaque />
         <Kpi icone={<LuCalendarClock />} label="Anualizado (simples)" valor={r && Number.isFinite(r.anual) ? formatPercent(r.anual) : TRACO} />
         <Kpi icone={<LuLandmark />} label="RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.juros) : TRACO} />
-        <Kpi icone={<LuTrendingUp />} label="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : TRACO} destaque />
+        <Kpi icone={<LuPlus />} label="Prêmio + RF" valor={r && Number.isFinite(r.juros) && r.juros !== 0 ? formatBRL(r.premioMaisJuros) : TRACO} />
+        <Box gridColumn="1 / -1">
+          <Kpi icone={<LuTrendingUp />} label="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : TRACO} destaque />
+        </Box>
       </Grid>
 
       <Text fontSize="sm" color="fg.muted">As fórmulas aparecem nos exemplos.</Text>
