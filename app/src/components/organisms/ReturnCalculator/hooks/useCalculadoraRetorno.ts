@@ -37,9 +37,9 @@ const useCalculadoraRetorno = () => {
   const dias = diasDigitados ?? (diasDoVencimento === null ? '' : String(diasDoVencimento));
   const setDias = (novo: string) => setDiasDigitados(novo);
 
-  const { resultado, valido } = useMemo(() => {
+  const { resultado } = useMemo(() => {
     const valido = entradasValidas({ premio, qtd, strike, garantiaManual, recompra, dias });
-    if (!valido) return { resultado: null, valido: false };
+    if (!valido) return { resultado: null };
     const p = parseBR(premio);
     const q = parseBR(qtd);
     const k = parseBR(strike);
@@ -48,7 +48,6 @@ const useCalculadoraRetorno = () => {
     const d = dias.trim() === '' ? NaN : parseBR(dias);
     const t = taxaBase.trim() === '' ? NaN : parseBR(taxaBase) / 100;
     return {
-      valido: true,
       resultado: calculate({
         premio: p,
         qtd: q,
@@ -64,7 +63,7 @@ const useCalculadoraRetorno = () => {
 
   return {
     premio, setPremio, qtd, setQtd, strike, setStrike, garantiaManual, setGarantiaManual,
-    preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, setTaxaBase, resultado, valido,
+    preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, setTaxaBase, resultado,
   };
 };
 

@@ -3,15 +3,16 @@ import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import { useCalculadoraRetorno } from './hooks/useCalculadoraRetorno';
 import { NumberField } from '../../atoms/NumberField/NumberField';
-import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { DataTable } from '../../atoms/DataTable/DataTable';
+import { Explanation } from '../../molecules/Explanation/Explanation';
+import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 
 const ReturnCalculator = () => {
   const {
     premio, setPremio, qtd, setQtd, strike, setStrike, garantiaManual, setGarantiaManual,
-    preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, setTaxaBase, resultado, valido,
+    preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, setTaxaBase, resultado,
   } = useCalculadoraRetorno();
   const TRACO = '-';
   const r = resultado;
@@ -19,7 +20,52 @@ const ReturnCalculator = () => {
   return (
     <Stack gap={5}>
       <Box>
-        <SectionHeader titulo="Calculadora de Retorno" icone={<LuPercent />} subtitulo="Retorno da PUT vendida com a Renda Plus: prêmio, garantia e juros" />
+        <SectionHeader
+          titulo="Calculadora de Retorno"
+          icone={<LuPercent />}
+          subtitulo="Retorno da PUT vendida com a Renda Plus: prêmio, garantia e juros"
+          explicacao={
+            <Explanation titulo="Calculadora de Retorno">
+              <ExplanationItem icone={<LuCoins />}>
+                <Text>
+                  Exemplo ilustrativo. Premissas: strike de R$ 30,00, prêmio de R$ 1,20, 100 opções, garantia de R$ 3.000,00 e 30 dias úteis até o vencimento.
+                  Os exemplos não consideram custos nem impostos.
+                </Text>
+              </ExplanationItem>
+              <ExplanationItem icone={<LuPercent />}>
+                <DataTable>
+                  <Table.Header>
+                    <Table.Row>
+                      <Table.ColumnHeader>Cenário</Table.ColumnHeader>
+                      <Table.ColumnHeader>Resultado</Table.ColumnHeader>
+                      <Table.ColumnHeader>Retorno da operação</Table.ColumnHeader>
+                      <Table.ColumnHeader>Anualizado (simples)</Table.ColumnHeader>
+                    </Table.Row>
+                  </Table.Header>
+                  <Table.Body>
+                    <Table.Row><Table.Cell>Ação em R$ 32,00 no vencimento (sem exercício)</Table.Cell><Table.Cell>R$ 120,00</Table.Cell><Table.Cell>4,00%</Table.Cell><Table.Cell>33,60%</Table.Cell></Table.Row>
+                    <Table.Row><Table.Cell>Ação em R$ 28,00 no vencimento (exercido)</Table.Cell><Table.Cell>−R$ 80,00</Table.Cell><Table.Cell>−2,67%</Table.Cell><Table.Cell>−22,40%</Table.Cell></Table.Row>
+                    <Table.Row><Table.Cell>Recompra a R$ 0,40 após 10 dias úteis</Table.Cell><Table.Cell>R$ 80,00</Table.Cell><Table.Cell>2,67%</Table.Cell><Table.Cell>67,20%</Table.Cell></Table.Row>
+                  </Table.Body>
+                </DataTable>
+              </ExplanationItem>
+              <ExplanationItem icone={<LuCalendarClock />}>
+                <Stack gap={2}>
+                  <Text>
+                    (1) Sem exercício: resultado = (1,20 − 0,00) × 100 = R$ 120,00; retorno = 120 ÷ 3.000 = 4,00%; anualizado = 4,00% × 252 ÷ 30 = 33,60%.
+                  </Text>
+                  <Text>
+                    (2) Exercido com preço de R$ 28,00: resultado = (1,20 − (30,00 − 28,00)) × 100 = −R$ 80,00; retorno = −2,67%; anualizado = −2,67% × 252 ÷ 30 = −22,40%.
+                  </Text>
+                  <Text>
+                    (3) Recompra a R$ 0,40 após 10 dias úteis: resultado = (1,20 − 0,40) × 100 = R$ 80,00; retorno = 2,67%; anualizado = 2,67% × 252 ÷ 10 = 67,20%.
+                  </Text>
+                </Stack>
+              </ExplanationItem>
+              <Text fontSize="xs" color="fg.muted">Fonte: cálculo interno da tabela de operações, sem fonte externa. Quanto menor o prazo, maior o anualizado: use para comparar, não como promessa.</Text>
+            </Explanation>
+          }
+        />
       </Box>
 
       <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(2, 1fr)' }} gap={{ base: 3, md: 4 }} alignItems="end">
@@ -33,10 +79,6 @@ const ReturnCalculator = () => {
         <NumberField label="Renda Plus (% a.a.)" valor={taxaBase} onMudar={setTaxaBase} casas={2} placeholder="ex.: 13,75" ajuda="Taxa de juros compartilhada: mudar aqui muda também a taxa do topo e das outras seções. Vazio: volta a seguir a Selic meta." />
       </Grid>
 
-      {!valido && (
-        <Text color="fg.error">Preencha prêmio, quantidade e strike com valores válidos. Quantidade e strike devem ser maiores que zero.</Text>
-      )}
-
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
         <Kpi icone={<LuLock />} label="Garantia usada" valor={r ? formatBRL(r.garantia) : TRACO} />
         <Kpi icone={<LuCoins />} label="PREMIO" valor={r ? formatBRL(r.resultado) : TRACO} />
@@ -48,43 +90,6 @@ const ReturnCalculator = () => {
           <Kpi icone={<LuTrendingUp />} label="Retorno total RF + PREMIO" valor={r && r.juros !== 0 ? formatPercent(r.total) : TRACO} destaque />
         </Box>
       </Grid>
-
-      <Text fontSize="sm" color="fg.muted">As fórmulas aparecem nos exemplos.</Text>
-      <Collapsible titulo="Exemplos de cálculo do retorno">
-        <Stack gap={3}>
-          <Text fontSize="sm" color="fg.muted">
-            Premissas: strike de R$ 30,00, prêmio de R$ 1,20, 100 opções, garantia de R$ 3.000,00 e 30 dias úteis até o vencimento. Os exemplos não
-            consideram custos nem impostos.
-          </Text>
-          <DataTable>
-            <Table.Header>
-              <Table.Row>
-                <Table.ColumnHeader>Cenário</Table.ColumnHeader>
-                <Table.ColumnHeader>Resultado</Table.ColumnHeader>
-                <Table.ColumnHeader>Retorno da operação</Table.ColumnHeader>
-                <Table.ColumnHeader>Anualizado (simples)</Table.ColumnHeader>
-              </Table.Row>
-            </Table.Header>
-            <Table.Body>
-              <Table.Row><Table.Cell>Ação em R$ 32,00 no vencimento (sem exercício)</Table.Cell><Table.Cell>R$ 120,00</Table.Cell><Table.Cell>4,00%</Table.Cell><Table.Cell>33,60%</Table.Cell></Table.Row>
-              <Table.Row><Table.Cell>Ação em R$ 28,00 no vencimento (exercido)</Table.Cell><Table.Cell>−R$ 80,00</Table.Cell><Table.Cell>−2,67%</Table.Cell><Table.Cell>−22,40%</Table.Cell></Table.Row>
-              <Table.Row><Table.Cell>Recompra a R$ 0,40 após 10 dias úteis</Table.Cell><Table.Cell>R$ 80,00</Table.Cell><Table.Cell>2,67%</Table.Cell><Table.Cell>67,20%</Table.Cell></Table.Row>
-            </Table.Body>
-          </DataTable>
-          <Collapsible titulo="Passo a passo do cálculo">
-            <Text>
-              (1) Sem exercício: resultado = (1,20 − 0,00) × 100 = R$ 120,00; retorno = 120 ÷ 3.000 = 4,00%; anualizado = 4,00% × 252 ÷ 30 = 33,60%.
-            </Text>
-            <Text>
-              (2) Exercido com preço de R$ 28,00: resultado = (1,20 − (30,00 − 28,00)) × 100 = −R$ 80,00; retorno = −2,67%; anualizado = −2,67% × 252 ÷ 30 = −22,40%.
-            </Text>
-            <Text>
-              (3) Recompra a R$ 0,40 após 10 dias úteis: resultado = (1,20 − 0,40) × 100 = R$ 80,00; retorno = 2,67%; anualizado = 2,67% × 252 ÷ 10 = 67,20%.
-            </Text>
-          </Collapsible>
-          <Text fontSize="xs" color="fg.muted">Fonte: cálculo interno da tabela de operações, sem fonte externa. Quanto menor o prazo, maior o anualizado: use para comparar, não como promessa.</Text>
-        </Stack>
-      </Collapsible>
     </Stack>
   );
 };
