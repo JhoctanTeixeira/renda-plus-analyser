@@ -1,6 +1,8 @@
 import { LuPercent, LuTrendingUp } from 'react-icons/lu';
 import { Grid, Stack, Table, Text } from '@chakra-ui/react';
-import { formatBRL, corDoValor } from '../../../lib/formatacao/numbers';
+import { comSinal, formatBRL, corDoValor } from '../../../lib/formatacao/numbers';
+import { extremosDaLista } from '../../../lib/financas/extremos';
+import { CelulaPiscante } from '../../atoms/CelulaPiscante/CelulaPiscante';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
@@ -13,60 +15,62 @@ import { useProjecaoPatrimonio } from './hooks/useProjecaoPatrimonio';
 
 // Evolução do patrimônio: aporte inicial, aporte mensal, operação e SELIC (ao mês)
 const WealthProjection = () => {
-  const { proj, operacaoTxt, aporteIniTxt, aporteMensalTxt, taxaBase, setTaxaBase, meses, alterarAporteInicial, alterarAporteMensal, alterarOperacao } = useProjecaoPatrimonio();
+  const {
+    proj,
+    operacaoTxt,
+    aporteIniTxt,
+    aporteMensalTxt,
+    taxaBase,
+    setTaxaBase,
+    meses,
+    alterarAporteInicial,
+    alterarAporteMensal,
+    alterarOperacao,
+  } = useProjecaoPatrimonio();
   // Sem aporte, a projeção fica toda zerada: a tela diz o que preencher
   const semAporte = !proj.aporteInicial && !proj.aporteMensal;
 
   return (
     <Stack gap={5}>
-      <SectionHeader titulo="Projeção" icone={<LuTrendingUp />} subtitulo="Evolução do patrimônio com a Selic anual convertida para o mês"
+      <SectionHeader
+        titulo="Projeção"
+        icone={<LuTrendingUp />}
+        subtitulo="Evolução do patrimônio com a Selic anual convertida para o mês"
         explicacao={
-            <Explanation titulo="Projeção"
+          <Explanation
+            titulo="Projeção"
             fontes={[
-            { label: 'Banco Central (Selic meta)', url: 'https://dadosabertos.bcb.gov.br/dataset/groups/432-taxa-de-juros---meta-selic-definida-pelo-copom' },
-            { label: 'B3 Bora Investir (Selic)', url: 'https://borainvestir.b3.com.br/glossario/taxa-selic/' },
-            { label: 'B3 Bora Investir (reuniões do Copom)', url: 'https://borainvestir.b3.com.br/objetivos-financeiros/o-que-e-taxa-selic-entenda-como-ela-afeta-seu-dinheiro' },
+              {
+                label: 'Banco Central (Selic meta)',
+                url: 'https://dadosabertos.bcb.gov.br/dataset/groups/432-taxa-de-juros---meta-selic-definida-pelo-copom',
+              },
+              { label: 'B3 Bora Investir (Selic)', url: 'https://borainvestir.b3.com.br/glossario/taxa-selic/' },
+              {
+                label: 'B3 Bora Investir (reuniões do Copom)',
+                url: 'https://borainvestir.b3.com.br/objetivos-financeiros/o-que-e-taxa-selic-entenda-como-ela-afeta-seu-dinheiro',
+              },
             ]}
-            >
+          >
             <ExplanationItem icone={<LuTrendingUp />}>
               <Text mb={2}>
-              A projeção começa com o aporte inicial. A cada mês, o saldo anterior rende a taxa de operação somada à SELIC, e o aporte mensal é
-              acrescentado. A conta soma as taxas em vez de compô-las, então é uma aproximação.
+                A projeção começa com o aporte inicial. A cada mês, o saldo anterior rende a taxa de operação somada à SELIC, e o aporte mensal é
+                acrescentado. A conta soma as taxas em vez de compô-las, então é uma aproximação.
               </Text>
             </ExplanationItem>
             <ExplanationItem icone={<LuPercent />}>
               <Text>
-              A SELIC é a taxa básica de juros, definida pelo Copom, e é informada ao ano. A projeção a converte em taxa mensal equivalente. Valores passados ou projetados não são garantia de rentabilidade.
+                A SELIC é a taxa básica de juros, definida pelo Copom, e é informada ao ano. A projeção a converte em taxa mensal equivalente. Valores
+                passados ou projetados não são garantia de rentabilidade.
               </Text>
             </ExplanationItem>
-            </Explanation>
+          </Explanation>
         }
       />
 
       <Grid templateColumns={{ base: '1fr 1fr', md: 'repeat(4, 1fr)' }} gap={3}>
-        <NumberField
-          label="Aporte inicial"
-          casas={2}
-          moeda
-          placeholder="R$ 0,00"
-          valor={aporteIniTxt}
-          onMudar={alterarAporteInicial}
-        />
-        <NumberField
-          label="Aporte mensal"
-          casas={2}
-          moeda
-          placeholder="R$ 0,00"
-          valor={aporteMensalTxt}
-          onMudar={alterarAporteMensal}
-        />
-        <NumberField
-          label="Operação (% a.m.)"
-          casas={3}
-          valor={operacaoTxt}
-          placeholder="ex.: 1,5"
-          onMudar={alterarOperacao}
-        />
+        <NumberField label="Aporte inicial" casas={2} moeda placeholder="R$ 0,00" valor={aporteIniTxt} onMudar={alterarAporteInicial} />
+        <NumberField label="Aporte mensal" casas={2} moeda placeholder="R$ 0,00" valor={aporteMensalTxt} onMudar={alterarAporteMensal} />
+        <NumberField label="Operação (% a.m.)" casas={3} valor={operacaoTxt} placeholder="ex.: 1,5" onMudar={alterarOperacao} />
         <NumberField
           label="Taxa de juros (% a.a.)"
           casas={2}
@@ -79,7 +83,11 @@ const WealthProjection = () => {
       <Text fontSize="sm" color="fg.muted">
         Cada mês soma o aporte mensal ao saldo e rende a operação e a SELIC.
       </Text>
-      {semAporte && <Text fontSize="sm" color="fg.muted">Preencha o aporte inicial ou o mensal para ver a evolução do patrimônio.</Text>}
+      {semAporte && (
+        <Text fontSize="sm" color="fg.muted">
+          Preencha o aporte inicial ou o mensal para ver a evolução do patrimônio.
+        </Text>
+      )}
 
       <Stack gap={2}>
         <Text fontWeight="semibold">Resumo por prazo</Text>
@@ -94,19 +102,43 @@ const WealthProjection = () => {
             </Table.Row>
           </Table.Header>
           <Table.Body>
-            {TERMS.map((m) => {
-              const r = meses[m - 1];
-              if (!r) return null;
-              return (
-                <Table.Row key={m}>
-                  <Table.Cell>{m} meses</Table.Cell>
-                  <Table.Cell>{formatBRL(r.B - r.extra - proj.aporteMensal * m)}</Table.Cell>
-                  <Table.Cell>{formatBRL(r.B - r.extra)}</Table.Cell>
-                  <Table.Cell display={{ base: 'none', md: 'table-cell' }}>{formatBRL(r.C)}</Table.Cell>
-                  <Table.Cell display={{ base: 'none', md: 'table-cell' }} color={corDoValor(r.F)}>{formatBRL(r.F)}</Table.Cell>
-                </Table.Row>
-              );
-            })}
+            {(() => {
+              // Máximo e mínimo da coluna "Com aporte", destacados na tabela
+              const linhasVisiveis = TERMS.map((m) => meses[m - 1]).filter((r): r is NonNullable<typeof r> => Boolean(r));
+              const extremos = extremosDaLista(linhasVisiveis.map((r) => r.B - r.extra));
+              return TERMS.map((m) => {
+                const r = meses[m - 1];
+                if (!r) return null;
+                const indice = linhasVisiveis.indexOf(r);
+                return (
+                  <Table.Row key={m}>
+                    <Table.Cell>{m} meses</Table.Cell>
+                    <Table.Cell>
+                      <CelulaPiscante valor={formatBRL(r.B - r.extra - proj.aporteMensal * m)}>
+                        {formatBRL(r.B - r.extra - proj.aporteMensal * m)}
+                      </CelulaPiscante>
+                    </Table.Cell>
+                    <Table.Cell>
+                      <CelulaPiscante valor={formatBRL(r.B - r.extra)}>{formatBRL(r.B - r.extra)}</CelulaPiscante>
+                      {indice === extremos.maior && (
+                        <Text as="span" fontSize="xs" color="fg.muted" ml={1}>
+                          máx.
+                        </Text>
+                      )}
+                      {indice === extremos.menor && (
+                        <Text as="span" fontSize="xs" color="fg.muted" ml={1}>
+                          mín.
+                        </Text>
+                      )}
+                    </Table.Cell>
+                    <Table.Cell display={{ base: 'none', md: 'table-cell' }}>{formatBRL(r.C)}</Table.Cell>
+                    <Table.Cell display={{ base: 'none', md: 'table-cell' }} color={corDoValor(r.F)} textAlign="end">
+                      <CelulaPiscante valor={formatBRL(r.F)}>{comSinal(r.F, formatBRL(r.F))}</CelulaPiscante>
+                    </Table.Cell>
+                  </Table.Row>
+                );
+              });
+            })()}
           </Table.Body>
         </DataTable>
       </Stack>
@@ -142,7 +174,6 @@ const WealthProjection = () => {
           </Table.Body>
         </DataTable>
       </Collapsible>
-
     </Stack>
   );
 };

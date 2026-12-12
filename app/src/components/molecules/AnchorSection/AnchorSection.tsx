@@ -9,7 +9,9 @@ const AnchorSection = ({ id, children, largura = 'inteira', semPadding = false }
     scrollMarginTop={{ base: "130px", md: "72px" }}
     variant="outline"
     rounded="xl"
-    shadow={{ base: 'brilhoVerde', md: 'none' }}
+    shadow="brilhoVerde"
+    borderTopWidth="2px"
+    borderTopColor="pastelGreen.solid"
     minW={0}
     gridColumn={{
       base: '1 / -1',
@@ -17,7 +19,7 @@ const AnchorSection = ({ id, children, largura = 'inteira', semPadding = false }
       '2xl': largura === 'inteira' ? '1 / -1' : 'auto',
     }}
   >
-    <Card.Body gap={{ base: 2, md: 3 }} p={semPadding ? 0 : 3}>
+    <Card.Body gap={{ base: 2, md: 2 }} p={semPadding ? 0 : { base: 3, md: 2 }}>
       {children}
     </Card.Body>
   </Card.Root>

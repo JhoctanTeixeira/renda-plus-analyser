@@ -4,11 +4,14 @@ import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { corDoValor, formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import type { Cotacao } from '../../../lib/mercado/quote';
+import { useHistoricoDePrecos } from '../../../lib/mercado/hooks/useHistoricoDePrecos';
+import { Sparkline } from '../Sparkline/Sparkline';
+import { IndicadorPregao } from '../IndicadorPregao/IndicadorPregao';
 import { INTERVALO_DO_CARROSSEL_MS, SLIDE_COTACAO, SLIDE_JUROS } from './types/FaixaCotacao.types';
 
 // Preço e variação do dia. Quando o preço muda, a linha pisca na cor da variação;
 // a animação é refeita pela chave (preço), e some para quem prefere menos movimento.
-const LinhaCotacao = ({ cotacao }: { cotacao: Cotacao }) => {
+const LinhaCotacao = ({ cotacao, historico }: { cotacao: Cotacao; historico: number[] }) => {
   const altaDoDia = (cotacao.variacaoPercentual ?? 0) >= 0;
   return (
     <Flex
@@ -21,6 +24,7 @@ const LinhaCotacao = ({ cotacao }: { cotacao: Cotacao }) => {
       animation={`${altaDoDia ? 'pulsoAlta' : 'pulsoBaixa'} 0.8s ease-out`}
       _motionReduce={{ animation: 'none' }}
     >
+      <IndicadorPregao />
       <Text fontWeight="bold" fontSize="sm" flexShrink={0}>{cotacao.ticker}</Text>
       <Text fontWeight="semibold" fontSize="sm" flexShrink={0} whiteSpace="nowrap">{formatBRL(cotacao.preco)}</Text>
       {cotacao.variacaoPercentual !== null && (
@@ -29,6 +33,7 @@ const LinhaCotacao = ({ cotacao }: { cotacao: Cotacao }) => {
           {formatPercent(cotacao.variacaoPercentual)}
         </Text>
       )}
+      <Sparkline valores={historico} />
     </Flex>
   );
 };
@@ -49,14 +54,14 @@ const TaxaDeJuros = () => {
 };
 
 // Celular: um slide por vez (cotação, depois taxa), no mesmo lugar, sem quebra de linha
-const CarrosselDaFaixa = ({ slide }: { slide: number }) => {
+const CarrosselDaFaixa = ({ slide, historico }: { slide: number; historico: number[] }) => {
   const { cotacao } = useMercado();
   const mostrandoCotacao = slide === SLIDE_COTACAO;
   const transicao = { transition: 'opacity 0.4s ease, visibility 0.4s', _motionReduce: { transition: 'none' } };
   return (
     <Grid display={{ base: 'grid', md: 'none' }} gridTemplateAreas="'faixa'" minW={0}>
       <Flex gridArea="faixa" justify="center" minW={0} opacity={mostrandoCotacao ? 1 : 0} visibility={mostrandoCotacao ? 'visible' : 'hidden'} {...transicao}>
-        {cotacao && <LinhaCotacao key={cotacao.preco} cotacao={cotacao} />}
+        {cotacao && <LinhaCotacao key={cotacao.preco} cotacao={cotacao} historico={historico} />}
       </Flex>
       <Flex gridArea="faixa" align="center" justify="center" gap={2} minW={0} opacity={mostrandoCotacao ? 0 : 1} visibility={mostrandoCotacao ? 'hidden' : 'visible'} {...transicao}>
         {cotacao && <Text fontWeight="bold" fontSize="sm" flexShrink={0}>{cotacao.ticker}</Text>}
@@ -69,6 +74,7 @@ const CarrosselDaFaixa = ({ slide }: { slide: number }) => {
 const FaixaCotacao = () => {
   const { cotacao } = useMercado();
   const [slide, setSlide] = useState(SLIDE_COTACAO);
+  const historico = useHistoricoDePrecos(cotacao?.ticker ?? '', cotacao?.preco ?? null);
 
   useEffect(() => {
     const id = setInterval(() => setSlide((atual) => (atual === SLIDE_COTACAO ? SLIDE_JUROS : SLIDE_COTACAO)), INTERVALO_DO_CARROSSEL_MS);
@@ -78,10 +84,10 @@ const FaixaCotacao = () => {
   return (
     <>
       <Flex display={{ base: 'none', md: 'flex' }} align="center" justify="center" columnGap={3} minW={0}>
-        {cotacao && <LinhaCotacao key={cotacao.preco} cotacao={cotacao} />}
+        {cotacao && <LinhaCotacao key={cotacao.preco} cotacao={cotacao} historico={historico} />}
         <TaxaDeJuros />
       </Flex>
-      <CarrosselDaFaixa slide={slide} />
+      <CarrosselDaFaixa slide={slide} historico={historico} />
     </>
   );
 };

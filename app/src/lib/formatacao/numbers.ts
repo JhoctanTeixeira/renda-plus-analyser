@@ -23,6 +23,9 @@ const formatNumber = (valor: number, casas: number): string => valor.toFixed(cas
 
 const signed = (valor: number): string => (valor > 0 ? '+' : '') + valor;
 
+// Põe "+" antes do texto quando o valor é positivo (o sinal de menos já vem do próprio número)
+const comSinal = (valor: number | null, texto: string): string => (valor !== null && valor > 0 ? '+' + texto : texto);
+
 // Cor de token do Chakra para ganho e perda; null ou zero não tem cor
 const corDoValor = (valor: number | null): string | undefined =>
   valor === null ? undefined : valor > 0 ? 'ganho.fg' : valor < 0 ? 'perda.fg' : undefined;
@@ -52,4 +55,4 @@ const pctOuVazio = (valor: number | null): string =>
 const numOuVazio = (valor: number | null): string =>
   valor === null ? '' : valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export { brlOuVazio, pctOuVazio, numOuVazio, parseBR, formatBRL, formatPercent, formatNumber, formatCompact, formatInput, signed, corDoValor };
+export { brlOuVazio, pctOuVazio, numOuVazio, parseBR, formatBRL, formatPercent, formatNumber, formatCompact, formatInput, signed, comSinal, corDoValor };

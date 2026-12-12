@@ -10,10 +10,13 @@ import { CurvesSimulator } from '../CurvesSimulator/CurvesSimulator';
 import { BasketSimulator } from '../BasketSimulator/BasketSimulator';
 import { Surface3D } from '../Surface3D/Surface3D';
 import { useSimulador } from './hooks/useSimulador';
+import { useMercado } from '../../../lib/mercado/hooks/useMercado';
+import { horaDeBrasilia } from '../../../lib/mercado/pregao';
 import type { View } from './types/Simulator.types';
 
 // Simulador de opções: posição (2D), superfície 3D e cesta de pernas. Os valores de posição não são restaurados ao abrir.
 const Simulator = () => {
+  const { cotacao: cotacaoDoAtivo } = useMercado();
   const {
     visao, setVisao, estado, modo, setModo, curvas, setCurvas, pernas, setPernas, status,
     estadoPosicao, lista, strikes, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
@@ -71,6 +74,7 @@ const Simulator = () => {
       />
 
       <PositionSimulator
+        horarioDoAtivo={cotacaoDoAtivo?.horarioUltimoNegocio ? horaDeBrasilia(cotacaoDoAtivo.horarioUltimoNegocio) : null}
         estado={estadoPosicao}
         onChange={aoMudarPosicao}
         p={p}

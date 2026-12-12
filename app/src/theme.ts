@@ -51,11 +51,12 @@ const config = defineConfig({
     keyframes: {
       pulsoAlta: { '0%': { backgroundColor: comAlpha(COR_ALTA, 0.25) }, '100%': { backgroundColor: 'transparent' } },
       pulsoBaixa: { '0%': { backgroundColor: comAlpha(COR_BAIXA, 0.25) }, '100%': { backgroundColor: 'transparent' } },
+      // Valor recalculado em tabela: pisca em verde uma vez, sem indicar alta ou baixa
+      pulsoVerde: { '0%': { backgroundColor: comAlpha(VERDE_PASTEL[500].value, 0.35) }, '100%': { backgroundColor: 'transparent' } },
     },
     tokens: {
       colors: { pastelGreen: VERDE_PASTEL },
       // Brilho verde ao redor dos cartões no celular, para separar um do outro
-      shadows: { brilhoVerde: { value: `0 0 16px 0 ${comAlpha(VERDE_PASTEL[700].value, 0.35)}` } },
       // Fira Code em todo o site: texto, títulos e números
       fonts: {
         body: { value: "'Fira Code Variable', 'Fira Code', ui-monospace, monospace" },
@@ -64,6 +65,15 @@ const config = defineConfig({
       },
     },
     semanticTokens: {
+      // Brilho verde dos cartões e da barra de baixo: mais suave no claro, mais forte no escuro
+      shadows: {
+        brilhoVerde: {
+          value: {
+            base: `0 0 16px 0 ${comAlpha(VERDE_PASTEL[700].value, 0.22)}`,
+            _dark: `0 0 16px 0 ${comAlpha(VERDE_PASTEL[700].value, 0.45)}`,
+          },
+        },
+      },
       colors: {
         // Ganho e perda: azul e vermelhão, com tom claro no modo escuro. Texto com 4,5:1 e barras com 3:1.
         ganho: {

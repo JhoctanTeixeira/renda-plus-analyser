@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { corDoValor, formatBRL, formatCompact, formatInput, parseBR } from './numbers';
+import { comSinal, corDoValor, formatBRL, formatCompact, formatInput, parseBR } from './numbers';
 
 describe('parseBR', () => {
   it('aceita o padrão brasileiro com vírgula decimal e ponto de milhar', () => {
@@ -69,5 +69,14 @@ describe('formatBRL', () => {
     expect(formatBRL(-0.000001)).toBe('R$ 0,00');
     expect(formatBRL(-0)).toBe('R$ 0,00');
     expect(formatBRL(-1.5)).toBe('R$ -1,50');
+  });
+});
+
+describe('comSinal', () => {
+  it('põe + só em valor positivo', () => {
+    expect(comSinal(2, '2,00%')).toBe('+2,00%');
+    expect(comSinal(-2, '-2,00%')).toBe('-2,00%');
+    expect(comSinal(0, '0,00%')).toBe('0,00%');
+    expect(comSinal(null, '')).toBe('');
   });
 });

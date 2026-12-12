@@ -34,7 +34,7 @@ const MenuNavegacao = ({ orientacao, recolhido = false }: MenuNavegacaoProps) =>
     );
   });
 
-  if (orientacao === 'inferior') return <Flex as="nav" aria-label="Páginas" align="stretch" px={1} py={1}>{itens}</Flex>;
+  if (orientacao === 'inferior') return <Flex as="nav" aria-label="Páginas" align="stretch" px={1} py={1} borderTopWidth="2px" borderTopColor="pastelGreen.solid" shadow="brilhoVerde">{itens}</Flex>;
   return <Stack as="nav" aria-label="Páginas" gap={1}>{itens}</Stack>;
 };
 

@@ -13,6 +13,8 @@ export type PositionSimulatorProps = {
   strikes: number[];
   opcaoSelecionada: OpcaoImportada | null;
   status: string;
+  // Horário do último negócio do ativo, já em Brasília (ex.: 18:00:00)
+  horarioDoAtivo: string | null;
 };
 
 // Textos de ajuda da tela

@@ -13,7 +13,7 @@ import type { PositionSimulatorProps } from './types/PositionSimulator.types';
 
 // Campos do lançamento (C/V, tipo, vencimento e strike), quantidade, preço e volatilidade, cotação da opção e cenários.
 // Os juros vêm da taxa de juros da barra de mercado.
-const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, strikes, opcaoSelecionada, status }: PositionSimulatorProps) => {
+const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, strikes, opcaoSelecionada, status, horarioDoAtivo }: PositionSimulatorProps) => {
   const S = parseBR(estado.cotacao) || 40;
   const faltaCotacao = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
   const mensagem =
@@ -30,6 +30,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
     <Stack gap={4}>
       <Text fontSize="sm" color="fg.muted">
         Cotação do ativo: {estado.cotacao ? formatBRL(parseBR(estado.cotacao)) : 'aguardando o gráfico'}
+        {estado.cotacao && horarioDoAtivo ? ` · às ${horarioDoAtivo}` : ''}
       </Text>
       {/* Operação: lado, tipo, vencimento e strike */}
       <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }} gap={4}>
@@ -51,7 +52,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
             opcoes={[{ valor: 'put', label: 'PUT' }, { valor: 'call', label: 'CALL' }]}
           />
         </Stack>
-        <Box>
+        <Box gridColumn={{ base: '1 / -1', md: 'auto' }}>
         <Combobox
           label="Vencimento"
           mostrarRotulo
@@ -63,7 +64,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
           placeholder="Digite a data"
         />
         </Box>
-        <Box>
+        <Box gridColumn={{ base: '1 / -1', md: 'auto' }}>
         <Combobox
           label="Strike"
           mostrarRotulo
