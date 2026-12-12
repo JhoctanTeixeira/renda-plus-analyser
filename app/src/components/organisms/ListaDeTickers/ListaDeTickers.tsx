@@ -1,6 +1,7 @@
-import { Button, Flex, IconButton, Popover, Portal, Stack, Text } from '@chakra-ui/react';
+import { Box, Button, Flex, IconButton, Popover, Portal, Stack, Text } from '@chakra-ui/react';
 import { LuPlus, LuX } from 'react-icons/lu';
 import { TextField } from '../../atoms/TextField/TextField';
+import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
 import { LogoDoTicker } from '../../atoms/LogoDoTicker/LogoDoTicker';
 import { corDoValor, formatPercent } from '../../../lib/formatacao/numbers';
 import { useListaDeTickers } from './hooks/useListaDeTickers';
@@ -8,6 +9,8 @@ import type { ListaDeTickersProps } from './types/ListaDeTickers.types';
 
 // Altura comum de todas as abas e dos botões da barra
 const ALTURA_ABA = '12';
+// Botões da barra (+ e opções): mesmo tamanho e mesmo estilo
+const ALTURA_BOTAO = '8';
 
 // Barra do gráfico: o ativo aberto em destaque (logo, ticker e variação do dia), os outros em quadros com o código,
 // o botão + para adicionar e as ações do gráfico à direita. Clicar num quadro abre aquele ativo
@@ -90,17 +93,11 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
       </Flex>
       <Popover.Root open={aberto} onOpenChange={(detalhes) => setAberto(detalhes.open)} positioning={{ placement: 'bottom-end' }}>
         <Popover.Trigger asChild>
-          <IconButton
-            variant="outline"
-            colorPalette="pastelGreen"
-            boxSize={ALTURA_ABA}
-            rounded="lg"
-            aria-label="Adicionar ticker"
-            title="Adicionar ticker"
-            flexShrink={0}
-          >
-            <LuPlus />
-          </IconButton>
+          <Box as="span" display="inline-flex" flexShrink={0}>
+            <BotaoBarra ariaLabel="Adicionar ticker" boxSize={ALTURA_BOTAO} rounded="lg">
+              <LuPlus />
+            </BotaoBarra>
+          </Box>
         </Popover.Trigger>
         <Portal>
           <Popover.Positioner>

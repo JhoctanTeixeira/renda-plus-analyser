@@ -21,15 +21,7 @@ const ChartMenu = ({ grupos, camadas = [], acoes, dentroDaTelaCheia = false, anc
     <Menu.Trigger asChild>
       <Box as="span" display="inline-flex">
         <InfoTooltip texto="Opções do gráfico" sublinhado={false}>
-          <BotaoBarra
-            ariaLabel="Opções do gráfico"
-            boxSize="12"
-            rounded="lg"
-            bg="transparent"
-            opacity={{ base: 1, md: 0 }}
-            _groupHover={{ opacity: 1 }}
-            _expanded={{ opacity: 1 }}
-          >
+          <BotaoBarra ariaLabel="Opções do gráfico" boxSize="8" rounded="lg">
             <LuEllipsis />
           </BotaoBarra>
         </InfoTooltip>

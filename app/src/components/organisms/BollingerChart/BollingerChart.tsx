@@ -595,46 +595,49 @@ const BollingerChart = () => {
     if (novo.intervalo === intervalo) aplicarJanela(novo.janela, dados);
   };
 
+  // Barra de abas e botões do gráfico: fica no topo, dentro da moldura (inclusive na tela cheia)
+  const barraDeTickers = (
+    <ListaDeTickers
+      acoes={
+        <ChartMenu
+          dentroDaTelaCheia={telaCheia}
+          ancora={molduraRef}
+          grupos={[
+            {
+              label: 'Tipo de gráfico',
+              valor: tipo,
+              opcoes: TIPOS_GRAFICO.map((t) => ({ valor: t.valor, label: t.label })),
+              onChange: (v) => setTipo(v as TipoGrafico),
+            },
+            {
+              label: 'Escala de preço',
+              valor: escala,
+              opcoes: ESCALAS.map((e) => ({ valor: e.valor, label: e.label })),
+              onChange: (v) => setEscala(v as EscalaPreco),
+            },
+          ]}
+          camadas={[
+            { valor: 'bandas', label: 'Bandas de Bollinger', marcado: camadas.bandas, onMudar: (m) => alterarCamada('bandas', m) },
+            { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
+            { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
+            { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
+            { valor: 'rsi', label: 'RSI (14)', marcado: camadas.rsi, onMudar: (m) => alterarCamada('rsi', m) },
+            {
+              valor: 'vencimento',
+              label: 'Data de vencimento da opção',
+              marcado: camadas.vencimento,
+              onMudar: (m) => alterarCamada('vencimento', m),
+            },
+          ]}
+          acoes={[]}
+        />
+      }
+    />
+  );
+
   return (
     <Stack gap={0} rounded="lg" overflow="hidden" bg="bg.panel">
-      <Box pt={2}>
-        <ListaDeTickers
-          acoes={
-            <ChartMenu
-              dentroDaTelaCheia={telaCheia}
-              ancora={molduraRef}
-              grupos={[
-                {
-                  label: 'Tipo de gráfico',
-                  valor: tipo,
-                  opcoes: TIPOS_GRAFICO.map((t) => ({ valor: t.valor, label: t.label })),
-                  onChange: (v) => setTipo(v as TipoGrafico),
-                },
-                {
-                  label: 'Escala de preço',
-                  valor: escala,
-                  opcoes: ESCALAS.map((e) => ({ valor: e.valor, label: e.label })),
-                  onChange: (v) => setEscala(v as EscalaPreco),
-                },
-              ]}
-              camadas={[
-                { valor: 'bandas', label: 'Bandas de Bollinger', marcado: camadas.bandas, onMudar: (m) => alterarCamada('bandas', m) },
-                { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
-                { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
-                { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
-                { valor: 'rsi', label: 'RSI (14)', marcado: camadas.rsi, onMudar: (m) => alterarCamada('rsi', m) },
-                {
-                  valor: 'vencimento',
-                  label: 'Data de vencimento da opção',
-                  marcado: camadas.vencimento,
-                  onMudar: (m) => alterarCamada('vencimento', m),
-                },
-              ]}
-              acoes={[]}
-            />
-          }
-        />
-      </Box>
+      {!telaCheia && <Box pt={2}>{barraDeTickers}</Box>}
       <Box
         ref={molduraRef}
         borderWidth="0"
@@ -645,6 +648,7 @@ const BollingerChart = () => {
         flexDirection="column"
         h={telaCheia ? '100dvh' : undefined}
       >
+        {telaCheia && <Box pt={2}>{barraDeTickers}</Box>}
         <Box
           position="relative"
           display={telaCheia ? 'flex' : 'block'}
