@@ -55,7 +55,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
             opcoes={[{ valor: 'put', label: 'PUT' }, { valor: 'call', label: 'CALL' }]}
           />
         </Stack>
-        <Box gridColumn={{ base: '1 / -1', md: 'auto' }}>
+        <Box>
         <Combobox
           label="Vencimento"
           mostrarRotulo
@@ -67,7 +67,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
           placeholder="Digite a data"
         />
         </Box>
-        <Box gridColumn={{ base: '1 / -1', md: 'auto' }}>
+        <Box>
         <Combobox
           label="Strike"
           mostrarRotulo
@@ -82,10 +82,10 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
       </Grid>
 
       {/* Valores: quantidade, preço de entrada e volatilidade */}
-      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }} gap={4}>
+      <Grid templateColumns={{ base: 'repeat(3, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))' }} gap={4} alignItems="end">
         <NumberField label="Quantidade" casas={0} obrigatorio valor={estado.qtd} onMudar={(qtd) => onChange({ qtd })} placeholder="ex.: 1.000" />
         <NumberField label="Preço de entrada" casas={2} moeda valor={estado.entrada} onMudar={(entrada) => onChange({ entrada })} placeholder="0,00" ajuda={ajudaEntrada} />
-        <Box gridColumn={{ base: '1 / -1', md: 'auto' }}>
+        <Box>
         <NumberField label="Volatilidade (%)" casas={2} valor={estado.vol} onMudar={(vol) => onChange({ vol })} placeholder="0,00"
           ajuda="Mostra a volatilidade implícita no preço de entrada, que o cálculo usa. Digite outra para substituir. Sem preço de entrada, usa 32%." />
         </Box>
