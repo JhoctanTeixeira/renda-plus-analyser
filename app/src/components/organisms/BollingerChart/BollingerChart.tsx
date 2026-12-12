@@ -31,7 +31,7 @@ import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger
 import { calculateRsi } from '../../../lib/graficos/rsi';
 import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
 import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
-import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_MEDIA_50, COR_PRECO_ATUAL, COR_SERIES, COR_VENCIMENTO, COR_VOLUME_ALTA, COR_VOLUME_BAIXA } from '../../../lib/constants';
+import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_MEDIA_50, COR_PRECO_ATUAL, COR_SERIES, COR_VENCIMENTO, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, FONTE_DO_GRAFICO } from '../../../lib/constants';
 import { comAlpha } from '../../../lib/graficos/cores';
 import { CarregandoBloco } from '../../molecules/CarregandoBloco/CarregandoBloco';
 import { LuCamera, LuEye, LuEyeOff, LuSettings, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuTriangleAlert } from 'react-icons/lu';
@@ -237,7 +237,7 @@ const BollingerChart = () => {
     if (!divRef.current) return;
     const chart = createChart(divRef.current, {
       autoSize: true,
-      layout: { background: { color: 'transparent' } },
+      layout: { background: { color: 'transparent' }, ...FONTE_DO_GRAFICO },
       crosshair: {
         mode: CrosshairMode.Magnet,
         vertLine: { style: LineStyle.Dashed },
@@ -513,7 +513,7 @@ const BollingerChart = () => {
   };
 
   return (
-    <Stack gap={4} mb={{ base: -4, md: -6 }}>
+    <Stack gap={4} mb={{ base: -2, md: -3 }}>
       <Box
         ref={molduraRef}
         mx={{ base: -2, md: -3 }}
@@ -527,7 +527,7 @@ const BollingerChart = () => {
       >
       <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow={telaCheia ? 'hidden' : 'visible'}>
         {carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
-        <Stack position={{ base: 'static', md: 'absolute' }} top={{ base: 'auto', md: 2 }} left={{ base: 'auto', md: 3 }} zIndex={{ base: 'auto', md: 10 }} gap={{ base: 2, md: 1 }} maxW={{ base: '100%', md: '75%' }} pointerEvents={{ base: 'auto', md: 'none' }}>
+        <Stack position={{ base: 'static', md: 'absolute' }} top={{ base: 'auto', md: 2 }} left={{ base: 'auto', md: 3 }} zIndex={{ base: 'auto', md: 10 }} gap={{ base: 2, md: 1 }} px={{ base: 2, md: 0 }} pt={{ base: 2, md: 0 }} maxW={{ base: '100%', md: '75%' }} pointerEvents={{ base: 'auto', md: 'none' }}>
           {cotacao && (
             <ParametersPopover
               aberto={painelParametrosAberto}

@@ -39,3 +39,9 @@ const AUTOR = {
 } as const;
 
 export { AUTOR, COR_FUNDO, COR_GRAFICO, COR_ALTA, COR_BAIXA, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_VENCIMENTO, COR_PRECO_ATUAL, COR_MEDIA_50 };
+
+// Fonte e tamanho dos números dos eixos do gráfico: iguais no eixo de preço e no de datas, como no resto do site (Fira Code)
+export const FONTE_DO_GRAFICO = {
+  fontFamily: "'Fira Code Variable', 'Fira Code', ui-monospace, monospace",
+  fontSize: 12,
+};

@@ -12,7 +12,7 @@ const QuoteHeader = ({ cotacao, compacto = false, acoes, complemento, ocultarNom
   return (
     <Flex direction="column" minW={0}>
       <Flex align="center" gap={2} minW={0} flexWrap="wrap">
-      <Flex className="group" align="center" gap={compacto ? 2 : 3} minW={0} {...(compacto ? { borderWidth: '1px', borderColor: 'transparent', rounded: 'sm', px: 0, py: 0, _hover: { borderColor: 'pastelGreen.500' } } : {})}>
+      <Flex className="group" align="center" gap={compacto ? 2 : 3} minW={0} flexWrap={{ base: 'wrap', md: 'nowrap' }} {...(compacto ? { borderWidth: '1px', borderColor: 'transparent', rounded: 'sm', px: 0, py: 0, _hover: { borderColor: 'pastelGreen.500' } } : {})}>
         {mostrarLogo ? (
           <Image src={cotacao.logo ?? undefined} alt="" boxSize={tamanho} flexShrink={0} onError={() => setLogoFalhou(true)} />
         ) : (
@@ -24,7 +24,7 @@ const QuoteHeader = ({ cotacao, compacto = false, acoes, complemento, ocultarNom
           {cotacao.nome}
         </Text>
         {cotacao.horarioUltimoNegocio && (
-          <Text fontSize="xs" color="fg.muted" flexShrink={0} whiteSpace="nowrap">
+          <Text fontSize="xs" color="fg.muted" flexShrink={0} flexBasis={{ base: '100%', md: 'auto' }} whiteSpace="nowrap">
             último negócio {horaDeBrasilia(cotacao.horarioUltimoNegocio)}
             {cotacao.volume !== null && ` · volume ${formatCompact(cotacao.volume)}`}
           </Text>

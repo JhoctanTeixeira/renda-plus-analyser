@@ -24,9 +24,10 @@ const config = defineConfig({
     'html, body': {
       bg: { base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro },
     },
-    // Tipografia menor em telas pequenas: o Chakra calcula tamanhos em rem, então tudo acompanha a raiz
+    // Tipografia menor até 1024 px: o Chakra calcula tamanhos em rem, então tudo acompanha a raiz.
+    // O corte fica em lg para o celular na horizontal (até ~932 px) usar a mesma escala da vertical.
     html: {
-      fontSize: { base: '81.25%', md: '100%' },
+      fontSize: { base: '81.25%', lg: '100%' },
     },
     // Barra de rolagem na cor da marca, com cantos arredondados e trilha transparente.
     // Polegar com pelo menos 3:1 contra o fundo nos dois modos.

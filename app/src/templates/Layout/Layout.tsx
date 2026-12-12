@@ -72,7 +72,6 @@ const Layout = ({ children }: LayoutProps) => {
                 flexShrink={0}
                 size="sm"
                 variant="outline"
-                display={{ base: 'inline-flex', md: 'none' }}
                 aria-label={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
                 title={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
                 onClick={alternarTelaCheia}
