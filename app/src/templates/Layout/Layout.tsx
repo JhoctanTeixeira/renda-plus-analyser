@@ -1,7 +1,8 @@
 import { useRolagemAoTrocarPagina } from './hooks/useRolagemAoTrocarPagina';
-import { Box, Button, Container, Flex, Grid, Image, Link, Stack, Text } from '@chakra-ui/react';
+import { Box, Button, Container, Flex, Grid, IconButton, Image, Link, Stack, Text } from '@chakra-ui/react';
 import { useLocation } from 'react-router';
-import { LuGithub, LuLinkedin, LuMoon, LuSun } from 'react-icons/lu';
+import { LuGithub, LuLinkedin, LuMoon, LuPanelLeftClose, LuPanelLeftOpen, LuSun } from 'react-icons/lu';
+import { usePersistido } from '../../lib/persistencia/hooks/usePersistido';
 import { MenuNavegacao } from '../../components/molecules/MenuNavegacao/MenuNavegacao';
 import { FaixaCotacao } from '../../components/molecules/FaixaCotacao/FaixaCotacao';
 import { AUTOR, COR_FUNDO } from '../../lib/constants';
@@ -13,6 +14,7 @@ const ANO_ATUAL = new Date().getFullYear();
 // Cabeçalho com o menu, a troca de modo e o rodapé
 const Layout = ({ children }: LayoutProps) => {
   const { modo, alternar } = useColorMode();
+  const [menuRecolhido, setMenuRecolhido] = usePersistido('renda-plus-menu-recolhido-v1', false);
   const { pathname, hash } = useLocation();
 
   useRolagemAoTrocarPagina(pathname, hash);
@@ -21,7 +23,8 @@ const Layout = ({ children }: LayoutProps) => {
       <Box
         as="aside"
         display={{ base: 'none', md: 'block' }}
-        w="56"
+        w={menuRecolhido ? '14' : '56'}
+        transition="width 0.2s ease"
         flexShrink={0}
         position="sticky"
         top={0}
@@ -32,11 +35,25 @@ const Layout = ({ children }: LayoutProps) => {
         py={5}
         bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}
       >
-        <Flex align="center" gap={2} mb={6} px={2}>
-          <Image src="/favicon.svg" alt="" boxSize={7} flexShrink={0} />
-          <Text fontWeight="bold">Renda Plus Analyser</Text>
+        <Flex align="center" justify={menuRecolhido ? 'center' : 'space-between'} gap={2} mb={6} px={menuRecolhido ? 0 : 2}>
+          {!menuRecolhido && (
+            <Flex align="center" gap={2} minW={0}>
+              <Image src="/favicon.svg" alt="" boxSize={7} flexShrink={0} />
+              <Text fontWeight="bold" truncate>Renda Plus Analyser</Text>
+            </Flex>
+          )}
+          <IconButton
+            variant="ghost"
+            size="sm"
+            flexShrink={0}
+            aria-label={menuRecolhido ? 'Expandir menu' : 'Recolher menu'}
+            aria-expanded={!menuRecolhido}
+            onClick={() => setMenuRecolhido((recolhido) => !recolhido)}
+          >
+            {menuRecolhido ? <LuPanelLeftOpen /> : <LuPanelLeftClose />}
+          </IconButton>
         </Flex>
-        <MenuNavegacao orientacao="lateral" />
+        <MenuNavegacao orientacao="lateral" recolhido={menuRecolhido} />
       </Box>
 
       <Flex direction="column" flex="1" minW={0}>

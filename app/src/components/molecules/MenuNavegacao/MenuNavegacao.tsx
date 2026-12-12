@@ -5,7 +5,7 @@ import { ICONE_PADRAO, ICONES_DO_MENU } from './utils/iconesDoMenu';
 import type { MenuNavegacaoProps } from './types/MenuNavegacao.types';
 
 // Páginas do site com ícone: coluna lateral no desktop e barra inferior no celular
-const MenuNavegacao = ({ orientacao }: MenuNavegacaoProps) => {
+const MenuNavegacao = ({ orientacao, recolhido = false }: MenuNavegacaoProps) => {
   const itens = MENU_ITEMS.map((item) => {
     const Icone = ICONES_DO_MENU[item.caminho] ?? ICONE_PADRAO;
     return (
@@ -14,11 +14,13 @@ const MenuNavegacao = ({ orientacao }: MenuNavegacaoProps) => {
         caminho={item.caminho}
         display="flex"
         alignItems="center"
-        justifyContent={orientacao === 'lateral' ? 'flex-start' : 'center'}
+        justifyContent={orientacao === 'lateral' && !recolhido ? 'flex-start' : 'center'}
         flexDirection={orientacao === 'lateral' ? 'row' : 'column'}
         gap={orientacao === 'lateral' ? 3 : 1}
         minH="10"
-        px={orientacao === 'lateral' ? 3 : 1}
+        px={orientacao === 'lateral' && !recolhido ? 3 : 1}
+        aria-label={recolhido ? item.label : undefined}
+        title={recolhido ? item.label : undefined}
         rounded="md"
         flex={orientacao === 'inferior' ? '1' : undefined}
         fontSize={orientacao === 'lateral' ? 'sm' : 'xs'}
@@ -27,7 +29,7 @@ const MenuNavegacao = ({ orientacao }: MenuNavegacaoProps) => {
         _hover={{ bg: 'bg.muted', color: 'fg' }}
       >
         <Icone aria-hidden />
-        {item.label}
+        {recolhido ? null : item.label}
       </MenuLink>
     );
   });
