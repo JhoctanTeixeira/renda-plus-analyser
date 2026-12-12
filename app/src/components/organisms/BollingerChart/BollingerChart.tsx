@@ -217,6 +217,9 @@ const BollingerChart = () => {
     superior?: ISeriesApi<'Line'>;
     media?: ISeriesApi<'Line'>;
     inferior?: ISeriesApi<'Line'>;
+    // Banda de 1 desvio, em linha pontilhada, sem preenchimento
+    superior1?: ISeriesApi<'Line'>;
+    inferior1?: ISeriesApi<'Line'>;
     volume?: ISeriesApi<'Histogram'>;
     banda?: BandaPreenchida;
     media50?: ISeriesApi<'Line'>;
@@ -317,6 +320,8 @@ const BollingerChart = () => {
       superior: chart.addSeries(LineSeries, { ...linha, color: COR_BAIXA }),
       media: chart.addSeries(LineSeries, { ...linha, color: COR_MEDIA }),
       inferior: chart.addSeries(LineSeries, { ...linha, color: COR_ALTA }),
+      superior1: chart.addSeries(LineSeries, { ...linha, lineStyle: LineStyle.Dotted, color: COR_BAIXA }),
+      inferior1: chart.addSeries(LineSeries, { ...linha, lineStyle: LineStyle.Dotted, color: COR_ALTA }),
       volume: chart.addSeries(HistogramSeries, {
         priceFormat: { type: 'volume' },
         priceScaleId: 'volume',
@@ -451,7 +456,11 @@ const BollingerChart = () => {
     const p = Math.max(2, Math.round(parseBR(periodo)) || 20);
     const k = Math.max(0.1, parseBR(desvios) || 2);
     const bandas = calculateBollinger(dadosVivos, p, k);
+    const bandasDeUm = calculateBollinger(dadosVivos, p, 1);
     const exibirBandas = camadas.bandas;
+    const exibirBandaUm = camadas.bandaUm;
+    s.superior1?.setData((exibirBandaUm ? bandasDeUm.superior : []) as never);
+    s.inferior1?.setData((exibirBandaUm ? bandasDeUm.inferior : []) as never);
     s.superior.setData((exibirBandas ? bandas.superior : []) as never);
     s.media?.setData((exibirBandas ? bandas.media : []) as never);
     s.inferior?.setData((exibirBandas ? bandas.inferior : []) as never);
@@ -466,7 +475,7 @@ const BollingerChart = () => {
       vela: ultimo >= 0 ? velaComVariacao(dadosVivos, ultimo) : undefined,
     };
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
-  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas]);
+  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm]);
 
   // RSI em área própria: criada quando a camada está ligada e removida quando desligada
   useEffect(() => {
@@ -616,7 +625,8 @@ const BollingerChart = () => {
             },
           ]}
           camadas={[
-            { valor: 'bandas', label: 'Bandas de Bollinger', marcado: camadas.bandas, onMudar: (m) => alterarCamada('bandas', m) },
+            { valor: 'bandas', label: 'Bandas de Bollinger (2 desvios)', marcado: camadas.bandas, onMudar: (m) => alterarCamada('bandas', m) },
+            { valor: 'bandaUm', label: 'Banda de 1 desvio', marcado: camadas.bandaUm, onMudar: (m) => alterarCamada('bandaUm', m) },
             { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
             { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
             { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
