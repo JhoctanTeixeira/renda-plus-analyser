@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { adicionarTicker, removerTicker, tickersParaAdicionar } from './tickersGratuitos';
+import { adicionarTicker, interpretarTickerDigitado, removerTicker } from './tickersGratuitos';
 
-describe('tickersParaAdicionar', () => {
-  it('oferece só os gratuitos que ainda não estão na lista', () => {
-    expect(tickersParaAdicionar(['PETR4'])).toEqual(['MGLU3', 'VALE3', 'ITUB4']);
+describe('interpretarTickerDigitado', () => {
+  it('aceita um gratuito digitado em minúsculas e com espaços', () => {
+    expect(interpretarTickerDigitado('  vale3 ')).toEqual({ ok: true, ticker: 'VALE3' });
   });
 
-  it('fica vazio quando todos os gratuitos já estão na lista', () => {
-    expect(tickersParaAdicionar(['PETR4', 'MGLU3', 'VALE3', 'ITUB4'])).toEqual([]);
+  it('não aceita campo vazio', () => {
+    expect(interpretarTickerDigitado('   ')).toEqual({ ok: false, motivo: 'vazio' });
+  });
+
+  it('recusa um ticker que exige token', () => {
+    expect(interpretarTickerDigitado('BBAS3')).toEqual({ ok: false, motivo: 'sem_token' });
   });
 });
 

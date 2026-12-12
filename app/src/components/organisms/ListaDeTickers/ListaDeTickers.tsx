@@ -1,11 +1,11 @@
-import { Flex, IconButton, Menu, Portal, Tabs } from '@chakra-ui/react';
+import { Button, Flex, IconButton, Popover, Portal, Stack, Tabs, Text } from '@chakra-ui/react';
 import { LuPlus, LuX } from 'react-icons/lu';
+import { TextField } from '../../atoms/TextField/TextField';
 import { useListaDeTickers } from './hooks/useListaDeTickers';
 
-// Abas com os tickers escolhidos; o botão + oferece só os gratuitos que ainda não estão na lista
+// Abas com os tickers escolhidos; o botão + abre um campo para digitar o ticker a adicionar
 const ListaDeTickers = () => {
-  const { lista, ativo, escolher, adicionar, remover, disponiveis } = useListaDeTickers();
-  const podeAdicionar = disponiveis.length > 0;
+  const { lista, ativo, escolher, remover, aberto, setAberto, rascunho, digitar, erro, confirmarDigitado } = useListaDeTickers();
   const podeRemover = lista.length > 1 && lista.includes(ativo);
 
   return (
@@ -34,31 +34,32 @@ const ListaDeTickers = () => {
           <Tabs.Indicator />
         </Tabs.List>
       </Tabs.Root>
-      <Menu.Root>
-        <Menu.Trigger asChild>
-          <IconButton
-            size="xs"
-            variant="outline"
-            colorPalette="pastelGreen"
-            disabled={!podeAdicionar}
-            aria-label={podeAdicionar ? 'Adicionar ticker' : 'Todos os tickers gratuitos já estão na lista'}
-            title={podeAdicionar ? 'Adicionar ticker' : 'Todos os tickers gratuitos já estão na lista'}
-          >
+      <Popover.Root open={aberto} onOpenChange={(detalhes) => setAberto(detalhes.open)} positioning={{ placement: 'bottom-end' }}>
+        <Popover.Trigger asChild>
+          <IconButton size="xs" variant="outline" colorPalette="pastelGreen" aria-label="Adicionar ticker" title="Adicionar ticker">
             <LuPlus />
           </IconButton>
-        </Menu.Trigger>
+        </Popover.Trigger>
         <Portal>
-          <Menu.Positioner>
-            <Menu.Content minW="32">
-              {disponiveis.map((ticker) => (
-                <Menu.Item key={ticker} value={ticker} onClick={() => adicionar(ticker)}>
-                  {ticker}
-                </Menu.Item>
-              ))}
-            </Menu.Content>
-          </Menu.Positioner>
+          <Popover.Positioner>
+            <Popover.Content w="64" maxW="90vw">
+              <Popover.Body>
+                <Stack gap={3}>
+                  <TextField label="Ticker" valor={rascunho} onChange={digitar} onEnter={confirmarDigitado} placeholder="ex.: VALE3" modo="text" />
+                  {erro && (
+                    <Text fontSize="sm" color="fg.error">
+                      {erro}
+                    </Text>
+                  )}
+                  <Button size="sm" colorPalette="pastelGreen" alignSelf="flex-end" onClick={confirmarDigitado}>
+                    Adicionar
+                  </Button>
+                </Stack>
+              </Popover.Body>
+            </Popover.Content>
+          </Popover.Positioner>
         </Portal>
-      </Menu.Root>
+      </Popover.Root>
     </Flex>
   );
 };

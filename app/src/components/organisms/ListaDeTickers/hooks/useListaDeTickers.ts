@@ -1,16 +1,34 @@
+import { useState } from 'react';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
-import { LISTA_INICIAL_DE_TICKERS, adicionarTicker, removerTicker, tickersParaAdicionar } from '../../../../lib/mercado/tickersGratuitos';
+import { LISTA_INICIAL_DE_TICKERS, adicionarTicker, interpretarTickerDigitado, removerTicker } from '../../../../lib/mercado/tickersGratuitos';
 import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';
-import { CHAVE_LISTA_TICKERS } from '../types/ListaDeTickers.types';
+import { CHAVE_LISTA_TICKERS, MENSAGEM_SEM_TOKEN } from '../types/ListaDeTickers.types';
 
 // Abas de tickers: a lista fica salva no navegador e cada aba troca o ticker consultado pelo gráfico
 const useListaDeTickers = () => {
   const { simbolo, escolherTicker } = useMercado();
   const [lista, setLista] = usePersistido<string[]>(CHAVE_LISTA_TICKERS, LISTA_INICIAL_DE_TICKERS);
+  const [aberto, setAberto] = useState(false);
+  const [rascunho, setRascunho] = useState('');
+  const [erro, setErro] = useState<string | null>(null);
 
-  const adicionar = (ticker: string) => {
-    setLista(adicionarTicker(lista, ticker));
-    escolherTicker(ticker);
+  const digitar = (texto: string) => {
+    setRascunho(texto);
+    setErro(null);
+  };
+
+  // Enter ou o botão: aceita só os gratuitos. Um ticker que exige token fica no campo, com o aviso
+  const confirmarDigitado = () => {
+    const resultado = interpretarTickerDigitado(rascunho);
+    if (!resultado.ok) {
+      if (resultado.motivo === 'sem_token') setErro(MENSAGEM_SEM_TOKEN);
+      return;
+    }
+    setLista(adicionarTicker(lista, resultado.ticker));
+    escolherTicker(resultado.ticker);
+    setRascunho('');
+    setErro(null);
+    setAberto(false);
   };
 
   // Ao tirar o ticker da tela, o gráfico passa para a primeira aba que sobrou
@@ -20,7 +38,7 @@ const useListaDeTickers = () => {
     if (ticker === simbolo && nova.length > 0) escolherTicker(nova[0]);
   };
 
-  return { lista, ativo: simbolo, escolher: escolherTicker, adicionar, remover, disponiveis: tickersParaAdicionar(lista) };
+  return { lista, ativo: simbolo, escolher: escolherTicker, remover, aberto, setAberto, rascunho, digitar, erro, confirmarDigitado };
 };
 
 export { useListaDeTickers };
