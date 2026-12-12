@@ -13,7 +13,7 @@ const MarketBar = () => {
   const aviso = historico.carregando ? `Buscando ${simbolo}...` : historico.erro ? `Não foi possível carregar ${simbolo} (${historico.erro}).` : '';
 
   return (
-    <Flex gap={3} wrap={{ base: 'wrap', md: 'nowrap' }} align="flex-end" justify="space-between" borderWidth="1px" rounded="md" p={3} bg="bg.subtle">
+    <Flex gap={3} wrap="wrap" align="flex-end" justify="space-between" borderWidth="1px" rounded="md" p={3} bg="bg.subtle">
       <Flex gap={3} align="flex-end" wrap="wrap" flex={{ base: '1 1 0', md: 'none' }} minW={{ base: '10rem', md: 0 }}>
         <Box w={{ base: 'auto', sm: '24' }} flex={{ base: '1 1 0', sm: 'none' }} minW={0}>
           <TextField label="Ticker" valor={ticker} onChange={setTicker} onEnter={buscar} placeholder="PETR4" modo="text" />

@@ -40,7 +40,7 @@ const Layout = ({ children }: LayoutProps) => {
       </Box>
 
       <Flex direction="column" flex="1" minW={0}>
-        <Box as="header" position="sticky" top={0} zIndex={10} borderBottomWidth="1px" py={2} px={4} bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
+        <Box as="header" position="sticky" top={0} zIndex={30} borderBottomWidth="1px" py={2} px={4} bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}>
           {/* Celular: logo, faixa de cotação e modo na mesma linha. Desktop: a faixa fica centralizada entre o título e o modo */}
           <Flex align="center" gap={3} minW={0}>
             <Image src="/favicon.svg" alt="" boxSize={6} flexShrink={0} display={{ base: 'block', md: 'none' }} />
