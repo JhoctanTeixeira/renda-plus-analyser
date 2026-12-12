@@ -34,6 +34,7 @@ import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
 import { COR_ALTA, COR_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_FUNDO, COR_GRAFICO, COR_MEDIA, COR_MEDIA_50, COR_PRECO_ATUAL, COR_SERIES, COR_VENCIMENTO, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, FONTE_DO_GRAFICO } from '../../../lib/constants';
 import { comAlpha } from '../../../lib/graficos/cores';
 import { CarregandoBloco } from '../../molecules/CarregandoBloco/CarregandoBloco';
+import { ListaDeTickers } from '../ListaDeTickers/ListaDeTickers';
 import { LuCamera, LuEye, LuEyeOff, LuSettings, LuChartArea, LuChartCandlestick, LuChartLine, LuChartNoAxesCombined, LuInfo, LuLayers, LuListChecks, LuMaximize, LuMinimize, LuMousePointerClick, LuScale, LuTriangleAlert } from 'react-icons/lu';
 import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
 import { windowInterval } from '../../../lib/graficos/chartWindow';
@@ -514,6 +515,7 @@ const BollingerChart = () => {
 
   return (
     <Stack gap={4} mb={{ base: -2, md: -3 }}>
+      {!telaCheia && <ListaDeTickers />}
       <Box
         ref={molduraRef}
         mx={{ base: -2, md: -3 }}

@@ -9,6 +9,8 @@ type ValorMercado = {
   ticker: string;
   setTicker: (ticker: string) => void;
   buscar: () => void;
+  // Troca o ticker consultado direto, sem passar pelo campo de busca (usado pelas abas)
+  escolherTicker: (ticker: string) => void;
   simbolo: string;
   historico: { dados: PriceHistory[] | null; carregando: boolean; erro: string | null };
   cotacao: Cotacao | null;
@@ -23,6 +25,7 @@ const VALOR_INICIAL: ValorMercado = {
   ticker: '',
   setTicker: () => {},
   buscar: () => {},
+  escolherTicker: () => {},
   simbolo: '',
   historico: { dados: null, carregando: false, erro: null },
   cotacao: null,

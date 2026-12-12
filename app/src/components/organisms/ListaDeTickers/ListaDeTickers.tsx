@@ -1,0 +1,64 @@
+import { Flex, IconButton, Menu, Portal, Tabs } from '@chakra-ui/react';
+import { LuPlus, LuX } from 'react-icons/lu';
+import { useListaDeTickers } from './hooks/useListaDeTickers';
+
+// Abas com os tickers escolhidos; o botão + oferece só os gratuitos que ainda não estão na lista
+const ListaDeTickers = () => {
+  const { lista, ativo, escolher, adicionar, remover, disponiveis } = useListaDeTickers();
+  const podeAdicionar = disponiveis.length > 0;
+  const podeRemover = lista.length > 1 && lista.includes(ativo);
+
+  return (
+    <Flex align="center" gap={2} minW={0}>
+      <Tabs.Root value={ativo} onValueChange={(detalhes) => escolher(detalhes.value)} variant="line" size="sm" flex="1" minW={0}>
+        <Tabs.List overflowX="auto">
+          {lista.map((ticker) => (
+            <Tabs.Trigger key={ticker} value={ticker} fontWeight="semibold">
+              {ticker}
+            </Tabs.Trigger>
+          ))}
+          <Tabs.Indicator />
+        </Tabs.List>
+      </Tabs.Root>
+      <Menu.Root>
+        <Menu.Trigger asChild>
+          <IconButton
+            size="xs"
+            variant="outline"
+            colorPalette="pastelGreen"
+            disabled={!podeAdicionar}
+            aria-label={podeAdicionar ? 'Adicionar ticker' : 'Todos os tickers gratuitos já estão na lista'}
+            title={podeAdicionar ? 'Adicionar ticker' : 'Todos os tickers gratuitos já estão na lista'}
+          >
+            <LuPlus />
+          </IconButton>
+        </Menu.Trigger>
+        <Portal>
+          <Menu.Positioner>
+            <Menu.Content minW="32">
+              {disponiveis.map((ticker) => (
+                <Menu.Item key={ticker} value={ticker} onClick={() => adicionar(ticker)}>
+                  {ticker}
+                </Menu.Item>
+              ))}
+            </Menu.Content>
+          </Menu.Positioner>
+        </Portal>
+      </Menu.Root>
+      {podeRemover && (
+        <IconButton
+          size="xs"
+          variant="outline"
+          colorPalette="red"
+          aria-label={`Remover ${ativo} da lista`}
+          title={`Remover ${ativo} da lista`}
+          onClick={() => remover(ativo)}
+        >
+          <LuX />
+        </IconButton>
+      )}
+    </Flex>
+  );
+};
+
+export { ListaDeTickers };

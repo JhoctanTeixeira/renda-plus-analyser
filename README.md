@@ -27,7 +27,7 @@ flowchart LR
 | Menu | Caminho | O que faz |
 | --- | --- | --- |
 | 📘 **Guia PUT** | `/guia` | Passo a passo da venda de PUT coberta, com exemplo de lastro e cenários no vencimento |
-| 🏠 **Home** | `/` | Barra de mercado (ticker, cotação, taxa de juros e planilha), gráfico de Bollinger com candles (barra de tempo com 9 períodos, de 1 dia a máximo, cada um com seu tamanho de candle), simulador de opções e calculadora de retorno |
+| 🏠 **Home** | `/` | Barra de mercado (ticker, cotação, taxa de juros e planilha), gráfico de Bollinger com candles (abas de tickers, começando por PETR4, com + para adicionar PETR4, MGLU3, VALE3 e ITUB4, os gratuitos da brapi; barra de tempo com 9 períodos, de 1 dia a máximo, cada um com seu tamanho de candle), simulador de opções e calculadora de retorno |
 | 📒 **Operações** | `/operacoes` | Tabela de operações de PUT e o resumo dos ganhos, logo abaixo |
 | 📋 **Opções** | `/opcoes` | Opções importadas da planilha da B3, com busca, filtros, ordenação e paginação (10, 20, 50 ou 100 linhas por página) |
 | 💰 **Patrimônio** | `/projecao` | Projeção de patrimônio mês a mês, com SELIC convertida para o mês |

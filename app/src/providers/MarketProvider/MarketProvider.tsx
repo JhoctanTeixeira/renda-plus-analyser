@@ -29,6 +29,12 @@ const MarketProvider = ({ children }: { children: ReactNode }) => {
         if (novo === simbolo) void recarregarPelaLupa();
         else setSimbolo(novo);
       },
+      escolherTicker: (escolhido: string) => {
+        const novo = escolhido.trim().toUpperCase();
+        if (!novo) return;
+        setTicker(novo);
+        setSimbolo(novo);
+      },
       simbolo,
       historico: {
         dados: historico.data ?? null,
