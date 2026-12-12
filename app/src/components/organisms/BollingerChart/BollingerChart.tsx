@@ -593,7 +593,7 @@ const BollingerChart = () => {
         {erroDoIntervalo && <Text fontSize="sm" color="fg.error" py={1}>Período indisponível para {simbolo} com o acesso atual da brapi. Escolha outro período.</Text>}
         <Flex wrap="wrap" align="center" justify="space-between" gap={2} w="100%">
         <SeletorDeTempo nomeDoGrupo="Período do gráfico" opcoes={PERIODOS} valor={periodoDeTempo} aoEscolher={escolherPeriodo} distribuirNoCelular />
-      <Flex position={{ base: "static", md: "absolute" }} top={{ md: 2 }} right={{ md: 16 }} gap={2} zIndex={10} align="center" w="auto" justify="flex-start">
+      <Flex position={{ base: "static", md: "absolute" }} top={{ md: 2 }} right={{ md: 16 }} gap={2} zIndex={10} align="center" w="auto" flexShrink={0} justify="flex-start">
             <Explanation barra dentroDaTelaCheia={telaCheia} titulo="Gráfico"
             fontes={[
             { label: 'MetaTrader 5 (fórmula)', url: 'https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb' },

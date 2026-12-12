@@ -63,11 +63,12 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 ## Layout e padrões
 
 - Cabeçalho de cada cartão com `SectionHeader` (`molecules/`): título principal em caixa alta pequena (`Heading` com `textTransform="uppercase"`, `size` sm no celular e md no desktop) e, logo abaixo, um subtítulo curto em `fg.muted`. O texto do título segue com iniciais maiúsculas (ex.: "Simulador de Opções"); a caixa alta é só de exibição. Subtítulos de blocos internos do cartão continuam `Heading size="md" mb={2}`. Largura máxima de 1440px (já no `Layout`).
-- Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Espaçamento interno `gap={5}`.
+- Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Espaçamento interno `gap={5}`. No celular, todo cartão, inclusive o gráfico, fica dentro da margem da página, com espaço igual nas quatro pontas (margem lateral e entre cartões), padding interno `p={3}`, cantos arredondados (`xl`) e brilho verde (token `brilhoVerde`).
 - Ordem dentro do cartão: título e subtítulo → `Explanation` recolhida, logo abaixo do título → campos (agrupados) → resultado (`Kpi`, em destaque) → tabelas e gráficos → ações secundárias (ex.: "Limpar campos", ao lado do seletor de visão).
 - Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Texto sem rótulo em tabela: `TextInput`. Cor sem rótulo: `ColorInput`. Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
 - **Espaçamento em escala**: só os valores 1, 2, 3, 4 e 5 do Chakra (`gap`, `p`, `m`), sem `px` e sem valores soltos. Papel de cada um:
-  - `5`: entre cartões na página e entre blocos grandes do cartão;
+  - `5`: entre cartões na página no desktop, e entre blocos grandes do cartão;
+  - `6`: entre cartões na página no celular (cada cartão tem brilho verde, então precisa de mais espaço);
   - `4`: entre blocos dentro do cartão (título → conteúdo) e entre grupos de campos;
   - `3`: entre campos de uma grade de formulário e dentro de caixas pequenas (`p={3}`);
   - `2`: entre itens de uma linha de botões ou de uma lista, e abaixo de subtítulos de bloco (`mb={2}`);

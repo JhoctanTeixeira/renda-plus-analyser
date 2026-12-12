@@ -54,6 +54,8 @@ const config = defineConfig({
     },
     tokens: {
       colors: { pastelGreen: VERDE_PASTEL },
+      // Brilho verde ao redor dos cartões no celular, para separar um do outro
+      shadows: { brilhoVerde: { value: `0 0 16px 0 ${comAlpha(VERDE_PASTEL[700].value, 0.35)}` } },
       // Fira Code em todo o site: texto, títulos e números
       fonts: {
         body: { value: "'Fira Code Variable', 'Fira Code', ui-monospace, monospace" },

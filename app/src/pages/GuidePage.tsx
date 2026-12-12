@@ -4,7 +4,7 @@ import { PutGuide } from '../components/organisms/PutGuide/PutGuide';
 
 // Página do guia: o passo a passo da PUT coberta, em uma aba própria
 const GuidePage = () => (
-  <Flex direction="column" gap={5}>
+  <Flex direction="column" gap={{ base: 6, md: 5 }}>
     <AnchorSection id="guia">
       <PutGuide />
     </AnchorSection>

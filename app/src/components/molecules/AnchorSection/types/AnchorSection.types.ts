@@ -7,6 +7,4 @@ export type AnchorSectionProps = {
   largura?: 'inteira' | 'metade' | 'ultrawide';
   // Sem padding do cartão: o conteúdo cuida do próprio espaçamento (ex.: gráfico)
   semPadding?: boolean;
-  // No celular, o cartão ocupa a largura da tela, sem borda nem cantos arredondados, colado na barra de cima (desfaz o espaço da página)
-  ocupaTelaNoCelular?: boolean;
 };
