@@ -33,3 +33,6 @@ export const CAMADAS_PADRAO: CamadasGrafico = {
 };
 
 export const CHAVE_CAMADAS = 'renda-plus-camadas-grafico-v1';
+
+// Cores escolhidas no painel de período e desvios
+export const CHAVE_CORES_DAS_LINHAS = 'renda-plus-cores-linhas-grafico-v1';

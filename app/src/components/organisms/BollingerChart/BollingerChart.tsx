@@ -25,6 +25,7 @@ import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { BandaPreenchida } from '../../../lib/graficos/bandaPreenchida';
+import { mesclarCoresDasLinhas, type CoresDasLinhas } from '../../../lib/graficos/coresDasLinhas';
 import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger';
 import { calculateRsi } from '../../../lib/graficos/rsi';
 import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
@@ -100,6 +101,7 @@ import { SeletorDeTempo } from '../../molecules/SeletorDeTempo/SeletorDeTempo';
 import {
   CAMADAS_PADRAO,
   CHAVE_CAMADAS,
+  CHAVE_CORES_DAS_LINHAS,
   type CamadasGrafico,
   type VelaLegenda,
   type Legenda,
@@ -258,6 +260,9 @@ const BollingerChart = () => {
   // Camadas que não estão na escolha salva (ex.: bandas em versões antigas) usam o padrão
   const camadas: CamadasGrafico = { ...CAMADAS_PADRAO, ...camadasSalvas };
   const alterarCamada = (chave: keyof CamadasGrafico, marcado: boolean) => setCamadas({ ...camadas, [chave]: marcado });
+  const [coresSalvas, setCoresSalvas] = usePersistido<Partial<CoresDasLinhas>>(CHAVE_CORES_DAS_LINHAS, {});
+  const cores = useMemo(() => mesclarCoresDasLinhas(coresSalvas), [coresSalvas]);
+  const alterarCor = (chave: keyof CoresDasLinhas, cor: string) => setCoresSalvas({ ...coresSalvas, [chave]: cor });
   const { valores } = useContext(ContextoValoresSimulacao);
   // Strike e prêmio do simulador valem para o gráfico só quando o ativo do simulador é o que está no gráfico
   // Faixa esperada até o vencimento usa a volatilidade e os dias úteis do simulador, com o último fechamento como preço
@@ -510,6 +515,18 @@ const BollingerChart = () => {
     s.rsi.setData(calculateRsi(dadosVivos) as never);
   }, [camadas.rsi, dadosVivos]);
 
+  // Cores das linhas: aplicadas às séries que já existem; o RSI pega a cor quando é criado ou trocado
+  useEffect(() => {
+    const s = seriesRef.current;
+    s.superior?.applyOptions({ color: cores.bandaDoisDesvios });
+    s.inferior?.applyOptions({ color: cores.bandaDoisDesvios });
+    s.superior1?.applyOptions({ color: cores.bandaUmDesvio });
+    s.inferior1?.applyOptions({ color: cores.bandaUmDesvio });
+    s.media?.applyOptions({ color: cores.media });
+    s.media50?.applyOptions({ color: cores.media50 });
+    s.rsi?.applyOptions({ color: cores.rsi });
+  }, [cores, camadas.rsi]);
+
   // Linha de vencimento: um ponto no dia do vencimento, com marcador (o eixo do tempo estende até ele)
   useEffect(() => {
     const s = seriesRef.current;
@@ -671,6 +688,8 @@ const BollingerChart = () => {
             {cotacao && (
               <ParametersPopover
                 dentroDaTelaCheia={telaCheia}
+                cores={cores}
+                onMudarCor={alterarCor}
                 aberto={painelParametrosAberto}
                 onAbertoChange={setPainelParametrosAberto}
                 periodo={periodo}
