@@ -3,12 +3,23 @@ import { NumberField } from '../../atoms/NumberField/NumberField';
 import type { ParametersPopoverProps } from './types/ParametersPopover.types';
 
 // Painel com o período e os desvios da banda de Bollinger, aberto pelo menu do gráfico
-const ParametersPopover = ({ aberto, onAbertoChange, periodo, onPeriodo, desvios, onDesvios, children }: ParametersPopoverProps) => (
+const ParametersPopover = ({
+  aberto,
+  onAbertoChange,
+  periodo,
+  onPeriodo,
+  desvios,
+  onDesvios,
+  dentroDaTelaCheia = false,
+  children,
+}: ParametersPopoverProps) => (
   <Popover.Root open={aberto} onOpenChange={(d) => onAbertoChange(d.open)} positioning={{ placement: 'bottom-start' }}>
     <Popover.Anchor asChild>
-      <Flex align="center" alignSelf="flex-start" pointerEvents="auto">{children}</Flex>
+      <Flex align="center" alignSelf="flex-start" pointerEvents="auto">
+        {children}
+      </Flex>
     </Popover.Anchor>
-    <Portal>
+    <Portal disabled={dentroDaTelaCheia}>
       <Popover.Positioner>
         <Popover.Content w="auto" maxW="90vw" position="relative">
           <Popover.Body>

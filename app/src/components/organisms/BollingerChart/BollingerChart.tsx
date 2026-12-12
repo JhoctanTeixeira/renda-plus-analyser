@@ -670,6 +670,7 @@ const BollingerChart = () => {
           <Stack position="absolute" top={2} left={3} zIndex={10} gap={1} maxW={{ base: '85%', md: '75%' }} pointerEvents="none">
             {cotacao && (
               <ParametersPopover
+                dentroDaTelaCheia={telaCheia}
                 aberto={painelParametrosAberto}
                 onAbertoChange={setPainelParametrosAberto}
                 periodo={periodo}
