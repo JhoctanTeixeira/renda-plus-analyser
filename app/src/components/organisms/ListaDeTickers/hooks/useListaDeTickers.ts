@@ -6,7 +6,7 @@ import { CHAVE_LISTA_TICKERS, MENSAGEM_SEM_TOKEN } from '../types/ListaDeTickers
 
 // Abas de tickers: a lista fica salva no navegador e cada aba troca o ticker consultado pelo gráfico
 const useListaDeTickers = () => {
-  const { simbolo, escolherTicker } = useMercado();
+  const { simbolo, escolherTicker, cotacao } = useMercado();
   const [lista, setLista] = usePersistido<string[]>(CHAVE_LISTA_TICKERS, LISTA_INICIAL_DE_TICKERS);
   const [aberto, setAberto] = useState(false);
   const [rascunho, setRascunho] = useState('');
@@ -38,7 +38,10 @@ const useListaDeTickers = () => {
     if (ticker === simbolo && nova.length > 0) escolherTicker(nova[0]);
   };
 
-  return { lista, ativo: simbolo, escolher: escolherTicker, remover, aberto, setAberto, rascunho, digitar, erro, confirmarDigitado };
+  // A logo vem da cotação do ativo consultado: só a aba ativa tem logo
+  const logoDoAtivo = cotacao?.ticker === simbolo ? cotacao.logo : null;
+
+  return { lista, ativo: simbolo, logoDoAtivo, escolher: escolherTicker, remover, aberto, setAberto, rascunho, digitar, erro, confirmarDigitado };
 };
 
 export { useListaDeTickers };

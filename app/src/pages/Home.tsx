@@ -14,7 +14,7 @@ const Home = () => (
   <SimulatorValuesProvider>
     <Flex direction="column" gap={5}>
       <Grid templateColumns={{ base: 'minmax(0, 1fr)', md: 'repeat(2, minmax(0, 1fr))' }} gap={5} alignItems="start">
-        <AnchorSection id="grafico" largura="ultrawide" semPadding><Suspense fallback={<CarregandoBloco rotulo="Carregando gráfico" proporcao={{ base: '1/1', md: '5/2' }} />}><BollingerChart /></Suspense></AnchorSection>
+        <AnchorSection id="grafico" largura="ultrawide" semPadding ocupaTelaNoCelular><Suspense fallback={<CarregandoBloco rotulo="Carregando gráfico" proporcao={{ base: '1/1', md: '5/2' }} />}><BollingerChart /></Suspense></AnchorSection>
         <AnchorSection id="simulador" largura="ultrawide"><Suspense fallback={<CarregandoBloco rotulo="Carregando simulador" altura={{ base: '720px', md: '640px' }} />}><Simulator /></Suspense></AnchorSection>
         <AnchorSection id="calculadora"><ReturnCalculator /></AnchorSection>
       </Grid>

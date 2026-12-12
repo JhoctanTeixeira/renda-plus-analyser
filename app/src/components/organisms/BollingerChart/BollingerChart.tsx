@@ -6,7 +6,6 @@ import {
   CandlestickSeries,
   createChart,
   createSeriesMarkers,
-  createTextWatermark,
   CrosshairMode,
   HistogramSeries,
   LineSeries,
@@ -17,7 +16,6 @@ import {
   type IPriceLine,
   type ISeriesApi,
   type ISeriesMarkersPluginApi,
-  type ITextWatermarkPluginApi,
   type MouseEventParams,
   type Time,
   type UTCTimestamp,
@@ -185,7 +183,6 @@ const BollingerChart = () => {
   const linhasRef = useRef<IPriceLine[]>([]);
   const marcadoresRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const marcadorVencimentoRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
-  const marcaRef = useRef<ITextWatermarkPluginApi<Time> | null>(null);
   const niveisRef = useRef<Nivel[]>([]);
   const [operacoes] = usePersistido<Operacao[]>(CHAVE_OPERACOES, INITIAL_OPERATIONS);
   // Camadas opcionais, ligadas pelo menu de opções e lembradas no navegador
@@ -261,7 +258,6 @@ const BollingerChart = () => {
     // Média de 50 dias e linha de vencimento na área principal; RSI numa área própria, embaixo
     seriesRef.current.media50 = chart.addSeries(LineSeries, { ...linha, color: COR_MEDIA_50 });
     seriesRef.current.vencimento = chart.addSeries(LineSeries, { lineVisible: false, pointMarkersVisible: false, lastValueVisible: false, priceLineVisible: false });
-    marcaRef.current = createTextWatermark(chart.panes()[0], { horzAlign: 'center', vertAlign: 'center', lines: [] });
     seriesRef.current.superior?.attachPrimitive(seriesRef.current.banda as BandaPreenchida);
 
     // Valores de cada linha de banda no ponto do cursor (ou do clique)
@@ -292,7 +288,6 @@ const BollingerChart = () => {
     });
     chartRef.current = chart;
     return () => {
-      marcaRef.current = null;
       chart.remove();
       chartRef.current = null;
     };
@@ -368,13 +363,6 @@ const BollingerChart = () => {
   useEffect(() => {
     chartRef.current?.applyOptions({ rightPriceScale: { mode: MODO_ESCALA[escala] } });
   }, [escala]);
-
-  // Ticker de fundo no gráfico, como marca d'água
-  useEffect(() => {
-    marcaRef.current?.applyOptions({
-      lines: simbolo ? [{ text: simbolo, color: comAlpha(COR_MEDIA, 0.12), fontSize: 48 }] : [],
-    });
-  }, [simbolo]);
 
   // Bandas: recalculadas com o período e os desvios digitados
   useEffect(() => {

@@ -1,11 +1,11 @@
-import { Button, Flex, IconButton, Popover, Portal, Stack, Tabs, Text } from '@chakra-ui/react';
+import { Button, Flex, IconButton, Image, Popover, Portal, Stack, Tabs, Text } from '@chakra-ui/react';
 import { LuPlus, LuX } from 'react-icons/lu';
 import { TextField } from '../../atoms/TextField/TextField';
 import { useListaDeTickers } from './hooks/useListaDeTickers';
 
 // Abas com os tickers escolhidos; o botão + abre um campo para digitar o ticker a adicionar
 const ListaDeTickers = () => {
-  const { lista, ativo, escolher, remover, aberto, setAberto, rascunho, digitar, erro, confirmarDigitado } = useListaDeTickers();
+  const { lista, ativo, logoDoAtivo, escolher, remover, aberto, setAberto, rascunho, digitar, erro, confirmarDigitado } = useListaDeTickers();
   const podeRemover = lista.length > 1 && lista.includes(ativo);
 
   return (
@@ -14,7 +14,8 @@ const ListaDeTickers = () => {
         <Tabs.List overflowX="auto" gap={2} css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
           {lista.map((ticker) => (
             <Flex key={ticker} align="center" gap={1} flexShrink={0}>
-              <Tabs.Trigger value={ticker} fontWeight="semibold">
+              <Tabs.Trigger value={ticker} fontWeight="semibold" gap={2}>
+                {ticker === ativo && logoDoAtivo && <Image src={logoDoAtivo} alt="" boxSize={4} rounded="sm" flexShrink={0} />}
                 {ticker}
               </Tabs.Trigger>
               {ticker === ativo && podeRemover && (

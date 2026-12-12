@@ -18,11 +18,7 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, temEntrada, lista, st
   const faltaCotacao = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
   const mensagem =
     status ||
-    (faltaCotacao
-      ? 'Informe a quantidade e a cotação do ativo para ver a cotação da opção.'
-      : temEntrada
-        ? ''
-        : 'Informe o preço de entrada ou importe a planilha para ver o resultado.');
+    (faltaCotacao ? 'Informe a quantidade e a cotação do ativo para ver a cotação da opção.' : '');
   // O strike atual entra na lista mesmo fora dos oferecidos, para o campo mostrar o valor
   const opcoesStrike = strikes.includes(estado.strike) ? strikes : [...strikes, estado.strike].sort((a, b) => a - b);
   const strikeEfetivo = effectiveStrike(lista, estado.strike, S);
