@@ -11,7 +11,7 @@ const ListaDeTickers = () => {
   return (
     <Flex align="center" gap={2} minW={0}>
       <Tabs.Root value={ativo} onValueChange={(detalhes) => escolher(detalhes.value)} variant="line" size="sm" flex="1" minW={0}>
-        <Tabs.List overflowX="auto">
+        <Tabs.List overflowX="auto" css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
           {lista.map((ticker) => (
             <Tabs.Trigger key={ticker} value={ticker} fontWeight="semibold">
               {ticker}

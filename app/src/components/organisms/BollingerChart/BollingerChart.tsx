@@ -514,11 +514,14 @@ const BollingerChart = () => {
   };
 
   return (
-    <Stack gap={4} mb={{ base: -2, md: -3 }}>
-      {!telaCheia && <ListaDeTickers />}
+    <Stack gap={0} rounded="lg" overflow="hidden" bg="bg.panel">
+      {!telaCheia && (
+        <Box px={3} pt={3} pb={3}>
+          <ListaDeTickers />
+        </Box>
+      )}
       <Box
         ref={molduraRef}
-        mx={{ base: -2, md: -3 }}
         borderWidth="0"
         rounded="none"
         overflow="hidden"
@@ -597,8 +600,8 @@ const BollingerChart = () => {
           </Box>
         )}
         </Stack>
-        <Box ref={divRef} w="100%" pl={{ base: 3, md: 0 }} h={telaCheia ? undefined : 'auto'} aspectRatio={telaCheia ? undefined : { base: '1/1', md: '5/2' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
-      <Flex px={3} py={{ base: 1, md: 2 }} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={3} bg="bg.panel" flexShrink={0}>
+        <Box ref={divRef} w="100%" h={telaCheia ? undefined : 'auto'} aspectRatio={telaCheia ? undefined : { base: '1/1', md: '5/2' }} flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow="hidden" />
+      <Flex px={3} py={3} borderTopWidth="1px" direction={{ base: 'column', md: 'row' }} align={{ base: 'stretch', md: 'center' }} justify="space-between" gap={2} bg="bg.panel" flexShrink={0}>
         {erroDoIntervalo && <Text fontSize="sm" color="fg.error" py={1}>Período indisponível para {simbolo} com o acesso atual da brapi. Escolha outro período.</Text>}
         <Flex wrap="wrap" align="center" justify="space-between" gap={2} w="100%">
         <SeletorDeTempo nomeDoGrupo="Período do gráfico" opcoes={PERIODOS} valor={periodoDeTempo} aoEscolher={escolherPeriodo} distribuirNoCelular />

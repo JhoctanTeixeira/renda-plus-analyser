@@ -2,7 +2,7 @@ import { Card } from '@chakra-ui/react';
 import type { AnchorSectionProps } from './types/AnchorSection.types';
 
 // Cartão de uma seção da página única, alcançável pelo menu
-const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps) => (
+const AnchorSection = ({ id, children, largura = 'inteira', semPadding = false }: AnchorSectionProps) => (
   <Card.Root
     as="section"
     id={id}
@@ -17,7 +17,7 @@ const AnchorSection = ({ id, children, largura = 'inteira' }: AnchorSectionProps
       '2xl': largura === 'inteira' ? '1 / -1' : 'auto',
     }}
   >
-    <Card.Body gap={{ base: 2, md: 3 }} p={{ base: 2, md: 3 }}>
+    <Card.Body gap={{ base: 2, md: 3 }} p={semPadding ? 0 : { base: 2, md: 3 }}>
       {children}
     </Card.Body>
   </Card.Root>
