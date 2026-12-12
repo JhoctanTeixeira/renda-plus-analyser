@@ -1,7 +1,8 @@
 import { useRolagemAoTrocarPagina } from './hooks/useRolagemAoTrocarPagina';
 import { Box, Button, Container, Flex, Grid, IconButton, Image, Link, Stack, Text } from '@chakra-ui/react';
 import { useLocation } from 'react-router';
-import { LuGithub, LuLinkedin, LuMoon, LuPanelLeftClose, LuPanelLeftOpen, LuSun } from 'react-icons/lu';
+import { LuGithub, LuLinkedin, LuMaximize, LuMinimize, LuMoon, LuPanelLeftClose, LuPanelLeftOpen, LuSun } from 'react-icons/lu';
+import { useTelaCheiaDaPagina } from './hooks/useTelaCheiaDaPagina';
 import { usePersistido } from '../../lib/persistencia/hooks/usePersistido';
 import { MenuNavegacao } from '../../components/molecules/MenuNavegacao/MenuNavegacao';
 import { FaixaCotacao } from '../../components/molecules/FaixaCotacao/FaixaCotacao';
@@ -15,6 +16,7 @@ const ANO_ATUAL = new Date().getFullYear();
 const Layout = ({ children }: LayoutProps) => {
   const { modo, alternar } = useColorMode();
   const [menuRecolhido, setMenuRecolhido] = usePersistido('renda-plus-menu-recolhido-v1', false);
+  const { telaCheia, suportada, alternarTelaCheia } = useTelaCheiaDaPagina();
   const { pathname, hash } = useLocation();
 
   useRolagemAoTrocarPagina(pathname, hash);
@@ -64,6 +66,20 @@ const Layout = ({ children }: LayoutProps) => {
             <Flex flex="1" minW={0} justify="center">
               <FaixaCotacao />
             </Flex>
+            {suportada && (
+              <IconButton
+                colorPalette="pastelGreen"
+                flexShrink={0}
+                size="sm"
+                variant="outline"
+                display={{ base: 'inline-flex', md: 'none' }}
+                aria-label={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
+                title={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
+                onClick={alternarTelaCheia}
+              >
+                {telaCheia ? <LuMinimize /> : <LuMaximize />}
+              </IconButton>
+            )}
             <Button
               colorPalette="pastelGreen"
               flexShrink={0}

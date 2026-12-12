@@ -25,6 +25,7 @@ const Select = ({ value, onChange, opcoes, label, mostrarRotulo = false, largura
       <ChakraSelect.Control>
         <ChakraSelect.Trigger
           aria-label={label}
+          minH="8"
           bg="pastelGreen.subtle"
           borderColor="pastelGreen.solid"
           _hover={{ borderColor: 'pastelGreen.emphasized' }}

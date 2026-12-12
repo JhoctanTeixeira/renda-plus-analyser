@@ -25,6 +25,7 @@ const SegmentedControl = <T extends string>({ opcoes, valor, onChange, label, so
       <SegmentGroup.Item
         key={o.valor}
         value={o.valor}
+        minH={{ base: '8', md: 'auto' }}
         aria-label={somenteIconeNoMobile ? o.label : undefined}
       >
         <SegmentGroup.ItemText>
