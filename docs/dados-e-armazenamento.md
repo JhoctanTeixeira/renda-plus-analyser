@@ -1,6 +1,6 @@
 # 🗄️ Dados e armazenamento
 
-Última atualização: 2026-12-11
+Última atualização: 2026-12-12
 
 Não há servidor. Tudo o que o usuário digita fica no navegador deste computador.
 
@@ -31,7 +31,7 @@ Os estados que sobrevivem ao recarregamento passam por `usePersistido` (`app/src
 | --- | --- | --- | --- |
 | `controle-opcoes-v1` | `localStorage` | Operações de PUT da tabela | `lib/operations.ts` |
 | `projecao-operacao-v1` | `localStorage` | Parâmetros da projeção de patrimônio | `WealthProjection.tsx` |
-| `renda-plus-taxa-base-v1` | `localStorage` | Taxa base digitada pelo usuário (% a.a.); vazio = segue a Selic consultada | `MarketProvider.tsx` |
+| `renda-plus-taxa-base-v1` | `localStorage` | Taxa de juros digitada pelo usuário em qualquer seção (% a.a.), compartilhada pela página; vazio = segue a Selic consultada | `MarketProvider.tsx` |
 | `simulador-curvas-v1` | `localStorage` | Curvas salvas no simulador | `Simulator.tsx` |
 | `simulador-basket-v1` | `localStorage` | Opções da cesta | `Simulator.tsx` |
 | `renda-plus-tema` | `localStorage` | Modo claro ou escuro (gravado pelo `next-themes`) | `providers/ColorModeProvider` |
@@ -47,7 +47,7 @@ Regras:
 | Fonte | Uso | Módulo |
 | --- | --- | --- |
 | 📡 brapi (`brapi.dev`) | Cotação, nome, logo e candles (e volume) em cada intervalo, numa requisição a `/api/quote/{ticker}` com `range` e `interval`. Candles diários: 5 anos; semanais e mensais: histórico máximo; intradiários (5, 15 e 30 min): período curto. Os períodos da barra de tempo ficam em `lib/graficos/periodos.ts`. Intervalos e períodos que o plano sem token recusar mostram aviso no gráfico | `lib/mercado/brapi.ts`, `lib/mercado/intervalos.ts` e `lib/graficos/periodos.ts` |
-| 🏦 Banco Central do Brasil | Selic meta (série 432 do SGS), consulta de 365 dias até hoje; data do último ajuste | Taxa base da barra de mercado |
+| 🏦 Banco Central do Brasil | Selic meta (série 432 do SGS), consulta de 365 dias até hoje; data do último ajuste | Taxa de juros compartilhada (topo e seções) |
 | 🎓 B3 Bora Investir | Referência de conceitos (apenas links) | Explicações de cada seção |
 
 O app não usa token da brapi: as consultas são feitas sem autenticação.

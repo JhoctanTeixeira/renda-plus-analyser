@@ -1,11 +1,12 @@
 import { useRolagemAoTrocarPagina } from './hooks/useRolagemAoTrocarPagina';
 import { Box, Button, Container, Flex, Grid, IconButton, Image, Link, Stack, Text } from '@chakra-ui/react';
 import { useLocation } from 'react-router';
-import { LuGithub, LuLinkedin, LuMaximize, LuMinimize, LuMoon, LuPanelLeftClose, LuPanelLeftOpen, LuSun } from 'react-icons/lu';
+import { LuGithub, LuLinkedin, LuMaximize, LuMinimize, LuMoon, LuPanelLeftClose, LuPanelLeftOpen, LuRefreshCw, LuSun } from 'react-icons/lu';
 import { useTelaCheiaDaPagina } from './hooks/useTelaCheiaDaPagina';
 import { usePersistido } from '../../lib/persistencia/hooks/usePersistido';
 import { MenuNavegacao } from '../../components/molecules/MenuNavegacao/MenuNavegacao';
 import { FaixaCotacao } from '../../components/molecules/FaixaCotacao/FaixaCotacao';
+import { useMercado } from '../../lib/mercado/hooks/useMercado';
 import { AUTOR, COR_FUNDO } from '../../lib/constants';
 import { useColorMode } from '../../lib/tema/hooks/useColorMode';
 import type { LayoutProps } from './types/Layout.types';
@@ -17,6 +18,7 @@ const Layout = ({ children }: LayoutProps) => {
   const { modo, alternar } = useColorMode();
   const [menuRecolhido, setMenuRecolhido] = usePersistido('renda-plus-menu-recolhido-v1', false);
   const { telaCheia, suportada, alternarTelaCheia } = useTelaCheiaDaPagina();
+  const { buscar } = useMercado();
   const { pathname, hash } = useLocation();
 
   useRolagemAoTrocarPagina(pathname, hash);
@@ -66,6 +68,17 @@ const Layout = ({ children }: LayoutProps) => {
             <Flex flex="1" minW={0} justify="center">
               <FaixaCotacao />
             </Flex>
+            <IconButton
+              colorPalette="pastelGreen"
+              flexShrink={0}
+              size="sm"
+              variant="outline"
+              aria-label="Recarregar cotação e gráfico"
+              title="Recarregar cotação e gráfico"
+              onClick={buscar}
+            >
+              <LuRefreshCw />
+            </IconButton>
             {suportada && (
               <IconButton
                 colorPalette="pastelGreen"

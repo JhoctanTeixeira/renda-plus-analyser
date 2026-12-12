@@ -41,7 +41,7 @@ const Simulator = () => {
             <ExplanationItem icone={<LuCalculator />}>
               <Text mb={2}>
               O simulador estima o preço teórico de uma opção com o modelo Black-Scholes, que usa preço do ativo, strike, prazo, juros e volatilidade.
-              Os juros vêm da taxa base de juros informada no topo da página.
+              Os juros são a taxa de juros compartilhada pela página, que pode ser alterada em qualquer campo de taxa.
               Quando a cotação chega, o strike sugerido é o mais próximo de R$ 2,00 abaixo dela. A volatilidade é a implícita no prêmio de entrada, salvo se você informar outra. O prazo é contado em dias úteis divididos por 252, entre hoje e o vencimento, contando os dois dias e sem os feriados e dias sem pregão da B3.
               </Text>
             </ExplanationItem>

@@ -1,9 +1,12 @@
-import { Flex, Text } from '@chakra-ui/react';
+import { useEffect, useState } from 'react';
+import { Flex, Grid, Text } from '@chakra-ui/react';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { corDoValor, formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import type { Cotacao } from '../../../lib/mercado/quote';
+import { INTERVALO_DO_CARROSSEL_MS, SLIDE_COTACAO, SLIDE_JUROS } from './types/FaixaCotacao.types';
 
-// Preço e variação do dia, sempre visíveis no topo. Quando o preço muda, a faixa pisca na cor da variação;
+// Preço e variação do dia. Quando o preço muda, a linha pisca na cor da variação;
 // a animação é refeita pela chave (preço), e some para quem prefere menos movimento.
 const LinhaCotacao = ({ cotacao }: { cotacao: Cotacao }) => {
   const altaDoDia = (cotacao.variacaoPercentual ?? 0) >= 0;
@@ -19,7 +22,7 @@ const LinhaCotacao = ({ cotacao }: { cotacao: Cotacao }) => {
       _motionReduce={{ animation: 'none' }}
     >
       <Text fontWeight="bold" fontSize="sm" flexShrink={0}>{cotacao.ticker}</Text>
-      <Text fontWeight="semibold" fontSize="sm" truncate>{formatBRL(cotacao.preco)}</Text>
+      <Text fontWeight="semibold" fontSize="sm" flexShrink={0} whiteSpace="nowrap">{formatBRL(cotacao.preco)}</Text>
       {cotacao.variacaoPercentual !== null && (
         <Text fontSize="sm" color={corDoValor(cotacao.variacaoPercentual)} flexShrink={0} whiteSpace="nowrap">
           {cotacao.variacaoPercentual > 0 ? '+' : ''}
@@ -30,10 +33,57 @@ const LinhaCotacao = ({ cotacao }: { cotacao: Cotacao }) => {
   );
 };
 
+// Taxa de juros compartilhada pela página, ao lado do ticker (só leitura: é alterada nos campos das seções)
+const TaxaDeJuros = () => {
+  const { taxaBase, selic } = useMercado();
+  const ajuda = selic
+    ? `Selic meta do Banco Central, vigente desde ${selic.desde}. Pode ser alterada nos campos de taxa das seções.`
+    : 'Não foi possível consultar a Selic meta do Banco Central. Sem ela, a taxa começa em 13,75. Pode ser alterada nos campos de taxa das seções.';
+  return (
+    <InfoTooltip texto={ajuda}>
+      <Text fontSize="sm" color="fg.muted" flexShrink={0} whiteSpace="nowrap">
+        Juros {taxaBase}% a.a.
+      </Text>
+    </InfoTooltip>
+  );
+};
+
+// Celular: um slide por vez (cotação, depois taxa), no mesmo lugar, sem quebra de linha
+const CarrosselDaFaixa = ({ slide }: { slide: number }) => {
+  const { cotacao } = useMercado();
+  const mostrandoCotacao = slide === SLIDE_COTACAO;
+  const transicao = { transition: 'opacity 0.4s ease, visibility 0.4s', _motionReduce: { transition: 'none' } };
+  return (
+    <Grid display={{ base: 'grid', md: 'none' }} gridTemplateAreas="'faixa'" minW={0}>
+      <Flex gridArea="faixa" justify="center" minW={0} opacity={mostrandoCotacao ? 1 : 0} visibility={mostrandoCotacao ? 'visible' : 'hidden'} {...transicao}>
+        {cotacao && <LinhaCotacao key={cotacao.preco} cotacao={cotacao} />}
+      </Flex>
+      <Flex gridArea="faixa" align="center" justify="center" gap={2} minW={0} opacity={mostrandoCotacao ? 0 : 1} visibility={mostrandoCotacao ? 'hidden' : 'visible'} {...transicao}>
+        {cotacao && <Text fontWeight="bold" fontSize="sm" flexShrink={0}>{cotacao.ticker}</Text>}
+        <TaxaDeJuros />
+      </Flex>
+    </Grid>
+  );
+};
+
 const FaixaCotacao = () => {
   const { cotacao } = useMercado();
-  if (!cotacao) return null;
-  return <LinhaCotacao key={cotacao.preco} cotacao={cotacao} />;
+  const [slide, setSlide] = useState(SLIDE_COTACAO);
+
+  useEffect(() => {
+    const id = setInterval(() => setSlide((atual) => (atual === SLIDE_COTACAO ? SLIDE_JUROS : SLIDE_COTACAO)), INTERVALO_DO_CARROSSEL_MS);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <>
+      <Flex display={{ base: 'none', md: 'flex' }} align="center" justify="center" columnGap={3} minW={0}>
+        {cotacao && <LinhaCotacao key={cotacao.preco} cotacao={cotacao} />}
+        <TaxaDeJuros />
+      </Flex>
+      <CarrosselDaFaixa slide={slide} />
+    </>
+  );
 };
 
 export { FaixaCotacao };

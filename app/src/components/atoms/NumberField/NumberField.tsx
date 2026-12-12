@@ -5,10 +5,10 @@ import { NumericInput } from '../NumericInput/NumericInput';
 import type { NumberFieldProps } from './types/NumberField.types';
 
 // Campo numérico com rótulo acima, formatado ao sair (ex.: "5.000,00" ou "R$ 5.000,00")
-const NumberField = ({ label, valor, onMudar, casas, moeda = false, placeholder, obrigatorio = false, ajuda }: NumberFieldProps) => (
+const NumberField = ({ label, valor, onMudar, casas, moeda = false, placeholder, obrigatorio = false, ajuda, tamanhoRotulo = 'sm' }: NumberFieldProps) => (
   <Field.Root required={obrigatorio}>
     <Flex align="center" gap={1}>
-      <Field.Label>
+      <Field.Label fontSize={tamanhoRotulo}>
         {label}
         {obrigatorio && <Field.RequiredIndicator />}
       </Field.Label>

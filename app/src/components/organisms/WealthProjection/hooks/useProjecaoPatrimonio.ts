@@ -6,7 +6,7 @@ import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { CHAVE_PROJECAO } from '../types/WealthProjection.types';
 import { paraNumero } from '../utils/paraNumero';
 
-// Projeção salva e os textos dos campos; a SELIC é a taxa base global, convertida para o mês pelo modelo
+// Projeção salva e os textos dos campos; a taxa de juros é compartilhada pela página e convertida para o mês pelo modelo
 const useProjecaoPatrimonio = () => {
   const [proj, setProj] = usePersistido<Projection>(CHAVE_PROJECAO, DEFAULT_PROJECTION);
   const [operacaoTxt, setOperacaoTxt] = useState(proj.operacao ? formatNumber(proj.operacao * 100, 3) : '');

@@ -3,7 +3,6 @@ import { Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { formatBRL, corDoValor } from '../../../lib/formatacao/numbers';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { NumberField } from '../../atoms/NumberField/NumberField';
-import { CampoSomenteLeitura } from '../../molecules/CampoSomenteLeitura/CampoSomenteLeitura';
 import { Collapsible } from '../../molecules/Collapsible/Collapsible';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
@@ -14,7 +13,7 @@ import { useProjecaoPatrimonio } from './hooks/useProjecaoPatrimonio';
 
 // Evolução do patrimônio: aporte inicial, aporte mensal, operação e SELIC (ao mês)
 const WealthProjection = () => {
-  const { proj, operacaoTxt, aporteIniTxt, aporteMensalTxt, taxaBase, meses, alterarAporteInicial, alterarAporteMensal, alterarOperacao } = useProjecaoPatrimonio();
+  const { proj, operacaoTxt, aporteIniTxt, aporteMensalTxt, taxaBase, setTaxaBase, meses, alterarAporteInicial, alterarAporteMensal, alterarOperacao } = useProjecaoPatrimonio();
   // Sem aporte, a projeção fica toda zerada: a tela diz o que preencher
   const semAporte = !proj.aporteInicial && !proj.aporteMensal;
 
@@ -68,7 +67,14 @@ const WealthProjection = () => {
           placeholder="ex.: 1,5"
           onMudar={alterarOperacao}
         />
-        <CampoSomenteLeitura label="Taxa de juros" valor={`${taxaBase}% a.a.`} ajuda="É a taxa base da barra de mercado: para alterar, use o campo do topo da página." />
+        <NumberField
+          label="Taxa de juros (% a.a.)"
+          casas={2}
+          valor={taxaBase}
+          placeholder="ex.: 13,75"
+          onMudar={setTaxaBase}
+          ajuda="Taxa de juros compartilhada: mudar aqui muda também a taxa do topo e das outras seções. Vazio: volta a seguir a Selic meta."
+        />
       </Grid>
       <Text fontSize="sm" color="fg.muted">
         Cada mês soma o aporte mensal ao saldo e rende a operação e a SELIC.

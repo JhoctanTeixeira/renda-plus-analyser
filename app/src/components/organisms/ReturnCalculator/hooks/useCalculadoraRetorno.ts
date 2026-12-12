@@ -14,7 +14,7 @@ const useCalculadoraRetorno = () => {
   const [garantiaManual, setGarantiaManual] = useState('');
   const [preco, setPreco] = useState('');
   const [recompra, setRecompra] = useState('');
-  // Taxa da Renda Plus é a taxa base de juros global (campo no topo da página)
+  // Taxa da Renda Plus é a taxa de juros compartilhada pela página (barra de mercado e demais seções)
   const { taxaBase, setTaxaBase } = useMercado();
 
   // Prêmio, quantidade e strike seguem o simulador a cada mudança nele; depois, os campos continuam editáveis
