@@ -1,5 +1,3 @@
-import { COR_ALTA, COR_BAIXA, COR_MEDIA, COR_MEDIA_50, COR_SERIES } from '../constants';
-
 // Cores escolhidas no painel de período e desvios: uma por banda (as duas linhas da banda) e uma por linha única
 export type CoresDasLinhas = {
   bandaDoisDesvios: string;
@@ -10,11 +8,11 @@ export type CoresDasLinhas = {
 };
 
 export const CORES_DAS_LINHAS_PADRAO: CoresDasLinhas = {
-  bandaDoisDesvios: COR_ALTA,
-  bandaUmDesvio: COR_BAIXA,
-  media: COR_MEDIA,
-  media50: COR_MEDIA_50,
-  rsi: COR_SERIES[2],
+  bandaDoisDesvios: '#0072B2',
+  bandaUmDesvio: '#009E73',
+  media: '#6B6F7B',
+  media50: '#7B4FB0',
+  rsi: '#B24700',
 };
 
 const COR_HEXADECIMAL = /^#[0-9a-f]{6}$/i;
