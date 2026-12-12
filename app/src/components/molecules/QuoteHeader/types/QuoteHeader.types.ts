@@ -9,6 +9,4 @@ export type QuoteHeaderProps = {
   acoes?: ReactNode;
   // Texto ao lado da caixa do título, fora da borda de destaque (ex.: valores da vela)
   complemento?: ReactNode;
-  // Esconde o nome da empresa (ex.: em tela cheia, para ganhar espaço)
-  ocultarNome?: boolean;
 };
