@@ -9,13 +9,27 @@ const ListaDeTickers = () => {
   const podeRemover = lista.length > 1 && lista.includes(ativo);
 
   return (
-    <Flex align="center" gap={2} minW={0}>
+    <Flex align="center" gap={2} minW={0} pr={3}>
       <Tabs.Root value={ativo} onValueChange={(detalhes) => escolher(detalhes.value)} variant="line" size="sm" flex="1" minW={0}>
-        <Tabs.List overflowX="auto" css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+        <Tabs.List overflowX="auto" gap={2} css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
           {lista.map((ticker) => (
-            <Tabs.Trigger key={ticker} value={ticker} fontWeight="semibold">
-              {ticker}
-            </Tabs.Trigger>
+            <Flex key={ticker} align="center" gap={1} flexShrink={0}>
+              <Tabs.Trigger value={ticker} fontWeight="semibold">
+                {ticker}
+              </Tabs.Trigger>
+              {ticker === ativo && podeRemover && (
+                <IconButton
+                  size="xs"
+                  variant="ghost"
+                  colorPalette="red"
+                  aria-label={`Remover ${ticker} da lista`}
+                  title={`Remover ${ticker} da lista`}
+                  onClick={() => remover(ticker)}
+                >
+                  <LuX />
+                </IconButton>
+              )}
+            </Flex>
           ))}
           <Tabs.Indicator />
         </Tabs.List>
@@ -45,18 +59,6 @@ const ListaDeTickers = () => {
           </Menu.Positioner>
         </Portal>
       </Menu.Root>
-      {podeRemover && (
-        <IconButton
-          size="xs"
-          variant="outline"
-          colorPalette="red"
-          aria-label={`Remover ${ativo} da lista`}
-          title={`Remover ${ativo} da lista`}
-          onClick={() => remover(ativo)}
-        >
-          <LuX />
-        </IconButton>
-      )}
     </Flex>
   );
 };

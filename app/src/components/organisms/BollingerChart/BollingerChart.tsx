@@ -516,7 +516,7 @@ const BollingerChart = () => {
   return (
     <Stack gap={0} rounded="lg" overflow="hidden" bg="bg.panel">
       {!telaCheia && (
-        <Box px={3} pt={3} pb={3}>
+        <Box pt={3}>
           <ListaDeTickers />
         </Box>
       )}
