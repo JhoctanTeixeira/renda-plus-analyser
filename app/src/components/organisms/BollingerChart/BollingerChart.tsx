@@ -527,7 +527,7 @@ const BollingerChart = () => {
       >
       <Box position="relative" display={telaCheia ? 'flex' : 'block'} flexDirection="column" flex={telaCheia ? '1 1 0' : undefined} minH={telaCheia ? 0 : undefined} overflow={telaCheia ? 'hidden' : 'visible'}>
         {carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
-        <Stack position={{ base: 'static', md: 'absolute' }} top={{ base: 'auto', md: 2 }} left={{ base: 'auto', md: 3 }} zIndex={{ base: 'auto', md: 10 }} gap={{ base: 2, md: 1 }} px={{ base: 2, md: 0 }} pt={{ base: 2, md: 0 }} maxW={{ base: '100%', md: '75%' }} pointerEvents={{ base: 'auto', md: 'none' }}>
+        <Stack position="absolute" top={2} left={3} zIndex={10} gap={1} maxW={{ base: '85%', md: '75%' }} pointerEvents="none">
           {cotacao && (
             <ParametersPopover
               aberto={painelParametrosAberto}
