@@ -34,7 +34,6 @@ import {
   COR_BAIXA,
   COR_BANDA,
   COR_PREENCHIMENTO_BANDA,
-  COR_FUNDO,
   COR_GRAFICO,
   COR_MEDIA,
   COR_MEDIA_50,
@@ -643,7 +642,7 @@ const BollingerChart = () => {
         borderWidth="0"
         rounded="none"
         overflow="hidden"
-        bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}
+        bg="bg.panel"
         display={telaCheia ? 'flex' : 'block'}
         flexDirection="column"
         h={telaCheia ? '100dvh' : undefined}
