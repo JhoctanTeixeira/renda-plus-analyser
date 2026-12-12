@@ -38,10 +38,9 @@ const useListaDeTickers = () => {
     if (ticker === simbolo && nova.length > 0) escolherTicker(nova[0]);
   };
 
-  // A logo vem da cotação do ativo consultado: só a aba ativa tem logo
-  const logoDoAtivo = cotacao?.ticker === simbolo ? cotacao.logo : null;
+  const variacaoDoAtivo = cotacao?.ticker === simbolo ? cotacao.variacaoPercentual : null;
 
-  return { lista, ativo: simbolo, logoDoAtivo, escolher: escolherTicker, remover, aberto, setAberto, rascunho, digitar, erro, confirmarDigitado };
+  return { lista, ativo: simbolo, variacaoDoAtivo, escolher: escolherTicker, remover, aberto, setAberto, rascunho, digitar, erro, confirmarDigitado };
 };
 
 export { useListaDeTickers };

@@ -20,11 +20,19 @@ const ChartMenu = ({ grupos, camadas = [], acoes, dentroDaTelaCheia = false, anc
   <Menu.Root positioning={{ placement: 'bottom-start', getAnchorRect: () => (ancora?.current ? canto(ancora.current) : null) }}>
     <Menu.Trigger asChild>
       <Box as="span" display="inline-flex">
-      <InfoTooltip texto="Opções do gráfico" sublinhado={false}>
-        <BotaoBarra ariaLabel="Opções do gráfico" bg="transparent" opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} _expanded={{ opacity: 1 }}>
-          <LuEllipsis />
-        </BotaoBarra>
-      </InfoTooltip>
+        <InfoTooltip texto="Opções do gráfico" sublinhado={false}>
+          <BotaoBarra
+            ariaLabel="Opções do gráfico"
+            boxSize="12"
+            rounded="lg"
+            bg="transparent"
+            opacity={{ base: 1, md: 0 }}
+            _groupHover={{ opacity: 1 }}
+            _expanded={{ opacity: 1 }}
+          >
+            <LuEllipsis />
+          </BotaoBarra>
+        </InfoTooltip>
       </Box>
     </Menu.Trigger>
     <Portal disabled={dentroDaTelaCheia}>
@@ -48,7 +56,12 @@ const ChartMenu = ({ grupos, camadas = [], acoes, dentroDaTelaCheia = false, anc
             <Menu.ItemGroup>
               <Menu.ItemGroupLabel>Camadas</Menu.ItemGroupLabel>
               {camadas.map((camada) => (
-                <Menu.CheckboxItem key={camada.valor} value={camada.valor} checked={camada.marcado} onCheckedChange={(marcado) => camada.onMudar(marcado === true)}>
+                <Menu.CheckboxItem
+                  key={camada.valor}
+                  value={camada.valor}
+                  checked={camada.marcado}
+                  onCheckedChange={(marcado) => camada.onMudar(marcado === true)}
+                >
                   <Menu.ItemIndicator />
                   {camada.label}
                 </Menu.CheckboxItem>
