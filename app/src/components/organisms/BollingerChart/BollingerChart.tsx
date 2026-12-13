@@ -26,8 +26,6 @@ import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { BandaPreenchida } from '../../../lib/graficos/bandaPreenchida';
 import { mesclarCoresDasLinhas, type CoresDasLinhas } from '../../../lib/graficos/coresDasLinhas';
-import { CATALOGO_INDICADORES, type CategoriaIndicador, type IdIndicador } from '../../../lib/indicadores/catalogo';
-import { podeLigarIndicador } from '../../../lib/indicadores/limites';
 import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger';
 import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
 import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
@@ -81,7 +79,8 @@ import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
 import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
 import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersPopover';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
-import { useIndicadoresPainel } from './hooks/useIndicadoresPainel';
+import { useIndicadoresGrafico } from './hooks/useIndicadoresGrafico';
+import { SeletorIndicadores } from '../SeletorIndicadores/SeletorIndicadores';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import {
@@ -103,9 +102,9 @@ import {
   CAMADAS_PADRAO,
   CHAVE_CAMADAS,
   CHAVE_CORES_DAS_LINHAS,
-  CAMADA_DO_INDICADOR,
-  idsPainelLigados,
-  ROTULOS_CATEGORIAS,
+  chaveDaCamada,
+  idsDesenhadosNoGrafico,
+  idsIndicadoresLigados,
   type CamadasGrafico,
   type VelaLegenda,
   type Legenda,
@@ -263,20 +262,17 @@ const BollingerChart = () => {
   // Camadas que não estão na escolha salva (ex.: bandas em versões antigas) usam o padrão
   const camadas: CamadasGrafico = { ...CAMADAS_PADRAO, ...camadasSalvas };
   const alterarCamada = (chave: keyof CamadasGrafico, marcado: boolean) => setCamadas({ ...camadas, [chave]: marcado });
-  const indicadorLigado = (id: IdIndicador) => camadas[CAMADA_DO_INDICADOR[id]];
-  const indicadoresLigados = CATALOGO_INDICADORES.filter((indicador) => indicadorLigado(indicador.id));
-  const gruposDeIndicadores = (Object.keys(ROTULOS_CATEGORIAS) as CategoriaIndicador[])
-    .map((categoria) => ({
-      categoria: ROTULOS_CATEGORIAS[categoria],
-      itens: CATALOGO_INDICADORES.filter((indicador) => indicador.categoria === categoria).map((indicador) => ({
-        valor: indicador.id,
-        label: indicador.nome,
-        marcado: indicadorLigado(indicador.id),
-        desabilitado: !indicadorLigado(indicador.id) && !podeLigarIndicador(indicadoresLigados, indicador),
-        onMudar: (marcado: boolean) => alterarCamada(CAMADA_DO_INDICADOR[indicador.id], marcado),
-      })),
-    }))
-    .filter((grupo) => grupo.itens.length > 0);
+  // Ids dos indicadores ligados; o seletor e o gráfico leem daqui
+  const idsLigados = idsIndicadoresLigados(camadas);
+  // Liga ou desliga um indicador: os cinco antigos têm chave própria; os demais ficam na lista `indicadores`
+  const alterarIndicador = (id: string, marcado: boolean) => {
+    const chave = chaveDaCamada(id);
+    if (chave) {
+      alterarCamada(chave, marcado);
+      return;
+    }
+    setCamadas({ ...camadas, indicadores: marcado ? [...camadas.indicadores, id] : camadas.indicadores.filter((atual) => atual !== id) });
+  };
   const [coresSalvas, setCoresSalvas] = usePersistido<Partial<CoresDasLinhas>>(CHAVE_CORES_DAS_LINHAS, {});
   const cores = useMemo(() => mesclarCoresDasLinhas(coresSalvas), [coresSalvas]);
   const alterarCor = (chave: keyof CoresDasLinhas, cor: string) => setCoresSalvas({ ...coresSalvas, [chave]: cor });
@@ -285,22 +281,25 @@ const BollingerChart = () => {
   // Faixa esperada até o vencimento usa a volatilidade e os dias úteis do simulador, com o último fechamento como preço
   const minima52 = cotacao?.minima52 ?? null;
   const maxima52 = cotacao?.maxima52 ?? null;
+  const faixaLigada = camadas.faixa;
+  const faixa52Ligada = camadas.faixa52;
+  const vencimentoLigado = camadas.vencimento;
   const niveis = useMemo(() => {
     const ultimo = dados[dados.length - 1]?.close ?? 0;
     const doSimulador =
       simbolo && valores.ativo.trim().toUpperCase() === simbolo
         ? [
             ...niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio)),
-            ...(camadas.faixa ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : []),
+            ...(faixaLigada ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : []),
           ]
         : [];
-    const semanas = camadas.faixa52 ? niveisDaFaixa52Semanas(minima52, maxima52) : [];
+    const semanas = faixa52Ligada ? niveisDaFaixa52Semanas(minima52, maxima52) : [];
     return [...doSimulador, ...semanas];
-  }, [simbolo, valores, dados, camadas.faixa, camadas.faixa52, minima52, maxima52]);
+  }, [simbolo, valores, dados, faixaLigada, faixa52Ligada, minima52, maxima52]);
   // Vencimento do simulador no tempo dos candles; nulo quando o ativo do simulador não é o do gráfico
   const vencimentoNoGrafico = useMemo(
-    () => (camadas.vencimento && simbolo && valores.ativo.trim().toUpperCase() === simbolo ? tempoDoVencimento(valores.venc) : null),
-    [simbolo, valores, camadas.vencimento],
+    () => (vencimentoLigado && simbolo && valores.ativo.trim().toUpperCase() === simbolo ? tempoDoVencimento(valores.venc) : null),
+    [simbolo, valores, vencimentoLigado],
   );
   // Janela atual para as rotinas que rodam fora de um clique (ex.: chegada de dados novos)
   const janelaAtualRef = useRef(janela);
@@ -316,6 +315,7 @@ const BollingerChart = () => {
   // Na horizontal, fora da tela cheia, o botão de tela cheia fica destacado como sugestão
   const sugerirTelaCheia = paisagem && !telaCheia;
   const [painelParametrosAberto, setPainelParametrosAberto] = useState(false);
+  const [seletorAberto, setSeletorAberto] = useState(false);
 
   const dadosRef = useRef<Candle[]>([]);
   // Tempo da última barra para a qual a janela já seguiu o preço atual (evita rolar a cada atualização)
@@ -499,9 +499,13 @@ const BollingerChart = () => {
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
   }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm]);
 
-  // Indicadores de painel (RSI, MACD, estocástico, ATR, média de volume): cada um num painel próprio, abaixo do preço
-  const idsPainel = idsPainelLigados(camadas);
-  const valoresIndicadores = useIndicadoresPainel({ chartRef, dados: dadosVivos, ids: idsPainel, corDoRsi: cores.rsi });
+  // Indicadores ligados: sobrepostos ao preço, ou em painel próprio abaixo dele (o Bollinger tem desenho próprio, acima)
+  const valoresIndicadores = useIndicadoresGrafico({
+    chartRef,
+    dados: dadosVivos,
+    ids: idsDesenhadosNoGrafico(camadas),
+    corDoRsi: cores.rsi,
+  });
 
   // Cores das linhas: aplicadas às séries que já existem; o RSI pega a cor quando é criado ou trocado
   useEffect(() => {
@@ -611,38 +615,46 @@ const BollingerChart = () => {
   const barraDeTickers = (
     <ListaDeTickers
       acoes={
-        <ChartMenu
-          dentroDaTelaCheia={telaCheia}
-          ancora={molduraRef}
-          grupos={[
-            {
-              label: 'Tipo de gráfico',
-              valor: tipo,
-              opcoes: TIPOS_GRAFICO.map((t) => ({ valor: t.valor, label: t.label })),
-              onChange: (v) => setTipo(v as TipoGrafico),
-            },
-            {
-              label: 'Escala de preço',
-              valor: escala,
-              opcoes: ESCALAS.map((e) => ({ valor: e.valor, label: e.label })),
-              onChange: (v) => setEscala(v as EscalaPreco),
-            },
-          ]}
-          indicadores={gruposDeIndicadores}
-          camadas={[
-            { valor: 'bandaUm', label: 'Banda de 1 desvio', marcado: camadas.bandaUm, onMudar: (m) => alterarCamada('bandaUm', m) },
-            { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
-            { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
-            { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
-            {
-              valor: 'vencimento',
-              label: 'Data de vencimento da opção',
-              marcado: camadas.vencimento,
-              onMudar: (m) => alterarCamada('vencimento', m),
-            },
-          ]}
-          acoes={[]}
-        />
+        <>
+          <ChartMenu
+            dentroDaTelaCheia={telaCheia}
+            ancora={molduraRef}
+            grupos={[
+              {
+                label: 'Tipo de gráfico',
+                valor: tipo,
+                opcoes: TIPOS_GRAFICO.map((t) => ({ valor: t.valor, label: t.label })),
+                onChange: (v) => setTipo(v as TipoGrafico),
+              },
+              {
+                label: 'Escala de preço',
+                valor: escala,
+                opcoes: ESCALAS.map((e) => ({ valor: e.valor, label: e.label })),
+                onChange: (v) => setEscala(v as EscalaPreco),
+              },
+            ]}
+            camadas={[
+              { valor: 'bandaUm', label: 'Banda de 1 desvio', marcado: camadas.bandaUm, onMudar: (m) => alterarCamada('bandaUm', m) },
+              { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
+              { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
+              { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
+              {
+                valor: 'vencimento',
+                label: 'Data de vencimento da opção',
+                marcado: camadas.vencimento,
+                onMudar: (m) => alterarCamada('vencimento', m),
+              },
+            ]}
+            acoes={[{ valor: 'indicadores', label: 'Indicadores…', onSelecionar: () => setSeletorAberto(true) }]}
+          />
+          <SeletorIndicadores
+            aberto={seletorAberto}
+            onAbertoChange={setSeletorAberto}
+            dentroDaTelaCheia={telaCheia}
+            ligados={idsLigados}
+            onMudar={alterarIndicador}
+          />
+        </>
       }
     />
   );

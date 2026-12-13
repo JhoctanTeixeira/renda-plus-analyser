@@ -4,9 +4,13 @@ import type { ModalDialogProps } from './types/ModalDialog.types';
 // Diálogo modal com título, corpo rolável e botão de fechar
 const ModalDialog = ({ gatilho, titulo, aberto, onAbertoChange, children, dentroDaTelaCheia = false }: ModalDialogProps) => (
   <Dialog.Root open={aberto} onOpenChange={(d) => onAbertoChange(d.open)}>
-    <Dialog.Trigger asChild>
-      <Box as="span" display="inline-flex">{gatilho}</Box>
-    </Dialog.Trigger>
+    {gatilho && (
+      <Dialog.Trigger asChild>
+        <Box as="span" display="inline-flex">
+          {gatilho}
+        </Box>
+      </Dialog.Trigger>
+    )}
     <Portal disabled={dentroDaTelaCheia}>
       <Dialog.Backdrop />
       <Dialog.Positioner>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { HistogramSeries, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type MouseEventParams, type Time } from 'lightweight-charts';
 import { COR_BANDA } from '../../../../lib/constants';
-import { CATALOGO_INDICADORES, type IdIndicador } from '../../../../lib/indicadores/catalogo';
+import { CATALOGO_INDICADORES, type DefinicaoIndicador } from '../../../../lib/indicadores/catalogo';
 import { calcularIndicador, type CandleComVolume, type LinhaIndicador } from '../../../../lib/indicadores/calcularIndicador';
 
 type SerieIndicador = ISeriesApi<'Line'>;
@@ -13,16 +13,16 @@ export type ValorIndicador = { chave: string; nome: string; valor: number };
 type Parametros = {
   chartRef: RefObject<IChartApi | null>;
   dados: CandleComVolume[];
-  // Indicadores de painel ligados, na ordem em que aparecem abaixo do preço (o primeiro é o painel de cima)
-  ids: IdIndicador[];
+  // Indicadores ligados (exceto o Bollinger, que tem desenho próprio), na ordem do catálogo
+  ids: string[];
   // Cor escolhida no painel de configuração para o RSI; os demais usam a cor padrão do catálogo
   corDoRsi: string;
 };
 
-const definicaoDe = (id: IdIndicador) => CATALOGO_INDICADORES.find((d) => d.id === id);
+const definicaoDe = (id: string): DefinicaoIndicador | undefined => CATALOGO_INDICADORES.find((definicao) => definicao.id === id);
 
-// Cor de cada linha: o RSI usa a cor escolhida no painel de configuração; os demais, a padrão do catálogo
-const corDaLinha = (id: IdIndicador, indice: number, corDoRsi: string): string => {
+// Cor de cada linha: o RSI usa a cor do painel de configuração; os demais, a padrão do catálogo
+const corDaLinha = (id: string, indice: number, corDoRsi: string): string => {
   if (id === 'rsi') return corDoRsi;
   return definicaoDe(id)?.cores[indice] ?? COR_BANDA;
 };
@@ -39,37 +39,42 @@ const criarSerie = (chart: IChartApi, linha: LinhaIndicador, cor: string, painel
   ) as SerieIndicador;
 };
 
-// Desenha os indicadores de painel: cada um num painel próprio, abaixo do preço, na ordem recebida
-export const useIndicadoresPainel = ({ chartRef, dados, ids, corDoRsi }: Parametros) => {
-  const grupos = useRef(new Map<IdIndicador, GrupoDeSeries>());
-  // Quais painéis existem e quantas linhas cada um tem: quando muda, os painéis são montados de novo
+// Desenha os indicadores ligados: os sobrepostos no gráfico de preço e cada painel num espaço próprio, abaixo dele
+export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi }: Parametros) => {
+  const grupos = useRef(new Map<string, GrupoDeSeries>());
+  // Quais séries existem e em que painel: quando muda, tudo é montado de novo
   const layoutRef = useRef('');
   const ultimosRef = useRef<ValorIndicador[]>([]);
   const [valores, setValores] = useState<ValorIndicador[]>([]);
 
   // A lista chega como array novo a cada render; a chave de texto evita recalcular sem motivo
   const chave = ids.join(',');
-  const idsEstaveis = useMemo(() => (chave ? (chave.split(',') as IdIndicador[]) : []), [chave]);
+  const idsEstaveis = useMemo(() => (chave ? chave.split(',') : []), [chave]);
 
-  // Cálculo e desenho: roda quando muda a lista de painéis, os dados ou a cor do RSI
+  // Cálculo e desenho: roda quando muda a lista, os dados ou a cor do RSI
   useEffect(() => {
     let cancelado = false;
-    const sincronizar = (chart: IChartApi, resultados: Map<IdIndicador, LinhaIndicador[]>) => {
+
+    const sincronizar = (chart: IChartApi, resultados: Map<string, LinhaIndicador[]>) => {
       const mapa = grupos.current;
-      const layout = idsEstaveis.map((id) => `${id}:${resultados.get(id)?.length ?? 0}`).join('|');
+      const paineis = idsEstaveis.filter((id) => definicaoDe(id)?.local === 'painel');
+      const layout = idsEstaveis.map((id) => `${id}:${definicaoDe(id)?.local}:${resultados.get(id)?.length ?? 0}`).join('|');
+
       if (layout !== layoutRef.current) {
-        // Painéis mudaram: remove todas as séries de indicador e monta cada uma no seu painel, abaixo do preço
+        // Muda o conjunto: remove todas as séries e monta cada indicador no seu lugar
         mapa.forEach((grupo) => grupo.series.forEach((serie) => chart.removeSeries(serie)));
         mapa.clear();
-        const total = idsEstaveis.length + 1;
+        const total = paineis.length + 1;
         let guarda = 0;
         while (chart.panes().length < total && guarda++ < 20) chart.addPane(true);
         guarda = 0;
         while (chart.panes().length > total && guarda++ < 20) chart.removePane(chart.panes().length - 1);
-        idsEstaveis.forEach((id, indice) => {
+
+        idsEstaveis.forEach((id) => {
           const linhas = resultados.get(id);
           if (!linhas) return;
-          const series = linhas.map((linha, i) => criarSerie(chart, linha, corDaLinha(id, i, corDoRsi), indice + 1));
+          const painel = definicaoDe(id)?.local === 'painel' ? paineis.indexOf(id) + 1 : 0;
+          const series = linhas.map((linha, i) => criarSerie(chart, linha, corDaLinha(id, i, corDoRsi), painel));
           mapa.set(id, { series, nomes: linhas.map((linha) => linha.nome) });
           definicaoDe(id)?.niveis?.forEach(({ valor, titulo }) =>
             series[0].createPriceLine({
@@ -84,6 +89,7 @@ export const useIndicadoresPainel = ({ chartRef, dados, ids, corDoRsi }: Paramet
         });
         layoutRef.current = layout;
       }
+
       // Valores: atualiza as séries que já existem
       idsEstaveis.forEach((id) => {
         const linhas = resultados.get(id);
@@ -102,8 +108,7 @@ export const useIndicadoresPainel = ({ chartRef, dados, ids, corDoRsi }: Paramet
       // Legenda: último valor de cada linha, enquanto o cursor não está sobre o gráfico
       const ultimos: ValorIndicador[] = [];
       idsEstaveis.forEach((id) => {
-        const linhas = resultados.get(id);
-        linhas?.forEach((linha) => {
+        resultados.get(id)?.forEach((linha) => {
           const ultimo = linha.pontos.at(-1);
           if (ultimo) ultimos.push({ chave: `${id}:${linha.nome}`, nome: linha.nome, valor: ultimo.value });
         });
@@ -115,7 +120,7 @@ export const useIndicadoresPainel = ({ chartRef, dados, ids, corDoRsi }: Paramet
     const chart = chartRef.current;
     if (!chart) return;
     const calcular = async () => {
-      const resultados = new Map<IdIndicador, LinhaIndicador[]>();
+      const resultados = new Map<string, LinhaIndicador[]>();
       for (const id of idsEstaveis) {
         const definicao = definicaoDe(id);
         if (!definicao) continue;

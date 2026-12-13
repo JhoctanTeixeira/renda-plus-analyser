@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CATALOGO_INDICADORES } from './catalogo';
 import { calcularIndicador } from './calcularIndicador';
 import type { CandleComVolume } from './calcularIndicador';
 
@@ -52,5 +53,38 @@ describe('calcularIndicador', () => {
     const linhas = await calcularIndicador('mediaVolume', candles, { periodo: 20 });
     expect(linhas[0].pontos.at(-1)?.value).toBe(1000);
     expect(linhas[0].pontos[0].time).toBe(6 + 19);
+  });
+});
+
+// Série de candles com oscilação, para os indicadores de todo o catálogo terem o que calcular
+const candlesOscilando = (total: number): CandleComVolume[] =>
+  Array.from({ length: total }, (_, i) => {
+    const fechamento = 100 + Math.sin(i / 4) * 5 + i * 0.05;
+    return { time: i + 1, open: fechamento - 0.5, high: fechamento + 2, low: fechamento - 2, close: fechamento, volume: 1000 + (i % 7) * 50 };
+  });
+
+describe('calcularIndicador em todo o catálogo', () => {
+  it('cada indicador calcula sem erro e devolve uma linha por saída declarada', async () => {
+    const candles = candlesOscilando(150);
+    for (const definicao of CATALOGO_INDICADORES) {
+      const linhas = await calcularIndicador(definicao.id, candles, definicao.parametros);
+      expect(
+        linhas.map((linha) => linha.nome),
+        definicao.id,
+      ).toEqual(definicao.saidas.map((saida) => saida.nome));
+      for (const linha of linhas) {
+        for (const ponto of linha.pontos) expect(Number.isFinite(ponto.value), definicao.id).toBe(true);
+      }
+    }
+  });
+
+  it('todo indicador da biblioteca produz pontos com 150 candles', async () => {
+    const candles = candlesOscilando(150);
+    const semPontos: string[] = [];
+    for (const definicao of CATALOGO_INDICADORES) {
+      const linhas = await calcularIndicador(definicao.id, candles, definicao.parametros);
+      if (linhas.every((linha) => linha.pontos.length === 0)) semPontos.push(definicao.id);
+    }
+    expect(semPontos).toEqual([]);
   });
 });

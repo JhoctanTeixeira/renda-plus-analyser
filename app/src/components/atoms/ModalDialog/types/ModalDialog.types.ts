@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 
 export type ModalDialogProps = {
-  // Elemento que abre o diálogo
-  gatilho: ReactNode;
+  // Elemento que abre o diálogo; sem ele, o diálogo é aberto só pelo estado `aberto`
+  gatilho?: ReactNode;
   // Título mostrado no cabeçalho do diálogo
   titulo: string;
   aberto: boolean;

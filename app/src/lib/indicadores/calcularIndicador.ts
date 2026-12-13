@@ -1,77 +1,68 @@
 import { calculateBollinger, type Candle, type LinePoint } from '../graficos/bollinger';
 import { calculateRsi } from '../graficos/rsi';
-import type { IdIndicador } from './catalogo';
+import { CATALOGO_INDICADORES, type Entrada, type ParametrosIndicador } from './catalogo';
 
-// Uma linha calculada: nome exibido (ex.: "Superior") e os pontos no tempo. Histograma é desenhado em barras
+// Uma linha calculada: nome exibido e os pontos no tempo. Histograma é desenhado em barras
 export type LinhaIndicador = { nome: string; pontos: LinePoint[]; tipo?: 'linha' | 'histograma' };
 
-// Candle com volume opcional: só a média de volume precisa dele
+// Candle com volume opcional: alguns indicadores precisam dele
 export type CandleComVolume = Candle & { volume?: number };
 
-type Calculador = (candles: CandleComVolume[], parametros: Record<string, number>) => Promise<LinhaIndicador[]>;
-
-// Lê uma série do indicador da biblioteca: guarda só os pontos em que ele já devolve valor (depois de estável)
-const percorrer = <Entrada, Resultado>(
-  candles: CandleComVolume[],
-  indicador: { add: (entrada: Entrada) => Resultado | null },
-  entrada: (candle: CandleComVolume) => Entrada,
-): { time: number; resultado: Resultado }[] => {
-  const saida: { time: number; resultado: Resultado }[] = [];
-  for (const candle of candles) {
-    const resultado = indicador.add(entrada(candle));
-    if (resultado !== null) saida.push({ time: candle.time, resultado });
+// Monta a entrada do indicador a partir do candle. Devolve undefined quando falta um dado (ex.: volume)
+const entradaDo = (entrada: Entrada, c: CandleComVolume): unknown => {
+  switch (entrada) {
+    case 'preco':
+      return c.close;
+    case 'volume':
+      return c.volume;
+    case 'hl':
+      return { high: c.high, low: c.low };
+    case 'hlc':
+      return { high: c.high, low: c.low, close: c.close };
+    case 'hlcv':
+      return c.volume === undefined ? undefined : { high: c.high, low: c.low, close: c.close, volume: c.volume };
+    case 'ohlc':
+      return { open: c.open, high: c.high, low: c.low, close: c.close };
+    case 'ohlcv':
+      return c.volume === undefined ? undefined : { open: c.open, high: c.high, low: c.low, close: c.close, volume: c.volume };
   }
-  return saida;
 };
 
-// A biblioteca só é baixada quando um indicador dela é ligado (import dinâmico)
-const bibliotecaDeIndicadores = () => import('trading-signals');
+const definicaoDe = (id: string) => CATALOGO_INDICADORES.find((definicao) => definicao.id === id);
 
-// Um calculador por indicador: adicionar um indicador é adicionar uma entrada aqui e no catálogo
-const CALCULADORES: Record<IdIndicador, Calculador> = {
-  bollinger: async (candles, parametros) => {
+// Bollinger e RSI são calculados pelo próprio projeto (ver lib/graficos)
+const calcularProprio = (id: string, candles: CandleComVolume[], parametros: ParametrosIndicador): LinhaIndicador[] => {
+  if (id === 'bollinger') {
     const bandas = calculateBollinger(candles, parametros.periodo, parametros.desvios);
     return [
       { nome: 'Superior', pontos: bandas.superior },
       { nome: 'Média', pontos: bandas.media },
       { nome: 'Inferior', pontos: bandas.inferior },
     ];
-  },
-  rsi: async (candles, parametros) => [{ nome: 'RSI', pontos: calculateRsi(candles, parametros.periodo) }],
-  macd: async (candles, parametros) => {
-    const { MACD, EMA } = await bibliotecaDeIndicadores();
-    const saida = percorrer(candles, new MACD(new EMA(parametros.rapida), new EMA(parametros.lenta), new EMA(parametros.sinal)), (c) => c.close);
-    return [
-      { nome: 'Histograma', tipo: 'histograma', pontos: saida.map(({ time, resultado }) => ({ time, value: resultado.histogram })) },
-      { nome: 'MACD', pontos: saida.map(({ time, resultado }) => ({ time, value: resultado.macd })) },
-      { nome: 'Sinal', pontos: saida.map(({ time, resultado }) => ({ time, value: resultado.signal })) },
-    ];
-  },
-  estocastico: async (candles, parametros) => {
-    const { StochasticOscillator } = await bibliotecaDeIndicadores();
-    const indicador = new StochasticOscillator({
-      kPeriod: parametros.periodoK,
-      kSlowingPeriod: parametros.suavizacaoK,
-      dPeriod: parametros.periodoD,
-    });
-    const saida = percorrer(candles, indicador, (c) => ({ high: c.high, low: c.low, close: c.close }));
-    return [
-      { nome: '%K', pontos: saida.map(({ time, resultado }) => ({ time, value: resultado.stochK })) },
-      { nome: '%D', pontos: saida.map(({ time, resultado }) => ({ time, value: resultado.stochD })) },
-    ];
-  },
-  atr: async (candles, parametros) => {
-    const { ATR } = await bibliotecaDeIndicadores();
-    const saida = percorrer(candles, new ATR(parametros.periodo), (c) => ({ high: c.high, low: c.low, close: c.close }));
-    return [{ nome: 'ATR', pontos: saida.map(({ time, resultado }) => ({ time, value: resultado })) }];
-  },
-  mediaVolume: async (candles, parametros) => {
-    const { SMA } = await bibliotecaDeIndicadores();
-    const comVolume = candles.filter((c) => c.volume !== undefined);
-    const saida = percorrer(comVolume, new SMA(parametros.periodo), (c) => c.volume ?? 0);
-    return [{ nome: 'Média de volume', pontos: saida.map(({ time, resultado }) => ({ time, value: resultado })) }];
-  },
+  }
+  return [{ nome: 'RSI', pontos: calculateRsi(candles, parametros.periodo) }];
 };
 
-export const calcularIndicador = (id: IdIndicador, candles: CandleComVolume[], parametros: Record<string, number>): Promise<LinhaIndicador[]> =>
-  CALCULADORES[id](candles, parametros);
+// Roda um indicador da biblioteca sobre os candles. Cada saída vira uma linha, com os pontos em que o valor já é válido
+export const calcularIndicador = async (id: string, candles: CandleComVolume[], parametros: ParametrosIndicador): Promise<LinhaIndicador[]> => {
+  const definicao = definicaoDe(id);
+  if (!definicao) return [];
+  if (!definicao.construir) return calcularProprio(id, candles, parametros);
+
+  // A biblioteca só é baixada quando um indicador dela é ligado (import dinâmico)
+  const biblioteca = await import('trading-signals');
+  const indicador = definicao.construir(biblioteca, parametros);
+  const linhas: LinhaIndicador[] = definicao.saidas.map((saida) => ({ nome: saida.nome, tipo: saida.tipo, pontos: [] }));
+
+  for (const candle of candles) {
+    const entrada = entradaDo(definicao.entrada, candle);
+    if (entrada === undefined) continue;
+    const resultado = indicador.add(entrada as never) as unknown;
+    if (resultado === null || resultado === undefined) continue;
+    definicao.saidas.forEach((saida, i) => {
+      const valor = saida.chave === undefined ? resultado : (resultado as Record<string, unknown>)[saida.chave];
+      if (typeof valor === 'number' && Number.isFinite(valor)) linhas[i].pontos.push({ time: candle.time, value: valor });
+    });
+  }
+  return linhas;
+};

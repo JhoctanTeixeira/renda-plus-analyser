@@ -1,27 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGO_INDICADORES, LIMITE_INDICADORES_LIGADOS, type DefinicaoIndicador } from './catalogo';
-import { podeLigarIndicador } from './limites';
+import { idsBloqueados, podeLigarIndicador } from './limites';
 
-const sobreposto = (id: string): DefinicaoIndicador => ({
-  id: id as DefinicaoIndicador['id'],
+const definicao = (id: string, local: DefinicaoIndicador['local']): DefinicaoIndicador => ({
+  id,
   nome: id,
   categoria: 'tendencia',
-  local: 'sobreposto',
+  local,
   parametros: {},
+  entrada: 'preco',
+  saidas: [{ nome: id }],
   cores: [],
 });
-const painel = (id: string): DefinicaoIndicador => ({
-  id: id as DefinicaoIndicador['id'],
-  nome: id,
-  categoria: 'momento',
-  local: 'painel',
-  parametros: {},
-  cores: [],
-});
+const sobreposto = (id: string) => definicao(id, 'sobreposto');
+const painel = (id: string) => definicao(id, 'painel');
 
 describe('podeLigarIndicador', () => {
   it('permite religar um indicador que já está ligado, mesmo no limite', () => {
-    const ligados = [sobreposto('a'), sobreposto('b'), sobreposto('c'), sobreposto('d'), sobreposto('e')];
+    const ligados = ['a', 'b', 'c', 'd', 'e'].map(sobreposto);
     expect(podeLigarIndicador(ligados, ligados[0])).toBe(true);
   });
 
@@ -37,9 +33,20 @@ describe('podeLigarIndicador', () => {
   });
 
   it('o catálogo tem os indicadores migrados: Bollinger sobreposto e RSI em painel', () => {
-    const bollinger = CATALOGO_INDICADORES.find((i) => i.id === 'bollinger');
-    const rsi = CATALOGO_INDICADORES.find((i) => i.id === 'rsi');
-    expect(bollinger?.local).toBe('sobreposto');
-    expect(rsi?.local).toBe('painel');
+    expect(CATALOGO_INDICADORES.find((i) => i.id === 'bollinger')?.local).toBe('sobreposto');
+    expect(CATALOGO_INDICADORES.find((i) => i.id === 'rsi')?.local).toBe('painel');
+  });
+});
+
+describe('idsBloqueados', () => {
+  it('sem indicadores ligados, nada está bloqueado', () => {
+    expect(idsBloqueados([]).size).toBe(0);
+  });
+
+  it('com cinco ligados, todos os demais ficam bloqueados', () => {
+    const ligados = CATALOGO_INDICADORES.slice(0, LIMITE_INDICADORES_LIGADOS).map((i) => i.id);
+    const bloqueados = idsBloqueados(ligados);
+    expect(bloqueados.size).toBe(CATALOGO_INDICADORES.length - LIMITE_INDICADORES_LIGADOS);
+    ligados.forEach((id) => expect(bloqueados.has(id)).toBe(false));
   });
 });

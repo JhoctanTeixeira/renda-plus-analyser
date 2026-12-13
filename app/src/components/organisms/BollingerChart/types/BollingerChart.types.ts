@@ -1,4 +1,5 @@
 import type { ISeriesApi } from 'lightweight-charts';
+import { CATALOGO_INDICADORES, type CategoriaIndicador, type IdIndicador } from '../../../../lib/indicadores/catalogo';
 
 export type VelaLegenda = { open: number; high: number; low: number; close: number; variacao?: number; variacaoPercentual?: number };
 
@@ -10,7 +11,8 @@ export type EscalaPreco = 'normal' | 'log' | 'percentual' | 'indexado';
 
 export type SeriePreco = ISeriesApi<'Candlestick' | 'Bar' | 'Line' | 'Area' | 'Baseline'>;
 
-// Camadas opcionais do gráfico, ligadas pelo menu de opções; começam desligadas para não poluir a tela
+// Camadas opcionais do gráfico, ligadas pelo menu de opções; começam desligadas para não poluir a tela.
+// Os cinco indicadores já existentes mantêm a chave booleana que o navegador guardou; os demais ficam em `indicadores`.
 export type CamadasGrafico = {
   bandas: boolean;
   bandaUm: boolean;
@@ -23,6 +25,8 @@ export type CamadasGrafico = {
   atr: boolean;
   mediaVolume: boolean;
   vencimento: boolean;
+  // Ids do catálogo de indicadores ligados (exceto os que têm chave própria acima)
+  indicadores: string[];
 };
 
 // As bandas de Bollinger (2 e 1 desvio) vêm ligadas; as demais começam desligadas
@@ -38,25 +42,26 @@ export const CAMADAS_PADRAO: CamadasGrafico = {
   atr: false,
   mediaVolume: false,
   vencimento: false,
+  indicadores: [],
 };
-
-import { CATALOGO_INDICADORES, type CategoriaIndicador, type IdIndicador } from '../../../../lib/indicadores/catalogo';
 
 export const CHAVE_CAMADAS = 'renda-plus-camadas-grafico-v1';
 
 // Cores escolhidas no painel de período e desvios
 export const CHAVE_CORES_DAS_LINHAS = 'renda-plus-cores-linhas-grafico-v1';
 
-// Título de cada categoria no menu de indicadores
+// Título de cada categoria no seletor de indicadores
 export const ROTULOS_CATEGORIAS: Record<CategoriaIndicador, string> = {
+  medias: 'Médias',
   tendencia: 'Tendência',
   momento: 'Momento',
   volatilidade: 'Volatilidade',
   volume: 'Volume',
+  estatistica: 'Estatística',
 };
 
-// Camada salva que liga e desliga cada indicador do catálogo
-export const CAMADA_DO_INDICADOR: Record<IdIndicador, keyof CamadasGrafico> = {
+// Indicadores que já tinham chave booleana salva no navegador
+const CAMADA_LEGADA: Partial<Record<IdIndicador, keyof CamadasGrafico>> = {
   bollinger: 'bandas',
   rsi: 'rsi',
   macd: 'macd',
@@ -65,8 +70,18 @@ export const CAMADA_DO_INDICADOR: Record<IdIndicador, keyof CamadasGrafico> = {
   mediaVolume: 'mediaVolume',
 };
 
-// Ids dos indicadores de painel ligados nas camadas, na ordem do catálogo (o primeiro fica logo abaixo do preço)
-export const idsPainelLigados = (camadas: CamadasGrafico): IdIndicador[] =>
-  CATALOGO_INDICADORES.filter((indicador) => indicador.local === 'painel' && camadas[CAMADA_DO_INDICADOR[indicador.id]]).map(
-    (indicador) => indicador.id,
-  );
+// Diz se um indicador do catálogo está ligado nas camadas salvas
+export const indicadorLigado = (camadas: CamadasGrafico, id: IdIndicador): boolean => {
+  const chave = CAMADA_LEGADA[id];
+  return chave ? camadas[chave] === true : camadas.indicadores.includes(id);
+};
+
+// Ids de todos os indicadores ligados, na ordem do catálogo
+export const idsIndicadoresLigados = (camadas: CamadasGrafico): IdIndicador[] =>
+  CATALOGO_INDICADORES.filter((indicador) => indicadorLigado(camadas, indicador.id)).map((indicador) => indicador.id);
+
+// Ids dos indicadores que o hook de indicadores desenha: o Bollinger tem desenho próprio, então fica de fora
+export const idsDesenhadosNoGrafico = (camadas: CamadasGrafico): IdIndicador[] => idsIndicadoresLigados(camadas).filter((id) => id !== 'bollinger');
+
+// Chave da camada a alterar quando um indicador é ligado ou desligado
+export const chaveDaCamada = (id: IdIndicador): keyof CamadasGrafico | undefined => CAMADA_LEGADA[id];

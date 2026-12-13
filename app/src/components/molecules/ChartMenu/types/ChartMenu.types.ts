@@ -12,15 +12,11 @@ export type ChartMenuGrupo = {
 export type ChartMenuAcao = { valor: string; label: string; icone?: ReactNode; onSelecionar: () => void };
 
 // Camada que se liga e desliga no gráfico (item de marcar)
-export type ChartMenuCamada = { valor: string; label: string; marcado: boolean; desabilitado?: boolean; onMudar: (marcado: boolean) => void };
-
-// Grupo de indicadores por categoria (ex.: Volatilidade), com itens de marcar
-export type ChartMenuIndicadoresGrupo = { categoria: string; itens: ChartMenuCamada[] };
+export type ChartMenuCamada = { valor: string; label: string; marcado: boolean; onMudar: (marcado: boolean) => void };
 
 export type ChartMenuProps = {
   grupos: ChartMenuGrupo[];
   camadas?: ChartMenuCamada[];
-  indicadores?: ChartMenuIndicadoresGrupo[];
   acoes: ChartMenuAcao[];
   // Em tela cheia, o menu fica dentro da moldura (sem portal), pois só ela aparece na tela
   dentroDaTelaCheia?: boolean;
