@@ -26,14 +26,14 @@ import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { BandaPreenchida } from '../../../lib/graficos/bandaPreenchida';
 import { mesclarCoresDasLinhas, type CoresDasLinhas } from '../../../lib/graficos/coresDasLinhas';
+import { CATALOGO_INDICADORES, type CategoriaIndicador, type IdIndicador } from '../../../lib/indicadores/catalogo';
+import { podeLigarIndicador } from '../../../lib/indicadores/limites';
 import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger';
-import { calculateRsi } from '../../../lib/graficos/rsi';
 import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
 import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
 import {
   COR_ALTA,
   COR_BAIXA,
-  COR_BANDA,
   COR_PREENCHIMENTO_BANDA,
   COR_GRAFICO,
   COR_MEDIA,
@@ -81,6 +81,7 @@ import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
 import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
 import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersPopover';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
+import { useIndicadoresPainel } from './hooks/useIndicadoresPainel';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import {
@@ -102,6 +103,9 @@ import {
   CAMADAS_PADRAO,
   CHAVE_CAMADAS,
   CHAVE_CORES_DAS_LINHAS,
+  CAMADA_DO_INDICADOR,
+  idsPainelLigados,
+  ROTULOS_CATEGORIAS,
   type CamadasGrafico,
   type VelaLegenda,
   type Legenda,
@@ -225,7 +229,6 @@ const BollingerChart = () => {
     volume?: ISeriesApi<'Histogram'>;
     banda?: BandaPreenchida;
     media50?: ISeriesApi<'Line'>;
-    rsi?: ISeriesApi<'Line'>;
     vencimento?: ISeriesApi<'Line'>;
   }>({});
 
@@ -260,6 +263,20 @@ const BollingerChart = () => {
   // Camadas que não estão na escolha salva (ex.: bandas em versões antigas) usam o padrão
   const camadas: CamadasGrafico = { ...CAMADAS_PADRAO, ...camadasSalvas };
   const alterarCamada = (chave: keyof CamadasGrafico, marcado: boolean) => setCamadas({ ...camadas, [chave]: marcado });
+  const indicadorLigado = (id: IdIndicador) => camadas[CAMADA_DO_INDICADOR[id]];
+  const indicadoresLigados = CATALOGO_INDICADORES.filter((indicador) => indicadorLigado(indicador.id));
+  const gruposDeIndicadores = (Object.keys(ROTULOS_CATEGORIAS) as CategoriaIndicador[])
+    .map((categoria) => ({
+      categoria: ROTULOS_CATEGORIAS[categoria],
+      itens: CATALOGO_INDICADORES.filter((indicador) => indicador.categoria === categoria).map((indicador) => ({
+        valor: indicador.id,
+        label: indicador.nome,
+        marcado: indicadorLigado(indicador.id),
+        desabilitado: !indicadorLigado(indicador.id) && !podeLigarIndicador(indicadoresLigados, indicador),
+        onMudar: (marcado: boolean) => alterarCamada(CAMADA_DO_INDICADOR[indicador.id], marcado),
+      })),
+    }))
+    .filter((grupo) => grupo.itens.length > 0);
   const [coresSalvas, setCoresSalvas] = usePersistido<Partial<CoresDasLinhas>>(CHAVE_CORES_DAS_LINHAS, {});
   const cores = useMemo(() => mesclarCoresDasLinhas(coresSalvas), [coresSalvas]);
   const alterarCor = (chave: keyof CoresDasLinhas, cor: string) => setCoresSalvas({ ...coresSalvas, [chave]: cor });
@@ -482,38 +499,9 @@ const BollingerChart = () => {
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
   }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm]);
 
-  // RSI em área própria: criada quando a camada está ligada e removida quando desligada
-  useEffect(() => {
-    const chart = chartRef.current;
-    const s = seriesRef.current;
-    if (!chart) return;
-    if (!camadas.rsi) {
-      if (s.rsi) chart.removeSeries(s.rsi);
-      s.rsi = undefined;
-      return;
-    }
-    if (!s.rsi) {
-      s.rsi = chart.addSeries(LineSeries, { lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: true, color: COR_SERIES[2] }, 1);
-      chart.panes()[1]?.setStretchFactor(0.4);
-      s.rsi.createPriceLine({
-        price: 70,
-        color: COR_BANDA,
-        lineWidth: 1,
-        lineStyle: LineStyle.Dashed,
-        axisLabelVisible: true,
-        title: 'Sobrecomprada',
-      });
-      s.rsi.createPriceLine({
-        price: 30,
-        color: COR_BANDA,
-        lineWidth: 1,
-        lineStyle: LineStyle.Dashed,
-        axisLabelVisible: true,
-        title: 'Sobrevendida',
-      });
-    }
-    s.rsi.setData(calculateRsi(dadosVivos) as never);
-  }, [camadas.rsi, dadosVivos]);
+  // Indicadores de painel (RSI, MACD, estocástico, ATR, média de volume): cada um num painel próprio, abaixo do preço
+  const idsPainel = idsPainelLigados(camadas);
+  const valoresIndicadores = useIndicadoresPainel({ chartRef, dados: dadosVivos, ids: idsPainel, corDoRsi: cores.rsi });
 
   // Cores das linhas: aplicadas às séries que já existem; o RSI pega a cor quando é criado ou trocado
   useEffect(() => {
@@ -524,7 +512,6 @@ const BollingerChart = () => {
     s.inferior1?.applyOptions({ color: cores.bandaUmDesvio });
     s.media?.applyOptions({ color: cores.media });
     s.media50?.applyOptions({ color: cores.media50 });
-    s.rsi?.applyOptions({ color: cores.rsi });
   }, [cores, camadas.rsi]);
 
   // Linha de vencimento: um ponto no dia do vencimento, com marcador (o eixo do tempo estende até ele)
@@ -641,13 +628,12 @@ const BollingerChart = () => {
               onChange: (v) => setEscala(v as EscalaPreco),
             },
           ]}
+          indicadores={gruposDeIndicadores}
           camadas={[
-            { valor: 'bandas', label: 'Bandas de Bollinger (2 desvios)', marcado: camadas.bandas, onMudar: (m) => alterarCamada('bandas', m) },
             { valor: 'bandaUm', label: 'Banda de 1 desvio', marcado: camadas.bandaUm, onMudar: (m) => alterarCamada('bandaUm', m) },
             { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
             { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
             { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
-            { valor: 'rsi', label: 'RSI (14)', marcado: camadas.rsi, onMudar: (m) => alterarCamada('rsi', m) },
             {
               valor: 'vencimento',
               label: 'Data de vencimento da opção',
@@ -730,6 +716,18 @@ const BollingerChart = () => {
                   }
                 />
               </ParametersPopover>
+            )}
+            {valoresIndicadores.length > 0 && (
+              <Flex wrap="wrap" gap={3} fontSize="xs" alignSelf="flex-start" maxW={{ base: '62%', md: '100%' }}>
+                {valoresIndicadores.map((valor) => (
+                  <Text key={valor.chave} as="span" color="fg.muted">
+                    {valor.nome}{' '}
+                    <Text as="b" color="fg">
+                      {fmt(valor.valor)}
+                    </Text>
+                  </Text>
+                ))}
+              </Flex>
             )}
             {legenda.sup !== undefined && (
               <Box

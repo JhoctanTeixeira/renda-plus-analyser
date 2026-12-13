@@ -16,6 +16,7 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 - Planilha importada na página Opções, sem texto de contagem; só erros aparecem
 - Token da brapi removido da interface
 - Regras de espaçamento, distribuição e responsividade no `CLAUDE.md`
+- Indicadores no menu de opções: MACD, estocástico, ATR e média de volume, em painéis próprios (biblioteca `trading-signals`), com limite de dois painéis e valores na legenda
 
 ## Simulador e planilha da B3
 

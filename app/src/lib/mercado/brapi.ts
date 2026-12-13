@@ -28,8 +28,7 @@ const fetchSerie = async (ticker: string, range: string, interval: string, signa
 const fetchHistorico = (ticker: string, range: string, signal?: AbortSignal): Promise<PriceHistory[]> => fetchSerie(ticker, range, '1d', signal);
 
 // Dia com algum preço vazio (null) não pode ir ao gráfico: o lightweight-charts recusa o conjunto inteiro
-const temPrecoCompleto = (p: PriceHistory) =>
-  [p.open, p.high, p.low, p.close].every((valor) => typeof valor === 'number' && Number.isFinite(valor));
+const temPrecoCompleto = (p: PriceHistory) => [p.open, p.high, p.low, p.close].every((valor) => typeof valor === 'number' && Number.isFinite(valor));
 
 // Ordem crescente, sem datas repetidas e em segundos (UTC), como exige o gráfico
 const toCandles = (precos: PriceHistory[]) =>
@@ -41,6 +40,7 @@ const toCandles = (precos: PriceHistory[]) =>
       high: p.high,
       low: p.low,
       close: p.close,
+      volume: p.volume,
     }))
     .sort((a, b) => a.time - b.time)
     .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);

@@ -106,5 +106,6 @@ Sem preço de entrada digitado, o simulador usa o prêmio do último negócio e 
 - **Faixa esperada:** `superior = preço × e^(vol × √(dias úteis ÷ 252))` e `inferior = preço × e^(−vol × √(dias úteis ÷ 252))`. O preço é o último fechamento, a volatilidade e os dias úteis vêm do simulador (vencimento na lista da plataforma). É uma estimativa pelo modelo lognormal, não uma previsão.
 - **Média de 50 dias:** média simples dos últimos 50 fechamentos, a mesma função das bandas com desvio zero.
 - **RSI (14):** média de Wilder dos ganhos e das perdas de cada fechamento; `RSI = 100 − 100 ÷ (1 + ganho médio ÷ perda média)`. Sem perdas, vale 100; sem ganhos nem perdas, vale 50. Linhas de referência em 30 e 70.
+- **Outros indicadores de painel (`lib/indicadores/`):** MACD (12, 26, 9), Estocástico (14, 3, 3), ATR (14) e média de volume (20) vêm da biblioteca `trading-signals` (8.4.1), carregada só quando um deles é ligado. Cada um ocupa um painel abaixo do preço, e no máximo dois painéis ficam ligados ao mesmo tempo. O estocástico tem linhas de referência em 20 e 80. O cálculo do Black-Scholes e das gregas continua no próprio projeto.
 - **Linha de vencimento:** marcador no dia do vencimento do simulador; a janela de tempo termina nele quando ele está depois do último candle.
 
