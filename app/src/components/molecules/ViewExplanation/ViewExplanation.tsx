@@ -119,6 +119,9 @@ const CONTEUDO_PRECO_VOL = (
     <ExplanationItem icone={<LuClock />}>
       <Text>A curva de hoje usa a volatilidade atual com o prazo que ainda resta. Ela fica entre o resultado de hoje e o do vencimento.</Text>
     </ExplanationItem>
+    <ExplanationItem icone={<LuMousePointerClick />}>
+      <Text>A linha vertical marca a cotação atual. Quanto maior a volatilidade, mais o resultado se afasta do vencimento.</Text>
+    </ExplanationItem>
   </>
 );
 
