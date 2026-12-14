@@ -24,7 +24,18 @@ const LinhaDeIndicadorNoGrafico = ({ titulo, valores, oculto, onAlternarOculto, 
       opacity={{ base: 1, md: 0 }}
       _groupHover={{ opacity: 1 }}
       _focusWithin={{ opacity: 1 }}
-      css={{ '& button': { color: 'fg', rounded: 'sm', borderWidth: '1px', borderColor: 'transparent', _hover: { borderColor: 'fg.muted' } } }}
+      css={{
+        '& button': {
+          color: 'fg',
+          rounded: 'sm',
+          h: '5',
+          minW: '5',
+          px: '1',
+          borderWidth: '1px',
+          borderColor: 'transparent',
+          _hover: { borderColor: 'fg.muted' },
+        },
+      }}
     >
       <InfoTooltip texto={oculto ? 'Mostrar no gráfico' : 'Ocultar no gráfico'} sublinhado={false}>
         <IconButton variant="ghost" size="xs" aria-label={`${oculto ? 'Mostrar' : 'Ocultar'} ${titulo}`} onClick={onAlternarOculto}>

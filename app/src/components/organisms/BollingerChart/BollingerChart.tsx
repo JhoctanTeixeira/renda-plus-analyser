@@ -579,11 +579,16 @@ const BollingerChart = () => {
       sup1: exibirBandaUm ? bandasDeUm.superior.at(-1)?.value : undefined,
       inf1: exibirBandaUm ? bandasDeUm.inferior.at(-1)?.value : undefined,
       vela: ultimo >= 0 ? velaComVariacao(dadosVivos, ultimo) : undefined,
-      volume: ultimo >= 0 ? volumesRef.current.get(dadosVivos[ultimo].time)?.valor : undefined,
-      volumeAlta: ultimo >= 0 ? volumesRef.current.get(dadosVivos[ultimo].time)?.alta : undefined,
+      // Sem volume da barra no histórico (pregão de hoje), usa o volume do dia da cotação no gráfico diário
+      volume:
+        ultimo >= 0 ? (volumesRef.current.get(dadosVivos[ultimo].time)?.valor ?? (ehDiario ? (cotacao?.volume ?? undefined) : undefined)) : undefined,
+      volumeAlta:
+        ultimo >= 0
+          ? (volumesRef.current.get(dadosVivos[ultimo].time)?.alta ?? (ehDiario ? dadosVivos[ultimo].close >= dadosVivos[ultimo].open : undefined))
+          : undefined,
     };
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
-  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm, ocultos]);
+  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm, ocultos, cotacao, ehDiario]);
 
   // Indicadores ligados: sobrepostos ao preço, ou em painel próprio abaixo dele (o Bollinger tem desenho próprio, acima)
   const valoresIndicadores = useIndicadoresGrafico({

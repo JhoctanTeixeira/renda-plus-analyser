@@ -6,6 +6,7 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
 
+- Legenda: o Vol mostra o volume da última barra sem precisar passar o mouse (no gráfico diário, usa o volume do dia da cotação quando a barra de hoje não tem volume); as linhas da legenda ficaram mais juntas.
 - Gráfico: a linha **Vol** fica no topo da legenda, junto das outras, com o volume da barra apontada e as ações de ocultar, editar e remover; o volume sai do modal de camadas e é religado pelo editor.
 - Legenda: os valores voltam a ter a cor da sua linha (banda, média, banda de 1 desvio e volume).
 - Gráfico: o editor do volume (engrenagem da linha Vol) tem as abas Entradas (comprimento da média e cor pela barra anterior), Estilo (cores de alta e de baixa) e Visibilidade (volume e média de volume), com Padrões, Cancelar e Ok.
