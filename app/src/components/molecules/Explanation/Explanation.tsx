@@ -1,10 +1,10 @@
 import { Fragment, useState } from 'react';
-import { IconButton, Link, Stack, Text } from '@chakra-ui/react';
+import { IconButton, Link, Text } from '@chakra-ui/react';
 import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
 import { LuInfo, LuLink } from 'react-icons/lu';
 import { ModalDialog } from '../../atoms/ModalDialog/ModalDialog';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
-import type { ExplanationProps } from './types/Explanation.types';
+import type { ExplanationProps, Fonte } from './types/Explanation.types';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { CarrosselDeExplicacao } from '../CarrosselDeExplicacao/CarrosselDeExplicacao';
 import { passosDaExplicacao } from './utils/passosDaExplicacao';
@@ -13,7 +13,8 @@ import { passosDaExplicacao } from './utils/passosDaExplicacao';
 const Explanation = ({ titulo, children, fontes, barra = false, dentroDaTelaCheia = false }: ExplanationProps) => {
   const tituloDialogo = `Entenda: ${titulo}`;
   const [aberto, setAberto] = useState(false);
-  const passos = passosDaExplicacao(children);
+  // As fontes, quando houver, entram como último passo do guia
+  const passos = [...passosDaExplicacao(children), ...(fontes && fontes.length > 0 ? [passoDeFontes(fontes)] : [])];
   return (
     <ModalDialog
       dentroDaTelaCheia={dentroDaTelaCheia}
@@ -34,27 +35,27 @@ const Explanation = ({ titulo, children, fontes, barra = false, dentroDaTelaChei
         </InfoTooltip>
       }
     >
-      <Stack gap={4}>
-        {passos.length > 1 ? <CarrosselDeExplicacao passos={passos} /> : children}
-        {fontes && fontes.length > 0 && (
-          <ExplanationItem icone={<LuLink />}>
-            <Text fontSize="sm" color="fg.muted">
-              Fontes:{' '}
-              {fontes.map((f, i) => (
-                <Fragment key={f.url}>
-                  {i > 0 && ' · '}
-                  <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info" display="inline-flex" alignItems="center" minH="8">
-                    {f.label}
-                  </Link>
-                </Fragment>
-              ))}
-            </Text>
-          </ExplanationItem>
-        )}
-      </Stack>
+      {passos.length > 1 ? <CarrosselDeExplicacao passos={passos} /> : children}
     </ModalDialog>
   );
 };
+
+// Último passo do guia: as fontes da seção, com link para cada uma
+const passoDeFontes = (fontes: Fonte[]) => (
+  <ExplanationItem icone={<LuLink />}>
+    <Text fontSize="sm" color="fg.muted">
+      Fontes:{' '}
+      {fontes.map((f, i) => (
+        <Fragment key={f.url}>
+          {i > 0 && ' · '}
+          <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info" display="inline-flex" alignItems="center" minH="8">
+            {f.label}
+          </Link>
+        </Fragment>
+      ))}
+    </Text>
+  </ExplanationItem>
+);
 
 export { Explanation };
 

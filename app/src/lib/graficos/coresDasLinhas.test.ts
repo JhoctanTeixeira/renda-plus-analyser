@@ -12,6 +12,7 @@ describe('mesclarCoresDasLinhas', () => {
 
   it('volta ao padrão quando a cor salva é inválida', () => {
     expect(mesclarCoresDasLinhas({ rsi: 'vermelho' }).rsi).toBe(CORES_DAS_LINHAS_PADRAO.rsi);
+    expect(mesclarCoresDasLinhas({ precoAtual: '#123456' }).precoAtual).toBe('#123456');
     expect(mesclarCoresDasLinhas({ media50: '#abc' }).media50).toBe(CORES_DAS_LINHAS_PADRAO.media50);
   });
 

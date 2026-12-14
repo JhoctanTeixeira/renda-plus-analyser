@@ -90,8 +90,7 @@ import { mesclarOcultos, mesclarParametrosSalvos, parametrosDoIndicador } from '
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import {
-  dataDoGrafico,
-  dataEHoraDoGrafico,
+  rotuloDoEixo,
   marcadoresDeOperacoes,
   niveisDaFaixa,
   niveisDaFaixa52Semanas,
@@ -298,6 +297,8 @@ const BollingerChart = () => {
   const linhasRef = useRef<IPriceLine[]>([]);
   const marcadoresRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
   const marcadorVencimentoRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
+  // Dia do vencimento e ticker do simulador: o eixo do tempo mostra o ticker junto da data desse dia
+  const rotuloVencimentoRef = useRef<{ time: number; ticker: string } | null>(null);
   const niveisRef = useRef<Nivel[]>([]);
   const [operacoes] = usePersistido<Operacao[]>(CHAVE_OPERACOES, INITIAL_OPERATIONS);
   // Camadas opcionais, ligadas pelo menu de opções e lembradas no navegador
@@ -358,7 +359,7 @@ const BollingerChart = () => {
     const doSimulador =
       simbolo && valores.ativo.trim().toUpperCase() === simbolo
         ? [
-            ...niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio)),
+            ...niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio), valores.codigo),
             ...(faixaLigada ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : []),
           ]
         : [];
@@ -419,7 +420,7 @@ const BollingerChart = () => {
         horzLine: { style: LineStyle.Dashed },
       },
       localization: { locale: 'pt-BR', dateFormat: 'dd/MM/yyyy' },
-      timeScale: { rightOffset: 6, tickMarkFormatter: (time: Time) => (intradiarioRef.current ? dataEHoraDoGrafico(time) : dataDoGrafico(time)) },
+      timeScale: { rightOffset: 6, tickMarkFormatter: (time: Time) => rotuloDoEixo(time, intradiarioRef.current, rotuloVencimentoRef.current) },
     });
     // Candles ocupam a parte de cima; o volume fica numa faixa embaixo
     chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.26 } });
@@ -522,7 +523,7 @@ const BollingerChart = () => {
         lineWidth: 1,
         lineStyle: n.estilo === 'dashed' ? LineStyle.Dashed : LineStyle.Solid,
         axisLabelVisible: rotuloNoEixoVisivel(n, telaCheia),
-        title: n.label,
+        title: n.titulo ?? n.label,
       }),
     );
     if (tipo === 'baseline') {
@@ -545,6 +546,11 @@ const BollingerChart = () => {
       })(),
     );
   }, [tipo, dados, niveis, operacoes, simbolo, telaCheia]);
+
+  // Linha do último preço nas velas, na cor escolhida no modal de indicadores
+  useEffect(() => {
+    seriesRef.current.candles?.applyOptions({ priceLineColor: cores.precoAtual });
+  }, [cores.precoAtual, tipo, dados]);
 
   // Cores do gráfico conforme o modo claro ou escuro
   useEffect(() => {
@@ -624,6 +630,7 @@ const BollingerChart = () => {
 
   // Linha de vencimento: um ponto no dia do vencimento, com marcador (o eixo do tempo estende até ele)
   useEffect(() => {
+    rotuloVencimentoRef.current = vencimentoNoGrafico !== null ? { time: vencimentoNoGrafico, ticker: valores.codigo } : null;
     const s = seriesRef.current;
     if (!s.vencimento) return;
     const ultimo = dados[dados.length - 1];
@@ -635,9 +642,15 @@ const BollingerChart = () => {
     s.vencimento.setData([{ time: vencimentoNoGrafico as UTCTimestamp, value: ultimo.close }]);
     if (!marcadorVencimentoRef.current) marcadorVencimentoRef.current = createSeriesMarkers(s.vencimento, []);
     marcadorVencimentoRef.current.setMarkers([
-      { time: vencimentoNoGrafico as UTCTimestamp, position: 'aboveBar', shape: 'arrowDown', color: COR_VENCIMENTO, text: 'Vencimento' },
+      {
+        time: vencimentoNoGrafico as UTCTimestamp,
+        position: 'aboveBar',
+        shape: 'arrowDown',
+        color: COR_VENCIMENTO,
+        text: 'Vencimento',
+      },
     ]);
-  }, [dados, vencimentoNoGrafico]);
+  }, [dados, vencimentoNoGrafico, valores.codigo]);
 
   // Janela visível conforme o botão de período; termina no vencimento quando ele está depois do último candle
   const aplicarJanela = useCallback(
@@ -913,6 +926,12 @@ const BollingerChart = () => {
             ligados={idsLigados}
             onMudar={alterarIndicador}
             coresDosIndicadores={coresDoSeletor}
+            corDoPreco={{
+              nome: 'Preço da ação',
+              cor: cores.precoAtual,
+              padrao: CORES_DAS_LINHAS_PADRAO.precoAtual,
+              onMudar: (c) => alterarCor('precoAtual', c),
+            }}
             camadas={[
               {
                 valor: 'bandaUm',

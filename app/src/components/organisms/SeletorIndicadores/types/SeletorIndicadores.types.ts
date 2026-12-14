@@ -26,6 +26,8 @@ export type SeletorIndicadoresProps = {
   onMudar: (id: string, marcado: boolean) => void;
   // Cores de cada indicador do catálogo, por id; a lista vazia quando o indicador não tem cor escolhível
   coresDosIndicadores: Record<string, CorDaLinhaNoSeletor[]>;
+  // Linha do último preço: sempre ligada, só muda de cor
+  corDoPreco: CorDaLinhaNoSeletor;
   camadas: SeletorCamada[];
 };
 

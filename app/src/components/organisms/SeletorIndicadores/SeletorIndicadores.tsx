@@ -58,6 +58,7 @@ const SeletorIndicadores = ({
   ligados,
   onMudar,
   coresDosIndicadores,
+  corDoPreco,
   camadas,
 }: SeletorIndicadoresProps) => {
   const camadasLigadas = camadas.filter((camada) => camada.marcado);
@@ -99,14 +100,26 @@ const SeletorIndicadores = ({
       return (
         <>
           <Heading size="md">{tituloDaSecao(secao)}</Heading>
-          {nenhumLigado ? (
-            <Text color="fg.muted">Nenhum indicador ligado. Escolha nas outras seções.</Text>
-          ) : (
-            <Stack gap={3}>
-              {ligadosDefinicoes.length > 0 && listaDeIndicadores(ligadosDefinicoes, contexto)}
-              {camadasLigadas.length > 0 && listaDeCamadas(camadasLigadas, dentroDaTelaCheia)}
-            </Stack>
-          )}
+          <Stack gap={3}>
+            {/* A linha de preço está sempre ligada: aparece primeiro e não entra na contagem de ligados */}
+            <LinhaDeIndicador
+              marcado
+              desabilitado
+              onMudar={() => undefined}
+              label="Preço da ação"
+              nomeAcessivel="Preço da ação"
+              cores={[corDoPreco]}
+              dentroDaTelaCheia={dentroDaTelaCheia}
+            />
+            {nenhumLigado ? (
+              <Text color="fg.muted">Nenhum indicador ligado. Escolha nas outras seções.</Text>
+            ) : (
+              <>
+                {ligadosDefinicoes.length > 0 && listaDeIndicadores(ligadosDefinicoes, contexto)}
+                {camadasLigadas.length > 0 && listaDeCamadas(camadasLigadas, dentroDaTelaCheia)}
+              </>
+            )}
+          </Stack>
         </>
       );
     }

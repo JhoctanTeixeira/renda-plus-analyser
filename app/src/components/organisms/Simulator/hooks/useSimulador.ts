@@ -88,9 +88,10 @@ const useSimulador = () => {
             strike: formatNumber(strikeAtual, 2),
             vol: p ? formatNumber(p.vol * 100, 2) : '',
             venc: estado.venc,
+            codigo: opcaoSelecionada?.ticker ?? '',
           },
     );
-  }, [publicar, vazio, p, cotacao, estado.qtd, estado.ativo, estado.venc, strikeAtual]);
+  }, [publicar, vazio, p, cotacao, estado.qtd, estado.ativo, estado.venc, strikeAtual, opcaoSelecionada]);
 
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
   // A cotação só é preenchida se estiver vazia, para não sobrescrever uma cotação atual buscada na brapi.

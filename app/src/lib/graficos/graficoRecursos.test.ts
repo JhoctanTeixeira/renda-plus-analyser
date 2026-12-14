@@ -1,11 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { dataDoGrafico, marcadoresDeOperacoes, niveisDaFaixa, niveisDaFaixa52Semanas, niveisDaOpcao, rotuloNoEixoVisivel } from './graficoRecursos';
+import {
+  dataDoGrafico,
+  marcadoresDeOperacoes,
+  niveisDaFaixa,
+  niveisDaFaixa52Semanas,
+  niveisDaOpcao,
+  rotuloDoEixo,
+  rotuloNoEixoVisivel,
+} from './graficoRecursos';
 
 // 2025-07-03 00:00 UTC e 2025-07-04 00:00 UTC em segundos
 const DIA_1 = Date.UTC(2025, 6, 3) / 1000;
 const DIA_2 = Date.UTC(2025, 6, 4) / 1000;
 
 describe('niveisDaOpcao', () => {
+  it('mostra o código da opção no título do strike e do equilíbrio', () => {
+    expect(niveisDaOpcao(37.48, 1.2, 'ABEV3').map((n) => n.titulo)).toEqual(['ABEV3 · Strike', 'ABEV3 · Equilíbrio']);
+  });
+
+  it('sem ticker, o título é só o nome do nível', () => {
+    expect(niveisDaOpcao(37.48, 1.2).map((n) => n.titulo)).toEqual(['Strike', 'Equilíbrio']);
+  });
+
   it('mostra strike e equilíbrio (strike menos prêmio)', () => {
     const niveis = niveisDaOpcao(37.48, 1.2);
     expect(niveis.map((n) => [n.label, Number(n.preco.toFixed(2))])).toEqual([
@@ -92,11 +108,28 @@ describe('rotuloNoEixoVisivel', () => {
 describe('niveisDaFaixa52Semanas', () => {
   it('cria a mínima e a máxima de 52 semanas', () => {
     const niveis = niveisDaFaixa52Semanas(29.53, 59.79);
-    expect(niveis.map((n) => [n.label, n.preco])).toEqual([['Mínima 52 semanas', 29.53], ['Máxima 52 semanas', 59.79]]);
+    expect(niveis.map((n) => [n.label, n.preco])).toEqual([
+      ['Mínima 52 semanas', 29.53],
+      ['Máxima 52 semanas', 59.79],
+    ]);
   });
 
   it('sem valor válido, não cria linha', () => {
     expect(niveisDaFaixa52Semanas(null, null)).toEqual([]);
     expect(niveisDaFaixa52Semanas(0, 59.79).map((n) => n.label)).toEqual(['Máxima 52 semanas']);
+  });
+});
+
+describe('rotuloDoEixo', () => {
+  const dia = Date.UTC(2027, 1, 19) / 1000;
+  it('mostra o ticker antes da data só no dia do vencimento', () => {
+    expect(rotuloDoEixo(dia, false, { time: dia, ticker: 'PETR4' })).toBe('PETR4 19/02/27');
+    expect(rotuloDoEixo(dia - 86400, false, { time: dia, ticker: 'PETR4' })).toBe('18/02/27');
+  });
+  it('sem vencimento, mostra só a data', () => {
+    expect(rotuloDoEixo(dia, false, null)).toBe('19/02/27');
+  });
+  it('sem código da opção, mostra só a data', () => {
+    expect(rotuloDoEixo(dia, false, { time: dia, ticker: '' })).toBe('19/02/27');
   });
 });

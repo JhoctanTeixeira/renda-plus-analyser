@@ -9,6 +9,9 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 - Entenda: cada tópico fica num único passo do guia. Antes, o título de um tópico (ex.: "1. O papel de cada linha" no Bollinger) era um passo e a lista dele caía no passo seguinte. Agora título e lista formam um bloco só, e a Calculadora de Retorno junta premissas e tabela, e os cálculos com a nota de fonte.
 - Entenda: a altura do passo acompanha o conteúdo do passo atual, sem vão em branco quando há passos mais longos; o corpo do diálogo não rola mais sozinho ao trocar de passo.
 - Entenda: espaçamento dos textos dentro dos passos ajustado (sem margem inferior sobrando).
+- Entenda: as fontes saem do rodapé do diálogo e viram o último passo do carrossel.
+- Indicadores: a linha de preço da ação aparece no topo de Ligados, com seletor de cor (padrão dourado); não entra na contagem de ligados e o gráfico usa a cor escolhida na linha de preço.
+- Gráfico: as linhas de strike e equilíbrio mostram o código da opção selecionada na planilha importada no rótulo (ex.: "<código> · Strike"), e o eixo do tempo mostra esse código junto da data do vencimento (ex.: "<código> 19/02/27"). Sem planilha importada ou sem opção correspondente, os rótulos ficam só com o nome ou a data.
 
 ## Entregas de 2026-12-14
 

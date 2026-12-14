@@ -1,9 +1,11 @@
-import { COR_ALTA, COR_BAIXA } from '../constants';
+import { COR_ALTA, COR_BAIXA, COR_PRECO_ATUAL } from '../constants';
 
 // Cores escolhidas no painel de período e desvios: uma por banda (as duas linhas da banda) e uma por linha única
 export type CoresDasLinhas = {
   bandaDoisDesvios: string;
   bandaUmDesvio: string;
+  // Linha do último preço, nas velas do gráfico
+  precoAtual: string;
   media: string;
   media50: string;
   rsi: string;
@@ -15,6 +17,7 @@ export type CoresDasLinhas = {
 export const CORES_DAS_LINHAS_PADRAO: CoresDasLinhas = {
   bandaDoisDesvios: '#0072B2',
   bandaUmDesvio: '#009E73',
+  precoAtual: COR_PRECO_ATUAL,
   media: '#6B6F7B',
   media50: '#7B4FB0',
   rsi: '#B24700',

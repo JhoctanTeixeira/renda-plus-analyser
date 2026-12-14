@@ -2,16 +2,20 @@ import { COR_SERIES } from '../constants';
 import { formatNumber } from '../formatacao/numbers';
 import { faixaEsperada } from './faixaEsperada';
 
-type Nivel = { preco: number; label: string; cor: string; estilo: 'solid' | 'dashed' };
+type Nivel = { preco: number; label: string; cor: string; estilo: 'solid' | 'dashed'; titulo?: string };
 type MarcadorOperacao = { time: number; texto: string };
 type OperacaoMarcada = { data: string; ativo: string; strike: string; tipo: string };
 
+// Título exibido na linha: o nome do nível com o código da opção na frente (sem código, só o nome)
+const tituloComTicker = (nome: string, ticker: string): string => (ticker ? `${ticker} · ${nome}` : nome);
+
 // Níveis de uma PUT vendida: o strike e o ponto de equilíbrio (strike menos o prêmio)
-const niveisDaOpcao = (strike: number, premio: number): Nivel[] => {
+const niveisDaOpcao = (strike: number, premio: number, ticker = ''): Nivel[] => {
   if (!(strike > 0)) return [];
-  const niveis: Nivel[] = [{ preco: strike, label: 'Strike', cor: COR_SERIES[3], estilo: 'solid' }];
+  const niveis: Nivel[] = [{ preco: strike, label: 'Strike', titulo: tituloComTicker('Strike', ticker), cor: COR_SERIES[3], estilo: 'solid' }];
   const equilibrio = strike - premio;
-  if (premio > 0 && equilibrio > 0) niveis.push({ preco: equilibrio, label: 'Equilíbrio', cor: COR_SERIES[4], estilo: 'dashed' });
+  if (premio > 0 && equilibrio > 0)
+    niveis.push({ preco: equilibrio, label: 'Equilíbrio', titulo: tituloComTicker('Equilíbrio', ticker), cor: COR_SERIES[4], estilo: 'dashed' });
   return niveis;
 };
 
@@ -72,9 +76,25 @@ const dataEHoraDoGrafico = (time: number | string | { year: number; month: numbe
   return `${data} ${hora}`;
 };
 
+// Rótulo do eixo do tempo; no dia do vencimento, o código da opção vem antes da data (sem código, só a data)
+type TempoDoEixo = number | string | { year: number; month: number; day: number };
+const rotuloDoEixo = (time: TempoDoEixo, intradiario: boolean, vencimento: { time: number; ticker: string } | null): string => {
+  const data = intradiario ? dataEHoraDoGrafico(time) : dataDoGrafico(time);
+  return vencimento?.ticker && time === vencimento.time ? `${vencimento.ticker} ${data}` : data;
+};
+
 // Em tela cheia, o eixo de preço mostra o rótulo do strike e do equilíbrio; os da faixa esperada ficam ocultos para não poluir a escala
 const ROTULOS_EM_TELA_CHEIA = ['Strike', 'Equilíbrio'];
 const rotuloNoEixoVisivel = (nivel: Nivel, telaCheia: boolean): boolean => !telaCheia || ROTULOS_EM_TELA_CHEIA.includes(nivel.label);
 
-export { niveisDaOpcao, niveisDaFaixa, niveisDaFaixa52Semanas, marcadoresDeOperacoes, dataDoGrafico, dataEHoraDoGrafico, rotuloNoEixoVisivel };
+export {
+  niveisDaOpcao,
+  niveisDaFaixa,
+  niveisDaFaixa52Semanas,
+  marcadoresDeOperacoes,
+  dataDoGrafico,
+  dataEHoraDoGrafico,
+  rotuloDoEixo,
+  rotuloNoEixoVisivel,
+};
 export type { Nivel, MarcadorOperacao, OperacaoMarcada };
