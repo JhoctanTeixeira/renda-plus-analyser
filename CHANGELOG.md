@@ -51,7 +51,8 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 
 ## Páginas, layout e mobile
 
-- No desktop, o botão de recarregar e a logo do ticker ficam logo depois de "Pregão fechado", antes do ticker; os botões de tela cheia e de modo claro saem do cabeçalho e vão para a coluna lateral (`MenuAcoesLateral`)
+- Cabeçalho do desktop em três blocos: logo e ticker, preço em destaque com a variação em pílula, e status do pregão, botão de recarregar e juros
+- Os botões de tela cheia e de modo claro saem do cabeçalho e vão para a coluna lateral (`MenuAcoesLateral`)
 - `32e7c51` (2026-12-08) Ajusta o cabeçalho para celular
 - `dd9bd40` (2026-12-09) Layout mais limpo, com menos ruído visual no mobile
 - `2a85c14` (2026-12-09) Campos da calculadora de retorno em duas colunas no celular

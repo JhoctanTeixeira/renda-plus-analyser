@@ -5,7 +5,8 @@ export const INTERVALO_DO_CARROSSEL_MS = 4000;
 export const SLIDE_COTACAO = 0;
 export const SLIDE_JUROS = 1;
 
-// Controles que aparecem no desktop logo depois do texto do pregão, antes do ticker
+// Desktop: a logo do ativo fica à esquerda, e o botão de recarregar fica junto do status do pregão
 export type FaixaCotacaoProps = {
-  acoesAoLado?: ReactNode;
+  logo?: ReactNode;
+  acoes?: ReactNode;
 };

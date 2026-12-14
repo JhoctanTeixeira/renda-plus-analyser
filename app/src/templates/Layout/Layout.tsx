@@ -42,23 +42,21 @@ const Layout = ({ children }: LayoutProps) => {
   // Coluna lateral do desktop: tela cheia e modo. No celular, também ficam no menu sanduíche
   const acoesLaterais: AcaoMenuLateral[] = suportada ? [acaoTelaCheia, acaoModo] : [acaoModo];
   const acoesDoCabecalho: MenuCabecalhoAcao[] = acoesLaterais;
-  // Botão de recarregar e logo do ticker, mostrados no cabeçalho em dois lugares (celular e desktop)
-  const controlesDoTicker = (
-    <>
-      <IconButton
-        colorPalette="pastelGreen"
-        flexShrink={0}
-        size="sm"
-        variant="outline"
-        aria-label="Recarregar cotação e gráfico"
-        title="Recarregar cotação e gráfico"
-        onClick={buscar}
-      >
-        <LuRefreshCw />
-      </IconButton>
-      <LogoDoTicker ticker={ticker} />
-    </>
+  // Botão de recarregar e logo do ticker: no celular ficam à esquerda da cotação; no desktop, na faixa de cotação
+  const botaoRecarregar = (
+    <IconButton
+      colorPalette="pastelGreen"
+      flexShrink={0}
+      size="sm"
+      variant="outline"
+      aria-label="Recarregar cotação e gráfico"
+      title="Recarregar cotação e gráfico"
+      onClick={buscar}
+    >
+      <LuRefreshCw />
+    </IconButton>
   );
+  const logoDoTicker = <LogoDoTicker ticker={ticker} />;
 
   return (
     <Flex minH="100vh">
@@ -115,20 +113,15 @@ const Layout = ({ children }: LayoutProps) => {
           px={4}
           bg={{ base: COR_FUNDO.claro, _dark: COR_FUNDO.escuro }}
         >
-          {/* Botão de recarregar e logo do ticker: no desktop ficam depois do texto do pregão; no celular, à esquerda da cotação. O menu fica à direita */}
+          {/* Celular: botão de recarregar e logo à esquerda da cotação. Desktop: essas peças ficam dentro da faixa de cotação. O menu fica à direita */}
           <Flex align="center" gap={3} minW={0}>
             <Flex flex="1" minW={0} align="center" justify="center" gap={3}>
               <Flex display={{ base: 'flex', md: 'none' }} align="center" gap={3} flexShrink={0}>
-                {controlesDoTicker}
+                {botaoRecarregar}
+                {logoDoTicker}
               </Flex>
               <Flex minW={0}>
-                <FaixaCotacao
-                  acoesAoLado={
-                    <Flex display={{ base: 'none', md: 'flex' }} align="center" gap={3} flexShrink={0}>
-                      {controlesDoTicker}
-                    </Flex>
-                  }
-                />
+                <FaixaCotacao logo={logoDoTicker} acoes={botaoRecarregar} />
               </Flex>
             </Flex>
             <Box display={{ base: 'block', md: 'none' }} flexShrink={0}>

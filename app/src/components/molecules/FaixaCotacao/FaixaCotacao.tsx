@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Flex, Grid, Text } from '@chakra-ui/react';
+import { Box, Flex, Grid, Text } from '@chakra-ui/react';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { corDoValor, formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
@@ -8,11 +8,10 @@ import { useHistoricoDePrecos } from '../../../lib/mercado/hooks/useHistoricoDeP
 import { Sparkline } from '../Sparkline/Sparkline';
 import { IndicadorPregao } from '../IndicadorPregao/IndicadorPregao';
 import { INTERVALO_DO_CARROSSEL_MS, SLIDE_COTACAO, SLIDE_JUROS, type FaixaCotacaoProps } from './types/FaixaCotacao.types';
-import type { ReactNode } from 'react';
 
-// Preço e variação do dia. Quando o preço muda, a linha pisca na cor da variação;
+// Celular: preço e variação do dia. Quando o preço muda, a linha pisca na cor da variação;
 // a animação é refeita pela chave (preço), e some para quem prefere menos movimento.
-const LinhaCotacao = ({ cotacao, historico, acoesAoLado }: { cotacao: Cotacao; historico: number[]; acoesAoLado?: ReactNode }) => {
+const LinhaCotacao = ({ cotacao, historico }: { cotacao: Cotacao; historico: number[] }) => {
   const altaDoDia = (cotacao.variacaoPercentual ?? 0) >= 0;
   return (
     <Flex
@@ -26,7 +25,6 @@ const LinhaCotacao = ({ cotacao, historico, acoesAoLado }: { cotacao: Cotacao; h
       _motionReduce={{ animation: 'none' }}
     >
       <IndicadorPregao />
-      {acoesAoLado}
       <Text fontWeight="bold" fontSize="sm" flexShrink={0}>
         {cotacao.ticker}
       </Text>
@@ -97,7 +95,14 @@ const CarrosselDaFaixa = ({ slide, historico }: { slide: number; historico: numb
   );
 };
 
-const FaixaCotacao = ({ acoesAoLado }: FaixaCotacaoProps) => {
+// Fundo sutil da variação: azul com alta, vermelho com baixa, cinza sem variação
+const fundoDaVariacao = (valor: number | null): string =>
+  valor === null || valor === 0 ? 'bg.muted' : valor > 0 ? 'ganho.solid/15' : 'perda.solid/15';
+
+// Divisória vertical entre os blocos do desktop
+const Separador = () => <Box alignSelf="stretch" borderLeftWidth="1px" borderColor="border.muted" aria-hidden />;
+
+const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
   const { cotacao } = useMercado();
   const [slide, setSlide] = useState(SLIDE_COTACAO);
   const historico = useHistoricoDePrecos(cotacao?.ticker ?? '', cotacao?.preco ?? null);
@@ -109,9 +114,58 @@ const FaixaCotacao = ({ acoesAoLado }: FaixaCotacaoProps) => {
 
   return (
     <>
-      <Flex display={{ base: 'none', md: 'flex' }} align="center" justify="center" columnGap={3} minW={0}>
-        {cotacao && <LinhaCotacao key={cotacao.preco} cotacao={cotacao} historico={historico} acoesAoLado={acoesAoLado} />}
-        <TaxaDeJuros />
+      <Flex display={{ base: 'none', md: 'flex' }} align="center" justify="center" gap={4} minW={0}>
+        <Flex align="center" gap={2} flexShrink={0}>
+          {logo}
+          {cotacao && (
+            <Text fontWeight="bold" fontSize="md" whiteSpace="nowrap">
+              {cotacao.ticker}
+            </Text>
+          )}
+        </Flex>
+        {cotacao && (
+          <>
+            <Separador />
+            <Flex
+              key={cotacao.preco}
+              align="center"
+              gap={3}
+              minW={0}
+              px={2}
+              py={1}
+              rounded="md"
+              animation={`${(cotacao.variacaoPercentual ?? 0) >= 0 ? 'pulsoAlta' : 'pulsoBaixa'} 0.8s ease-out`}
+              _motionReduce={{ animation: 'none' }}
+            >
+              <Text fontWeight="bold" fontSize="lg" whiteSpace="nowrap">
+                {formatBRL(cotacao.preco)}
+              </Text>
+              {cotacao.variacaoPercentual !== null && (
+                <Text
+                  fontSize="sm"
+                  fontWeight="semibold"
+                  color={corDoValor(cotacao.variacaoPercentual)}
+                  bg={fundoDaVariacao(cotacao.variacaoPercentual)}
+                  px={2}
+                  py={0.5}
+                  rounded="full"
+                  whiteSpace="nowrap"
+                  flexShrink={0}
+                >
+                  {cotacao.variacaoPercentual > 0 ? '+' : ''}
+                  {formatPercent(cotacao.variacaoPercentual)}
+                </Text>
+              )}
+              <Sparkline valores={historico} />
+            </Flex>
+          </>
+        )}
+        <Separador />
+        <Flex align="center" gap={3} flexShrink={0}>
+          <IndicadorPregao />
+          {acoes}
+          <TaxaDeJuros />
+        </Flex>
       </Flex>
       <CarrosselDaFaixa slide={slide} historico={historico} />
     </>
