@@ -30,7 +30,6 @@ const Simulator = () => {
     lista,
     strikes,
     cotacao,
-    temEntrada,
     p,
     opcaoSelecionada,
     dataDeHojeInicial,
@@ -153,11 +152,7 @@ const Simulator = () => {
           />
         )}
         {visao === 'precoVol' &&
-          (p ? (
-            <PrecoVolatilidadeChart p={p} temEntrada={temEntrada} />
-          ) : (
-            <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver o gráfico.</Text>
-          ))}
+          (p ? <PrecoVolatilidadeChart p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver o gráfico.</Text>)}
         {visao === '3d' &&
           (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
         {visao === 'basket' &&

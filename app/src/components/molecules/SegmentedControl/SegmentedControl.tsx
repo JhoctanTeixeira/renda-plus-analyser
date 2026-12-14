@@ -4,7 +4,8 @@ import type { SegmentedControlProps } from './types/SegmentedControl.types';
 
 // `icone` é opcional: aparece antes do rótulo
 
-// Escolha única com o SegmentGroup do Chakra: a opção ativa fica destacada em verde pastel
+// Escolha única com o SegmentGroup do Chakra: a opção ativa fica destacada em verde pastel.
+// A dica fica dentro de cada item: o indicador de seleção precisa dos itens diretos do grupo.
 const SegmentedControl = <T extends string>({
   opcoes,
   valor,
@@ -20,7 +21,7 @@ const SegmentedControl = <T extends string>({
     maxW="100%"
     minW="0"
     width={larguraTotal ? '100%' : { base: '100%', md: 'auto' }}
-    css={{ '& [data-part=item], & [data-part=trigger]': { flex: '1 1 0', minWidth: 0, justifyContent: 'center' } }}
+    css={{ '& [data-part=item]': { flex: '1 1 0', minWidth: 0, justifyContent: 'center' } }}
     value={valor}
     onValueChange={(d) => {
       if (d.value !== null) onChange(d.value as T);
@@ -28,29 +29,31 @@ const SegmentedControl = <T extends string>({
   >
     <SegmentGroup.Indicator bg="pastelGreen.solid" />
     {opcoes.map((o) => {
-      const item = (
+      const conteudo = (
+        <Flex as="span" align="center" justify="center" gap={1.5} whiteSpace="nowrap">
+          {o.icone}
+          {somenteIconeNoMobile ? (
+            <Box as="span" display={{ base: 'none', md: 'inline' }}>
+              {o.label}
+            </Box>
+          ) : (
+            o.label
+          )}
+        </Flex>
+      );
+      return (
         <SegmentGroup.Item key={o.valor} value={o.valor} minH={{ base: '8', md: 'auto' }} aria-label={somenteIconeNoMobile ? o.label : undefined}>
           <SegmentGroup.ItemText>
-            <Flex as="span" align="center" justify="center" gap={1.5} whiteSpace="nowrap">
-              {o.icone}
-              {somenteIconeNoMobile ? (
-                <Box as="span" display={{ base: 'none', md: 'inline' }}>
-                  {o.label}
-                </Box>
-              ) : (
-                o.label
-              )}
-            </Flex>
+            {somenteIconeNoMobile ? (
+              <InfoTooltip texto={o.label} sublinhado={false}>
+                {conteudo}
+              </InfoTooltip>
+            ) : (
+              conteudo
+            )}
           </SegmentGroup.ItemText>
           <SegmentGroup.ItemHiddenInput />
         </SegmentGroup.Item>
-      );
-      return somenteIconeNoMobile ? (
-        <InfoTooltip key={o.valor} texto={o.label} sublinhado={false}>
-          {item}
-        </InfoTooltip>
-      ) : (
-        item
       );
     })}
   </SegmentGroup.Root>
