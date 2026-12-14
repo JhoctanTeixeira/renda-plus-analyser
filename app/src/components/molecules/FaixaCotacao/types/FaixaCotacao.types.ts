@@ -5,7 +5,7 @@ export const INTERVALO_DO_CARROSSEL_MS = 4000;
 export const SLIDE_COTACAO = 0;
 export const SLIDE_JUROS = 1;
 
-// Desktop: a logo do ativo fica à esquerda, e o botão de recarregar fica junto do status do pregão
+// Desktop: o botão de recarregar fica à esquerda da logo do ativo, que vem antes do ticker
 export type FaixaCotacaoProps = {
   logo?: ReactNode;
   acoes?: ReactNode;

@@ -45,10 +45,10 @@ const Layout = ({ children }: LayoutProps) => {
   // Botão de recarregar e logo do ticker: no celular ficam à esquerda da cotação; no desktop, na faixa de cotação
   const botaoRecarregar = (
     <IconButton
-      colorPalette="pastelGreen"
+      color="fg.muted"
       flexShrink={0}
       size="sm"
-      variant="outline"
+      variant="ghost"
       aria-label="Recarregar cotação e gráfico"
       title="Recarregar cotação e gráfico"
       onClick={buscar}

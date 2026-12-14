@@ -1,9 +1,15 @@
 import { useEffect, useState } from 'react';
-import { Flex } from '@chakra-ui/react';
+import { Icon } from '@chakra-ui/react';
+import { LuCircle, LuCircleDot } from 'react-icons/lu';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { estaNoPregao } from '../../../lib/mercado/pregao';
 import { INTERVALO_DO_PREGAO_MS } from './types/IndicadorPregao.types';
 
-// Ponto colorido com o estado do pregão da B3: azul quando aberto, cinza quando fechado. O rótulo aparece no tooltip (title)
+// Verde da marca quando aberto, âmbar quando fechado: cores distintas, com contraste para ícone (3:1) nos dois modos
+const COR_ABERTO = { base: 'pastelGreen.700', _dark: 'pastelGreen.300' };
+const COR_FECHADO = { base: 'yellow.600', _dark: 'yellow.400' };
+
+// Ícone com o estado do pregão da B3: círculo com ponto e cor de ganho quando aberto, círculo vazio em cinza quando fechado. O rótulo aparece num tooltip do Chakra
 const IndicadorPregao = () => {
   const [agora, setAgora] = useState(() => Date.now());
 
@@ -15,9 +21,11 @@ const IndicadorPregao = () => {
   const aberto = estaNoPregao(agora);
   const rotulo = aberto ? 'Pregão aberto' : 'Pregão fechado';
   return (
-    <Flex align="center" gap={1} flexShrink={0} title={rotulo} role="status" aria-label={rotulo}>
-      <Flex boxSize={2} rounded="full" bg={aberto ? 'ganho.solid' : 'fg.muted'} flexShrink={0} />
-    </Flex>
+    <InfoTooltip texto={rotulo} sublinhado={false}>
+      <Icon boxSize={3} color={aberto ? COR_ABERTO : COR_FECHADO} flexShrink={0} role="img" aria-label={rotulo} tabIndex={0}>
+        {aberto ? <LuCircleDot /> : <LuCircle />}
+      </Icon>
+    </InfoTooltip>
   );
 };
 

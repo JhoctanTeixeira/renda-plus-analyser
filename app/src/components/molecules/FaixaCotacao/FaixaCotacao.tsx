@@ -99,8 +99,8 @@ const CarrosselDaFaixa = ({ slide, historico }: { slide: number; historico: numb
 const fundoDaVariacao = (valor: number | null): string =>
   valor === null || valor === 0 ? 'bg.muted' : valor > 0 ? 'ganho.solid/15' : 'perda.solid/15';
 
-// Divisória vertical entre os blocos do desktop
-const Separador = () => <Box alignSelf="stretch" borderLeftWidth="1px" borderColor="border.muted" aria-hidden />;
+// Divisória vertical entre os blocos do desktop, em cor de texto secundário para ficar visível
+const Separador = () => <Box alignSelf="stretch" borderLeftWidth="1px" borderColor="fg.muted" aria-hidden />;
 
 const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
   const { cotacao } = useMercado();
@@ -116,6 +116,7 @@ const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
     <>
       <Flex display={{ base: 'none', md: 'flex' }} align="center" justify="center" gap={4} minW={0}>
         <Flex align="center" gap={2} flexShrink={0}>
+          {acoes}
           {logo}
           {cotacao && (
             <Text fontWeight="bold" fontSize="xs" whiteSpace="nowrap">
@@ -163,7 +164,6 @@ const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
         <Separador />
         <Flex align="center" gap={3} flexShrink={0}>
           <IndicadorPregao />
-          {acoes}
           <TaxaDeJuros tamanho="xs" />
         </Flex>
       </Flex>
