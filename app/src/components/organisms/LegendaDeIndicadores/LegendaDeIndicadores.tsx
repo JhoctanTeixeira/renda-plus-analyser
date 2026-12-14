@@ -13,15 +13,17 @@ import { ConfiguracaoDeParametros } from '../../molecules/ConfiguracaoDeParametr
 import type { CampoDeParametro } from '../../molecules/ConfiguracaoDeParametros/types/ConfiguracaoDeParametros.types';
 import { LinhaDeIndicadorNoGrafico } from '../../molecules/LinhaDeIndicadorNoGrafico/LinhaDeIndicadorNoGrafico';
 import type { ValorIndicador } from '../BollingerChart/hooks/useIndicadoresGrafico';
+import type { CorDaLinhaNoSeletor } from '../SeletorIndicadores/types/SeletorIndicadores.types';
+import type { ValorDaLinha } from '../../molecules/LinhaDeIndicadorNoGrafico/types/LinhaDeIndicadorNoGrafico.types';
 
 const definicaoDe = (id: string): DefinicaoIndicador | undefined => CATALOGO_INDICADORES.find((definicao) => definicao.id === id);
 
 // Último valor de cada linha do indicador, na ordem das linhas, já formatado para a legenda
-const valoresDaLinha = (id: string, valores: ValorIndicador[]): string[] =>
+const valoresDaLinha = (id: string, valores: ValorIndicador[], cores: CorDaLinhaNoSeletor[]): ValorDaLinha[] =>
   valores
     .filter((valor) => valor.id === id)
     .sort((a, b) => a.indice - b.indice)
-    .map((valor) => formatNumber(valor.valor, 2));
+    .map((valor, posicao) => ({ texto: formatNumber(valor.valor, 2), cor: (cores[posicao] ?? cores[0])?.cor }));
 
 // Campos de parâmetro de um indicador: a chave técnica, o nome na tela, o valor atual e o padrão
 const camposDo = (definicao: DefinicaoIndicador, parametros: Record<string, number>): CampoDeParametro[] =>
@@ -36,6 +38,7 @@ const camposDo = (definicao: DefinicaoIndicador, parametros: Record<string, numb
 const LegendaDeIndicadores = ({
   ids,
   valores,
+  coresDosIndicadores,
   parametrosSalvos,
   ocultos,
   onMudarParametro,
@@ -55,7 +58,7 @@ const LegendaDeIndicadores = ({
         <LinhaDeIndicadorNoGrafico
           key={id}
           titulo={titulo}
-          valores={oculto ? [] : valoresDaLinha(id, valores)}
+          valores={oculto ? [] : valoresDaLinha(id, valores, coresDosIndicadores[id] ?? [])}
           oculto={oculto}
           onAlternarOculto={() => onAlternarOculto(id)}
           onRemover={() => onRemover(id)}

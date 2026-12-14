@@ -4,7 +4,16 @@ import { CATALOGO_INDICADORES, type CategoriaIndicador, type IdIndicador } from 
 export type VelaLegenda = { open: number; high: number; low: number; close: number; variacao?: number; variacaoPercentual?: number };
 
 // sup e inf são da banda de 2 desvios; sup1 e inf1 da banda de 1 desvio (a média é a mesma)
-export type Legenda = { sup?: number; med?: number; inf?: number; sup1?: number; inf1?: number; vela?: VelaLegenda; volume?: number };
+export type Legenda = {
+  sup?: number;
+  med?: number;
+  inf?: number;
+  sup1?: number;
+  inf1?: number;
+  vela?: VelaLegenda;
+  volume?: number;
+  volumeAlta?: boolean;
+};
 
 export type TipoGrafico = 'candles' | 'barras' | 'linha' | 'area' | 'baseline';
 

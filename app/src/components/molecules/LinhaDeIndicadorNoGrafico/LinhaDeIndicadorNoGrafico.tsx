@@ -12,8 +12,8 @@ const LinhaDeIndicadorNoGrafico = ({ titulo, valores, oculto, onAlternarOculto, 
         {titulo}
       </Text>
       {valores.map((valor, indice) => (
-        <Text key={indice} as="b" color="fg">
-          {valor}
+        <Text key={indice} as="b" color={valor.cor ?? 'fg'}>
+          {valor.texto}
         </Text>
       ))}
       {extra}

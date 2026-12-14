@@ -6,7 +6,8 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
 
-- Gráfico: a linha **Vol** fica no canto de baixo do gráfico, com o volume da barra apontada e as ações de ocultar, editar e remover; o volume sai do modal de camadas e é religado pelo editor.
+- Gráfico: a linha **Vol** fica no topo da legenda, junto das outras, com o volume da barra apontada e as ações de ocultar, editar e remover; o volume sai do modal de camadas e é religado pelo editor.
+- Legenda: os valores voltam a ter a cor da sua linha (banda, média, banda de 1 desvio e volume).
 - Gráfico: o editor do volume (engrenagem da linha Vol) tem as abas Entradas (comprimento da média e cor pela barra anterior), Estilo (cores de alta e de baixa) e Visibilidade (volume e média de volume), com Padrões, Cancelar e Ok.
 - Gráfico: o seletor de cor saiu da legenda; as cores de cada linha ficam no modal **Indicadores**.
 - Gráfico: o contador do botão de recolher aparece só com a legenda recolhida; expandida, o botão mostra só a seta.

@@ -1,10 +1,13 @@
 import type { ReactNode } from 'react';
 
+// Valor da linha com a cor da linha de onde ele vem (ex.: a média em uma cor e a banda em outra)
+export type ValorDaLinha = { texto: string; cor?: string };
+
 export type LinhaDeIndicadorNoGraficoProps = {
   // Nome com os parâmetros, como "SMA 20" ou "BB 20 SMA close 2"
   titulo: string;
-  // Último valor de cada linha, já formatado; vazio quando o indicador está oculto ou sem dados
-  valores: string[];
+  // Último valor de cada linha, já formatado e com sua cor; vazio quando o indicador está oculto ou sem dados
+  valores: ValorDaLinha[];
   oculto: boolean;
   onAlternarOculto: () => void;
   onRemover: () => void;

@@ -1,3 +1,4 @@
+import type { CorDaLinhaNoSeletor } from '../../SeletorIndicadores/types/SeletorIndicadores.types';
 import type { ValorIndicador } from '../../BollingerChart/hooks/useIndicadoresGrafico';
 import type { ParametrosSalvos } from '../../../../lib/indicadores/configuracaoDosIndicadores';
 
@@ -6,6 +7,8 @@ export type LegendaDeIndicadoresProps = {
   ids: string[];
   // Último valor de cada linha desenhada, vindo do gráfico
   valores: ValorIndicador[];
+  // Cores de cada linha de cada indicador, por id: colorem os valores de cada linha
+  coresDosIndicadores: Record<string, CorDaLinhaNoSeletor[]>;
   parametrosSalvos: ParametrosSalvos;
   // Indicadores ligados, mas escondidos do gráfico; continuam na legenda e contam no limite
   ocultos: string[];
