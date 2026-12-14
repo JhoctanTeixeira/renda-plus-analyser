@@ -1,5 +1,5 @@
 import { useRolagemAoTrocarPagina } from './hooks/useRolagemAoTrocarPagina';
-import { Box, Container, Flex, Grid, IconButton, Image, Link, Stack, Text } from '@chakra-ui/react';
+import { Box, Container, Flex, IconButton, Image, Link, Stack, Text } from '@chakra-ui/react';
 import { useLocation } from 'react-router';
 import { LuGithub, LuLinkedin, LuMaximize, LuMinimize, LuMoon, LuPanelLeftClose, LuPanelLeftOpen, LuRefreshCw, LuSun } from 'react-icons/lu';
 import { useTelaCheiaDaPagina } from './hooks/useTelaCheiaDaPagina';
@@ -126,30 +126,26 @@ const Layout = ({ children }: LayoutProps) => {
           </Flex>
         </Box>
 
-        <Container maxW={{ base: '1440px', '2xl': '2240px' }} px={4} py={8} pb={{ base: 24, md: 8 }} flex="1">
+        <Container maxW={{ base: '1440px', '2xl': '2240px' }} px={4} py={8} pb={{ base: 4, md: 8 }} flex="1">
           {children}
         </Container>
 
-        <Box as="footer" borderTopWidth="1px" pb={{ base: 24, md: 8 }} pt={8} mt={8}>
+        <Box as="footer" borderTopWidth="1px" mt={5} pt={4} pb={{ base: 24, md: 4 }}>
           <Container maxW={{ base: '1440px', '2xl': '2240px' }}>
-            <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={8}>
-              <Stack gap={3}>
+            <Flex direction={{ base: 'column', md: 'row' }} justify="space-between" align={{ base: 'flex-start', md: 'center' }} gap={3}>
+              <Stack gap={1}>
                 <Flex align="center" gap={2}>
-                  <Image src="/favicon.svg" alt="" boxSize={6} />
-                  <Text fontWeight="bold">Renda Plus Analyser</Text>
+                  <Image src="/favicon.svg" alt="" boxSize={5} />
+                  <Text fontWeight="bold" fontSize="sm">
+                    Renda Plus Analyser
+                  </Text>
                 </Flex>
-                <Text fontSize="sm" color="fg.muted">
+                <Text fontSize="xs" color="fg.muted">
                   Conteúdo educacional. Não é recomendação de investimento. Dados digitados ficam salvos só neste navegador.
                 </Text>
               </Stack>
-              <Stack gap={2}>
-                <Text fontWeight="semibold" fontSize="sm">
-                  Autor
-                </Text>
-                <Text fontSize="sm" color="fg.muted">
-                  {AUTOR.nome}
-                </Text>
-                <Stack gap={1} fontSize="sm">
+              <Stack gap={1} align={{ base: 'flex-start', md: 'flex-end' }}>
+                <Flex wrap="wrap" gap={3} fontSize="sm">
                   {AUTOR.linkedin && (
                     <Link href={AUTOR.linkedin} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2} minH="8">
                       <LuLinkedin /> LinkedIn
@@ -164,12 +160,12 @@ const Layout = ({ children }: LayoutProps) => {
                   <Link href={AUTOR.site} target="_blank" rel="noopener noreferrer" display="inline-flex" alignItems="center" gap={2} minH="8">
                     Site publicado
                   </Link>
-                </Stack>
+                </Flex>
+                <Text fontSize="xs" color="fg.muted">
+                  © {ANO_ATUAL} {AUTOR.nome}
+                </Text>
               </Stack>
-            </Grid>
-            <Text mt={8} fontSize="xs" color="fg.muted" textAlign="center">
-              © {ANO_ATUAL} {AUTOR.nome}
-            </Text>
+            </Flex>
           </Container>
         </Box>
       </Flex>
