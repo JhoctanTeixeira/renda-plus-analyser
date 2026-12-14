@@ -23,6 +23,12 @@ describe('montarCoresDoSeletor', () => {
     expect(cores.sma[0].cor).toMatch(/^#[0-9a-f]{6}$/i);
   });
 
+  it('guarda a cor padrão de cada linha, para o editor restaurar', () => {
+    const cores = montarCoresDoSeletor({ ...CORES_DAS_LINHAS_PADRAO, media: '#000000' }, { 'rsi:0': '#123456' }, semAlteracao, semAlteracao);
+    expect(cores.bollinger[1].padrao).toBe(CORES_DAS_LINHAS_PADRAO.media);
+    expect(cores.rsi[0].padrao).toBe(CORES_DAS_LINHAS_PADRAO.rsi);
+  });
+
   it('chama o callback da linha com o id e a posição dela', () => {
     const chamadas: [string, number, string][] = [];
     const cores = montarCoresDoSeletor(CORES_DAS_LINHAS_PADRAO, {}, semAlteracao, (id, indice, cor) => chamadas.push([id, indice, cor]));

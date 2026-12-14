@@ -12,8 +12,10 @@ export type LegendaDeIndicadoresProps = {
   parametrosSalvos: ParametrosSalvos;
   // Indicadores ligados, mas escondidos do gráfico; continuam na legenda e contam no limite
   ocultos: string[];
-  onMudarParametro: (id: string, chave: string, valor: number) => void;
-  onRestaurarParametros: (id: string) => void;
+  // Grava os parâmetros confirmados no editor de um indicador
+  onSalvarParametros: (id: string, valores: Record<string, number>) => void;
+  // Grava de uma vez as cores confirmadas no editor de um indicador, na ordem das linhas
+  onSalvarCoresDoIndicador: (id: string, cores: string[]) => void;
   onAlternarOculto: (id: string) => void;
   onRemover: (id: string) => void;
   dentroDaTelaCheia?: boolean;

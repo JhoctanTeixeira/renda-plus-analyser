@@ -1,12 +1,17 @@
 import { CATALOGO_INDICADORES, type DefinicaoIndicador } from '../../../../lib/indicadores/catalogo';
 import { corDaLinhaDoIndicador, type CoresDosIndicadores } from '../../../../lib/indicadores/coresDosIndicadores';
-import type { CoresDasLinhas } from '../../../../lib/graficos/coresDasLinhas';
+import { CORES_DAS_LINHAS_PADRAO, type CoresDasLinhas } from '../../../../lib/graficos/coresDasLinhas';
 import type { CorDaLinhaNoSeletor } from '../../SeletorIndicadores/types/SeletorIndicadores.types';
 
 // Bollinger de 2 desvios: as bandas e a média têm cor própria no painel de período e desvios
 const coresDoBollinger = (cores: CoresDasLinhas, alterarCor: (chave: keyof CoresDasLinhas, cor: string) => void): CorDaLinhaNoSeletor[] => [
-  { nome: 'Bandas de Bollinger (2 desvios)', cor: cores.bandaDoisDesvios, onMudar: (cor) => alterarCor('bandaDoisDesvios', cor) },
-  { nome: 'Média do Bollinger', cor: cores.media, onMudar: (cor) => alterarCor('media', cor) },
+  {
+    nome: 'Bandas de Bollinger (2 desvios)',
+    cor: cores.bandaDoisDesvios,
+    padrao: CORES_DAS_LINHAS_PADRAO.bandaDoisDesvios,
+    onMudar: (cor) => alterarCor('bandaDoisDesvios', cor),
+  },
+  { nome: 'Média do Bollinger', cor: cores.media, padrao: CORES_DAS_LINHAS_PADRAO.media, onMudar: (cor) => alterarCor('media', cor) },
 ];
 
 // Demais indicadores: uma cor por linha, escolhida na legenda do gráfico; o RSI tem a própria cor padrão
@@ -21,6 +26,7 @@ const coresDoIndicador = (
     return {
       nome: definicao.saidas.length > 1 ? `${definicao.nome}, ${saida.nome}` : definicao.nome,
       cor: corDaLinhaDoIndicador(definicao.id, indice, coresIndicadores, padrao),
+      padrao,
       onMudar: (cor) => alterarCorDoIndicador(definicao.id, indice, cor),
     };
   });

@@ -1,7 +1,7 @@
 import type { CategoriaIndicador } from '../../../../lib/indicadores/catalogo';
 
-// Uma cor editável no modal: uma linha de indicador ou de camada, com o nome usado no rótulo acessível
-export type CorDaLinhaNoSeletor = { nome: string; cor: string; onMudar: (cor: string) => void };
+// Uma cor editável no modal: uma linha de indicador ou de camada, com o nome usado no rótulo acessível e a cor padrão do catálogo
+export type CorDaLinhaNoSeletor = { nome: string; cor: string; padrao: string; onMudar: (cor: string) => void };
 
 // Camada do gráfico que se liga e desliga no modal (bandas, faixas, média de 50 e vencimento)
 export type SeletorCamada = {

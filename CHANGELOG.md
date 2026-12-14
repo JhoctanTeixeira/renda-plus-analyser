@@ -6,6 +6,7 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
 
+- Parâmetros: o período e os desvios das bandas de Bollinger e os parâmetros de cada indicador saem do painel flutuante e de popovers de aplicação imediata; agora abrem num único editor em diálogo, com abas Entradas e Estilo, Padrões, Cancelar e Ok, no mesmo padrão do editor de volume. Na aba Estilo, cada linha da legenda (bandas, média, banda de 1 desvio e as linhas de cada indicador) pode mudar de cor. Só o Ok aplica as mudanças.
 - Legenda: o Vol mostra o volume da última barra sem precisar passar o mouse (no gráfico diário, usa o volume do dia da cotação quando a barra de hoje não tem volume); as linhas da legenda ficaram mais juntas.
 - Gráfico: a linha **Vol** fica no topo da legenda, junto das outras, com o volume da barra apontada e as ações de ocultar, editar e remover; o volume sai do modal de camadas e é religado pelo editor.
 - Legenda: os valores voltam a ter a cor da sua linha (banda, média, banda de 1 desvio e volume).

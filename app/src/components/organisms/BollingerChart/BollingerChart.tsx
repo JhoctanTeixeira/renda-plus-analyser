@@ -20,12 +20,12 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import { Box, Flex, IconButton, List, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, List, Stack, Text } from '@chakra-ui/react';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { BandaPreenchida } from '../../../lib/graficos/bandaPreenchida';
-import { mesclarCoresDasLinhas, type CoresDasLinhas } from '../../../lib/graficos/coresDasLinhas';
+import { CORES_DAS_LINHAS_PADRAO, mesclarCoresDasLinhas, type CoresDasLinhas } from '../../../lib/graficos/coresDasLinhas';
 import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger';
 import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
 import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
@@ -46,7 +46,6 @@ import { CarregandoBloco } from '../../molecules/CarregandoBloco/CarregandoBloco
 import { ListaDeTickers } from '../ListaDeTickers/ListaDeTickers';
 import {
   LuCamera,
-  LuSettings,
   LuChartArea,
   LuChartCandlestick,
   LuChartLine,
@@ -73,7 +72,7 @@ import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem
 import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
 import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
-import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersPopover';
+import { EditorDeParametros } from '../EditorDeParametros/EditorDeParametros';
 import { chaveDaCorDaLinha, mesclarCoresDosIndicadores, type CoresDosIndicadores } from '../../../lib/indicadores/coresDosIndicadores';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { useIndicadoresGrafico } from './hooks/useIndicadoresGrafico';
@@ -86,6 +85,7 @@ import type { ValoresDoVolume } from '../EditorDeVolume/types/EditorDeVolume.typ
 import type { ValorDaLinha } from '../../molecules/LinhaDeIndicadorNoGrafico/types/LinhaDeIndicadorNoGrafico.types';
 import { VALORES_PADRAO_DO_VOLUME } from '../EditorDeVolume/utils/valoresDoVolume';
 import { BotaoRecolherLegenda } from '../../molecules/BotaoRecolherLegenda/BotaoRecolherLegenda';
+import { BotaoDeConfiguracao } from '../../molecules/BotaoDeConfiguracao/BotaoDeConfiguracao';
 import { mesclarOcultos, mesclarParametrosSalvos, parametrosDoIndicador } from '../../../lib/indicadores/configuracaoDosIndicadores';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
@@ -246,6 +246,9 @@ const velaComVariacao = (velas: Candle[], indice: number): VelaLegenda | undefin
 // Distância máxima, em dias, entre o último candle e o vencimento para a janela de tempo chegar até ele
 const DIAS_ATE_VENCIMENTO_NA_JANELA = 45;
 
+// Período e desvios padrão das bandas de Bollinger, vindos do catálogo de indicadores
+const PADRAO_DA_BANDA = parametrosDoIndicador('bollinger', {});
+
 const BollingerChart = () => {
   const divRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
@@ -323,13 +326,21 @@ const BollingerChart = () => {
   const alterarCorDoIndicador = (id: string, indice: number, cor: string) =>
     setCoresIndicadores({ ...coresIndicadores, [chaveDaCorDaLinha(id, indice)]: cor });
   const coresDoSeletor = montarCoresDoSeletor(cores, coresIndicadores, alterarCor, alterarCorDoIndicador);
+  // Ok do editor grava as cores de uma vez, na mesma ordem das linhas; chamar um callback por linha perderia escolhas
+  const salvarCoresDoIndicador = (id: string, novas: string[]) => {
+    const proximas = { ...coresIndicadores };
+    novas.forEach((cor, indice) => {
+      proximas[chaveDaCorDaLinha(id, indice)] = cor;
+    });
+    setCoresIndicadores(proximas);
+  };
   // Parâmetros de cada indicador, escolhidos na legenda; o que falta vem do catálogo
   const [parametrosGuardados, setParametrosGuardados] = usePersistido<unknown>(CHAVE_PARAMETROS_DOS_INDICADORES, {});
   const parametrosSalvos = useMemo(() => mesclarParametrosSalvos(parametrosGuardados), [parametrosGuardados]);
   const alterarParametro = (id: string, chave: string, valor: number) =>
     setParametrosGuardados({ ...parametrosSalvos, [id]: { ...parametrosDoIndicador(id, parametrosSalvos), [chave]: valor } });
-  const restaurarParametros = (id: string) =>
-    setParametrosGuardados(Object.fromEntries(Object.entries(parametrosSalvos).filter(([chaveId]) => chaveId !== id)));
+  const salvarParametrosDoIndicador = (id: string, valores: Record<string, number>) =>
+    setParametrosGuardados({ ...parametrosSalvos, [id]: { ...parametrosDoIndicador(id, parametrosSalvos), ...valores } });
   // Indicadores ligados escondidos do gráfico: continuam na legenda e contam no limite
   const [ocultosGuardados, setOcultosGuardados] = usePersistido<unknown>(CHAVE_INDICADORES_OCULTOS, []);
   const ocultos = useMemo(() => mesclarOcultos(ocultosGuardados), [ocultosGuardados]);
@@ -374,23 +385,22 @@ const BollingerChart = () => {
   const sugerirTelaCheia = paisagem && !telaCheia;
   const [painelParametrosAberto, setPainelParametrosAberto] = useState(false);
   // Cor da banda de 1 desvio, usada pela linha da legenda e pelo seletor de camadas
-  const coresBandaUm = [{ nome: 'Banda de 1 desvio', cor: cores.bandaUmDesvio, onMudar: (c: string) => alterarCor('bandaUmDesvio', c) }];
-  // Engrenagem das linhas de banda: abre o painel de período e desvios
-  const botaoParametros = (
-    <InfoTooltip texto="Período e desvios" sublinhado={false}>
-      <IconButton variant="ghost" size="xs" aria-label="Período e desvios" onClick={() => setPainelParametrosAberto(true)}>
-        <LuSettings />
-      </IconButton>
-    </InfoTooltip>
-  );
+  const coresBandaUm = [
+    {
+      nome: 'Banda de 1 desvio',
+      cor: cores.bandaUmDesvio,
+      padrao: CORES_DAS_LINHAS_PADRAO.bandaUmDesvio,
+      onMudar: (c: string) => alterarCor('bandaUmDesvio', c),
+    },
+  ];
+  // Cores das bandas no editor de parâmetros: 2 desvios, média e 1 desvio, na ordem da legenda
+  const coresDasBandas = [...coresDoSeletor.bollinger, ...coresBandaUm];
+  const salvarCoresDasBandas = ([bandaDoisDesvios, media, bandaUmDesvio]: string[]) =>
+    setCoresSalvas({ ...coresSalvas, bandaDoisDesvios, media, bandaUmDesvio });
+  // Engrenagem das linhas de banda: abre o editor de período, desvios e cores
+  const botaoParametros = <BotaoDeConfiguracao dica="Período e desvios" rotulo="Período e desvios" onClick={() => setPainelParametrosAberto(true)} />;
   // Engrenagem da linha de volume: abre o editor do volume
-  const botaoEditorVolume = (
-    <InfoTooltip texto="Editar volume" sublinhado={false}>
-      <IconButton variant="ghost" size="xs" aria-label="Editar volume" onClick={() => setEditorVolumeAberto(true)}>
-        <LuSettings />
-      </IconButton>
-    </InfoTooltip>
-  );
+  const botaoEditorVolume = <BotaoDeConfiguracao dica="Editar volume" rotulo="Editar volume" onClick={() => setEditorVolumeAberto(true)} />;
   const [seletorAberto, setSeletorAberto] = useState(false);
 
   const dadosRef = useRef<Candle[]>([]);
@@ -557,8 +567,8 @@ const BollingerChart = () => {
     const s = seriesRef.current;
     dadosRef.current = dadosVivos;
     if (!s.superior || dadosVivos.length === 0) return;
-    const p = Math.max(2, Math.round(parseBR(periodo)) || 20);
-    const k = Math.max(0.1, parseBR(desvios) || 2);
+    const p = Math.max(2, Math.round(parseBR(periodo)) || PADRAO_DA_BANDA.periodo);
+    const k = Math.max(0.1, parseBR(desvios) || PADRAO_DA_BANDA.desvios);
     const bandas = calculateBollinger(dadosVivos, p, k);
     const bandasDeUm = calculateBollinger(dadosVivos, p, 1);
     const exibirBandas = camadas.bandas && !ocultos.includes('bollinger');
@@ -910,7 +920,14 @@ const BollingerChart = () => {
                 label: 'Média de 50 períodos',
                 marcado: camadas.media50,
                 onMudar: (m) => alterarCamada('media50', m),
-                cores: [{ nome: 'Média de 50 períodos', cor: cores.media50, onMudar: (c) => alterarCor('media50', c) }],
+                cores: [
+                  {
+                    nome: 'Média de 50 períodos',
+                    cor: cores.media50,
+                    padrao: CORES_DAS_LINHAS_PADRAO.media50,
+                    onMudar: (c) => alterarCor('media50', c),
+                  },
+                ],
               },
               {
                 valor: 'vencimento',
@@ -962,48 +979,38 @@ const BollingerChart = () => {
           {carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
           <Stack position="absolute" top={2} left={3} zIndex={10} gap={0.5} maxW={{ base: '75%', md: '75%' }} pointerEvents="none">
             {cotacao && (
-              <ParametersPopover
-                dentroDaTelaCheia={telaCheia}
-                aberto={painelParametrosAberto}
-                onAbertoChange={setPainelParametrosAberto}
-                periodo={periodo}
-                onPeriodo={setPeriodo}
-                desvios={desvios}
-                onDesvios={setDesvios}
-              >
-                <QuoteHeader
-                  cotacao={cotacao}
-                  compacto
-                  complemento={
-                    legenda.vela && (
-                      <Box fontSize="xs" display={{ base: 'none', md: 'block' }}>
-                        <Text as="span" color="fg.muted">
-                          Abr{' '}
+              <QuoteHeader
+                cotacao={cotacao}
+                compacto
+                complemento={
+                  legenda.vela && (
+                    <Box fontSize="xs" display={{ base: 'none', md: 'block' }}>
+                      <Text as="span" color="fg.muted">
+                        Abr{' '}
+                      </Text>
+                      {fmt(legenda.vela.open)}{' '}
+                      <Text as="span" color="fg.muted">
+                        Máx.{' '}
+                      </Text>
+                      {fmt(legenda.vela.high)}{' '}
+                      <Text as="span" color="fg.muted">
+                        Mín.{' '}
+                      </Text>
+                      {fmt(legenda.vela.low)}{' '}
+                      <Text as="span" color="fg.muted">
+                        Fch{' '}
+                      </Text>
+                      {fmt(legenda.vela.close)}
+                      {legenda.vela.variacao !== undefined && legenda.vela.variacaoPercentual !== undefined && (
+                        <Text as="span" ml={2} display={{ base: 'none', md: 'inline' }} color={corDoValor(legenda.vela.variacao)}>
+                          {(legenda.vela.variacao > 0 ? '+' : '') + formatNumber(legenda.vela.variacao, 2)} (
+                          {(legenda.vela.variacaoPercentual > 0 ? '+' : '') + formatPercent(legenda.vela.variacaoPercentual)})
                         </Text>
-                        {fmt(legenda.vela.open)}{' '}
-                        <Text as="span" color="fg.muted">
-                          Máx.{' '}
-                        </Text>
-                        {fmt(legenda.vela.high)}{' '}
-                        <Text as="span" color="fg.muted">
-                          Mín.{' '}
-                        </Text>
-                        {fmt(legenda.vela.low)}{' '}
-                        <Text as="span" color="fg.muted">
-                          Fch{' '}
-                        </Text>
-                        {fmt(legenda.vela.close)}
-                        {legenda.vela.variacao !== undefined && legenda.vela.variacaoPercentual !== undefined && (
-                          <Text as="span" ml={2} display={{ base: 'none', md: 'inline' }} color={corDoValor(legenda.vela.variacao)}>
-                            {(legenda.vela.variacao > 0 ? '+' : '') + formatNumber(legenda.vela.variacao, 2)} (
-                            {(legenda.vela.variacaoPercentual > 0 ? '+' : '') + formatPercent(legenda.vela.variacaoPercentual)})
-                          </Text>
-                        )}
-                      </Box>
-                    )
-                  }
-                />
-              </ParametersPopover>
+                      )}
+                    </Box>
+                  )
+                }
+              />
             )}
             {camadas.volume && !legendaRecolhida && (
               <Flex direction="column" gap={0.5} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
@@ -1028,8 +1035,8 @@ const BollingerChart = () => {
                 coresDosIndicadores={coresDoSeletor}
                 parametrosSalvos={parametrosSalvos}
                 ocultos={ocultos}
-                onMudarParametro={alterarParametro}
-                onRestaurarParametros={restaurarParametros}
+                onSalvarParametros={salvarParametrosDoIndicador}
+                onSalvarCoresDoIndicador={salvarCoresDoIndicador}
                 onAlternarOculto={alternarOculto}
                 onRemover={(id) => {
                   alterarIndicador(id, false);
@@ -1042,7 +1049,7 @@ const BollingerChart = () => {
               <Flex direction="column" gap={0.5} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
                 {camadas.bandas && (
                   <LinhaDeIndicadorNoGrafico
-                    titulo={`BB ${periodo || 20} SMA close ${desvios || 2}`}
+                    titulo={`BB ${periodo || PADRAO_DA_BANDA.periodo} SMA close ${desvios || PADRAO_DA_BANDA.desvios}`}
                     valores={
                       ocultos.includes('bollinger') ? [] : valoresDaBanda(legenda.sup, legenda.med, legenda.inf, cores.bandaDoisDesvios, cores.media)
                     }
@@ -1061,7 +1068,7 @@ const BollingerChart = () => {
                 )}
                 {camadas.bandaUm && (
                   <LinhaDeIndicadorNoGrafico
-                    titulo={`BB ${periodo || 20} SMA close 1`}
+                    titulo={`BB ${periodo || PADRAO_DA_BANDA.periodo} SMA close 1`}
                     valores={
                       ocultos.includes('bandaUm') ? [] : valoresDaBanda(legenda.sup1, legenda.med, legenda.inf1, cores.bandaUmDesvio, cores.media)
                     }
@@ -1084,6 +1091,22 @@ const BollingerChart = () => {
               </Box>
             )}
           </Stack>
+          <EditorDeParametros
+            aberto={painelParametrosAberto}
+            onAbertoChange={setPainelParametrosAberto}
+            dentroDaTelaCheia={telaCheia}
+            titulo="Bandas de Bollinger"
+            campos={[
+              { chave: 'periodo', rotulo: 'Período', valor: Number(periodo) || PADRAO_DA_BANDA.periodo, padrao: PADRAO_DA_BANDA.periodo },
+              { chave: 'desvios', rotulo: 'Desvios', valor: Number(desvios) || PADRAO_DA_BANDA.desvios, padrao: PADRAO_DA_BANDA.desvios },
+            ]}
+            onSalvar={(valores) => {
+              setPeriodo(String(valores.periodo));
+              setDesvios(String(valores.desvios));
+            }}
+            cores={coresDasBandas}
+            onSalvarCores={salvarCoresDasBandas}
+          />
           <EditorDeVolume
             aberto={editorVolumeAberto}
             onAbertoChange={setEditorVolumeAberto}
