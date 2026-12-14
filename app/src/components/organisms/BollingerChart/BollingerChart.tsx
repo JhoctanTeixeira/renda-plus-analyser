@@ -790,6 +790,14 @@ const BollingerChart = () => {
                 onChange: (v) => setEscala(v as EscalaPreco),
               },
             ]}
+            acoes={[{ valor: 'indicadores', label: 'Indicadores…', onSelecionar: () => setSeletorAberto(true) }]}
+          />
+          <SeletorIndicadores
+            aberto={seletorAberto}
+            onAbertoChange={setSeletorAberto}
+            dentroDaTelaCheia={telaCheia}
+            ligados={idsLigados}
+            onMudar={alterarIndicador}
             camadas={[
               { valor: 'bandaUm', label: 'Banda de 1 desvio', marcado: camadas.bandaUm, onMudar: (m) => alterarCamada('bandaUm', m) },
               { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
@@ -802,14 +810,6 @@ const BollingerChart = () => {
                 onMudar: (m) => alterarCamada('vencimento', m),
               },
             ]}
-            acoes={[{ valor: 'indicadores', label: 'Indicadores…', onSelecionar: () => setSeletorAberto(true) }]}
-          />
-          <SeletorIndicadores
-            aberto={seletorAberto}
-            onAbertoChange={setSeletorAberto}
-            dentroDaTelaCheia={telaCheia}
-            ligados={idsLigados}
-            onMudar={alterarIndicador}
           />
           {botoesDoGrafico}
         </>

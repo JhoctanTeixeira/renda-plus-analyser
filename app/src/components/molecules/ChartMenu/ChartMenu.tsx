@@ -16,7 +16,7 @@ const canto = (elemento: HTMLElement) => {
   return { x: r.left + MARGEM_CANTO, y: r.top + MARGEM_CANTO, width: 0, height: 0 };
 };
 
-const ChartMenu = ({ grupos, camadas = [], acoes, dentroDaTelaCheia = false, ancora }: ChartMenuProps) => (
+const ChartMenu = ({ grupos, acoes, dentroDaTelaCheia = false, ancora }: ChartMenuProps) => (
   <Menu.Root positioning={{ placement: 'bottom-start', getAnchorRect: () => (ancora?.current ? canto(ancora.current) : null) }}>
     <Menu.Trigger asChild>
       <Box as="span" display="inline-flex">
@@ -44,23 +44,6 @@ const ChartMenu = ({ grupos, camadas = [], acoes, dentroDaTelaCheia = false, anc
               <Menu.Separator />
             </Menu.ItemGroup>
           ))}
-          {camadas.length > 0 && (
-            <Menu.ItemGroup>
-              <Menu.ItemGroupLabel>Camadas</Menu.ItemGroupLabel>
-              {camadas.map((camada) => (
-                <Menu.CheckboxItem
-                  key={camada.valor}
-                  value={camada.valor}
-                  checked={camada.marcado}
-                  onCheckedChange={(marcado) => camada.onMudar(marcado === true)}
-                >
-                  <Menu.ItemIndicator />
-                  {camada.label}
-                </Menu.CheckboxItem>
-              ))}
-              <Menu.Separator />
-            </Menu.ItemGroup>
-          )}
           {acoes.map((acao) => (
             <Menu.Item key={acao.valor} value={acao.valor} onClick={acao.onSelecionar}>
               {acao.icone}

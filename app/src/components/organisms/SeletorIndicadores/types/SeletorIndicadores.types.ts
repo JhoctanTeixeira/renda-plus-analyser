@@ -1,5 +1,11 @@
 import type { CategoriaIndicador } from '../../../../lib/indicadores/catalogo';
 
+// Camada do gráfico que se liga e desliga no modal (bandas, faixas, média de 50 e vencimento)
+export type SeletorCamada = { valor: string; label: string; marcado: boolean; onMudar: (marcado: boolean) => void };
+
+// Seção escolhida na barra lateral: os indicadores ligados, uma categoria de indicadores ou as camadas
+export type SecaoSeletor = 'ligados' | 'camadas' | CategoriaIndicador;
+
 export type SeletorIndicadoresProps = {
   aberto: boolean;
   onAbertoChange: (aberto: boolean) => void;
@@ -8,6 +14,7 @@ export type SeletorIndicadoresProps = {
   // Ids dos indicadores ligados agora
   ligados: string[];
   onMudar: (id: string, marcado: boolean) => void;
+  camadas: SeletorCamada[];
 };
 
 // Título de cada categoria, na ordem em que aparecem no seletor
