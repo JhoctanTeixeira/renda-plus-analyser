@@ -742,72 +742,71 @@ const BollingerChart = () => {
               </Flex>
             )}
             {legenda.sup !== undefined && (
-              <Box
-                className="group"
-                alignSelf="flex-start"
-                fontSize="xs"
-                whiteSpace="nowrap"
-                pointerEvents="auto"
-                cursor="pointer"
-                title="Período e desvios"
-                onClick={() => setPainelParametrosAberto(true)}
-                borderWidth="1px"
-                borderColor="transparent"
-                rounded="sm"
-                px={0}
-                py={0}
-                _hover={{ borderColor: 'pastelGreen.500' }}
-              >
-                <Text as="b">
-                  BB {periodo || 20}
-                  <Box as="span" display={{ base: 'none', md: 'inline' }}>
-                    {' '}
-                    SMA close {desvios || 2}
-                  </Box>
-                </Text>{' '}
-                <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].baixaTexto}>
-                  {fmt(legenda.sup)}
-                </Text>{' '}
-                <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].texto}>
-                  {fmt(legenda.med)}
-                </Text>{' '}
-                <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].altaTexto}>
-                  {fmt(legenda.inf)}
-                </Text>
-                {fixado && (
-                  <Text as="span" color="fg.muted">
-                    {' '}
-                    · fixado
+              <InfoTooltip texto="Período e desvios" sublinhado={false}>
+                <Box
+                  className="group"
+                  alignSelf="flex-start"
+                  fontSize="xs"
+                  whiteSpace="nowrap"
+                  pointerEvents="auto"
+                  cursor="pointer"
+                  onClick={() => setPainelParametrosAberto(true)}
+                  borderWidth="1px"
+                  borderColor="transparent"
+                  rounded="sm"
+                  px={0}
+                  py={0}
+                  _hover={{ borderColor: 'pastelGreen.500' }}
+                >
+                  <Text as="b">
+                    BB {periodo || 20}
+                    <Box as="span" display={{ base: 'none', md: 'inline' }}>
+                      {' '}
+                      SMA close {desvios || 2}
+                    </Box>
+                  </Text>{' '}
+                  <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].baixaTexto}>
+                    {fmt(legenda.sup)}
+                  </Text>{' '}
+                  <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].texto}>
+                    {fmt(legenda.med)}
+                  </Text>{' '}
+                  <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].altaTexto}>
+                    {fmt(legenda.inf)}
                   </Text>
-                )}
-                <BotaoBarra
-                  ariaLabel={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'}
-                  title={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'}
-                  ml={2}
-                  bg="transparent"
-                  opacity={{ base: 1, md: 0 }}
-                  _groupHover={{ opacity: 1 }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    alterarCamada('bandas', !camadas.bandas);
-                  }}
-                >
-                  {camadas.bandas ? <LuEye /> : <LuEyeOff />}
-                </BotaoBarra>
-                <BotaoBarra
-                  ariaLabel="Período e desvios"
-                  title="Período e desvios"
-                  bg="transparent"
-                  opacity={{ base: 1, md: 0 }}
-                  _groupHover={{ opacity: 1 }}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setPainelParametrosAberto(true);
-                  }}
-                >
-                  <LuSettings />
-                </BotaoBarra>
-              </Box>
+                  {fixado && (
+                    <Text as="span" color="fg.muted">
+                      {' '}
+                      · fixado
+                    </Text>
+                  )}
+                  <BotaoBarra
+                    ariaLabel={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'}
+                    ml={2}
+                    bg="transparent"
+                    opacity={{ base: 1, md: 0 }}
+                    _groupHover={{ opacity: 1 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      alterarCamada('bandas', !camadas.bandas);
+                    }}
+                  >
+                    {camadas.bandas ? <LuEye /> : <LuEyeOff />}
+                  </BotaoBarra>
+                  <BotaoBarra
+                    ariaLabel="Período e desvios"
+                    bg="transparent"
+                    opacity={{ base: 1, md: 0 }}
+                    _groupHover={{ opacity: 1 }}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setPainelParametrosAberto(true);
+                    }}
+                  >
+                    <LuSettings />
+                  </BotaoBarra>
+                </Box>
+              </InfoTooltip>
             )}
           </Stack>
           <Box

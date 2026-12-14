@@ -183,6 +183,7 @@ Padrões de arquitetura para lógica de tela e de dados, válidos para qualquer 
 
 Pedidos que se repetiram ao longo do trabalho e viram regra:
 
+- **Dicas ao passar o mouse**: toda dica de botão, ícone ou item (nome de uma ação, rótulo de um ícone) usa o tooltip do Chakra: o átomo `InfoTooltip` (sem sublinhado para botões e ícones), ou `Tooltip.Root` quando o gatilho já é de outro componente do Chakra, como o `Menu`. Não usar o atributo `title` do HTML para dica visível. O nome acessível continua em `aria-label`. Os tooltips de dados dos gráficos (Recharts e lightweight-charts) ficam como estão.
 - **Ajuda de campo**: explicação curta de um campo (ex.: o que acontece quando ele fica vazio) vai na prop `ajuda` do `NumberField`, que mostra um ícone de informação ao lado do rótulo com tooltip. Não fica como texto visível embaixo do campo.
 - **Explicações**: todo cartão com explicação mostra um ícone de informação (`Explanation`) no canto direito do cabeçalho (`SectionHeader`), ao lado do título. O conteúdo abre num diálogo do Chakra, com o nome do cartão no título (ex.: "Entenda: Gráfico"). Não usar bloco recolhível para explicação. Cada parágrafo de explicação tem um ícone à esquerda (`ExplanationItem`), quando o ícone ajuda a entender o assunto.
 - **Acordeões e ações**: o botão que abre e fecha não contém outros botões. Ação de um item (ex.: remover) fica ao lado do acordeão, com ícone e nome acessível. Itens repetidos têm título curto e claro (ex.: "Opção 1"), não um resumo que repete os campos.
@@ -194,7 +195,7 @@ Pedidos que se repetiram ao longo do trabalho e viram regra:
 - **Valores de exemplo**: exemplos iniciais devem ser realistas e documentados no código (ex.: a cesta padrão). Campo vazio que zera o resultado precisa ser explicado no diálogo de ajuda do cartão.
 - **Menu**: coluna lateral no desktop e barra inferior com ícones no celular (`MenuNavegacao`). Só páginas aparecem no menu. Seções dentro de uma página (ex.: Simulador, Calculadora, Ganhos) não viram item de menu. A página inicial se chama "Home".
 - **Informação só uma vez**: não repetir na mesma tela o que já aparece em outro lugar (título que repete campo, contagem que repete a tabela, texto de status que repete o botão).
-- **Remover**: botão de remover é só ícone, vermelho, com contorno (`IconButton` `variant="outline"` `colorPalette="red"`), com `aria-label` e `title`. Não usar texto junto ao ícone.
+- **Remover**: botão de remover é só ícone, vermelho, com contorno (`IconButton` `variant="outline"` `colorPalette="red"`), com `aria-label` e dica no tooltip do Chakra (`InfoTooltip`). Não usar texto junto ao ícone.
 - **Valores fictícios**: exemplos com números inventados são marcados como "Exemplo ilustrativo" nas explicações.
 - **Interação**: depois de mudar interface, conferir no navegador (captura de tela ou teste com puppeteer) antes de dar por pronto.
 

@@ -51,6 +51,7 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 
 ## Páginas, layout e mobile
 
+- Dicas ao passar o mouse em botões, ícones e itens usam o tooltip do Chakra (sem o atributo `title`): barra do gráfico, lista de tickers, menus e recarregar
 - Cabeçalho do desktop em três blocos: recarregar (sutil) à esquerda da logo e do ticker, preço com a variação em pílula, e ícone do pregão (verde aberto, âmbar fechado, com tooltip) e juros; textos em `xs`, divisórias mais visíveis
 - Os botões de tela cheia e de modo claro saem do cabeçalho e vão para a coluna lateral (`MenuAcoesLateral`)
 - `32e7c51` (2026-12-08) Ajusta o cabeçalho para celular

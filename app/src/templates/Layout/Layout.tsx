@@ -6,6 +6,7 @@ import { useTelaCheiaDaPagina } from './hooks/useTelaCheiaDaPagina';
 import { usePersistido } from '../../lib/persistencia/hooks/usePersistido';
 import { MenuNavegacao } from '../../components/molecules/MenuNavegacao/MenuNavegacao';
 import { FaixaCotacao } from '../../components/molecules/FaixaCotacao/FaixaCotacao';
+import { InfoTooltip } from '../../components/atoms/InfoTooltip/InfoTooltip';
 import { LogoDoTicker } from '../../components/atoms/LogoDoTicker/LogoDoTicker';
 import { MenuCabecalho } from '../../components/molecules/MenuCabecalho/MenuCabecalho';
 import { MenuAcoesLateral, type AcaoMenuLateral } from '../../components/molecules/MenuAcoesLateral/MenuAcoesLateral';
@@ -44,17 +45,11 @@ const Layout = ({ children }: LayoutProps) => {
   const acoesDoCabecalho: MenuCabecalhoAcao[] = acoesLaterais;
   // Botão de recarregar e logo do ticker: no celular ficam à esquerda da cotação; no desktop, na faixa de cotação
   const botaoRecarregar = (
-    <IconButton
-      color="fg.muted"
-      flexShrink={0}
-      size="sm"
-      variant="ghost"
-      aria-label="Recarregar cotação e gráfico"
-      title="Recarregar cotação e gráfico"
-      onClick={buscar}
-    >
-      <LuRefreshCw />
-    </IconButton>
+    <InfoTooltip texto="Recarregar cotação e gráfico" sublinhado={false}>
+      <IconButton color="fg.muted" flexShrink={0} size="sm" variant="ghost" aria-label="Recarregar cotação e gráfico" onClick={buscar}>
+        <LuRefreshCw />
+      </IconButton>
+    </InfoTooltip>
   );
   const logoDoTicker = <LogoDoTicker ticker={ticker} />;
 

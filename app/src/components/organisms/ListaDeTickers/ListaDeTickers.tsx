@@ -2,6 +2,7 @@ import { Box, Button, Flex, IconButton, Popover, Portal, Stack, Text } from '@ch
 import { LuPlus, LuX } from 'react-icons/lu';
 import { TextField } from '../../atoms/TextField/TextField';
 import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { LogoDoTicker } from '../../atoms/LogoDoTicker/LogoDoTicker';
 import { corDoValor, formatPercent } from '../../../lib/formatacao/numbers';
 import { useListaDeTickers } from './hooks/useListaDeTickers';
@@ -52,42 +53,37 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
                 </Flex>
               </Flex>
               {podeRemover && (
-                <IconButton
-                  size="xs"
-                  variant="ghost"
-                  colorPalette="red"
-                  aria-label={`Remover ${ticker} da lista`}
-                  title={`Remover ${ticker} da lista`}
-                  onClick={() => remover(ticker)}
-                >
-                  <LuX />
-                </IconButton>
+                <InfoTooltip texto={`Remover ${ticker} da lista`} sublinhado={false}>
+                  <IconButton size="xs" variant="ghost" colorPalette="red" aria-label={`Remover ${ticker} da lista`} onClick={() => remover(ticker)}>
+                    <LuX />
+                  </IconButton>
+                </InfoTooltip>
               )}
             </Flex>
           ) : (
-            <Stack
-              key={ticker}
-              as="button"
-              h={ALTURA_ABA}
-              minW={ALTURA_ABA}
-              px={2}
-              py={1}
-              justify="center"
-              gap={0.5}
-              align="center"
-              flexShrink={0}
-              rounded="lg"
-              borderWidth="1px"
-              borderColor="border"
-              onClick={() => escolher(ticker)}
-              aria-label={`Abrir ${ticker}`}
-              title={`Abrir ${ticker}`}
-            >
-              <LogoDoTicker ticker={ticker} />
-              <Text fontSize="xs" lineHeight="1" color="fg.muted">
-                {ticker}
-              </Text>
-            </Stack>
+            <InfoTooltip key={ticker} texto={`Abrir ${ticker}`} sublinhado={false}>
+              <Stack
+                as="button"
+                h={ALTURA_ABA}
+                minW={ALTURA_ABA}
+                px={2}
+                py={1}
+                justify="center"
+                gap={0.5}
+                align="center"
+                flexShrink={0}
+                rounded="lg"
+                borderWidth="1px"
+                borderColor="border"
+                onClick={() => escolher(ticker)}
+                aria-label={`Abrir ${ticker}`}
+              >
+                <LogoDoTicker ticker={ticker} />
+                <Text fontSize="xs" lineHeight="1" color="fg.muted">
+                  {ticker}
+                </Text>
+              </Stack>
+            </InfoTooltip>
           ),
         )}
       </Flex>

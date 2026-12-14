@@ -1,15 +1,24 @@
-import { IconButton, Menu, Portal } from '@chakra-ui/react';
+import { IconButton, Menu, Portal, Tooltip } from '@chakra-ui/react';
 import { LuMenu } from 'react-icons/lu';
 import type { MenuCabecalhoProps } from './types/MenuCabecalho.types';
 
 // Botão de menu sanduíche do cabeçalho: junta as ações que, no celular, não cabem na linha
 const MenuCabecalho = ({ acoes }: MenuCabecalhoProps) => (
   <Menu.Root positioning={{ placement: 'bottom-end' }}>
-    <Menu.Trigger asChild>
-      <IconButton colorPalette="pastelGreen" flexShrink={0} size="sm" variant="outline" aria-label="Mais ações" title="Mais ações">
-        <LuMenu />
-      </IconButton>
-    </Menu.Trigger>
+    <Tooltip.Root openDelay={200} positioning={{ placement: 'top' }}>
+      <Menu.Trigger asChild>
+        <Tooltip.Trigger asChild>
+          <IconButton colorPalette="pastelGreen" flexShrink={0} size="sm" variant="outline" aria-label="Mais ações">
+            <LuMenu />
+          </IconButton>
+        </Tooltip.Trigger>
+      </Menu.Trigger>
+      <Tooltip.Positioner>
+        <Tooltip.Content maxW="xs" fontSize="xs" textTransform="none" letterSpacing="normal" fontWeight="normal">
+          Mais ações
+        </Tooltip.Content>
+      </Tooltip.Positioner>
+    </Tooltip.Root>
     <Portal>
       <Menu.Positioner>
         <Menu.Content minW="56">

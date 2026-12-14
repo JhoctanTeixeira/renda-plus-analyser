@@ -1,4 +1,6 @@
+import { Fragment } from 'react';
 import { Flex, Stack } from '@chakra-ui/react';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { MenuLink } from '../MenuLink/MenuLink';
 import { MENU_ITEMS } from '../../../lib/navegacao/navigation';
 import { ICONE_PADRAO, ICONES_DO_MENU } from './utils/iconesDoMenu';
@@ -8,9 +10,8 @@ import type { MenuNavegacaoProps } from './types/MenuNavegacao.types';
 const MenuNavegacao = ({ orientacao, recolhido = false }: MenuNavegacaoProps) => {
   const itens = MENU_ITEMS.map((item) => {
     const Icone = ICONES_DO_MENU[item.caminho] ?? ICONE_PADRAO;
-    return (
+    const link = (
       <MenuLink
-        key={item.caminho}
         caminho={item.caminho}
         display="flex"
         alignItems="center"
@@ -20,7 +21,6 @@ const MenuNavegacao = ({ orientacao, recolhido = false }: MenuNavegacaoProps) =>
         minH="10"
         px={orientacao === 'lateral' && !recolhido ? 3 : 1}
         aria-label={recolhido ? item.label : undefined}
-        title={recolhido ? item.label : undefined}
         rounded="md"
         flex={orientacao === 'inferior' ? '1' : undefined}
         fontSize={orientacao === 'lateral' ? 'sm' : 'xs'}
@@ -32,10 +32,31 @@ const MenuNavegacao = ({ orientacao, recolhido = false }: MenuNavegacaoProps) =>
         {recolhido ? null : item.label}
       </MenuLink>
     );
+    // Recolhido, o nome da página aparece no tooltip do Chakra
+    return (
+      <Fragment key={item.caminho}>
+        {recolhido ? (
+          <InfoTooltip texto={item.label} sublinhado={false}>
+            {link}
+          </InfoTooltip>
+        ) : (
+          link
+        )}
+      </Fragment>
+    );
   });
 
-  if (orientacao === 'inferior') return <Flex as="nav" aria-label="Páginas" align="stretch" px={1} py={1} borderTopWidth="2px" borderTopColor="pastelGreen.solid" shadow="brilhoVerde">{itens}</Flex>;
-  return <Stack as="nav" aria-label="Páginas" gap={1}>{itens}</Stack>;
+  if (orientacao === 'inferior')
+    return (
+      <Flex as="nav" aria-label="Páginas" align="stretch" px={1} py={1} borderTopWidth="2px" borderTopColor="pastelGreen.solid" shadow="brilhoVerde">
+        {itens}
+      </Flex>
+    );
+  return (
+    <Stack as="nav" aria-label="Páginas" gap={1}>
+      {itens}
+    </Stack>
+  );
 };
 
 export { MenuNavegacao };
