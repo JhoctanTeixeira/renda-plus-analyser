@@ -9,8 +9,11 @@ type OperacaoMarcada = { data: string; ativo: string; strike: string; tipo: stri
 // Título exibido na linha: o nome do nível com o código da opção na frente (sem código, só o nome)
 const tituloComTicker = (nome: string, ticker: string): string => (ticker ? `${ticker} · ${nome}` : nome);
 
-// Rótulo do marcador do vencimento: com o código da opção na frente, quando há
-const rotuloDoVencimento = (ticker: string): string => tituloComTicker('Vencimento', ticker);
+// Código da opção com o prêmio ao lado, quando há os dois (ex.: "PETRN389 (R$ 1,20)"); sem código, vazio
+const rotuloDaOpcao = (codigo: string, premio: string): string => (codigo && premio ? `${codigo} (R$ ${premio})` : codigo);
+
+// Rótulo do marcador do vencimento: o código da opção, quando há (o texto longo "Vencimento" era cortado na borda do gráfico); sem código, "Vencimento"
+const rotuloDoVencimento = (ticker: string): string => (ticker ? ticker : 'Vencimento');
 
 // Níveis de uma PUT vendida: o strike e o ponto de equilíbrio (strike menos o prêmio), nas cores escolhidas
 const niveisDaOpcao = (
@@ -103,6 +106,7 @@ export {
   dataDoGrafico,
   dataEHoraDoGrafico,
   rotuloDoEixo,
+  rotuloDaOpcao,
   rotuloDoVencimento,
   rotuloNoEixoVisivel,
 };

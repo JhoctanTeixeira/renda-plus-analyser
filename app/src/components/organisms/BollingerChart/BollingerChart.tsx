@@ -96,6 +96,7 @@ import {
   niveisDaFaixa,
   niveisDaFaixa52Semanas,
   niveisDaOpcao,
+  rotuloDaOpcao,
   rotuloDoVencimento,
   rotuloNoEixoVisivel,
   type Nivel,
@@ -363,7 +364,10 @@ const BollingerChart = () => {
   const niveisDaOpcaoNoGrafico = useMemo(
     () =>
       simboloDoSimulador
-        ? niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio), valores.codigo, { strike: cores.strike, equilibrio: cores.equilibrio })
+        ? niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio), rotuloDaOpcao(valores.codigo, valores.premio), {
+            strike: cores.strike,
+            equilibrio: cores.equilibrio,
+          })
         : [],
     [simboloDoSimulador, valores.strike, valores.premio, valores.codigo, cores.strike, cores.equilibrio],
   );
@@ -663,8 +667,8 @@ const BollingerChart = () => {
     marcadorVencimentoRef.current.setMarkers([
       {
         time: vencimentoNoGrafico as UTCTimestamp,
-        position: 'aboveBar',
-        shape: 'arrowDown',
+        position: 'belowBar',
+        shape: 'arrowUp',
         color: COR_VENCIMENTO,
         text: rotuloDoVencimento(valores.codigo),
       },
@@ -852,8 +856,8 @@ const BollingerChart = () => {
               subiu muito e rápido. Abaixo de 30 é <b>sobrevendida</b>: o preço caiu muito e rápido. Esses níveis não são sinal de compra ou venda.
             </List.Item>
             <List.Item>
-              <b>Linha de vencimento</b>: o dia do vencimento escolhido no simulador, com o marcador "Vencimento" (com o código da opção na frente,
-              quando há uma opção importada). Quando ele é depois do último candle, a janela de tempo passa a terminar nele.
+              <b>Linha de vencimento</b>: o dia do vencimento escolhido no simulador, com um marcador que mostra o código da opção importada (ou
+              "Vencimento", sem opção). Quando ele é depois do último candle, a janela de tempo passa a terminar nele.
             </List.Item>
           </List.Root>
         </Stack>

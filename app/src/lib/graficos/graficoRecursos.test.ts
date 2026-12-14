@@ -5,6 +5,7 @@ import {
   niveisDaFaixa,
   niveisDaFaixa52Semanas,
   niveisDaOpcao,
+  rotuloDaOpcao,
   rotuloDoEixo,
   rotuloDoVencimento,
   rotuloNoEixoVisivel,
@@ -14,9 +15,17 @@ import {
 const DIA_1 = Date.UTC(2025, 6, 3) / 1000;
 const DIA_2 = Date.UTC(2025, 6, 4) / 1000;
 
+describe('rotuloDaOpcao', () => {
+  it('põe o prêmio ao lado do código, sem código fica vazio', () => {
+    expect(rotuloDaOpcao('PETRN389', '1,20')).toBe('PETRN389 (R$ 1,20)');
+    expect(rotuloDaOpcao('PETRN389', '')).toBe('PETRN389');
+    expect(rotuloDaOpcao('', '1,20')).toBe('');
+  });
+});
+
 describe('rotuloDoVencimento', () => {
-  it('põe o código da opção na frente, sem código fica só Vencimento', () => {
-    expect(rotuloDoVencimento('ABEV3')).toBe('ABEV3 · Vencimento');
+  it('mostra só o código da opção, sem código fica Vencimento', () => {
+    expect(rotuloDoVencimento('ABEV3')).toBe('ABEV3');
     expect(rotuloDoVencimento('')).toBe('Vencimento');
   });
 });
