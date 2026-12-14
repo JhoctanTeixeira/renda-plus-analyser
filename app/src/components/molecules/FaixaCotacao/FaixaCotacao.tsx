@@ -43,14 +43,14 @@ const LinhaCotacao = ({ cotacao, historico }: { cotacao: Cotacao; historico: num
 };
 
 // Taxa de juros compartilhada pela página, ao lado do ticker (só leitura: é alterada nos campos das seções)
-const TaxaDeJuros = () => {
+const TaxaDeJuros = ({ tamanho = 'sm' }: { tamanho?: 'xs' | 'sm' }) => {
   const { taxaBase, selic } = useMercado();
   const ajuda = selic
     ? `Selic meta do Banco Central, vigente desde ${selic.desde}. Pode ser alterada nos campos de taxa das seções.`
     : 'Não foi possível consultar a Selic meta do Banco Central. Sem ela, a taxa começa em 13,75. Pode ser alterada nos campos de taxa das seções.';
   return (
     <InfoTooltip texto={ajuda}>
-      <Text fontSize="sm" color="fg.muted" flexShrink={0} whiteSpace="nowrap">
+      <Text fontSize={tamanho} color="fg.muted" flexShrink={0} whiteSpace="nowrap">
         Juros {taxaBase}% a.a.
       </Text>
     </InfoTooltip>
@@ -118,7 +118,7 @@ const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
         <Flex align="center" gap={2} flexShrink={0}>
           {logo}
           {cotacao && (
-            <Text fontWeight="bold" fontSize="md" whiteSpace="nowrap">
+            <Text fontWeight="bold" fontSize="xs" whiteSpace="nowrap">
               {cotacao.ticker}
             </Text>
           )}
@@ -137,12 +137,12 @@ const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
               animation={`${(cotacao.variacaoPercentual ?? 0) >= 0 ? 'pulsoAlta' : 'pulsoBaixa'} 0.8s ease-out`}
               _motionReduce={{ animation: 'none' }}
             >
-              <Text fontWeight="bold" fontSize="lg" whiteSpace="nowrap">
+              <Text fontWeight="bold" fontSize="xs" whiteSpace="nowrap">
                 {formatBRL(cotacao.preco)}
               </Text>
               {cotacao.variacaoPercentual !== null && (
                 <Text
-                  fontSize="sm"
+                  fontSize="xs"
                   fontWeight="semibold"
                   color={corDoValor(cotacao.variacaoPercentual)}
                   bg={fundoDaVariacao(cotacao.variacaoPercentual)}
@@ -164,7 +164,7 @@ const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
         <Flex align="center" gap={3} flexShrink={0}>
           <IndicadorPregao />
           {acoes}
-          <TaxaDeJuros />
+          <TaxaDeJuros tamanho="xs" />
         </Flex>
       </Flex>
       <CarrosselDaFaixa slide={slide} historico={historico} />

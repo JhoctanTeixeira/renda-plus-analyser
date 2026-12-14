@@ -121,7 +121,7 @@ const Layout = ({ children }: LayoutProps) => {
                 {logoDoTicker}
               </Flex>
               <Flex minW={0}>
-                <FaixaCotacao logo={logoDoTicker} acoes={botaoRecarregar} />
+                <FaixaCotacao logo={<LogoDoTicker ticker={ticker} tamanho="sm" />} acoes={botaoRecarregar} />
               </Flex>
             </Flex>
             <Box display={{ base: 'block', md: 'none' }} flexShrink={0}>
