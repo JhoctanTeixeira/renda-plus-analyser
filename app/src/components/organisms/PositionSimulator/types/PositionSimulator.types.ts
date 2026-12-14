@@ -13,10 +13,13 @@ export type PositionSimulatorProps = {
   strikes: number[];
   opcaoSelecionada: OpcaoImportada | null;
   status: string;
+  // A tabela de preço × volatilidade só aparece na visão 2D, junto das curvas de volatilidade
+  mostrarPrecoEVolatilidade: boolean;
 };
 
 // Textos de ajuda da tela
 export const AJUDA_CENARIO = {
   variacaoAtivo: 'Variação simulada do preço do ativo em relação à cotação atual. Entre parênteses, o preço do ativo nesse cenário.',
-  volatilidade: 'Variação simulada da volatilidade, em pontos percentuais. Entre parênteses, a volatilidade nesse cenário.',
+  precoEVolatilidade:
+    'Cada linha combina uma variação do preço do ativo com uma variação da volatilidade, em pontos percentuais. Entre parênteses, o preço do ativo nesse cenário.',
 };

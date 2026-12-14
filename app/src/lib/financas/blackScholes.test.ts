@@ -10,7 +10,11 @@ describe('normalCDF', () => {
 
 describe('Black-Scholes', () => {
   it('put e call respeitam a paridade put-call', () => {
-    const S = 35, K = 36, T = 0.25, vol = 0.3, r = 0.13;
+    const S = 35,
+      K = 36,
+      T = 0.25,
+      vol = 0.3,
+      r = 0.13;
     const c = bs('call', S, K, T, vol, r).preco;
     const p = bs('put', S, K, T, vol, r).preco;
     expect(c - p).toBeCloseTo(S - K * Math.exp(-r * T), 6);

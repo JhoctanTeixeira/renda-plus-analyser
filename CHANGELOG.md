@@ -19,6 +19,7 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 
 ## Simulador e planilha da B3
 
+- Nova visão **Preço × vol.** no simulador: gráfico do resultado por preço, com três volatilidades no vencimento e uma curva de hoje; a tabela preço × volatilidade (no lugar da tabela de volatilidade) aparece só nessa visão
 - `ea5cc89` (2026-12-09) Importa opções de planilha da B3 no simulador
 - `9fe9c92` (2026-12-09) Traz prêmio e volatilidade da planilha ao trocar strike ou vencimento
 - `2db0876` (2026-12-09) Tabela de cotação no formato da corretora e campos obrigatórios marcados

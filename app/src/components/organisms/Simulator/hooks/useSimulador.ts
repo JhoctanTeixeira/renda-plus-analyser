@@ -49,12 +49,14 @@ const useSimulador = () => {
     [opcoes, estado.tipo, estado.venc, strikeAtual],
   );
   // Preço de entrada digitado tem prioridade; vazio, usa o prêmio da opção da planilha
-  const entradaEfetiva = estado.entrada.trim() !== '' ? estado.entrada : opcaoSelecionada?.premio != null ? formatNumber(opcaoSelecionada.premio, 2) : '';
+  const entradaEfetiva =
+    estado.entrada.trim() !== '' ? estado.entrada : opcaoSelecionada?.premio != null ? formatNumber(opcaoSelecionada.premio, 2) : '';
   const temEntrada = entradaEfetiva !== '';
   const vazio = !camposMinimosPreenchidos(estado.cotacao, estado.qtd);
   // Sem preço de entrada digitado, o prêmio é o do último negócio da planilha: sua volatilidade usa a ação daquele dia
   const negocioDaEntrada = useMemo(
-    () => (estado.entrada.trim() === '' && opcaoSelecionada ? { precoAcao: opcaoSelecionada.precoAcao, data: opcaoSelecionada.dataUltimoNegocio } : null),
+    () =>
+      estado.entrada.trim() === '' && opcaoSelecionada ? { precoAcao: opcaoSelecionada.precoAcao, data: opcaoSelecionada.dataUltimoNegocio } : null,
     [estado.entrada, opcaoSelecionada],
   );
   const p = useMemo(
@@ -79,7 +81,14 @@ const useSimulador = () => {
     publicar(
       vazio
         ? { ...VALORES_VAZIOS, ativo, venc: estado.venc }
-        : { ativo, premio: cotacao ? formatNumber(cotacao.linha.precoSimulado, 2) : '', qtd: estado.qtd, strike: formatNumber(strikeAtual, 2), vol: p ? formatNumber(p.vol * 100, 2) : '', venc: estado.venc },
+        : {
+            ativo,
+            premio: cotacao ? formatNumber(cotacao.linha.precoSimulado, 2) : '',
+            qtd: estado.qtd,
+            strike: formatNumber(strikeAtual, 2),
+            vol: p ? formatNumber(p.vol * 100, 2) : '',
+            venc: estado.venc,
+          },
     );
   }, [publicar, vazio, p, cotacao, estado.qtd, estado.ativo, estado.venc, strikeAtual]);
 
@@ -120,8 +129,27 @@ const useSimulador = () => {
   };
 
   return {
-    visao, setVisao, estado, modo, setModo, curvas, setCurvas, pernas, setPernas, status,
-    estadoGlobal, estadoPosicao, strikeAtual, lista, strikes, cotacao, temEntrada, p, opcaoSelecionada, dataDeHojeInicial, aoMudarPosicao,
+    visao,
+    setVisao,
+    estado,
+    modo,
+    setModo,
+    curvas,
+    setCurvas,
+    pernas,
+    setPernas,
+    status,
+    estadoGlobal,
+    estadoPosicao,
+    strikeAtual,
+    lista,
+    strikes,
+    cotacao,
+    temEntrada,
+    p,
+    opcaoSelecionada,
+    dataDeHojeInicial,
+    aoMudarPosicao,
   };
 };
 

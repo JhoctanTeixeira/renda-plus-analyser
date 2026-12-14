@@ -34,7 +34,7 @@ describe('calculate', () => {
     const r = calculate(base);
     expect(r.anual).toBeCloseTo((r.retorno * 252) / 30, 6);
     expect(r.anualTotal).toBeCloseTo((r.total * 252) / 30, 6);
-    expect(r.juros).toBeCloseTo(3873 * ((1.1375 ** (30 / 252)) - 1), 6);
+    expect(r.juros).toBeCloseTo(3873 * (1.1375 ** (30 / 252) - 1), 6);
   });
   it('com preço abaixo do strike, desconta a perda', () => {
     const r = calculate({ ...base, preco: 35 });

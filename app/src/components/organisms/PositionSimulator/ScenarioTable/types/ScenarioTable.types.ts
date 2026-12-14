@@ -1,4 +1,3 @@
-
 export type LinhaDaTabela = { chave: number; texto: string; plHoje: number; plVencimento: number };
 
 export type ScenarioTableProps = {

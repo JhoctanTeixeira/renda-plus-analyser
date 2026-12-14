@@ -48,7 +48,10 @@ const calculateOperation = (l: Operacao): Calculo => {
 };
 
 // Soma por grupo, ignorando linhas sem lote calculado
-const agrupar = (itens: { ativo: string; data: string; tipo: string; lote: number }[], chave: (x: { ativo: string; data: string; tipo: string }) => string) => {
+const agrupar = (
+  itens: { ativo: string; data: string; tipo: string; lote: number }[],
+  chave: (x: { ativo: string; data: string; tipo: string }) => string,
+) => {
   const grupos: Record<string, number> = {};
   itens.forEach((x) => {
     const k = chave(x) || 'Sem informação';

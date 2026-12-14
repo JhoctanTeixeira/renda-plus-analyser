@@ -28,7 +28,10 @@ describe('ganhos', () => {
   it('corta por ativo do maior para o menor, por mês em ordem e por tipo', () => {
     expect(ganhosPorCorte(ITENS, 'ativo')[0]).toEqual(['PETR4', 120]);
     expect(ganhosPorCorte(ITENS, 'mes').map(([nome]) => nome)).toEqual(['Sem informação', '03/2026']);
-    expect(ganhosPorCorte(ITENS, 'tipo')).toEqual([['PUT', 60], ['CALL', 20]]);
+    expect(ganhosPorCorte(ITENS, 'tipo')).toEqual([
+      ['PUT', 60],
+      ['CALL', 20],
+    ]);
   });
 
   it('sem operações, os indicadores ficam vazios', () => {
