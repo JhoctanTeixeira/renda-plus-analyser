@@ -2,21 +2,10 @@
 
 Registro das mudanças mais recentes da branch `develop`, da mais nova para a mais antiga. Cada linha traz o hash do commit.
 
-## Alterações ainda não commitadas
+## Entregas de 2026-12-14
 
-Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
-
-- Rodapé: faixa compacta (desktop: uma linha com nome, aviso e links; celular: empilhado). Sai o bloco "Autor", que repetia o nome do copyright. Altura caiu de 313 para 131 px no desktop e de 413 para 231 px no celular.
-- Legenda: o olho da linha Vol volta a ocultar o volume; antes, a ocultação era descartada e o volume reaparecia.
-- Parâmetros: o período e os desvios das bandas de Bollinger e os parâmetros de cada indicador saem do painel flutuante e de popovers de aplicação imediata; agora abrem num único editor em diálogo, com abas Entradas e Estilo, Padrões, Cancelar e Ok, no mesmo padrão do editor de volume. Na aba Estilo, cada linha da legenda (bandas, média, banda de 1 desvio e as linhas de cada indicador) pode mudar de cor. Só o Ok aplica as mudanças.
-- Legenda: o Vol mostra o volume da última barra sem precisar passar o mouse (no gráfico diário, usa o volume do dia da cotação quando a barra de hoje não tem volume); as linhas da legenda ficaram mais juntas.
-- Gráfico: a linha **Vol** fica no topo da legenda, junto das outras, com o volume da barra apontada e as ações de ocultar, editar e remover; o volume sai do modal de camadas e é religado pelo editor.
-- Legenda: os valores voltam a ter a cor da sua linha (banda, média, banda de 1 desvio e volume).
-- Gráfico: o editor do volume (engrenagem da linha Vol) tem as abas Entradas (comprimento da média e cor pela barra anterior), Estilo (cores de alta e de baixa) e Visibilidade (volume e média de volume), com Padrões, Cancelar e Ok.
-- Gráfico: o seletor de cor saiu da legenda; as cores de cada linha ficam no modal **Indicadores**.
-- Gráfico: o contador do botão de recolher aparece só com a legenda recolhida; expandida, o botão mostra só a seta.
-- Gráfico: espaço entre as linhas da legenda reduzido.
-- Gráfico: o volume no eixo de preço usa uma letra só, como 20,9M ou 850K.
+- Entenda: o diálogo de cada cartão vira um guia em passos, com o `Carousel` do Chakra: um passo por item da explicação, com setas, indicadores e a contagem "Passo X de N". As fontes ficam abaixo do carrossel.
+- Guia PUT: layout reorganizado em três blocos (Como funciona, Antes de operar, Na corretora), com o fluxo em caixas e a tabela de cenários no vencimento.
 
 ## Simulador e planilha da B3
 

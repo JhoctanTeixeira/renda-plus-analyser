@@ -78,7 +78,7 @@ flowchart TB
 ```
 
 - **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select`, `DataTable`, `NumberField`, `FileField`). Páginas e organismos não usam `.Root` diretamente.
-- **Moléculas** combinam átomos sem regra de negócio: `MenuNavegacao` (coluna lateral e barra inferior), `FaixaCotacao` (preço e variação no topo), `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `BotaoDeConfiguracao`, `EditorEmAbas`, `RodapeDoEditor`, `QuoteTooltip`, `ViewExplanation`.
+- **Moléculas** combinam átomos sem regra de negócio: `MenuNavegacao` (coluna lateral e barra inferior), `FaixaCotacao` (preço e variação no topo), `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `CarrosselDeExplicacao` (passos do diálogo, com o `Carousel` do Chakra), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `BotaoDeConfiguracao`, `EditorEmAbas`, `RodapeDoEditor`, `QuoteTooltip`, `ViewExplanation`.
 - **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `OptionsImport`, `EditorDeParametros`, `EditorDeVolume`.
 
 Regras completas de classificação e de interface estão no `CLAUDE.md`.

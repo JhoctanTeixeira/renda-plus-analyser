@@ -6,11 +6,14 @@ import { ModalDialog } from '../../atoms/ModalDialog/ModalDialog';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
 import type { ExplanationProps } from './types/Explanation.types';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
+import { CarrosselDeExplicacao } from '../CarrosselDeExplicacao/CarrosselDeExplicacao';
+import { passosDaExplicacao } from './utils/passosDaExplicacao';
 
-// Ícone de informação que abre um diálogo com a explicação e as fontes da seção
+// Ícone de informação que abre um diálogo com a explicação em passos e as fontes da seção
 const Explanation = ({ titulo, children, fontes, barra = false, dentroDaTelaCheia = false }: ExplanationProps) => {
   const tituloDialogo = `Entenda: ${titulo}`;
   const [aberto, setAberto] = useState(false);
+  const passos = passosDaExplicacao(children);
   return (
     <ModalDialog
       dentroDaTelaCheia={dentroDaTelaCheia}
@@ -32,7 +35,7 @@ const Explanation = ({ titulo, children, fontes, barra = false, dentroDaTelaChei
       }
     >
       <Stack gap={4}>
-        {children}
+        {passos.length > 1 ? <CarrosselDeExplicacao passos={passos} /> : children}
         {fontes && fontes.length > 0 && (
           <ExplanationItem icone={<LuLink />}>
             <Text fontSize="sm" color="fg.muted">
