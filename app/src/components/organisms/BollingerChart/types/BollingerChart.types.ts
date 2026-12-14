@@ -4,7 +4,7 @@ import { CATALOGO_INDICADORES, type CategoriaIndicador, type IdIndicador } from 
 export type VelaLegenda = { open: number; high: number; low: number; close: number; variacao?: number; variacaoPercentual?: number };
 
 // sup e inf são da banda de 2 desvios; sup1 e inf1 da banda de 1 desvio (a média é a mesma)
-export type Legenda = { sup?: number; med?: number; inf?: number; sup1?: number; inf1?: number; vela?: VelaLegenda };
+export type Legenda = { sup?: number; med?: number; inf?: number; sup1?: number; inf1?: number; vela?: VelaLegenda; volume?: number };
 
 export type TipoGrafico = 'candles' | 'barras' | 'linha' | 'area' | 'baseline';
 
@@ -26,6 +26,8 @@ export type CamadasGrafico = {
   atr: boolean;
   mediaVolume: boolean;
   vencimento: boolean;
+  // Barras de volume na faixa de baixo do gráfico
+  volume: boolean;
   // Ids do catálogo de indicadores ligados (exceto os que têm chave própria acima)
   indicadores: string[];
 };
@@ -43,10 +45,13 @@ export const CAMADAS_PADRAO: CamadasGrafico = {
   atr: false,
   mediaVolume: false,
   vencimento: false,
+  volume: true,
   indicadores: [],
 };
 
 export const CHAVE_CAMADAS = 'renda-plus-camadas-grafico-v1';
+// Preferências do volume escolhidas no editor (ex.: cor pela barra anterior)
+export const CHAVE_VOLUME = 'renda-plus-volume-v1';
 
 // Cores escolhidas no painel de período e desvios
 export const CHAVE_CORES_DAS_LINHAS = 'renda-plus-cores-linhas-grafico-v1';

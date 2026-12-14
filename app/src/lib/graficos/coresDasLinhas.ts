@@ -1,3 +1,5 @@
+import { COR_ALTA, COR_BAIXA } from '../constants';
+
 // Cores escolhidas no painel de período e desvios: uma por banda (as duas linhas da banda) e uma por linha única
 export type CoresDasLinhas = {
   bandaDoisDesvios: string;
@@ -5,6 +7,9 @@ export type CoresDasLinhas = {
   media: string;
   media50: string;
   rsi: string;
+  // Cores das barras de volume (de alta e de baixa); a transparência é aplicada no gráfico
+  volumeAlta: string;
+  volumeBaixa: string;
 };
 
 export const CORES_DAS_LINHAS_PADRAO: CoresDasLinhas = {
@@ -13,6 +18,8 @@ export const CORES_DAS_LINHAS_PADRAO: CoresDasLinhas = {
   media: '#6B6F7B',
   media50: '#7B4FB0',
   rsi: '#B24700',
+  volumeAlta: COR_ALTA,
+  volumeBaixa: COR_BAIXA,
 };
 
 const COR_HEXADECIMAL = /^#[0-9a-f]{6}$/i;

@@ -39,8 +39,6 @@ import {
   COR_PRECO_ATUAL,
   COR_SERIES,
   COR_VENCIMENTO,
-  COR_VOLUME_ALTA,
-  COR_VOLUME_BAIXA,
   FONTE_DO_GRAFICO,
 } from '../../../lib/constants';
 import { comAlpha } from '../../../lib/graficos/cores';
@@ -62,7 +60,7 @@ import {
   LuScale,
   LuTriangleAlert,
 } from 'react-icons/lu';
-import { corDoValor, formatCompact, formatNumber, formatoDePrecoDoGrafico, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
+import { corDoValor, formatNumber, formatVolumeDoGrafico, formatoDePrecoDoGrafico, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
 import { windowInterval } from '../../../lib/graficos/chartWindow';
 import { PERIODOS, PERIODO_PADRAO, periodoDe } from '../../../lib/graficos/periodos';
 import { formatarHora, rotuloFuso } from '../../../lib/datas/relogio';
@@ -83,6 +81,9 @@ import { SeletorIndicadores } from '../SeletorIndicadores/SeletorIndicadores';
 import { LinhaDeIndicadorNoGrafico } from '../../molecules/LinhaDeIndicadorNoGrafico/LinhaDeIndicadorNoGrafico';
 import { montarCoresDoSeletor } from './utils/coresDoSeletor';
 import { LegendaDeIndicadores } from '../LegendaDeIndicadores/LegendaDeIndicadores';
+import { EditorDeVolume } from '../EditorDeVolume/EditorDeVolume';
+import type { ValoresDoVolume } from '../EditorDeVolume/types/EditorDeVolume.types';
+import { VALORES_PADRAO_DO_VOLUME } from '../EditorDeVolume/utils/valoresDoVolume';
 import { BotaoRecolherLegenda } from '../../molecules/BotaoRecolherLegenda/BotaoRecolherLegenda';
 import { mesclarOcultos, mesclarParametrosSalvos, parametrosDoIndicador } from '../../../lib/indicadores/configuracaoDosIndicadores';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
@@ -105,6 +106,7 @@ import { SeletorDeTempo } from '../../molecules/SeletorDeTempo/SeletorDeTempo';
 import {
   CAMADAS_PADRAO,
   CHAVE_CAMADAS,
+  CHAVE_VOLUME,
   CHAVE_CORES_DAS_LINHAS,
   CHAVE_CORES_DOS_INDICADORES,
   CHAVE_INDICADORES_OCULTOS,
@@ -268,6 +270,14 @@ const BollingerChart = () => {
   const [fixado, setFixado] = useState(false);
   // Legenda recolhida: esconde as linhas de indicadores e bandas, deixando só o botão com a contagem
   const [legendaRecolhida, setLegendaRecolhida] = useState(false);
+  // Preferências do volume escolhidas no editor; a cor pela barra anterior começa desligada
+  const [volumeSalvo, setVolumeSalvo] = usePersistido<{ corPelaBarra?: boolean }>(CHAVE_VOLUME, {});
+  const corPelaBarra = volumeSalvo.corPelaBarra === true;
+  const [editorVolumeAberto, setEditorVolumeAberto] = useState(false);
+  // Altura da faixa de tempo embaixo do gráfico: a legenda do volume encosta nela
+  const [alturaEixoTempo, setAlturaEixoTempo] = useState(0);
+  // Volume de cada barra por horário, para a legenda
+  const volumesRef = useRef<Map<number, number>>(new Map());
   const fixadoRef = useRef(false);
   const linhasRef = useRef<IPriceLine[]>([]);
   const marcadoresRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
@@ -360,6 +370,14 @@ const BollingerChart = () => {
       </IconButton>
     </InfoTooltip>
   );
+  // Engrenagem da linha de volume: abre o editor do volume
+  const botaoEditorVolume = (
+    <InfoTooltip texto="Editar volume" sublinhado={false}>
+      <IconButton variant="ghost" size="xs" aria-label="Editar volume" onClick={() => setEditorVolumeAberto(true)}>
+        <LuSettings />
+      </IconButton>
+    </InfoTooltip>
+  );
   const [seletorAberto, setSeletorAberto] = useState(false);
 
   const dadosRef = useRef<Candle[]>([]);
@@ -390,8 +408,8 @@ const BollingerChart = () => {
       superior1: chart.addSeries(LineSeries, { ...linha, lineStyle: LineStyle.Dotted, color: COR_BAIXA }),
       inferior1: chart.addSeries(LineSeries, { ...linha, lineStyle: LineStyle.Dotted, color: COR_ALTA }),
       volume: chart.addSeries(HistogramSeries, {
-        // Formato compacto (ex.: 20,1 mi), igual ao que o cabeçalho mostrava
-        priceFormat: { type: 'custom', formatter: formatCompact, minMove: 1 },
+        // Volume com uma letra só (ex.: 20,9M)
+        priceFormat: { type: 'custom', formatter: formatVolumeDoGrafico, minMove: 1 },
         priceScaleId: 'volume',
         // O último volume aparece no eixo de preço, embaixo, na faixa do volume
         lastValueVisible: true,
@@ -412,7 +430,7 @@ const BollingerChart = () => {
 
     // Valores de cada linha de banda no ponto do cursor (ou do clique)
     const legendaNoPonto = (param: MouseEventParams<Time>): Legenda => {
-      const valor = (s?: ISeriesApi<'Line'>) => {
+      const valor = (s?: ISeriesApi<'Line'> | ISeriesApi<'Histogram'>) => {
         const p = s && param.seriesData.get(s);
         return p && 'value' in p ? (p.value as number) : undefined;
       };
@@ -424,6 +442,7 @@ const BollingerChart = () => {
         sup1: valor(seriesRef.current.superior1),
         inf1: valor(seriesRef.current.inferior1),
         vela: indice >= 0 ? velaComVariacao(dadosRef.current, indice) : undefined,
+        volume: valor(seriesRef.current.volume),
       };
     };
     chart.subscribeCrosshairMove((param) => {
@@ -438,8 +457,14 @@ const BollingerChart = () => {
       setFixado(fixadoRef.current);
       setLegenda(fixadoRef.current ? legendaNoPonto(param) : ultimaLegendaRef.current);
     });
+    // Altura da faixa de tempo, medida de novo quando o gráfico muda de tamanho
+    const medirEixoDeTempo = () => setAlturaEixoTempo(chart.timeScale().height());
+    medirEixoDeTempo();
+    const observadorDeTamanho = new ResizeObserver(medirEixoDeTempo);
+    observadorDeTamanho.observe(divRef.current);
     chartRef.current = chart;
     return () => {
+      observadorDeTamanho.disconnect();
       chart.remove();
       chartRef.current = null;
     };
@@ -546,6 +571,7 @@ const BollingerChart = () => {
       sup1: exibirBandaUm ? bandasDeUm.superior.at(-1)?.value : undefined,
       inf1: exibirBandaUm ? bandasDeUm.inferior.at(-1)?.value : undefined,
       vela: ultimo >= 0 ? velaComVariacao(dadosVivos, ultimo) : undefined,
+      volume: ultimo >= 0 ? volumesRef.current.get(dadosVivos[ultimo].time) : undefined,
     };
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
   }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm, ocultos]);
@@ -616,11 +642,19 @@ const BollingerChart = () => {
     fixadoRef.current = false;
     // Sem dados (intervalo ainda carregando), limpa o gráfico em vez de mostrar o intervalo anterior
     serie.candles?.setData(dados as never);
-    serie.volume?.setData((precos ? toVolumeBars(precos, COR_VOLUME_ALTA, COR_VOLUME_BAIXA) : []) as never);
+    const barrasDeVolume = precos ? toVolumeBars(precos, comAlpha(cores.volumeAlta, 0.5), comAlpha(cores.volumeBaixa, 0.5), corPelaBarra) : [];
+    serie.volume?.setData(barrasDeVolume as never);
+    volumesRef.current = new Map(barrasDeVolume.map((barra) => [barra.time as number, barra.value]));
     if (dados.length > 0) aplicarJanela(janelaAtualRef.current, dados);
     // Dados novos: a barra de hoje deve levar a janela até ela de novo
     barraComJanelaRef.current = null;
-  }, [precos, dados, aplicarJanela]);
+  }, [precos, dados, aplicarJanela, cores.volumeAlta, cores.volumeBaixa, corPelaBarra]);
+
+  // Volume ligado e não escondido pela legenda
+  const volumeVisivel = camadas.volume && !ocultos.includes('volume');
+  useEffect(() => {
+    seriesRef.current.volume?.applyOptions({ visible: volumeVisivel });
+  }, [volumeVisivel]);
 
   // Eixo de tempo com hora nos candles intradiários
   useEffect(() => {
@@ -875,8 +909,16 @@ const BollingerChart = () => {
     />
   );
 
+  // Grava o que foi confirmado no editor do volume
+  const salvarVolume = (novos: ValoresDoVolume) => {
+    alterarParametro('mediaVolume', 'periodo', novos.comprimento);
+    setVolumeSalvo({ corPelaBarra: novos.corPelaBarra });
+    setCoresSalvas({ ...coresSalvas, volumeAlta: novos.corAlta, volumeBaixa: novos.corBaixa });
+    setCamadas({ ...camadas, volume: novos.mostrarVolume, mediaVolume: novos.mostrarMedia });
+  };
+
   // Linhas da legenda: um por indicador ligado e uma por banda ligada
-  const quantidadeDeLinhas = idsNoGrafico.length + (camadas.bandas ? 1 : 0) + (camadas.bandaUm ? 1 : 0);
+  const quantidadeDeLinhas = idsNoGrafico.length + (camadas.bandas ? 1 : 0) + (camadas.bandaUm ? 1 : 0) + (camadas.volume ? 1 : 0);
 
   return (
     <Stack gap={0} rounded="lg" overflow="hidden" bg="bg.panel">
@@ -901,7 +943,7 @@ const BollingerChart = () => {
           overflow={telaCheia ? 'hidden' : 'visible'}
         >
           {carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
-          <Stack position="absolute" top={2} left={3} zIndex={10} gap={1} maxW={{ base: '75%', md: '75%' }} pointerEvents="none">
+          <Stack position="absolute" top={2} left={3} zIndex={10} gap={0.5} maxW={{ base: '75%', md: '75%' }} pointerEvents="none">
             {cotacao && (
               <ParametersPopover
                 dentroDaTelaCheia={telaCheia}
@@ -950,7 +992,6 @@ const BollingerChart = () => {
               <LegendaDeIndicadores
                 ids={idsNoGrafico}
                 valores={valoresIndicadores}
-                coresDosIndicadores={coresDoSeletor}
                 parametrosSalvos={parametrosSalvos}
                 ocultos={ocultos}
                 onMudarParametro={alterarParametro}
@@ -964,11 +1005,10 @@ const BollingerChart = () => {
               />
             )}
             {!legendaRecolhida && (camadas.bandas || camadas.bandaUm) && (
-              <Flex direction="column" gap={1} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
+              <Flex direction="column" gap={0.5} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
                 {camadas.bandas && (
                   <LinhaDeIndicadorNoGrafico
                     titulo={`BB ${periodo || 20} SMA close ${desvios || 2}`}
-                    cores={coresDoSeletor.bollinger}
                     valores={ocultos.includes('bollinger') ? [] : valoresDaBanda(legenda.sup, legenda.med, legenda.inf)}
                     oculto={ocultos.includes('bollinger')}
                     onAlternarOculto={() => alternarOculto('bollinger')}
@@ -981,19 +1021,16 @@ const BollingerChart = () => {
                         </Text>
                       ) : undefined
                     }
-                    dentroDaTelaCheia={telaCheia}
                   />
                 )}
                 {camadas.bandaUm && (
                   <LinhaDeIndicadorNoGrafico
                     titulo={`BB ${periodo || 20} SMA close 1`}
-                    cores={coresBandaUm}
                     valores={ocultos.includes('bandaUm') ? [] : valoresDaBanda(legenda.sup1, legenda.med, legenda.inf1)}
                     oculto={ocultos.includes('bandaUm')}
                     onAlternarOculto={() => alternarOculto('bandaUm')}
                     onRemover={() => alterarCamada('bandaUm', false)}
                     configuracao={botaoParametros}
-                    dentroDaTelaCheia={telaCheia}
                   />
                 )}
               </Flex>
@@ -1009,6 +1046,32 @@ const BollingerChart = () => {
               </Box>
             )}
           </Stack>
+          {camadas.volume && !legendaRecolhida && (
+            <Stack position="absolute" bottom={alturaEixoTempo} left={3} zIndex={10} gap={0.5} maxW="75%" pointerEvents="none">
+              <LinhaDeIndicadorNoGrafico
+                titulo="Vol"
+                valores={!ocultos.includes('volume') && legenda.volume !== undefined ? [formatVolumeDoGrafico(legenda.volume)] : []}
+                oculto={ocultos.includes('volume')}
+                onAlternarOculto={() => alternarOculto('volume')}
+                onRemover={() => alterarCamada('volume', false)}
+                configuracao={botaoEditorVolume}
+              />
+            </Stack>
+          )}
+          <EditorDeVolume
+            aberto={editorVolumeAberto}
+            onAbertoChange={setEditorVolumeAberto}
+            dentroDaTelaCheia={telaCheia}
+            valores={{
+              comprimento: parametrosDoIndicador('mediaVolume', parametrosSalvos).periodo ?? VALORES_PADRAO_DO_VOLUME.comprimento,
+              corPelaBarra,
+              corAlta: cores.volumeAlta,
+              corBaixa: cores.volumeBaixa,
+              mostrarVolume: camadas.volume,
+              mostrarMedia: camadas.mediaVolume,
+            }}
+            onSalvar={salvarVolume}
+          />
           <Box
             ref={divRef}
             w="100%"

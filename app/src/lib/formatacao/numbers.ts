@@ -47,6 +47,14 @@ const formatCompact = (valor: number): string => {
   return formatNumber(valor, 0);
 };
 
+// Volume no eixo do gráfico: uma letra só, como 20,9M ou 850K
+const formatVolumeDoGrafico = (valor: number): string => {
+  const absoluto = Math.abs(valor);
+  if (absoluto >= 1e6) return formatNumber(valor / 1e6, 1) + 'M';
+  if (absoluto >= 1e3) return formatNumber(valor / 1e3, 0) + 'K';
+  return formatNumber(valor, 0);
+};
+
 // Formato dos rótulos de preço no eixo do gráfico: vírgula decimal, como no resto do app
 const formatoDePrecoDoGrafico = { type: 'custom' as const, formatter: (valor: number) => formatNumber(valor, 2), minMove: 0.01 };
 
@@ -72,4 +80,5 @@ export {
   signed,
   comSinal,
   corDoValor,
+  formatVolumeDoGrafico,
 };

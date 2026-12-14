@@ -36,7 +36,6 @@ const camposDo = (definicao: DefinicaoIndicador, parametros: Record<string, numb
 const LegendaDeIndicadores = ({
   ids,
   valores,
-  coresDosIndicadores,
   parametrosSalvos,
   ocultos,
   onMudarParametro,
@@ -45,7 +44,7 @@ const LegendaDeIndicadores = ({
   onRemover,
   dentroDaTelaCheia = false,
 }: LegendaDeIndicadoresProps) => (
-  <Flex direction="column" gap={1} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
+  <Flex direction="column" gap={0.5} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
     {ids.map((id) => {
       const definicao = definicaoDe(id);
       if (!definicao) return null;
@@ -56,12 +55,10 @@ const LegendaDeIndicadores = ({
         <LinhaDeIndicadorNoGrafico
           key={id}
           titulo={titulo}
-          cores={coresDosIndicadores[id] ?? []}
           valores={oculto ? [] : valoresDaLinha(id, valores)}
           oculto={oculto}
           onAlternarOculto={() => onAlternarOculto(id)}
           onRemover={() => onRemover(id)}
-          dentroDaTelaCheia={dentroDaTelaCheia}
           configuracao={
             <ConfiguracaoDeParametros
               campos={camposDo(definicao, parametros)}

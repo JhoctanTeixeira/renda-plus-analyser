@@ -19,7 +19,7 @@ const BotaoRecolherLegenda = ({ recolhida, quantidade, onAlternar }: BotaoRecolh
         onClick={onAlternar}
       >
         <Icon as={LuChevronDown} boxSize={3.5} transform={recolhida ? 'rotate(180deg)' : undefined} transition="transform 0.15s" />
-        {quantidade}
+        {recolhida && quantidade}
       </Button>
     </InfoTooltip>
   );

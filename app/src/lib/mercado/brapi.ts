@@ -46,17 +46,24 @@ const toCandles = (precos: PriceHistory[]) =>
     .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);
 
 // Barras de volume na mesma ordem e com as mesmas datas dos candles; dias sem volume informado são omitidos
-const toVolumeBars = (precos: PriceHistory[], corAlta: string, corBaixa: string) =>
-  precos
+// Barras do volume. Cor de alta: fechou acima da abertura, ou acima do fechamento anterior quando pelaBarraAnterior
+const toVolumeBars = (precos: PriceHistory[], corAlta: string, corBaixa: string, pelaBarraAnterior = false) => {
+  const ordenadas = precos
     .filter(temPrecoCompleto)
     .filter((p) => typeof p.volume === 'number')
     .map((p) => ({
       time: Math.floor(p.date > 1e12 ? p.date / 1000 : p.date),
-      value: p.volume as number,
-      color: p.close >= p.open ? corAlta : corBaixa,
+      volume: p.volume as number,
+      abertura: p.open,
+      fechamento: p.close,
     }))
     .sort((a, b) => a.time - b.time)
     .filter((d, i, arr) => i === 0 || d.time !== arr[i - 1].time);
+  return ordenadas.map((d, i) => {
+    const alta = pelaBarraAnterior && i > 0 ? d.fechamento >= ordenadas[i - 1].fechamento : d.fechamento >= d.abertura;
+    return { time: d.time, value: d.volume, color: alta ? corAlta : corBaixa };
+  });
+};
 
 export { fetchCotacao, fetchHistorico, fetchSerie, toCandles, toVolumeBars };
 export type { PriceHistory };

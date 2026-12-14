@@ -6,30 +6,17 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
 
-- Gráfico: botão de recolher a legenda, no fim das linhas, com a quantidade de linhas ao lado (ex.: "3"); recolhida, a legenda some e o botão vira "Mostrar legendas". O estado vale só para a sessão.
-- Gráfico: a legenda alinha as ações de cada linha numa coluna no celular, e no desktop fica compacta; o nome e os valores quebram dentro da linha, sem empurrar as ações.
-- Gráfico: o volume saiu do cabeçalho e aparece como rótulo no fim do eixo de preço, na faixa do volume (ex.: "23,0 mi"), e os rótulos de preço do eixo voltaram a usar vírgula decimal.
-- Gráfico: as ações de cada linha da legenda (ocultar, parâmetros e remover) têm o mesmo estilo, sem cor de perigo na lixeira, e ganham uma borda fina ao passar o mouse.
-- Gráfico: as duas bandas de Bollinger usam as mesmas linhas da legenda, cada uma com as próprias ações (ocultar, parâmetros e remover), que aparecem só ao passar o mouse; o painel de período e desvios perdeu a seção de cores, que agora fica só nas bolinhas das linhas
-- Gráfico: cada indicador ligado vira uma linha na legenda, com cor, nome e parâmetros (ex.: "SMA 20"), valor e três ações: ocultar (sem desligar, continua contando no limite), parâmetros (engrenagem, com "Restaurar padrão") e remover (lixeira); os parâmetros editados passam a valer no cálculo e ficam salvos no navegador
-- Gráfico: a legenda de bandas mostra também a banda de 1 desvio ("BB 20 SMA close 1"), acima da de 2 desvios, quando ela está ligada
-- Gráfico: o modal **Indicadores** mostra a cor de cada linha ligada (bolinha ao lado do nome) e lista as camadas ligadas em **Ligados**, como a banda de 1 desvio
-- Gráfico: o modal **Indicadores** ganhou barra lateral (Ligados, categorias e Camadas do gráfico) e busca no topo; as camadas (bandas, faixa até vencimento, 52 semanas, média de 50 e vencimento) saíram do menu do gráfico e passaram para esse modal
-- Gráfico: cada linha de indicador tem uma bolinha de cor na legenda, com cores prontas e seletor livre; a cor fica salva no navegador. A cor do RSI sai do painel de parâmetros e passa a ser escolhida na legenda
-- Página inicial (`/`) com gráfico, simulador e calculadora; menu com Guia PUT, Home, Operações, Opções e Patrimônio
-- Nova página **Opções** (`/opcoes`) com as opções importadas da planilha, com busca, filtros e ordenação
-- Guia da PUT coberta em página própria (`/guia`), sempre aberto
-- Simulador: visão escondida até a escolha (2D, 3D ou Basket), com aviso; moldura única; controles de data (passagem do tempo) e de volatilidade
-- Cesta: opções em acordeão, com seletor de opção importada que preenche os campos
-- Explicações: ícone de informação no cabeçalho de cada cartão, com diálogo; ícone em cada parágrafo
-- Dica do gráfico com data, cotação de referência, variação e resultado
-- Planilha importada na página Opções, sem texto de contagem; só erros aparecem
-- Token da brapi removido da interface
-- Regras de espaçamento, distribuição e responsividade no `CLAUDE.md`
+- Gráfico: a linha **Vol** fica no canto de baixo do gráfico, com o volume da barra apontada e as ações de ocultar, editar e remover; o volume sai do modal de camadas e é religado pelo editor.
+- Gráfico: o editor do volume (engrenagem da linha Vol) tem as abas Entradas (comprimento da média e cor pela barra anterior), Estilo (cores de alta e de baixa) e Visibilidade (volume e média de volume), com Padrões, Cancelar e Ok.
+- Gráfico: o seletor de cor saiu da legenda; as cores de cada linha ficam no modal **Indicadores**.
+- Gráfico: o contador do botão de recolher aparece só com a legenda recolhida; expandida, o botão mostra só a seta.
+- Gráfico: espaço entre as linhas da legenda reduzido.
+- Gráfico: o volume no eixo de preço usa uma letra só, como 20,9M ou 850K.
 
 ## Simulador e planilha da B3
 
 - Nova visão **Preço × vol.** no simulador: gráfico do resultado por preço, com três volatilidades no vencimento e uma curva de hoje; o seletor de visão ocupa a largura toda e mostra a visão escolhida, inclusive no celular, onde mostra só os ícones
+- `e53bcff` (2026-12-14) Volume no eixo de preço (rótulo no fim do eixo), botão de recolher a legenda, ações da linha com estilo único e alinhadas no celular, e regra de remover no CLAUDE.md
 - `ea5cc89` (2026-12-09) Importa opções de planilha da B3 no simulador
 - `9fe9c92` (2026-12-09) Traz prêmio e volatilidade da planilha ao trocar strike ou vencimento
 - `2db0876` (2026-12-09) Tabela de cotação no formato da corretora e campos obrigatórios marcados

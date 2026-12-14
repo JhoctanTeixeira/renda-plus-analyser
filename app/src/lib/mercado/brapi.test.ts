@@ -32,6 +32,20 @@ describe('toVolumeBars', () => {
     ]);
   });
 
+  it('com cor pela barra anterior, pinta de alta quando fecha acima do fechamento anterior, mesmo abaixo da abertura', () => {
+    const barras = toVolumeBars(
+      [
+        { date: 1, open: 9, high: 11, low: 9, close: 10, volume: 100 },
+        { date: 2, open: 11, high: 12, low: 9, close: 10.5, volume: 300 },
+        { date: 3, open: 10, high: 11, low: 9, close: 10, volume: 200 },
+      ],
+      'alta',
+      'baixa',
+      true,
+    );
+    expect(barras.map((b) => b.color)).toEqual(['alta', 'alta', 'baixa']);
+  });
+
   it('dia sem volume informado não gera barra', () => {
     const barras = toVolumeBars([{ date: 1, open: 1, high: 1, low: 1, close: 1 }], 'alta', 'baixa');
     expect(barras).toEqual([]);
