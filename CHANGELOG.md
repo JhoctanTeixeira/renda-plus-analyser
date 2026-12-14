@@ -16,7 +16,6 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 - Planilha importada na página Opções, sem texto de contagem; só erros aparecem
 - Token da brapi removido da interface
 - Regras de espaçamento, distribuição e responsividade no `CLAUDE.md`
-- Indicadores no menu de opções, pelo diálogo **Indicadores** com busca: 126 indicadores da biblioteca `trading-signals` (médias, tendência, momento, volatilidade, volume e estatística), sobrepostos ao preço ou em painel próprio, com limite de cinco ligados e dois painéis, e valores na legenda
 
 ## Simulador e planilha da B3
 
@@ -37,6 +36,7 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 
 ## Gráfico de candles (Bollinger)
 
+- `30c11b2` (2026-12-13) Indicadores no menu de opções, pelo diálogo **Indicadores** com busca: 126 indicadores da biblioteca `trading-signals` (médias, tendência, momento, volatilidade, volume e estatística), sobrepostos ao preço ou em painel próprio, com limite de cinco ligados e dois painéis, e valores na legenda
 - `5783231` (2026-12-09) Recursos da lightweight-charts no gráfico
 - `97e53de` (2026-12-09) Ajusta controles do gráfico e seletores para mobile
 - `e930690` (2026-12-09) Controles do gráfico mais compactos no celular
@@ -51,6 +51,7 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 
 ## Páginas, layout e mobile
 
+- No desktop, o botão de recarregar e a logo do ticker ficam logo depois de "Pregão fechado", antes do ticker; os botões de tela cheia e de modo claro saem do cabeçalho e vão para a coluna lateral (`MenuAcoesLateral`)
 - `32e7c51` (2026-12-08) Ajusta o cabeçalho para celular
 - `dd9bd40` (2026-12-09) Layout mais limpo, com menos ruído visual no mobile
 - `2a85c14` (2026-12-09) Campos da calculadora de retorno em duas colunas no celular
