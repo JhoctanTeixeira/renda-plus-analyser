@@ -4,47 +4,72 @@ import type { SecaoSeletor, SeletorCamada, SeletorIndicadoresProps } from './typ
 import { CATEGORIAS_ORDEM, ROTULOS_CATEGORIAS } from './types/SeletorIndicadores.types';
 import { itensDaNavegacao, tituloDaSecao } from './utils/secoesDoSeletor';
 import { ModalDialog } from '../../atoms/ModalDialog/ModalDialog';
-import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { TextInput } from '../../atoms/TextInput/TextInput';
 import { NavegacaoDoSeletor } from '../../molecules/NavegacaoDoSeletor/NavegacaoDoSeletor';
+import { LinhaDeIndicador } from '../../molecules/LinhaDeIndicador/LinhaDeIndicador';
 import { CATALOGO_INDICADORES, LIMITE_INDICADORES_LIGADOS, LIMITE_PAINEIS, type DefinicaoIndicador } from '../../../lib/indicadores/catalogo';
 import { agruparPorCategoria, filtrarIndicadores } from '../../../lib/indicadores/buscar';
 import { idsBloqueados } from '../../../lib/indicadores/limites';
 
-// Lista de indicadores em duas colunas no desktop: cada um com caixa de marcação
-const listaDeIndicadores = (
-  indicadores: DefinicaoIndicador[],
-  ligados: string[],
-  bloqueados: Set<string>,
-  onMudar: SeletorIndicadoresProps['onMudar'],
-) => (
-  <SimpleGrid columns={{ base: 1, md: 2 }} gap={2}>
+type ContextoDaLista = Pick<SeletorIndicadoresProps, 'ligados' | 'onMudar' | 'coresDosIndicadores' | 'dentroDaTelaCheia'> & {
+  bloqueados: Set<string>;
+};
+
+// Lista de indicadores em duas colunas no desktop: cada um com caixa de marcação e cores das linhas
+const listaDeIndicadores = (indicadores: DefinicaoIndicador[], contexto: ContextoDaLista) => (
+  <SimpleGrid columns={{ base: 1, md: 2 }} gap={2} columnGap={5}>
     {indicadores.map((indicador) => (
-      <CheckboxField
+      <LinhaDeIndicador
         key={indicador.id}
-        marcado={ligados.includes(indicador.id)}
-        onMudar={(marcado) => onMudar(indicador.id, marcado)}
+        marcado={contexto.ligados.includes(indicador.id)}
+        onMudar={(marcado) => contexto.onMudar(indicador.id, marcado)}
         label={indicador.local === 'painel' ? `${indicador.nome} (painel)` : indicador.nome}
         nomeAcessivel={indicador.nome}
-        desabilitado={bloqueados.has(indicador.id)}
+        desabilitado={contexto.bloqueados.has(indicador.id)}
+        cores={contexto.coresDosIndicadores[indicador.id] ?? []}
+        dentroDaTelaCheia={contexto.dentroDaTelaCheia}
       />
     ))}
   </SimpleGrid>
 );
 
-const listaDeCamadas = (camadas: SeletorCamada[]) => (
+// Camadas do gráfico: uma por linha, com a cor da camada quando ela tem uma
+const listaDeCamadas = (camadas: SeletorCamada[], dentroDaTelaCheia: boolean) => (
   <Stack gap={2}>
     {camadas.map((camada) => (
-      <CheckboxField key={camada.valor} marcado={camada.marcado} onMudar={camada.onMudar} label={camada.label} nomeAcessivel={camada.label} />
+      <LinhaDeIndicador
+        key={camada.valor}
+        marcado={camada.marcado}
+        onMudar={camada.onMudar}
+        label={camada.label}
+        nomeAcessivel={camada.label}
+        cores={camada.cores ?? []}
+        dentroDaTelaCheia={dentroDaTelaCheia}
+      />
     ))}
   </Stack>
 );
 
 // Diálogo com a barra lateral de seções (ligados, categorias e camadas do gráfico) e a busca no topo
-const SeletorIndicadores = ({ aberto, onAbertoChange, dentroDaTelaCheia = false, ligados, onMudar, camadas }: SeletorIndicadoresProps) => {
+const SeletorIndicadores = ({
+  aberto,
+  onAbertoChange,
+  dentroDaTelaCheia = false,
+  ligados,
+  onMudar,
+  coresDosIndicadores,
+  camadas,
+}: SeletorIndicadoresProps) => {
+  const camadasLigadas = camadas.filter((camada) => camada.marcado);
   const [termo, setTermo] = useState('');
-  const [secao, setSecao] = useState<SecaoSeletor>(() => (ligados.length > 0 ? 'ligados' : 'medias'));
-  const bloqueados = idsBloqueados(ligados);
+  const [secao, setSecao] = useState<SecaoSeletor>(() => (ligados.length + camadasLigadas.length > 0 ? 'ligados' : 'medias'));
+  const contexto: ContextoDaLista = {
+    ligados,
+    onMudar,
+    coresDosIndicadores,
+    dentroDaTelaCheia,
+    bloqueados: idsBloqueados(ligados),
+  };
   const pesquisando = termo.trim() !== '';
 
   // Com busca, a lista mostra os resultados de todas as categorias; sem busca, só a seção escolhida
@@ -54,7 +79,7 @@ const SeletorIndicadores = ({ aberto, onAbertoChange, dentroDaTelaCheia = false,
     return grupos.map((grupo) => (
       <Stack key={grupo.categoria} gap={2}>
         <Heading size="md">{ROTULOS_CATEGORIAS[grupo.categoria]}</Heading>
-        {listaDeIndicadores(grupo.itens, ligados, bloqueados, onMudar)}
+        {listaDeIndicadores(grupo.itens, contexto)}
       </Stack>
     ));
   };
@@ -64,19 +89,23 @@ const SeletorIndicadores = ({ aberto, onAbertoChange, dentroDaTelaCheia = false,
       return (
         <>
           <Heading size="md">{tituloDaSecao(secao)}</Heading>
-          {listaDeCamadas(camadas)}
+          {listaDeCamadas(camadas, dentroDaTelaCheia)}
         </>
       );
     }
     if (secao === 'ligados') {
       const ligadosDefinicoes = CATALOGO_INDICADORES.filter((indicador) => ligados.includes(indicador.id));
+      const nenhumLigado = ligadosDefinicoes.length === 0 && camadasLigadas.length === 0;
       return (
         <>
           <Heading size="md">{tituloDaSecao(secao)}</Heading>
-          {ligadosDefinicoes.length === 0 ? (
+          {nenhumLigado ? (
             <Text color="fg.muted">Nenhum indicador ligado. Escolha nas outras seções.</Text>
           ) : (
-            listaDeIndicadores(ligadosDefinicoes, ligados, bloqueados, onMudar)
+            <Stack gap={3}>
+              {ligadosDefinicoes.length > 0 && listaDeIndicadores(ligadosDefinicoes, contexto)}
+              {camadasLigadas.length > 0 && listaDeCamadas(camadasLigadas, dentroDaTelaCheia)}
+            </Stack>
           )}
         </>
       );
@@ -85,7 +114,7 @@ const SeletorIndicadores = ({ aberto, onAbertoChange, dentroDaTelaCheia = false,
     return (
       <>
         <Heading size="md">{tituloDaSecao(secao)}</Heading>
-        {listaDeIndicadores(indicadores, ligados, bloqueados, onMudar)}
+        {listaDeIndicadores(indicadores, contexto)}
       </>
     );
   };
@@ -99,7 +128,9 @@ const SeletorIndicadores = ({ aberto, onAbertoChange, dentroDaTelaCheia = false,
         </Text>
         <TextInput valor={termo} onMudar={setTermo} nomeAcessivel="Buscar indicador" placeholder="Buscar indicador pelo nome" largura="100%" />
         <Flex direction={{ base: 'column', md: 'row' }} gap={4} align="flex-start">
-          {!pesquisando && <NavegacaoDoSeletor itens={itensDaNavegacao(ligados.length, camadas.length)} ativa={secao} onMudar={setSecao} />}
+          {!pesquisando && (
+            <NavegacaoDoSeletor itens={itensDaNavegacao(ligados.length + camadasLigadas.length, camadas.length)} ativa={secao} onMudar={setSecao} />
+          )}
           <Stack gap={3} flex="1" minW={0} w="full">
             {pesquisando ? conteudoDaBusca() : conteudoDaSecao()}
           </Stack>

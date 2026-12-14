@@ -6,6 +6,7 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
 
+- Gráfico: o modal **Indicadores** mostra a cor de cada linha ligada (bolinha ao lado do nome) e lista as camadas ligadas em **Ligados**, como a banda de 1 desvio
 - Gráfico: o modal **Indicadores** ganhou barra lateral (Ligados, categorias e Camadas do gráfico) e busca no topo; as camadas (bandas, faixa até vencimento, 52 semanas, média de 50 e vencimento) saíram do menu do gráfico e passaram para esse modal
 - Gráfico: cada linha de indicador tem uma bolinha de cor na legenda, com cores prontas e seletor livre; a cor fica salva no navegador. A cor do RSI sai do painel de parâmetros e passa a ser escolhida na legenda
 - Página inicial (`/`) com gráfico, simulador e calculadora; menu com Guia PUT, Home, Operações, Opções e Patrimônio

@@ -83,6 +83,7 @@ import { chaveDaCorDaLinha, mesclarCoresDosIndicadores, type CoresDosIndicadores
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { useIndicadoresGrafico } from './hooks/useIndicadoresGrafico';
 import { SeletorIndicadores } from '../SeletorIndicadores/SeletorIndicadores';
+import { montarCoresDoSeletor } from './utils/coresDoSeletor';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import {
@@ -798,11 +799,24 @@ const BollingerChart = () => {
             dentroDaTelaCheia={telaCheia}
             ligados={idsLigados}
             onMudar={alterarIndicador}
+            coresDosIndicadores={montarCoresDoSeletor(cores, coresIndicadores, alterarCor, alterarCorDoIndicador)}
             camadas={[
-              { valor: 'bandaUm', label: 'Banda de 1 desvio', marcado: camadas.bandaUm, onMudar: (m) => alterarCamada('bandaUm', m) },
+              {
+                valor: 'bandaUm',
+                label: 'Banda de 1 desvio',
+                marcado: camadas.bandaUm,
+                onMudar: (m) => alterarCamada('bandaUm', m),
+                cores: [{ nome: 'Banda de 1 desvio', cor: cores.bandaUmDesvio, onMudar: (c) => alterarCor('bandaUmDesvio', c) }],
+              },
               { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
               { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
-              { valor: 'media50', label: 'Média de 50 períodos', marcado: camadas.media50, onMudar: (m) => alterarCamada('media50', m) },
+              {
+                valor: 'media50',
+                label: 'Média de 50 períodos',
+                marcado: camadas.media50,
+                onMudar: (m) => alterarCamada('media50', m),
+                cores: [{ nome: 'Média de 50 períodos', cor: cores.media50, onMudar: (c) => alterarCor('media50', c) }],
+              },
               {
                 valor: 'vencimento',
                 label: 'Data de vencimento da opção',
