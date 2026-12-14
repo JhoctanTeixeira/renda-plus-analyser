@@ -60,4 +60,8 @@ describe('mesclarOcultos', () => {
     expect(mesclarOcultos('sma')).toEqual([]);
     expect(mesclarOcultos(['bandaUm', 'bollinger'])).toEqual(['bandaUm', 'bollinger']);
   });
+
+  it('mantém o volume oculto, que não está no catálogo', () => {
+    expect(mesclarOcultos(['volume', 'sma'])).toEqual(['volume', 'sma']);
+  });
 });

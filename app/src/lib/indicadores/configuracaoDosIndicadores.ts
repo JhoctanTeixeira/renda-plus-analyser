@@ -80,9 +80,12 @@ export const nomeDaLinhaIndicador = (definicao: DefinicaoIndicador): string =>
 
 // Id da banda de 1 desvio quando oculta: não é indicador do catálogo, mas pode ficar oculta como as demais linhas
 export const ID_BANDA_UM = 'bandaUm';
+// Id da linha de volume quando oculta: também não é indicador do catálogo
+export const ID_VOLUME = 'volume';
+const LINHAS_OCULTAVEIS_SEM_CATALOGO = [ID_BANDA_UM, ID_VOLUME];
 
 // Ids dos indicadores ocultos (ligados, mas sem desenho no gráfico); ids desconhecidos são descartados
 export const mesclarOcultos = (guardado: unknown): string[] =>
   Array.isArray(guardado)
-    ? guardado.filter((id): id is string => typeof id === 'string' && (definicaoDe(id) !== undefined || id === ID_BANDA_UM))
+    ? guardado.filter((id): id is string => typeof id === 'string' && (definicaoDe(id) !== undefined || LINHAS_OCULTAVEIS_SEM_CATALOGO.includes(id)))
     : [];
