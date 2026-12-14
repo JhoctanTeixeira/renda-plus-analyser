@@ -26,6 +26,7 @@ import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
 import { BandaPreenchida } from '../../../lib/graficos/bandaPreenchida';
 import { CORES_DAS_LINHAS_PADRAO, mesclarCoresDasLinhas, type CoresDasLinhas } from '../../../lib/graficos/coresDasLinhas';
+import type { CorDaLinhaNoSeletor } from '../SeletorIndicadores/types/SeletorIndicadores.types';
 import { calculateBollinger, type Candle } from '../../../lib/graficos/bollinger';
 import { tempoDoVencimento } from '../../../lib/graficos/vencimento';
 import { diasDoVencimento } from '../../../lib/simulador/vencimentos';
@@ -95,6 +96,7 @@ import {
   niveisDaFaixa,
   niveisDaFaixa52Semanas,
   niveisDaOpcao,
+  rotuloDoVencimento,
   rotuloNoEixoVisivel,
   type Nivel,
 } from '../../../lib/graficos/graficoRecursos';
@@ -244,6 +246,8 @@ const velaComVariacao = (velas: Candle[], indice: number): VelaLegenda | undefin
 
 // Distância máxima, em dias, entre o último candle e o vencimento para a janela de tempo chegar até ele
 const DIAS_ATE_VENCIMENTO_NA_JANELA = 45;
+// Folga em pixels à direita quando o vencimento fica além dos dados: o marcador do vencimento precisa de espaço para o texto
+const MARGEM_APOS_VENCIMENTO_PX = 80;
 
 // Período e desvios padrão das bandas de Bollinger, vindos do catálogo de indicadores
 const PADRAO_DA_BANDA = parametrosDoIndicador('bollinger', {});
@@ -354,18 +358,33 @@ const BollingerChart = () => {
   const faixaLigada = camadas.faixa;
   const faixa52Ligada = camadas.faixa52;
   const vencimentoLigado = camadas.vencimento;
+  // Strike e equilíbrio da opção do simulador, nas cores escolhidas no modal de indicadores
+  const simboloDoSimulador = !!simbolo && valores.ativo.trim().toUpperCase() === simbolo;
+  const niveisDaOpcaoNoGrafico = useMemo(
+    () =>
+      simboloDoSimulador
+        ? niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio), valores.codigo, { strike: cores.strike, equilibrio: cores.equilibrio })
+        : [],
+    [simboloDoSimulador, valores.strike, valores.premio, valores.codigo, cores.strike, cores.equilibrio],
+  );
   const niveis = useMemo(() => {
     const ultimo = dados[dados.length - 1]?.close ?? 0;
-    const doSimulador =
-      simbolo && valores.ativo.trim().toUpperCase() === simbolo
-        ? [
-            ...niveisDaOpcao(parseBR(valores.strike), parseBR(valores.premio), valores.codigo),
-            ...(faixaLigada ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : []),
-          ]
-        : [];
+    const faixa = simboloDoSimulador && faixaLigada ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : [];
     const semanas = faixa52Ligada ? niveisDaFaixa52Semanas(minima52, maxima52) : [];
-    return [...doSimulador, ...semanas];
-  }, [simbolo, valores, dados, faixaLigada, faixa52Ligada, minima52, maxima52]);
+    return [...niveisDaOpcaoNoGrafico, ...faixa, ...semanas];
+  }, [simboloDoSimulador, niveisDaOpcaoNoGrafico, valores.vol, valores.venc, dados, faixaLigada, faixa52Ligada, minima52, maxima52]);
+  // Cor de uma linha da opção no modal: a cor atual, a padrão e a troca que grava a escolha
+  const corDaOpcao = (chave: 'strike' | 'equilibrio', nome: string): CorDaLinhaNoSeletor => ({
+    nome,
+    cor: cores[chave],
+    padrao: CORES_DAS_LINHAS_PADRAO[chave],
+    onMudar: (c: string) => alterarCor(chave, c),
+  });
+  // Linhas da opção no modal de indicadores: aparecem só quando o gráfico mostra strike ou equilíbrio
+  const coresDasOpcoes: CorDaLinhaNoSeletor[] = [
+    ...(niveisDaOpcaoNoGrafico.some((n) => n.label === 'Strike') ? [corDaOpcao('strike', 'Strike')] : []),
+    ...(niveisDaOpcaoNoGrafico.some((n) => n.label === 'Equilíbrio') ? [corDaOpcao('equilibrio', 'Equilíbrio')] : []),
+  ];
   // Vencimento do simulador no tempo dos candles; nulo quando o ativo do simulador não é o do gráfico
   const vencimentoNoGrafico = useMemo(
     () => (vencimentoLigado && simbolo && valores.ativo.trim().toUpperCase() === simbolo ? tempoDoVencimento(valores.venc) : null),
@@ -647,12 +666,12 @@ const BollingerChart = () => {
         position: 'aboveBar',
         shape: 'arrowDown',
         color: COR_VENCIMENTO,
-        text: 'Vencimento',
+        text: rotuloDoVencimento(valores.codigo),
       },
     ]);
   }, [dados, vencimentoNoGrafico, valores.codigo]);
 
-  // Janela visível conforme o botão de período; termina no vencimento quando ele está depois do último candle
+  // Janela visível conforme o botão de período; termina no vencimento quando ele está perto dos dados
   const aplicarJanela = useCallback(
     (valor: string, lista: Candle[]) => {
       const chart = chartRef.current;
@@ -662,13 +681,37 @@ const BollingerChart = () => {
       const vencimentoProximo = vencimentoNoGrafico !== null && vencimentoNoGrafico - ultimo <= DIAS_ATE_VENCIMENTO_NA_JANELA * 86400;
       const fim = vencimentoProximo ? vencimentoNoGrafico : ultimo;
       const intervalo = windowInterval(valor, fim, inicioDoUltimoDia(lista));
-      if (!intervalo) {
-        chart.timeScale().fitContent();
+      // Folga depois do vencimento, para o marcador (com o código da opção) não ficar cortado na borda
+      const folgaProxima = vencimentoProximo && vencimentoNoGrafico >= ultimo ? 15 * 86400 : 0;
+      if (vencimentoNoGrafico !== null && vencimentoNoGrafico >= ultimo && !vencimentoProximo) {
+        // Vencimento depois dos dados, mas longe: a escala do tempo é por barra, então a folga é contada em barras
+        const de = intervalo ? intervalo.de : lista[0].time;
+        const primeira = Math.max(
+          lista.findIndex((candle) => candle.time >= de),
+          0,
+        );
+        // Quantas barras somam a folga em pixels, pela largura real do gráfico (a barra muda de tamanho no celular)
+        const escala = chart.timeScale();
+        escala.setVisibleLogicalRange({ from: primeira, to: lista.length + 1 });
+        const faixa = escala.getVisibleLogicalRange();
+        const largura = escala.width();
+        const visiveis = faixa ? faixa.to - faixa.from : 0;
+        const extras =
+          largura > MARGEM_APOS_VENCIMENTO_PX && visiveis > 0
+            ? Math.ceil((MARGEM_APOS_VENCIMENTO_PX * visiveis) / (largura - MARGEM_APOS_VENCIMENTO_PX))
+            : 0;
+        escala.setVisibleLogicalRange({ from: primeira, to: lista.length + 1 + extras });
         return;
       }
-      // Folga depois do vencimento para o rótulo "Vencimento" não ficar cortado na borda
-      const folga = vencimentoProximo && vencimentoNoGrafico >= ultimo ? 15 * 86400 : 0;
-      chart.timeScale().setVisibleRange({ from: intervalo.de as UTCTimestamp, to: (intervalo.ate + folga) as UTCTimestamp });
+      if (!intervalo) {
+        if (vencimentoProximo && vencimentoNoGrafico !== null) {
+          chart.timeScale().setVisibleRange({ from: lista[0].time as UTCTimestamp, to: (vencimentoNoGrafico + folgaProxima) as UTCTimestamp });
+        } else {
+          chart.timeScale().fitContent();
+        }
+        return;
+      }
+      chart.timeScale().setVisibleRange({ from: intervalo.de as UTCTimestamp, to: (intervalo.ate + folgaProxima) as UTCTimestamp });
     },
     [vencimentoNoGrafico],
   );
@@ -809,8 +852,8 @@ const BollingerChart = () => {
               subiu muito e rápido. Abaixo de 30 é <b>sobrevendida</b>: o preço caiu muito e rápido. Esses níveis não são sinal de compra ou venda.
             </List.Item>
             <List.Item>
-              <b>Linha de vencimento</b>: o dia do vencimento escolhido no simulador, com o marcador "Vencimento". Quando ele é depois do último
-              candle, a janela de tempo passa a terminar nele.
+              <b>Linha de vencimento</b>: o dia do vencimento escolhido no simulador, com o marcador "Vencimento" (com o código da opção na frente,
+              quando há uma opção importada). Quando ele é depois do último candle, a janela de tempo passa a terminar nele.
             </List.Item>
           </List.Root>
         </Stack>
@@ -932,6 +975,7 @@ const BollingerChart = () => {
               padrao: CORES_DAS_LINHAS_PADRAO.precoAtual,
               onMudar: (c) => alterarCor('precoAtual', c),
             }}
+            coresDoSimulador={coresDasOpcoes}
             camadas={[
               {
                 valor: 'bandaUm',

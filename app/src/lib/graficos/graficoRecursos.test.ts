@@ -6,6 +6,7 @@ import {
   niveisDaFaixa52Semanas,
   niveisDaOpcao,
   rotuloDoEixo,
+  rotuloDoVencimento,
   rotuloNoEixoVisivel,
 } from './graficoRecursos';
 
@@ -13,7 +14,19 @@ import {
 const DIA_1 = Date.UTC(2025, 6, 3) / 1000;
 const DIA_2 = Date.UTC(2025, 6, 4) / 1000;
 
+describe('rotuloDoVencimento', () => {
+  it('põe o código da opção na frente, sem código fica só Vencimento', () => {
+    expect(rotuloDoVencimento('ABEV3')).toBe('ABEV3 · Vencimento');
+    expect(rotuloDoVencimento('')).toBe('Vencimento');
+  });
+});
+
 describe('niveisDaOpcao', () => {
+  it('usa as cores de strike e equilíbrio escolhidas', () => {
+    const niveis = niveisDaOpcao(37.48, 1.2, '', { strike: '#111111', equilibrio: '#222222' });
+    expect(niveis.map((n) => n.cor)).toEqual(['#111111', '#222222']);
+  });
+
   it('mostra o código da opção no título do strike e do equilíbrio', () => {
     expect(niveisDaOpcao(37.48, 1.2, 'ABEV3').map((n) => n.titulo)).toEqual(['ABEV3 · Strike', 'ABEV3 · Equilíbrio']);
   });

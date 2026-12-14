@@ -28,6 +28,8 @@ export type SeletorIndicadoresProps = {
   coresDosIndicadores: Record<string, CorDaLinhaNoSeletor[]>;
   // Linha do último preço: sempre ligada, só muda de cor
   corDoPreco: CorDaLinhaNoSeletor;
+  // Linhas de strike e equilíbrio da opção do simulador: sempre ligadas quando aparecem, só mudam de cor
+  coresDoSimulador?: CorDaLinhaNoSeletor[];
   camadas: SeletorCamada[];
 };
 

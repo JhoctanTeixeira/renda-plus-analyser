@@ -59,6 +59,7 @@ const SeletorIndicadores = ({
   onMudar,
   coresDosIndicadores,
   corDoPreco,
+  coresDoSimulador = [],
   camadas,
 }: SeletorIndicadoresProps) => {
   const camadasLigadas = camadas.filter((camada) => camada.marcado);
@@ -111,6 +112,19 @@ const SeletorIndicadores = ({
               cores={[corDoPreco]}
               dentroDaTelaCheia={dentroDaTelaCheia}
             />
+            {/* Strike e equilíbrio da opção, quando o gráfico os mostra: também sempre ligados */}
+            {coresDoSimulador.map((linha) => (
+              <LinhaDeIndicador
+                key={linha.nome}
+                marcado
+                desabilitado
+                onMudar={() => undefined}
+                label={linha.nome}
+                nomeAcessivel={linha.nome}
+                cores={[linha]}
+                dentroDaTelaCheia={dentroDaTelaCheia}
+              />
+            ))}
             {nenhumLigado ? (
               <Text color="fg.muted">Nenhum indicador ligado. Escolha nas outras seções.</Text>
             ) : (

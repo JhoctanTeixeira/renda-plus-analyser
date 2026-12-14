@@ -12,6 +12,8 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 - Entenda: as fontes saem do rodapé do diálogo e viram o último passo do carrossel.
 - Indicadores: a linha de preço da ação aparece no topo de Ligados, com seletor de cor (padrão dourado); não entra na contagem de ligados e o gráfico usa a cor escolhida na linha de preço.
 - Gráfico: as linhas de strike e equilíbrio mostram o código da opção selecionada na planilha importada no rótulo (ex.: "<código> · Strike"), e o eixo do tempo mostra esse código junto da data do vencimento (ex.: "<código> 19/02/27"). Sem planilha importada ou sem opção correspondente, os rótulos ficam só com o nome ou a data.
+- Gráfico: o marcador do vencimento mostra o código da opção na frente (ex.: "<código> · Vencimento"), e a janela ganha folga à direita quando o vencimento fica depois das velas, para o texto não ser cortado na borda (no celular o texto ainda pode encostar na borda)
+- Indicadores: no modal, as linhas Strike e Equilíbrio aparecem em Ligados quando o gráfico mostra a opção, com seletor de cor próprio (cor salva no navegador)
 
 ## Entregas de 2026-12-14
 

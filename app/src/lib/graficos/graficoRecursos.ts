@@ -9,13 +9,21 @@ type OperacaoMarcada = { data: string; ativo: string; strike: string; tipo: stri
 // Título exibido na linha: o nome do nível com o código da opção na frente (sem código, só o nome)
 const tituloComTicker = (nome: string, ticker: string): string => (ticker ? `${ticker} · ${nome}` : nome);
 
-// Níveis de uma PUT vendida: o strike e o ponto de equilíbrio (strike menos o prêmio)
-const niveisDaOpcao = (strike: number, premio: number, ticker = ''): Nivel[] => {
+// Rótulo do marcador do vencimento: com o código da opção na frente, quando há
+const rotuloDoVencimento = (ticker: string): string => tituloComTicker('Vencimento', ticker);
+
+// Níveis de uma PUT vendida: o strike e o ponto de equilíbrio (strike menos o prêmio), nas cores escolhidas
+const niveisDaOpcao = (
+  strike: number,
+  premio: number,
+  ticker = '',
+  cores: { strike: string; equilibrio: string } = { strike: COR_SERIES[3], equilibrio: COR_SERIES[4] },
+): Nivel[] => {
   if (!(strike > 0)) return [];
-  const niveis: Nivel[] = [{ preco: strike, label: 'Strike', titulo: tituloComTicker('Strike', ticker), cor: COR_SERIES[3], estilo: 'solid' }];
+  const niveis: Nivel[] = [{ preco: strike, label: 'Strike', titulo: tituloComTicker('Strike', ticker), cor: cores.strike, estilo: 'solid' }];
   const equilibrio = strike - premio;
   if (premio > 0 && equilibrio > 0)
-    niveis.push({ preco: equilibrio, label: 'Equilíbrio', titulo: tituloComTicker('Equilíbrio', ticker), cor: COR_SERIES[4], estilo: 'dashed' });
+    niveis.push({ preco: equilibrio, label: 'Equilíbrio', titulo: tituloComTicker('Equilíbrio', ticker), cor: cores.equilibrio, estilo: 'dashed' });
   return niveis;
 };
 
@@ -95,6 +103,7 @@ export {
   dataDoGrafico,
   dataEHoraDoGrafico,
   rotuloDoEixo,
+  rotuloDoVencimento,
   rotuloNoEixoVisivel,
 };
 export type { Nivel, MarcadorOperacao, OperacaoMarcada };
