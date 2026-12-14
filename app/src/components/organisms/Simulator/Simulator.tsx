@@ -75,7 +75,7 @@ const Simulator = () => {
             ]}
           >
             <ExplanationItem icone={<LuCalculator />}>
-              <Text mb={2}>
+              <Text>
                 O simulador estima o preço teórico de uma opção com o modelo Black-Scholes, que usa preço do ativo, strike, prazo, juros e
                 volatilidade. Os juros são a taxa de juros compartilhada pela página, que pode ser alterada em qualquer campo de taxa. Quando a
                 cotação chega, o strike sugerido é o mais próximo de R$ 2,00 abaixo dela. A volatilidade é a implícita no prêmio de entrada, salvo se
@@ -84,21 +84,21 @@ const Simulator = () => {
               </Text>
             </ExplanationItem>
             <ExplanationItem icone={<LuSigma />}>
-              <Text mb={2}>
+              <Text>
                 Delta mede a variação do preço da opção para R$ 1 no ativo. Gama mede a variação do Delta. Theta mede a perda de valor por dia útil.
                 Vega mede a variação do preço para cada 1,00 de volatilidade (100 pontos percentuais), como na corretora. Os valores seguem o lado
                 escolhido: na venda, o sinal é invertido. O modelo trata a opção como europeia, então o preço pode diferir da corretora.
               </Text>
             </ExplanationItem>
             <ExplanationItem icone={<LuFileSpreadsheet />}>
-              <Text mb={2}>
+              <Text>
                 Com uma planilha de opções da B3 importada (.xlsx ou .csv), trocar o strike ou o vencimento traz o prêmio e a volatilidade da opção
                 correspondente. A planilha não traz vencimento: ele vem da letra da série. A cotação do ativo é inferida da coluna Dist. (strike ÷ (1
                 + Dist.)), e o prêmio é o último negócio, que pode ser antigo ou de pouca liquidez.
               </Text>
             </ExplanationItem>
             <ExplanationItem icone={<LuTable />}>
-              <Text mb={2}>
+              <Text>
                 Na tabela de cotação, Simulado mostra o preço teórico de hoje pelo modelo e o total da posição. Último negócio mostra o prêmio e a
                 data do último negócio da planilha, e a volatilidade que esse prêmio implica. Volatilidade e gregas mostra a volatilidade usada e as
                 sensibilidades da opção. A/I/OTM indica se a opção está ITM (dentro do dinheiro), ATM (no dinheiro) ou OTM (fora do dinheiro).

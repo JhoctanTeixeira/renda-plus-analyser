@@ -42,42 +42,42 @@ const ReturnCalculator = () => {
           explicacao={
             <Explanation titulo="Calculadora de Retorno">
               <ExplanationItem icone={<LuCoins />}>
-                <Text>
-                  Exemplo ilustrativo. Premissas: strike de R$ 30,00, prêmio de R$ 1,20, 100 opções, garantia de R$ 3.000,00 e 30 dias úteis até o
-                  vencimento. Os exemplos não consideram custos nem impostos.
-                </Text>
-              </ExplanationItem>
-              <ExplanationItem icone={<LuPercent />}>
-                <DataTable>
-                  <Table.Header>
-                    <Table.Row>
-                      <Table.ColumnHeader>Cenário</Table.ColumnHeader>
-                      <Table.ColumnHeader>Resultado</Table.ColumnHeader>
-                      <Table.ColumnHeader>Retorno da operação</Table.ColumnHeader>
-                      <Table.ColumnHeader>Anualizado (simples)</Table.ColumnHeader>
-                    </Table.Row>
-                  </Table.Header>
-                  <Table.Body>
-                    <Table.Row>
-                      <Table.Cell>Ação em R$ 32,00 no vencimento (sem exercício)</Table.Cell>
-                      <Table.Cell>R$ 120,00</Table.Cell>
-                      <Table.Cell>4,00%</Table.Cell>
-                      <Table.Cell>33,60%</Table.Cell>
-                    </Table.Row>
-                    <Table.Row>
-                      <Table.Cell>Ação em R$ 28,00 no vencimento (exercido)</Table.Cell>
-                      <Table.Cell>−R$ 80,00</Table.Cell>
-                      <Table.Cell>−2,67%</Table.Cell>
-                      <Table.Cell>−22,40%</Table.Cell>
-                    </Table.Row>
-                    <Table.Row>
-                      <Table.Cell>Recompra a R$ 0,40 após 10 dias úteis</Table.Cell>
-                      <Table.Cell>R$ 80,00</Table.Cell>
-                      <Table.Cell>2,67%</Table.Cell>
-                      <Table.Cell>67,20%</Table.Cell>
-                    </Table.Row>
-                  </Table.Body>
-                </DataTable>
+                <Stack gap={3}>
+                  <Text>
+                    Exemplo ilustrativo. Premissas: strike de R$ 30,00, prêmio de R$ 1,20, 100 opções, garantia de R$ 3.000,00 e 30 dias úteis até o
+                    vencimento. Os exemplos não consideram custos nem impostos.
+                  </Text>
+                  <DataTable>
+                    <Table.Header>
+                      <Table.Row>
+                        <Table.ColumnHeader>Cenário</Table.ColumnHeader>
+                        <Table.ColumnHeader>Resultado</Table.ColumnHeader>
+                        <Table.ColumnHeader>Retorno da operação</Table.ColumnHeader>
+                        <Table.ColumnHeader>Anualizado (simples)</Table.ColumnHeader>
+                      </Table.Row>
+                    </Table.Header>
+                    <Table.Body>
+                      <Table.Row>
+                        <Table.Cell>Ação em R$ 32,00 no vencimento (sem exercício)</Table.Cell>
+                        <Table.Cell>R$ 120,00</Table.Cell>
+                        <Table.Cell>4,00%</Table.Cell>
+                        <Table.Cell>33,60%</Table.Cell>
+                      </Table.Row>
+                      <Table.Row>
+                        <Table.Cell>Ação em R$ 28,00 no vencimento (exercido)</Table.Cell>
+                        <Table.Cell>−R$ 80,00</Table.Cell>
+                        <Table.Cell>−2,67%</Table.Cell>
+                        <Table.Cell>−22,40%</Table.Cell>
+                      </Table.Row>
+                      <Table.Row>
+                        <Table.Cell>Recompra a R$ 0,40 após 10 dias úteis</Table.Cell>
+                        <Table.Cell>R$ 80,00</Table.Cell>
+                        <Table.Cell>2,67%</Table.Cell>
+                        <Table.Cell>67,20%</Table.Cell>
+                      </Table.Row>
+                    </Table.Body>
+                  </DataTable>
+                </Stack>
               </ExplanationItem>
               <ExplanationItem icone={<LuCalendarClock />}>
                 <Stack gap={2}>
@@ -93,12 +93,12 @@ const ReturnCalculator = () => {
                     (3) Recompra a R$ 0,40 após 10 dias úteis: resultado = (1,20 − 0,40) × 100 = R$ 80,00; retorno = 2,67%; anualizado = 2,67% × 252 ÷
                     10 = 67,20%.
                   </Text>
+                  <Text fontSize="xs" color="fg.muted">
+                    Fonte: cálculo interno da tabela de operações, sem fonte externa. Quanto menor o prazo, maior o anualizado: use para comparar, não
+                    como promessa.
+                  </Text>
                 </Stack>
               </ExplanationItem>
-              <Text fontSize="xs" color="fg.muted">
-                Fonte: cálculo interno da tabela de operações, sem fonte externa. Quanto menor o prazo, maior o anualizado: use para comparar, não
-                como promessa.
-              </Text>
             </Explanation>
           }
         />

@@ -42,7 +42,7 @@ const OperationsTable = () => {
             ]}
           >
             <ExplanationItem icone={<LuTable />}>
-              <Text mb={2}>
+              <Text>
                 Cada linha é uma operação de venda de PUT. O código da opção reúne o ativo, a letra do mês de vencimento e o preço de exercício. Para
                 PUT, a letra M é janeiro, N é fevereiro, e assim por diante.
               </Text>

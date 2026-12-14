@@ -2,6 +2,14 @@
 
 Registro das mudanças mais recentes da branch `develop`, da mais nova para a mais antiga. Cada linha traz o hash do commit.
 
+## Alterações ainda não commitadas
+
+Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
+
+- Entenda: cada tópico fica num único passo do guia. Antes, o título de um tópico (ex.: "1. O papel de cada linha" no Bollinger) era um passo e a lista dele caía no passo seguinte. Agora título e lista formam um bloco só, e a Calculadora de Retorno junta premissas e tabela, e os cálculos com a nota de fonte.
+- Entenda: a altura do passo acompanha o conteúdo do passo atual, sem vão em branco quando há passos mais longos; o corpo do diálogo não rola mais sozinho ao trocar de passo.
+- Entenda: espaçamento dos textos dentro dos passos ajustado (sem margem inferior sobrando).
+
 ## Entregas de 2026-12-14
 
 - Entenda: o diálogo de cada cartão vira um guia em passos, com o `Carousel` do Chakra: um passo por item da explicação, com setas, indicadores e a contagem "Passo X de N". As fontes ficam abaixo do carrossel.

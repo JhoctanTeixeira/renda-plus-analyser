@@ -20,7 +20,7 @@ const EarningsSummary = () => {
         explicacao={
             <Explanation titulo="Ganhos">
             <ExplanationItem icone={<LuSigma />}>
-              <Text mb={2}>
+              <Text>
               Os indicadores desta seção são somas e médias calculadas sobre as linhas da tabela de operações. Não há fonte externa para essas contas:
               elas são a contabilização do prêmio de cada operação.
               </Text>
