@@ -3,7 +3,8 @@ import { CATALOGO_INDICADORES, type CategoriaIndicador, type IdIndicador } from 
 
 export type VelaLegenda = { open: number; high: number; low: number; close: number; variacao?: number; variacaoPercentual?: number };
 
-export type Legenda = { sup?: number; med?: number; inf?: number; vela?: VelaLegenda };
+// sup e inf são da banda de 2 desvios; sup1 e inf1 da banda de 1 desvio (a média é a mesma)
+export type Legenda = { sup?: number; med?: number; inf?: number; sup1?: number; inf1?: number; vela?: VelaLegenda };
 
 export type TipoGrafico = 'candles' | 'barras' | 'linha' | 'area' | 'baseline';
 
@@ -52,6 +53,8 @@ export const CHAVE_CORES_DAS_LINHAS = 'renda-plus-cores-linhas-grafico-v1';
 
 // Cor escolhida na legenda de cada linha de indicador (chave `id:indice`)
 export const CHAVE_CORES_DOS_INDICADORES = 'renda-plus-cores-indicadores-v1';
+export const CHAVE_PARAMETROS_DOS_INDICADORES = 'renda-plus-parametros-indicadores-v1';
+export const CHAVE_INDICADORES_OCULTOS = 'renda-plus-indicadores-ocultos-v1';
 
 // Título de cada categoria no seletor de indicadores
 export const ROTULOS_CATEGORIAS: Record<CategoriaIndicador, string> = {

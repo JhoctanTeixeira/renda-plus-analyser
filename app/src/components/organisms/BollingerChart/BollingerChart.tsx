@@ -78,12 +78,14 @@ import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
 import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
 import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersPopover';
-import { SeletorDeCor } from '../../molecules/SeletorDeCor/SeletorDeCor';
 import { chaveDaCorDaLinha, mesclarCoresDosIndicadores, type CoresDosIndicadores } from '../../../lib/indicadores/coresDosIndicadores';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { useIndicadoresGrafico } from './hooks/useIndicadoresGrafico';
 import { SeletorIndicadores } from '../SeletorIndicadores/SeletorIndicadores';
+import { LinhaDaLegendaDeBandas } from '../../molecules/LinhaDaLegendaDeBandas/LinhaDaLegendaDeBandas';
 import { montarCoresDoSeletor } from './utils/coresDoSeletor';
+import { LegendaDeIndicadores } from '../LegendaDeIndicadores/LegendaDeIndicadores';
+import { mesclarOcultos, mesclarParametrosSalvos, parametrosDoIndicador } from '../../../lib/indicadores/configuracaoDosIndicadores';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import {
@@ -106,6 +108,8 @@ import {
   CHAVE_CAMADAS,
   CHAVE_CORES_DAS_LINHAS,
   CHAVE_CORES_DOS_INDICADORES,
+  CHAVE_INDICADORES_OCULTOS,
+  CHAVE_PARAMETROS_DOS_INDICADORES,
   chaveDaCamada,
   idsDesenhadosNoGrafico,
   idsIndicadoresLigados,
@@ -268,6 +272,7 @@ const BollingerChart = () => {
   const alterarCamada = (chave: keyof CamadasGrafico, marcado: boolean) => setCamadas({ ...camadas, [chave]: marcado });
   // Ids dos indicadores ligados; o seletor e o gráfico leem daqui
   const idsLigados = idsIndicadoresLigados(camadas);
+  const idsNoGrafico = idsDesenhadosNoGrafico(camadas);
   // Liga ou desliga um indicador: os cinco antigos têm chave própria; os demais ficam na lista `indicadores`
   const alterarIndicador = (id: string, marcado: boolean) => {
     const chave = chaveDaCamada(id);
@@ -285,6 +290,18 @@ const BollingerChart = () => {
   const coresIndicadores = useMemo(() => mesclarCoresDosIndicadores(coresIndicadoresSalvas), [coresIndicadoresSalvas]);
   const alterarCorDoIndicador = (id: string, indice: number, cor: string) =>
     setCoresIndicadores({ ...coresIndicadores, [chaveDaCorDaLinha(id, indice)]: cor });
+  const coresDoSeletor = montarCoresDoSeletor(cores, coresIndicadores, alterarCor, alterarCorDoIndicador);
+  // Parâmetros de cada indicador, escolhidos na legenda; o que falta vem do catálogo
+  const [parametrosGuardados, setParametrosGuardados] = usePersistido<unknown>(CHAVE_PARAMETROS_DOS_INDICADORES, {});
+  const parametrosSalvos = useMemo(() => mesclarParametrosSalvos(parametrosGuardados), [parametrosGuardados]);
+  const alterarParametro = (id: string, chave: string, valor: number) =>
+    setParametrosGuardados({ ...parametrosSalvos, [id]: { ...parametrosDoIndicador(id, parametrosSalvos), [chave]: valor } });
+  const restaurarParametros = (id: string) =>
+    setParametrosGuardados(Object.fromEntries(Object.entries(parametrosSalvos).filter(([chaveId]) => chaveId !== id)));
+  // Indicadores ligados escondidos do gráfico: continuam na legenda e contam no limite
+  const [ocultosGuardados, setOcultosGuardados] = usePersistido<unknown>(CHAVE_INDICADORES_OCULTOS, []);
+  const ocultos = useMemo(() => mesclarOcultos(ocultosGuardados), [ocultosGuardados]);
+  const alternarOculto = (id: string) => setOcultosGuardados(ocultos.includes(id) ? ocultos.filter((item) => item !== id) : [...ocultos, id]);
   const { valores } = useContext(ContextoValoresSimulacao);
   // Strike e prêmio do simulador valem para o gráfico só quando o ativo do simulador é o que está no gráfico
   // Faixa esperada até o vencimento usa a volatilidade e os dias úteis do simulador, com o último fechamento como preço
@@ -383,6 +400,8 @@ const BollingerChart = () => {
         sup: valor(seriesRef.current.superior),
         med: valor(seriesRef.current.media),
         inf: valor(seriesRef.current.inferior),
+        sup1: valor(seriesRef.current.superior1),
+        inf1: valor(seriesRef.current.inferior1),
         vela: indice >= 0 ? velaComVariacao(dadosRef.current, indice) : undefined,
       };
     };
@@ -503,6 +522,8 @@ const BollingerChart = () => {
       sup: bandas.superior.at(-1)?.value,
       med: bandas.media.at(-1)?.value,
       inf: bandas.inferior.at(-1)?.value,
+      sup1: exibirBandaUm ? bandasDeUm.superior.at(-1)?.value : undefined,
+      inf1: exibirBandaUm ? bandasDeUm.inferior.at(-1)?.value : undefined,
       vela: ultimo >= 0 ? velaComVariacao(dadosVivos, ultimo) : undefined,
     };
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
@@ -512,9 +533,11 @@ const BollingerChart = () => {
   const valoresIndicadores = useIndicadoresGrafico({
     chartRef,
     dados: dadosVivos,
-    ids: idsDesenhadosNoGrafico(camadas),
+    ids: idsNoGrafico,
     corDoRsi: cores.rsi,
     coresSalvas: coresIndicadores,
+    parametrosSalvos,
+    ocultos,
   });
 
   // Cores das linhas: aplicadas às séries que já existem; o RSI pega a cor quando é criado ou trocado
@@ -799,7 +822,7 @@ const BollingerChart = () => {
             dentroDaTelaCheia={telaCheia}
             ligados={idsLigados}
             onMudar={alterarIndicador}
-            coresDosIndicadores={montarCoresDoSeletor(cores, coresIndicadores, alterarCor, alterarCorDoIndicador)}
+            coresDosIndicadores={coresDoSeletor}
             camadas={[
               {
                 valor: 'bandaUm',
@@ -901,25 +924,24 @@ const BollingerChart = () => {
                 />
               </ParametersPopover>
             )}
-            {valoresIndicadores.length > 0 && (
-              <Flex wrap="wrap" gap={3} fontSize="xs" alignSelf="flex-start" maxW={{ base: '62%', md: '100%' }}>
-                {valoresIndicadores.map((valor) => (
-                  <Flex key={valor.chave} as="span" align="center" gap={1.5} color="fg.muted">
-                    <SeletorDeCor
-                      cor={valor.cor}
-                      nome={valor.nome}
-                      onMudar={(cor) => alterarCorDoIndicador(valor.id, valor.indice, cor)}
-                      dentroDaTelaCheia={telaCheia}
-                    />
-                    {valor.nome}{' '}
-                    <Text as="b" color="fg">
-                      {fmt(valor.valor)}
-                    </Text>
-                  </Flex>
-                ))}
-              </Flex>
+            {idsNoGrafico.length > 0 && (
+              <LegendaDeIndicadores
+                ids={idsNoGrafico}
+                valores={valoresIndicadores}
+                coresDosIndicadores={coresDoSeletor}
+                parametrosSalvos={parametrosSalvos}
+                ocultos={ocultos}
+                onMudarParametro={alterarParametro}
+                onRestaurarParametros={restaurarParametros}
+                onAlternarOculto={alternarOculto}
+                onRemover={(id) => {
+                  alterarIndicador(id, false);
+                  if (ocultos.includes(id)) alternarOculto(id);
+                }}
+                dentroDaTelaCheia={telaCheia}
+              />
             )}
-            {legenda.sup !== undefined && (
+            {(legenda.sup !== undefined || legenda.sup1 !== undefined) && (
               <InfoTooltip texto="Período e desvios" sublinhado={false}>
                 <Box
                   className="group"
@@ -936,28 +958,33 @@ const BollingerChart = () => {
                   py={0}
                   _hover={{ borderColor: 'pastelGreen.500' }}
                 >
-                  <Text as="b">
-                    BB {periodo || 20}
-                    <Box as="span" display={{ base: 'none', md: 'inline' }}>
-                      {' '}
-                      SMA close {desvios || 2}
-                    </Box>
-                  </Text>{' '}
-                  <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].baixaTexto}>
-                    {fmt(legenda.sup)}
-                  </Text>{' '}
-                  <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].texto}>
-                    {fmt(legenda.med)}
-                  </Text>{' '}
-                  <Text as="span" fontWeight="semibold" color={COR_GRAFICO[modo].altaTexto}>
-                    {fmt(legenda.inf)}
-                  </Text>
-                  {fixado && (
-                    <Text as="span" color="fg.muted">
-                      {' '}
-                      · fixado
-                    </Text>
+                  {legenda.sup1 !== undefined && (
+                    <LinhaDaLegendaDeBandas
+                      periodo={periodo || 20}
+                      desvios={1}
+                      valores={[
+                        { texto: fmt(legenda.sup1), cor: COR_GRAFICO[modo].baixaTexto },
+                        { texto: fmt(legenda.med), cor: COR_GRAFICO[modo].texto },
+                        { texto: fmt(legenda.inf1), cor: COR_GRAFICO[modo].altaTexto },
+                      ]}
+                    />
                   )}
+                  <LinhaDaLegendaDeBandas
+                    periodo={periodo || 20}
+                    desvios={desvios || 2}
+                    valores={[
+                      { texto: fmt(legenda.sup), cor: COR_GRAFICO[modo].baixaTexto },
+                      { texto: fmt(legenda.med), cor: COR_GRAFICO[modo].texto },
+                      { texto: fmt(legenda.inf), cor: COR_GRAFICO[modo].altaTexto },
+                    ]}
+                  >
+                    {fixado && (
+                      <Text as="span" color="fg.muted">
+                        {' '}
+                        · fixado
+                      </Text>
+                    )}
+                  </LinhaDaLegendaDeBandas>
                   <BotaoBarra
                     ariaLabel={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'}
                     ml={2}

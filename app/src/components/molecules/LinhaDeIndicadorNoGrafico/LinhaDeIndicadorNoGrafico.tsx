@@ -1,0 +1,52 @@
+import { Flex, IconButton, Text } from '@chakra-ui/react';
+import { LuEye, LuEyeOff, LuTrash2 } from 'react-icons/lu';
+import type { LinhaDeIndicadorNoGraficoProps } from './types/LinhaDeIndicadorNoGrafico.types';
+import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
+import { SeletorDeCor } from '../SeletorDeCor/SeletorDeCor';
+
+// Uma linha da legenda de indicadores: cor, nome com parâmetros, valor e as ações do indicador
+const LinhaDeIndicadorNoGrafico = ({
+  titulo,
+  cores,
+  valores,
+  oculto,
+  onAlternarOculto,
+  onRemover,
+  configuracao,
+  dentroDaTelaCheia = false,
+}: LinhaDeIndicadorNoGraficoProps) => (
+  <Flex align="center" gap={1.5} fontSize="xs" color="fg.muted" pointerEvents="auto" opacity={oculto ? 0.5 : 1} minW={0}>
+    {cores.map((corDaLinha) => (
+      <SeletorDeCor
+        key={corDaLinha.nome}
+        cor={corDaLinha.cor}
+        nome={corDaLinha.nome}
+        onMudar={corDaLinha.onMudar}
+        dentroDaTelaCheia={dentroDaTelaCheia}
+      />
+    ))}
+    <Text as="span" color="fg">
+      {titulo}
+    </Text>
+    {valores.map((valor, indice) => (
+      <Text key={indice} as="b" color="fg">
+        {valor}
+      </Text>
+    ))}
+    <InfoTooltip texto={oculto ? 'Mostrar no gráfico' : 'Ocultar no gráfico'} sublinhado={false}>
+      <IconButton variant="ghost" size="xs" aria-label={`${oculto ? 'Mostrar' : 'Ocultar'} ${titulo}`} onClick={onAlternarOculto}>
+        {oculto ? <LuEyeOff /> : <LuEye />}
+      </IconButton>
+    </InfoTooltip>
+    {configuracao}
+    <InfoTooltip texto="Remover do gráfico" sublinhado={false}>
+      <IconButton variant="outline" colorPalette="red" size="xs" aria-label={`Remover ${titulo}`} onClick={onRemover}>
+        <LuTrash2 />
+      </IconButton>
+    </InfoTooltip>
+  </Flex>
+);
+
+export { LinhaDeIndicadorNoGrafico };
+
+export type { LinhaDeIndicadorNoGraficoProps } from './types/LinhaDeIndicadorNoGrafico.types';

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { HistogramSeries, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type MouseEventParams, type Time } from 'lightweight-charts';
 import { COR_BANDA } from '../../../../lib/constants';
-import { CATALOGO_INDICADORES, type DefinicaoIndicador } from '../../../../lib/indicadores/catalogo';
+import { CATALOGO_INDICADORES, type DefinicaoIndicador, type ParametrosIndicador } from '../../../../lib/indicadores/catalogo';
 import { calcularIndicador, type CandleComVolume, type LinhaIndicador } from '../../../../lib/indicadores/calcularIndicador';
 import { corDaLinhaDoIndicador, type CoresDosIndicadores } from '../../../../lib/indicadores/coresDosIndicadores';
+import { parametrosDoIndicador, type ParametrosSalvos } from '../../../../lib/indicadores/configuracaoDosIndicadores';
 
 type SerieIndicador = ISeriesApi<'Line'>;
 type GrupoDeSeries = { series: SerieIndicador[]; nomes: string[] };
@@ -20,6 +21,10 @@ type Parametros = {
   corDoRsi: string;
   // Cores escolhidas pelo usuário para cada linha, que valem sobre as padrões
   coresSalvas: CoresDosIndicadores;
+  // Parâmetros escolhidos pelo usuário; o que falta vem do catálogo
+  parametrosSalvos: ParametrosSalvos;
+  // Indicadores ligados que ficam fora do desenho (continuam na legenda)
+  ocultos: string[];
 };
 
 const definicaoDe = (id: string): DefinicaoIndicador | undefined => CATALOGO_INDICADORES.find((definicao) => definicao.id === id);
@@ -43,7 +48,7 @@ const criarSerie = (chart: IChartApi, linha: LinhaIndicador, cor: string, painel
 };
 
 // Desenha os indicadores ligados: os sobrepostos no gráfico de preço e cada painel num espaço próprio, abaixo dele
-export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSalvas }: Parametros) => {
+export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSalvas, parametrosSalvos, ocultos }: Parametros) => {
   const grupos = useRef(new Map<string, GrupoDeSeries>());
   // Quais séries existem e em que painel: quando muda, tudo é montado de novo
   const layoutRef = useRef('');
@@ -51,8 +56,15 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSal
   const [valores, setValores] = useState<ValorIndicador[]>([]);
 
   // A lista chega como array novo a cada render; a chave de texto evita recalcular sem motivo
-  const chave = ids.join(',');
+  const chave = ids.filter((id) => !ocultos.includes(id)).join(',');
   const idsEstaveis = useMemo(() => (chave ? chave.split(',') : []), [chave]);
+
+  // Parâmetros de cada indicador desenhado, como texto estável: a lista muda só quando um valor muda
+  const chaveParametros = JSON.stringify(idsEstaveis.map((id) => [id, parametrosDoIndicador(id, parametrosSalvos)]));
+  const parametrosEstaveis = useMemo(
+    () => new Map<string, ParametrosIndicador>(JSON.parse(chaveParametros) as [string, ParametrosIndicador][]),
+    [chaveParametros],
+  );
 
   // Cálculo e desenho: roda quando muda a lista, os dados ou alguma cor
   useEffect(() => {
@@ -135,7 +147,7 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSal
       for (const id of idsEstaveis) {
         const definicao = definicaoDe(id);
         if (!definicao) continue;
-        const linhas = await calcularIndicador(id, dados, definicao.parametros);
+        const linhas = await calcularIndicador(id, dados, parametrosEstaveis.get(id) ?? definicao.parametros);
         if (cancelado) return;
         resultados.set(id, linhas);
       }
@@ -146,7 +158,7 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSal
     return () => {
       cancelado = true;
     };
-  }, [chartRef, idsEstaveis, dados, corDoRsi, coresSalvas]);
+  }, [chartRef, idsEstaveis, dados, corDoRsi, coresSalvas, parametrosEstaveis]);
 
   // Ao passar o cursor, a legenda mostra os valores da barra apontada
   useEffect(() => {
