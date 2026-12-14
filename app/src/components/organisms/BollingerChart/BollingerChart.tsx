@@ -611,6 +611,154 @@ const BollingerChart = () => {
     if (novo.intervalo === intervalo) aplicarJanela(novo.janela, dados);
   };
 
+  // Botões do gráfico (informação, baixar imagem e tela cheia): ficam na barra, alinhados com o + e o menu de ações
+  const botoesDoGrafico = (
+    <Flex gap={2} align="center" flexShrink={0}>
+      <Explanation
+        barra
+        dentroDaTelaCheia={telaCheia}
+        titulo="Gráfico"
+        fontes={[
+          { label: 'MetaTrader 5 (fórmula)', url: 'https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb' },
+          { label: 'InfoMoney (Bandas de Bollinger)', url: 'https://www.infomoney.com.br/?p=400898' },
+          { label: 'brapi (histórico)', url: 'https://brapi.dev/docs/acoes/historico' },
+          { label: 'Lightweight Charts (TradingView)', url: 'https://tradingview.github.io/lightweight-charts/docs' },
+        ]}
+      >
+        <ExplanationItem icone={<LuChartLine />}>
+          <Text mb={2}>
+            As bandas de Bollinger mostram o preço em relação a uma média e à volatilidade recente. A linha central é uma média móvel simples,
+            normalmente de 20 períodos, e as bandas superior e inferior ficam a um número de desvios padrão acima e abaixo dela, normalmente 2.
+          </Text>
+        </ExplanationItem>
+        <ExplanationItem icone={<LuMousePointerClick />}>
+          <Text mb={2}>
+            Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda. Cada período já
+            define o tamanho dos candles: os de 5, 15 e 30 min vêm de uma consulta à parte; os diários, semanais e mensais, do histórico da brapi.
+          </Text>
+        </ExplanationItem>
+
+        <Flex align="center" gap={2} mt={3} mb={1}>
+          <Flex as="span" color="pastelGreen.fg" fontSize="lg">
+            <LuLayers />
+          </Flex>
+          <Text fontWeight="semibold">1. O papel de cada linha na venda de PUT</Text>
+        </Flex>
+        <List.Root gap={1} ps={5}>
+          <List.Item>
+            <b>Banda inferior</b> (média menos 2 desvios): marca uma região estatisticamente esticada para baixo. Na venda de PUT, é a referência
+            natural para avaliar uma zona mais defensiva de strike, desde que o ativo não esteja em queda livre.
+          </List.Item>
+          <List.Item>
+            <b>Média central</b> (20 períodos): mostra a tendência de curto e médio prazo. Se o preço está abaixo da média e caindo, o risco de
+            exercício aumenta.
+          </List.Item>
+          <List.Item>
+            <b>Banda superior</b> (média mais 2 desvios): mostra se o ativo está esticado na alta. Nessa região, o prêmio da PUT costuma ser menor,
+            porque a distância até o strike aumenta.
+          </List.Item>
+        </List.Root>
+
+        <Flex align="center" gap={2} mt={3} mb={1}>
+          <Flex as="span" color="pastelGreen.fg" fontSize="lg">
+            <LuLayers />
+          </Flex>
+          <Text fontWeight="semibold">2. Outros recursos do gráfico</Text>
+        </Flex>
+        <List.Root gap={1} ps={5}>
+          <List.Item>
+            <b>Faixa até o vencimento</b> (duas linhas tracejadas): onde o preço pode ficar até o vencimento, com volatilidade e dias úteis do
+            simulador. É uma estimativa pelo modelo, não uma previsão. Se o strike está fora da faixa, o exercício é menos provável nesse modelo.
+          </List.Item>
+          <List.Item>
+            <b>Média de 50 dias</b>: mostra a tendência de prazo mais longo. Preço abaixo dela indica tendência de baixa de prazo maior.
+          </List.Item>
+          <List.Item>
+            <b>RSI (14)</b>, no painel de baixo: mede a força da alta ou da queda recente, de 0 a 100. Acima de 70 é <b>sobrecomprada</b>: o preço
+            subiu muito e rápido. Abaixo de 30 é <b>sobrevendida</b>: o preço caiu muito e rápido. Esses níveis não são sinal de compra ou venda.
+          </List.Item>
+          <List.Item>
+            <b>Linha de vencimento</b>: o dia do vencimento escolhido no simulador, com o marcador "Vencimento". Quando ele é depois do último candle,
+            a janela de tempo passa a terminar nele.
+          </List.Item>
+        </List.Root>
+
+        <Flex align="center" gap={2} mt={3} mb={1}>
+          <Flex as="span" color="pastelGreen.fg" fontSize="lg">
+            <LuListChecks />
+          </Flex>
+          <Text fontWeight="semibold">3. Passo a passo de análise</Text>
+        </Flex>
+        <List.Root as="ol" gap={1} ps={5}>
+          <List.Item>
+            <b>Escolha o gráfico alinhado ao vencimento.</b> Para operações de 2 a 6 semanas, o gráfico diário costuma ser o mais equilibrado, sem o
+            ruído dos gráficos intradiários.
+          </List.Item>
+          <List.Item>
+            <b>Observe a inclinação da média e o contexto da tendência.</b> Lateral ou alta leve favorece vender PUT perto ou abaixo da banda
+            inferior. Queda acentuada com as bandas abrindo para baixo pede cuidado: o preço pode andar na banda inferior e romper o strike.
+          </List.Item>
+          <List.Item>
+            <b>Use a banda inferior como balizador de strike, não como garantia.</b> Quando a ação já está perto da banda inferior, muitos
+            investidores buscam strikes na banda ou ligeiramente abaixo, avaliando se o prêmio compensa o risco de exercício.
+          </List.Item>
+          <List.Item>
+            <b>Leia a largura das bandas.</b> Bandas largas ou se expandindo indicam maior volatilidade: os prêmios costumam pagar mais, mas o preço
+            oscila mais e pode alcançar o strike mais rápido. Bandas estreitas (o chamado squeeze) indicam baixa volatilidade: os prêmios tendem a ser
+            menores, e um movimento brusco pode vir quando a volatilidade voltar.
+          </List.Item>
+          <List.Item>
+            <b>Confirme com fundamento e liquidez.</b> A análise técnica não substitui a pergunta principal: você aceitaria ser sócio daquela empresa
+            no preço do strike? A opção também precisa ter liquidez para entrar e sair antes do vencimento.
+          </List.Item>
+        </List.Root>
+
+        <Flex align="center" gap={2} mt={3} mb={1}>
+          <Flex as="span" color="pastelGreen.fg" fontSize="lg">
+            <LuTriangleAlert />
+          </Flex>
+          <Text fontWeight="semibold">4. Armadilhas comuns</Text>
+        </Flex>
+        <List.Root gap={1} ps={5}>
+          <List.Item>
+            <b>Achar que tocar a banda inferior garante fundo.</b> Em tendências de baixa fortes, o ativo pode encostar ou passar da banda inferior
+            várias vezes antes de repicar.
+          </List.Item>
+          <List.Item>
+            <b>Vender PUT colada no preço atual em dia de pânico.</b> A queda eleva o prêmio, mas aumenta muito a chance de exercício em um ativo que
+            pode continuar caindo.
+          </List.Item>
+          <List.Item>
+            <b>Ignorar eventos próximos.</b> Balanços, dividendos, ex-dividendos e notícias específicas podem gerar gaps que atravessam as bandas de
+            uma vez.
+          </List.Item>
+        </List.Root>
+
+        <ExplanationItem icone={<LuInfo />}>
+          <Text fontSize="xs" color="fg.muted" mt={3}>
+            Conteúdo educacional. Não é recomendação de investimento. Para comparar setups, combine a posição do preço em relação à banda inferior com
+            o delta da opção e com a disposição real de comprar a ação no strike.
+          </Text>
+        </ExplanationItem>
+      </Explanation>
+      <InfoTooltip texto="Baixar imagem" sublinhado={false}>
+        <BotaoBarra ariaLabel="Baixar imagem" tamanho="barra" onClick={baixarImagem}>
+          <LuCamera />
+        </BotaoBarra>
+      </InfoTooltip>
+      <InfoTooltip texto={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'} sublinhado={false}>
+        <BotaoBarra
+          ariaLabel={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
+          tamanho="barra"
+          {...(sugerirTelaCheia ? { bg: 'pastelGreen.solid', color: 'pastelGreen.contrast' } : {})}
+          onClick={alternarTelaCheia}
+        >
+          {telaCheia ? <LuMinimize /> : <LuMaximize />}
+        </BotaoBarra>
+      </InfoTooltip>
+    </Flex>
+  );
+
   // Barra de abas e botões do gráfico: fica no topo, dentro da moldura (inclusive na tela cheia)
   const barraDeTickers = (
     <ListaDeTickers
@@ -654,6 +802,7 @@ const BollingerChart = () => {
             ligados={idsLigados}
             onMudar={alterarIndicador}
           />
+          {botoesDoGrafico}
         </>
       }
     />
@@ -661,7 +810,7 @@ const BollingerChart = () => {
 
   return (
     <Stack gap={0} rounded="lg" overflow="hidden" bg="bg.panel">
-      {!telaCheia && <Box pt={2}>{barraDeTickers}</Box>}
+      {!telaCheia && barraDeTickers}
       <Box
         ref={molduraRef}
         borderWidth="0"
@@ -672,7 +821,7 @@ const BollingerChart = () => {
         flexDirection="column"
         h={telaCheia ? '100dvh' : undefined}
       >
-        {telaCheia && <Box pt={2}>{barraDeTickers}</Box>}
+        {telaCheia && barraDeTickers}
         <Box
           position="relative"
           display={telaCheia ? 'flex' : 'block'}
@@ -842,164 +991,7 @@ const BollingerChart = () => {
                 aoEscolher={escolherPeriodo}
                 distribuirNoCelular
               />
-              <Flex
-                position={{ base: 'static', md: 'absolute' }}
-                top={{ md: 2 }}
-                right={{ md: 16 }}
-                gap={2}
-                zIndex={10}
-                align="center"
-                w="auto"
-                flexShrink={0}
-                justify="flex-start"
-              >
-                <Explanation
-                  barra
-                  dentroDaTelaCheia={telaCheia}
-                  titulo="Gráfico"
-                  fontes={[
-                    { label: 'MetaTrader 5 (fórmula)', url: 'https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb' },
-                    { label: 'InfoMoney (Bandas de Bollinger)', url: 'https://www.infomoney.com.br/?p=400898' },
-                    { label: 'brapi (histórico)', url: 'https://brapi.dev/docs/acoes/historico' },
-                    { label: 'Lightweight Charts (TradingView)', url: 'https://tradingview.github.io/lightweight-charts/docs' },
-                  ]}
-                >
-                  <ExplanationItem icone={<LuChartLine />}>
-                    <Text mb={2}>
-                      As bandas de Bollinger mostram o preço em relação a uma média e à volatilidade recente. A linha central é uma média móvel
-                      simples, normalmente de 20 períodos, e as bandas superior e inferior ficam a um número de desvios padrão acima e abaixo dela,
-                      normalmente 2.
-                    </Text>
-                  </ExplanationItem>
-                  <ExplanationItem icone={<LuMousePointerClick />}>
-                    <Text mb={2}>
-                      Tocar uma banda indica que o preço está distante da média recente. Isso não é, sozinho, sinal de compra ou de venda. Cada
-                      período já define o tamanho dos candles: os de 5, 15 e 30 min vêm de uma consulta à parte; os diários, semanais e mensais, do
-                      histórico da brapi.
-                    </Text>
-                  </ExplanationItem>
 
-                  <Flex align="center" gap={2} mt={3} mb={1}>
-                    <Flex as="span" color="pastelGreen.fg" fontSize="lg">
-                      <LuLayers />
-                    </Flex>
-                    <Text fontWeight="semibold">1. O papel de cada linha na venda de PUT</Text>
-                  </Flex>
-                  <List.Root gap={1} ps={5}>
-                    <List.Item>
-                      <b>Banda inferior</b> (média menos 2 desvios): marca uma região estatisticamente esticada para baixo. Na venda de PUT, é a
-                      referência natural para avaliar uma zona mais defensiva de strike, desde que o ativo não esteja em queda livre.
-                    </List.Item>
-                    <List.Item>
-                      <b>Média central</b> (20 períodos): mostra a tendência de curto e médio prazo. Se o preço está abaixo da média e caindo, o risco
-                      de exercício aumenta.
-                    </List.Item>
-                    <List.Item>
-                      <b>Banda superior</b> (média mais 2 desvios): mostra se o ativo está esticado na alta. Nessa região, o prêmio da PUT costuma ser
-                      menor, porque a distância até o strike aumenta.
-                    </List.Item>
-                  </List.Root>
-
-                  <Flex align="center" gap={2} mt={3} mb={1}>
-                    <Flex as="span" color="pastelGreen.fg" fontSize="lg">
-                      <LuLayers />
-                    </Flex>
-                    <Text fontWeight="semibold">2. Outros recursos do gráfico</Text>
-                  </Flex>
-                  <List.Root gap={1} ps={5}>
-                    <List.Item>
-                      <b>Faixa até o vencimento</b> (duas linhas tracejadas): onde o preço pode ficar até o vencimento, com volatilidade e dias úteis
-                      do simulador. É uma estimativa pelo modelo, não uma previsão. Se o strike está fora da faixa, o exercício é menos provável nesse
-                      modelo.
-                    </List.Item>
-                    <List.Item>
-                      <b>Média de 50 dias</b>: mostra a tendência de prazo mais longo. Preço abaixo dela indica tendência de baixa de prazo maior.
-                    </List.Item>
-                    <List.Item>
-                      <b>RSI (14)</b>, no painel de baixo: mede a força da alta ou da queda recente, de 0 a 100. Acima de 70 é <b>sobrecomprada</b>: o
-                      preço subiu muito e rápido. Abaixo de 30 é <b>sobrevendida</b>: o preço caiu muito e rápido. Esses níveis não são sinal de
-                      compra ou venda.
-                    </List.Item>
-                    <List.Item>
-                      <b>Linha de vencimento</b>: o dia do vencimento escolhido no simulador, com o marcador "Vencimento". Quando ele é depois do
-                      último candle, a janela de tempo passa a terminar nele.
-                    </List.Item>
-                  </List.Root>
-
-                  <Flex align="center" gap={2} mt={3} mb={1}>
-                    <Flex as="span" color="pastelGreen.fg" fontSize="lg">
-                      <LuListChecks />
-                    </Flex>
-                    <Text fontWeight="semibold">3. Passo a passo de análise</Text>
-                  </Flex>
-                  <List.Root as="ol" gap={1} ps={5}>
-                    <List.Item>
-                      <b>Escolha o gráfico alinhado ao vencimento.</b> Para operações de 2 a 6 semanas, o gráfico diário costuma ser o mais
-                      equilibrado, sem o ruído dos gráficos intradiários.
-                    </List.Item>
-                    <List.Item>
-                      <b>Observe a inclinação da média e o contexto da tendência.</b> Lateral ou alta leve favorece vender PUT perto ou abaixo da
-                      banda inferior. Queda acentuada com as bandas abrindo para baixo pede cuidado: o preço pode andar na banda inferior e romper o
-                      strike.
-                    </List.Item>
-                    <List.Item>
-                      <b>Use a banda inferior como balizador de strike, não como garantia.</b> Quando a ação já está perto da banda inferior, muitos
-                      investidores buscam strikes na banda ou ligeiramente abaixo, avaliando se o prêmio compensa o risco de exercício.
-                    </List.Item>
-                    <List.Item>
-                      <b>Leia a largura das bandas.</b> Bandas largas ou se expandindo indicam maior volatilidade: os prêmios costumam pagar mais, mas
-                      o preço oscila mais e pode alcançar o strike mais rápido. Bandas estreitas (o chamado squeeze) indicam baixa volatilidade: os
-                      prêmios tendem a ser menores, e um movimento brusco pode vir quando a volatilidade voltar.
-                    </List.Item>
-                    <List.Item>
-                      <b>Confirme com fundamento e liquidez.</b> A análise técnica não substitui a pergunta principal: você aceitaria ser sócio
-                      daquela empresa no preço do strike? A opção também precisa ter liquidez para entrar e sair antes do vencimento.
-                    </List.Item>
-                  </List.Root>
-
-                  <Flex align="center" gap={2} mt={3} mb={1}>
-                    <Flex as="span" color="pastelGreen.fg" fontSize="lg">
-                      <LuTriangleAlert />
-                    </Flex>
-                    <Text fontWeight="semibold">4. Armadilhas comuns</Text>
-                  </Flex>
-                  <List.Root gap={1} ps={5}>
-                    <List.Item>
-                      <b>Achar que tocar a banda inferior garante fundo.</b> Em tendências de baixa fortes, o ativo pode encostar ou passar da banda
-                      inferior várias vezes antes de repicar.
-                    </List.Item>
-                    <List.Item>
-                      <b>Vender PUT colada no preço atual em dia de pânico.</b> A queda eleva o prêmio, mas aumenta muito a chance de exercício em um
-                      ativo que pode continuar caindo.
-                    </List.Item>
-                    <List.Item>
-                      <b>Ignorar eventos próximos.</b> Balanços, dividendos, ex-dividendos e notícias específicas podem gerar gaps que atravessam as
-                      bandas de uma vez.
-                    </List.Item>
-                  </List.Root>
-
-                  <ExplanationItem icone={<LuInfo />}>
-                    <Text fontSize="xs" color="fg.muted" mt={3}>
-                      Conteúdo educacional. Não é recomendação de investimento. Para comparar setups, combine a posição do preço em relação à banda
-                      inferior com o delta da opção e com a disposição real de comprar a ação no strike.
-                    </Text>
-                  </ExplanationItem>
-                </Explanation>
-                <InfoTooltip texto="Baixar imagem" sublinhado={false}>
-                  <BotaoBarra ariaLabel="Baixar imagem" onClick={baixarImagem}>
-                    <LuCamera />
-                  </BotaoBarra>
-                </InfoTooltip>
-                <InfoTooltip texto={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'} sublinhado={false}>
-                  <BotaoBarra
-                    ariaLabel={telaCheia ? 'Sair da tela cheia' : 'Tela cheia'}
-                    {...(sugerirTelaCheia ? { bg: 'pastelGreen.solid', color: 'pastelGreen.contrast' } : {})}
-                    onClick={alternarTelaCheia}
-                  >
-                    {telaCheia ? <LuMinimize /> : <LuMaximize />}
-                  </BotaoBarra>
-                </InfoTooltip>
-              </Flex>
               <Flex
                 color="fg.muted"
                 fontSize="sm"

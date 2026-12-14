@@ -21,7 +21,7 @@ const ChartMenu = ({ grupos, camadas = [], acoes, dentroDaTelaCheia = false, anc
     <Menu.Trigger asChild>
       <Box as="span" display="inline-flex">
         <InfoTooltip texto="Opções do gráfico" sublinhado={false}>
-          <BotaoBarra ariaLabel="Opções do gráfico" boxSize="8" rounded="lg">
+          <BotaoBarra ariaLabel="Opções do gráfico" tamanho="barra">
             <LuEllipsis />
           </BotaoBarra>
         </InfoTooltip>

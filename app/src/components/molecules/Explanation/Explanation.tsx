@@ -20,7 +20,7 @@ const Explanation = ({ titulo, children, fontes, barra = false, dentroDaTelaChei
       gatilho={
         <InfoTooltip texto={tituloDialogo} sublinhado={false}>
           {barra ? (
-            <BotaoBarra ariaLabel={tituloDialogo}>
+            <BotaoBarra ariaLabel={tituloDialogo} tamanho="barra">
               <LuInfo />
             </BotaoBarra>
           ) : (
@@ -32,22 +32,22 @@ const Explanation = ({ titulo, children, fontes, barra = false, dentroDaTelaChei
       }
     >
       <Stack gap={4}>
-      {children}
-      {fontes && fontes.length > 0 && (
-        <ExplanationItem icone={<LuLink />}>
-          <Text fontSize="sm" color="fg.muted">
-            Fontes:{' '}
-            {fontes.map((f, i) => (
-              <Fragment key={f.url}>
-                {i > 0 && ' · '}
-                <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info" display="inline-flex" alignItems="center" minH="8">
-                  {f.label}
-                </Link>
-              </Fragment>
-            ))}
-          </Text>
-        </ExplanationItem>
-      )}
+        {children}
+        {fontes && fontes.length > 0 && (
+          <ExplanationItem icone={<LuLink />}>
+            <Text fontSize="sm" color="fg.muted">
+              Fontes:{' '}
+              {fontes.map((f, i) => (
+                <Fragment key={f.url}>
+                  {i > 0 && ' · '}
+                  <Link href={f.url} target="_blank" rel="noopener noreferrer" color="fg.info" display="inline-flex" alignItems="center" minH="8">
+                    {f.label}
+                  </Link>
+                </Fragment>
+              ))}
+            </Text>
+          </ExplanationItem>
+        )}
       </Stack>
     </ModalDialog>
   );

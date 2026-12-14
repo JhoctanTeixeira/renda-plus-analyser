@@ -9,7 +9,11 @@ const comChakra = (ui: React.ReactElement) => render(<ChakraProvider value={sist
 
 describe('Explanation', () => {
   it('abre o diálogo com o nome do cartão ao clicar no ícone de informação', async () => {
-    comChakra(<Explanation titulo="Gráfico"><p>Texto de ajuda</p></Explanation>);
+    comChakra(
+      <Explanation titulo="Gráfico">
+        <p>Texto de ajuda</p>
+      </Explanation>,
+    );
     fireEvent.click(screen.getByRole('button', { name: 'Entenda: Gráfico' }));
     expect(await screen.findByRole('dialog')).toBeTruthy();
     expect(screen.getByText('Texto de ajuda')).toBeTruthy();

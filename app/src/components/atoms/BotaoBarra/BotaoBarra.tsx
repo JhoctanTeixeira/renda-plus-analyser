@@ -5,7 +5,7 @@ import type { BotaoBarraProps } from './types/BotaoBarra.types';
 // Botão de ícone da barra do gráfico. Estilo único: fundo verde translúcido e contorno que acende no hover e no foco.
 // Quem precisa de outro fundo (ex.: sem fundo) passa a prop por cima.
 // A dica ao passar o mouse é o próprio nome do botão, no tooltip do Chakra
-const BotaoBarra = ({ ariaLabel, children, ...demais }: BotaoBarraProps) => (
+const BotaoBarra = ({ ariaLabel, children, tamanho = 'compacto', ...demais }: BotaoBarraProps) => (
   <InfoTooltip texto={ariaLabel} sublinhado={false}>
     <IconButton
       size="xs"
@@ -18,6 +18,7 @@ const BotaoBarra = ({ ariaLabel, children, ...demais }: BotaoBarraProps) => (
       _hover={{ borderColor: 'pastelGreen.500' }}
       _focusVisible={{ opacity: 1, borderColor: 'pastelGreen.500' }}
       aria-label={ariaLabel}
+      {...(tamanho === 'barra' ? { boxSize: '8', rounded: 'lg' } : {})}
       {...demais}
     >
       {children}

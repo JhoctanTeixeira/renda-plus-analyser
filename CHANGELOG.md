@@ -36,6 +36,8 @@ Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorizaç
 
 ## Gráfico de candles (Bollinger)
 
+- Barra do gráfico: abas, +, opções, informação, baixar imagem e tela cheia com a mesma altura (32 px) e textos em 12 px; informação, baixar imagem e tela cheia saem do cabeçalho do cartão e ficam na barra, junto do + e do menu
+- Cabeçalho do desktop: recarregar à esquerda da logo, ícone do pregão com tooltip (verde aberto, âmbar fechado), dicas com tooltip do Chakra em vez do atributo `title`
 - `30c11b2` (2026-12-13) Indicadores no menu de opções, pelo diálogo **Indicadores** com busca: 126 indicadores da biblioteca `trading-signals` (médias, tendência, momento, volatilidade, volume e estatística), sobrepostos ao preço ou em painel próprio, com limite de cinco ligados e dois painéis, e valores na legenda
 - `5783231` (2026-12-09) Recursos da lightweight-charts no gráfico
 - `97e53de` (2026-12-09) Ajusta controles do gráfico e seletores para mobile

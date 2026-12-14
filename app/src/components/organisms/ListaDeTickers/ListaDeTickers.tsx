@@ -8,10 +8,8 @@ import { corDoValor, formatPercent } from '../../../lib/formatacao/numbers';
 import { useListaDeTickers } from './hooks/useListaDeTickers';
 import type { ListaDeTickersProps } from './types/ListaDeTickers.types';
 
-// Altura comum de todas as abas e dos botões da barra
-const ALTURA_ABA = '12';
-// Botões da barra (+ e opções): mesmo tamanho e mesmo estilo
-const ALTURA_BOTAO = '8';
+// Altura comum de todas as abas e dos botões da barra (+, opções e ações do gráfico)
+const ALTURA_ABA = '8';
 
 // Barra do gráfico: o ativo aberto em destaque (logo, ticker e variação do dia), os outros em quadros com o código,
 // o botão + para adicionar e as ações do gráfico à direita. Clicar num quadro abre aquele ativo
@@ -20,8 +18,8 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
   const podeRemover = lista.length > 1 && lista.includes(ativo);
 
   return (
-    <Flex align="center" gap={2} minW={0} px={2} py={2}>
-      <Flex flex="1" minW={0} align="center" gap={3} overflowX="auto" css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
+    <Flex align="center" gap={2} minW={0} px={2} py={1}>
+      <Flex flex="1" minW={0} align="center" gap={2} overflowX="auto" css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
         {lista.map((ticker) =>
           ticker === ativo ? (
             <Flex
@@ -35,11 +33,11 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
               bg="bg.muted"
               h={ALTURA_ABA}
               px={2}
-              py={1}
+              py={0}
             >
-              <LogoDoTicker ticker={ticker} />
-              <Flex direction="column" lineHeight="1.2">
-                <Text fontWeight="bold" fontSize="sm">
+              <LogoDoTicker ticker={ticker} tamanho="sm" />
+              <Flex direction="column" lineHeight="1">
+                <Text fontWeight="bold" fontSize="xs">
                   {ticker}
                 </Text>
                 <Flex gap={1} fontSize="xs">
@@ -67,7 +65,7 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
                 h={ALTURA_ABA}
                 minW={ALTURA_ABA}
                 px={2}
-                py={1}
+                py={0}
                 justify="center"
                 gap={0.5}
                 align="center"
@@ -78,7 +76,7 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
                 onClick={() => escolher(ticker)}
                 aria-label={`Abrir ${ticker}`}
               >
-                <LogoDoTicker ticker={ticker} />
+                <LogoDoTicker ticker={ticker} tamanho="sm" />
                 <Text fontSize="xs" lineHeight="1" color="fg.muted">
                   {ticker}
                 </Text>
@@ -90,7 +88,7 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
       <Popover.Root open={aberto} onOpenChange={(detalhes) => setAberto(detalhes.open)} positioning={{ placement: 'bottom-end' }}>
         <Popover.Trigger asChild>
           <Box as="span" display="inline-flex" flexShrink={0}>
-            <BotaoBarra ariaLabel="Adicionar ticker" boxSize={ALTURA_BOTAO} rounded="lg">
+            <BotaoBarra ariaLabel="Adicionar ticker" tamanho="barra">
               <LuPlus />
             </BotaoBarra>
           </Box>
