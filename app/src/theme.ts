@@ -51,6 +51,8 @@ const config = defineConfig({
     keyframes: {
       pulsoAlta: { '0%': { backgroundColor: comAlpha(COR_ALTA, 0.25) }, '100%': { backgroundColor: 'transparent' } },
       pulsoBaixa: { '0%': { backgroundColor: comAlpha(COR_BAIXA, 0.25) }, '100%': { backgroundColor: 'transparent' } },
+      // Ícone do pregão aberto: pisca suave, com o verde em destaque
+      pulsoPregao: { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.35 } },
       // Valor recalculado em tabela: pisca em verde uma vez, sem indicar alta ou baixa
       pulsoVerde: { '0%': { backgroundColor: comAlpha(VERDE_PASTEL[500].value, 0.35) }, '100%': { backgroundColor: 'transparent' } },
     },

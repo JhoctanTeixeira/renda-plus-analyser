@@ -52,7 +52,14 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
               </Flex>
               {podeRemover && (
                 <InfoTooltip texto={`Remover ${ticker} da lista`} sublinhado={false}>
-                  <IconButton size="xs" variant="ghost" colorPalette="red" aria-label={`Remover ${ticker} da lista`} onClick={() => remover(ticker)}>
+                  <IconButton
+                    size="2xs"
+                    variant="ghost"
+                    colorPalette="red"
+                    css={{ '& svg': { width: '3', height: '3' } }}
+                    aria-label={`Remover ${ticker} da lista`}
+                    onClick={() => remover(ticker)}
+                  >
                     <LuX />
                   </IconButton>
                 </InfoTooltip>

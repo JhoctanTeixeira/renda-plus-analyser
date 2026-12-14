@@ -12,7 +12,7 @@ const BotaoBarra = ({ ariaLabel, children, tamanho = 'compacto', ...demais }: Bo
       variant="ghost"
       bg="pastelGreen.solid/10"
       color="pastelGreen.fg"
-      css={{ '& svg': { width: '4.5', height: '4.5' } }}
+      css={{ '& svg': { width: '4', height: '4' } }}
       borderWidth="1px"
       borderColor="transparent"
       _hover={{ borderColor: 'pastelGreen.500' }}
