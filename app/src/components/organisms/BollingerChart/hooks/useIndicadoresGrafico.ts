@@ -3,12 +3,13 @@ import { HistogramSeries, LineSeries, LineStyle, type IChartApi, type ISeriesApi
 import { COR_BANDA } from '../../../../lib/constants';
 import { CATALOGO_INDICADORES, type DefinicaoIndicador } from '../../../../lib/indicadores/catalogo';
 import { calcularIndicador, type CandleComVolume, type LinhaIndicador } from '../../../../lib/indicadores/calcularIndicador';
+import { corDaLinhaDoIndicador, type CoresDosIndicadores } from '../../../../lib/indicadores/coresDosIndicadores';
 
 type SerieIndicador = ISeriesApi<'Line'>;
 type GrupoDeSeries = { series: SerieIndicador[]; nomes: string[] };
 
-// Valor atual de uma linha, mostrado na legenda do gráfico
-export type ValorIndicador = { chave: string; nome: string; valor: number };
+// Valor atual de uma linha, mostrado na legenda do gráfico; id e indice dizem de qual linha é, para trocar a cor
+export type ValorIndicador = { chave: string; id: string; indice: number; nome: string; valor: number; cor: string };
 
 type Parametros = {
   chartRef: RefObject<IChartApi | null>;
@@ -17,14 +18,16 @@ type Parametros = {
   ids: string[];
   // Cor escolhida no painel de configuração para o RSI; os demais usam a cor padrão do catálogo
   corDoRsi: string;
+  // Cores escolhidas pelo usuário para cada linha, que valem sobre as padrões
+  coresSalvas: CoresDosIndicadores;
 };
 
 const definicaoDe = (id: string): DefinicaoIndicador | undefined => CATALOGO_INDICADORES.find((definicao) => definicao.id === id);
 
-// Cor de cada linha: o RSI usa a cor do painel de configuração; os demais, a padrão do catálogo
-const corDaLinha = (id: string, indice: number, corDoRsi: string): string => {
-  if (id === 'rsi') return corDoRsi;
-  return definicaoDe(id)?.cores[indice] ?? COR_BANDA;
+// Cor de cada linha: a escolhida pelo usuário; sem escolha, o RSI usa a cor do painel de configuração e os demais, a padrão do catálogo
+const corDaLinha = (id: string, indice: number, corDoRsi: string, coresSalvas: CoresDosIndicadores): string => {
+  const padrao = id === 'rsi' ? corDoRsi : (definicaoDe(id)?.cores[indice] ?? COR_BANDA);
+  return corDaLinhaDoIndicador(id, indice, coresSalvas, padrao);
 };
 
 // Histograma e linha são criados de formas diferentes, mas a mesma interface serve para os dois
@@ -40,7 +43,7 @@ const criarSerie = (chart: IChartApi, linha: LinhaIndicador, cor: string, painel
 };
 
 // Desenha os indicadores ligados: os sobrepostos no gráfico de preço e cada painel num espaço próprio, abaixo dele
-export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi }: Parametros) => {
+export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSalvas }: Parametros) => {
   const grupos = useRef(new Map<string, GrupoDeSeries>());
   // Quais séries existem e em que painel: quando muda, tudo é montado de novo
   const layoutRef = useRef('');
@@ -51,7 +54,7 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi }: Parame
   const chave = ids.join(',');
   const idsEstaveis = useMemo(() => (chave ? chave.split(',') : []), [chave]);
 
-  // Cálculo e desenho: roda quando muda a lista, os dados ou a cor do RSI
+  // Cálculo e desenho: roda quando muda a lista, os dados ou alguma cor
   useEffect(() => {
     let cancelado = false;
 
@@ -74,7 +77,7 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi }: Parame
           const linhas = resultados.get(id);
           if (!linhas) return;
           const painel = definicaoDe(id)?.local === 'painel' ? paineis.indexOf(id) + 1 : 0;
-          const series = linhas.map((linha, i) => criarSerie(chart, linha, corDaLinha(id, i, corDoRsi), painel));
+          const series = linhas.map((linha, i) => criarSerie(chart, linha, corDaLinha(id, i, corDoRsi, coresSalvas), painel));
           mapa.set(id, { series, nomes: linhas.map((linha) => linha.nome) });
           definicaoDe(id)?.niveis?.forEach(({ valor, titulo }) =>
             series[0].createPriceLine({
@@ -96,7 +99,7 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi }: Parame
         const grupo = mapa.get(id);
         if (!linhas || !grupo) return;
         grupo.series.forEach((serie, i) => {
-          serie.applyOptions({ color: corDaLinha(id, i, corDoRsi) });
+          serie.applyOptions({ color: corDaLinha(id, i, corDoRsi, coresSalvas) });
           serie.setData(linhas[i].pontos as never);
         });
       });
@@ -108,9 +111,17 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi }: Parame
       // Legenda: último valor de cada linha, enquanto o cursor não está sobre o gráfico
       const ultimos: ValorIndicador[] = [];
       idsEstaveis.forEach((id) => {
-        resultados.get(id)?.forEach((linha) => {
+        resultados.get(id)?.forEach((linha, indice) => {
           const ultimo = linha.pontos.at(-1);
-          if (ultimo) ultimos.push({ chave: `${id}:${linha.nome}`, nome: linha.nome, valor: ultimo.value });
+          if (ultimo)
+            ultimos.push({
+              chave: `${id}:${linha.nome}`,
+              id,
+              indice,
+              nome: linha.nome,
+              valor: ultimo.value,
+              cor: corDaLinha(id, indice, corDoRsi, coresSalvas),
+            });
         });
       });
       ultimosRef.current = ultimos;
@@ -135,7 +146,7 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi }: Parame
     return () => {
       cancelado = true;
     };
-  }, [chartRef, idsEstaveis, dados, corDoRsi]);
+  }, [chartRef, idsEstaveis, dados, corDoRsi, coresSalvas]);
 
   // Ao passar o cursor, a legenda mostra os valores da barra apontada
   useEffect(() => {
@@ -151,14 +162,22 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi }: Parame
         const grupo = grupos.current.get(id);
         grupo?.series.forEach((serie, i) => {
           const dado = param.seriesData.get(serie);
-          if (dado && 'value' in dado) lista.push({ chave: `${id}:${grupo.nomes[i]}`, nome: grupo.nomes[i], valor: dado.value });
+          if (dado && 'value' in dado)
+            lista.push({
+              chave: `${id}:${grupo.nomes[i]}`,
+              id,
+              indice: i,
+              nome: grupo.nomes[i],
+              valor: dado.value,
+              cor: corDaLinha(id, i, corDoRsi, coresSalvas),
+            });
         });
       });
       setValores(lista);
     };
     chart.subscribeCrosshairMove(aoMover);
     return () => chart.unsubscribeCrosshairMove(aoMover);
-  }, [chartRef]);
+  }, [chartRef, corDoRsi, coresSalvas]);
 
   return valores;
 };

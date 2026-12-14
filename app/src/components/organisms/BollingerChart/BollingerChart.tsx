@@ -78,6 +78,8 @@ import { QuoteHeader } from '../../molecules/QuoteHeader/QuoteHeader';
 import { ChartMenu } from '../../molecules/ChartMenu/ChartMenu';
 import { BotaoBarra } from '../../atoms/BotaoBarra/BotaoBarra';
 import { ParametersPopover } from '../../molecules/ParametersPopover/ParametersPopover';
+import { SeletorDeCor } from '../../molecules/SeletorDeCor/SeletorDeCor';
+import { chaveDaCorDaLinha, mesclarCoresDosIndicadores, type CoresDosIndicadores } from '../../../lib/indicadores/coresDosIndicadores';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { useIndicadoresGrafico } from './hooks/useIndicadoresGrafico';
 import { SeletorIndicadores } from '../SeletorIndicadores/SeletorIndicadores';
@@ -102,6 +104,7 @@ import {
   CAMADAS_PADRAO,
   CHAVE_CAMADAS,
   CHAVE_CORES_DAS_LINHAS,
+  CHAVE_CORES_DOS_INDICADORES,
   chaveDaCamada,
   idsDesenhadosNoGrafico,
   idsIndicadoresLigados,
@@ -276,6 +279,11 @@ const BollingerChart = () => {
   const [coresSalvas, setCoresSalvas] = usePersistido<Partial<CoresDasLinhas>>(CHAVE_CORES_DAS_LINHAS, {});
   const cores = useMemo(() => mesclarCoresDasLinhas(coresSalvas), [coresSalvas]);
   const alterarCor = (chave: keyof CoresDasLinhas, cor: string) => setCoresSalvas({ ...coresSalvas, [chave]: cor });
+  // Cor de cada linha de indicador, escolhida na legenda; sem escolha, vale a padrão do catálogo
+  const [coresIndicadoresSalvas, setCoresIndicadores] = usePersistido<CoresDosIndicadores>(CHAVE_CORES_DOS_INDICADORES, {});
+  const coresIndicadores = useMemo(() => mesclarCoresDosIndicadores(coresIndicadoresSalvas), [coresIndicadoresSalvas]);
+  const alterarCorDoIndicador = (id: string, indice: number, cor: string) =>
+    setCoresIndicadores({ ...coresIndicadores, [chaveDaCorDaLinha(id, indice)]: cor });
   const { valores } = useContext(ContextoValoresSimulacao);
   // Strike e prêmio do simulador valem para o gráfico só quando o ativo do simulador é o que está no gráfico
   // Faixa esperada até o vencimento usa a volatilidade e os dias úteis do simulador, com o último fechamento como preço
@@ -505,6 +513,7 @@ const BollingerChart = () => {
     dados: dadosVivos,
     ids: idsDesenhadosNoGrafico(camadas),
     corDoRsi: cores.rsi,
+    coresSalvas: coresIndicadores,
   });
 
   // Cores das linhas: aplicadas às séries que já existem; o RSI pega a cor quando é criado ou trocado
@@ -881,12 +890,18 @@ const BollingerChart = () => {
             {valoresIndicadores.length > 0 && (
               <Flex wrap="wrap" gap={3} fontSize="xs" alignSelf="flex-start" maxW={{ base: '62%', md: '100%' }}>
                 {valoresIndicadores.map((valor) => (
-                  <Text key={valor.chave} as="span" color="fg.muted">
+                  <Flex key={valor.chave} as="span" align="center" gap={1.5} color="fg.muted">
+                    <SeletorDeCor
+                      cor={valor.cor}
+                      nome={valor.nome}
+                      onMudar={(cor) => alterarCorDoIndicador(valor.id, valor.indice, cor)}
+                      dentroDaTelaCheia={telaCheia}
+                    />
                     {valor.nome}{' '}
                     <Text as="b" color="fg">
                       {fmt(valor.valor)}
                     </Text>
-                  </Text>
+                  </Flex>
                 ))}
               </Flex>
             )}

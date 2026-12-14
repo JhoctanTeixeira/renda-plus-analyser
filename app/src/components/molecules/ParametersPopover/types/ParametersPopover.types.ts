@@ -17,11 +17,10 @@ export type ParametersPopoverProps = {
   children: ReactNode;
 };
 
-// Linhas com seletor de cor: uma por banda (as duas linhas da banda) e uma por linha única
+// Linhas com seletor de cor neste painel: uma por banda (as duas linhas da banda) e uma por média. O RSI escolhe a cor na legenda
 export const ROTULOS_DAS_CORES: { chave: keyof CoresDasLinhas; rotulo: string }[] = [
   { chave: 'bandaDoisDesvios', rotulo: 'Banda de 2 desvios' },
   { chave: 'bandaUmDesvio', rotulo: 'Banda de 1 desvio' },
   { chave: 'media', rotulo: 'Média (20)' },
   { chave: 'media50', rotulo: 'Média de 50' },
-  { chave: 'rsi', rotulo: 'RSI (14)' },
 ];

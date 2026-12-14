@@ -50,6 +50,9 @@ export const CHAVE_CAMADAS = 'renda-plus-camadas-grafico-v1';
 // Cores escolhidas no painel de período e desvios
 export const CHAVE_CORES_DAS_LINHAS = 'renda-plus-cores-linhas-grafico-v1';
 
+// Cor escolhida na legenda de cada linha de indicador (chave `id:indice`)
+export const CHAVE_CORES_DOS_INDICADORES = 'renda-plus-cores-indicadores-v1';
+
 // Título de cada categoria no seletor de indicadores
 export const ROTULOS_CATEGORIAS: Record<CategoriaIndicador, string> = {
   medias: 'Médias',
