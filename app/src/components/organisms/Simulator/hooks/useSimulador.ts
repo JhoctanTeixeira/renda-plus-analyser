@@ -1,6 +1,5 @@
 import type { View } from '../types/Simulator.types';
-import { INITIAL_STATE } from '../types/useSimulador.types';
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { formatNumber, parseBR } from '../../../../lib/formatacao/numbers';
 import { strikesParaEscolha } from '../../../../lib/simulador/strikes';
 import { camposMinimosPreenchidos } from '../schema/camposMinimosPreenchidos';
@@ -13,14 +12,21 @@ import { acharOpcao, estadoDaOpcao, mensagemDaOpcao } from '../../../../lib/plan
 import { cotacaoDaOpcao } from '../../../../lib/simulador/cotacaoOpcao';
 import { hojeComoTexto } from '../../../../lib/datas/diasUteis';
 import { ContextoValoresSimulacao, VALORES_VAZIOS } from '../../../../lib/simulador/valoresSimulacao';
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
+import { aplicarCotacao, atualizarEstado, setModo as definirModo, setVisao as definirVisao } from '../../../../store/simuladorSlice';
 
 // Estado e regras do simulador: posição, valores derivados, publicação para a calculadora, cesta e curvas.
 // A tela só mostra o que este hook devolve.
 const useSimulador = () => {
   // Nenhuma visão no início: o gráfico só aparece depois de escolher 2D, 3D ou Basket
-  const [visao, setVisao] = useState<View | null>(null);
-  const [estado, setEstado] = useState<SimulatorState>(INITIAL_STATE);
-  const [modo, setModo] = useState<SimulatorMode>('datas');
+  // Visão, estado e modo ficam na store: continuam ao trocar de página
+  const dispatch = useAppDispatch();
+  const visao = useAppSelector((s) => s.simulador.visao);
+  const estado = useAppSelector((s) => s.simulador.estado);
+  const modo = useAppSelector((s) => s.simulador.modo);
+  const chaveSincronizada = useAppSelector((s) => s.simulador.chaveSincronizada);
+  const setVisao = (novo: View | null) => dispatch(definirVisao(novo));
+  const setModo = (novo: SimulatorMode) => dispatch(definirModo(novo));
   const [curvas, setCurvas] = usePersistido<SavedCurve[]>('simulador-curvas-v1', DEFAULT_CURVES);
   const [pernas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
@@ -28,7 +34,7 @@ const useSimulador = () => {
   // Ativo, cotação e juros vêm do estado global, alimentado pela consulta do gráfico
   const { simbolo, cotacao: cotacaoAtual, taxaBase, setTaxaBase, opcoes } = useMercado();
 
-  const atualizar = (parcial: Partial<SimulatorState>) => setEstado((e) => ({ ...e, ...parcial }));
+  const atualizar = (parcial: Partial<SimulatorState>) => dispatch(atualizarEstado(parcial));
 
   const S = parseBR(estado.cotacao) || 40;
   const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
@@ -36,11 +42,14 @@ const useSimulador = () => {
   const strikeAtual = effectiveStrike(lista, estado.strike, S);
   const strikes = useMemo(() => strikesParaEscolha(lista, opcoes, estado.tipo, estado.venc), [lista, opcoes, estado.tipo, estado.venc]);
   // Quando a cotação chega, o strike vai para o mais próximo de R$ 2,00 abaixo dela, entre os que existem para o tipo e vencimento
-  const strikeParaCotacao = (ativo: string, cotacaoTexto: string): number => {
-    const cotacaoNumerica = parseBR(cotacaoTexto) || 40;
-    const disponiveis = strikesParaEscolha(strikesForAsset(ativo, cotacaoNumerica, strikesImportados), opcoes, estado.tipo, estado.venc);
-    return strikeSugerido(disponiveis, cotacaoNumerica);
-  };
+  const strikeParaCotacao = useCallback(
+    (ativo: string, cotacaoTexto: string): number => {
+      const cotacaoNumerica = parseBR(cotacaoTexto) || 40;
+      const disponiveis = strikesParaEscolha(strikesForAsset(ativo, cotacaoNumerica, strikesImportados), opcoes, estado.tipo, estado.venc);
+      return strikeSugerido(disponiveis, cotacaoNumerica);
+    },
+    [strikesImportados, opcoes, estado.tipo, estado.venc],
+  );
   const estadoGlobal = useMemo(() => ({ ...estado, ativo: simbolo || estado.ativo, juros: taxaBase }), [estado, simbolo, taxaBase]);
   // Data de hoje guardada ao abrir o simulador, usada quando a opção não tem último negócio na planilha
   const [dataDeHojeInicial] = useState(() => hojeComoTexto());
@@ -116,12 +125,11 @@ const useSimulador = () => {
 
   // Ativo e juros vêm do estado global na própria renderização; a cotação nova atualiza preço e strike sugerido
   const chaveCotacao = cotacaoAtual && simbolo ? `${simbolo}|${cotacaoAtual.preco}` : '';
-  const [chaveSincronizada, setChaveSincronizada] = useState('');
-  if (chaveCotacao && chaveCotacao !== chaveSincronizada && cotacaoAtual) {
+  useEffect(() => {
+    if (!chaveCotacao || chaveCotacao === chaveSincronizada || !cotacaoAtual) return;
     const preco = cotacaoAtual.preco.toFixed(2);
-    setChaveSincronizada(chaveCotacao);
-    setEstado((e) => ({ ...e, cotacao: preco, strike: strikeParaCotacao(simbolo, preco) }));
-  }
+    dispatch(aplicarCotacao({ chave: chaveCotacao, cotacao: preco, strike: strikeParaCotacao(simbolo, preco) }));
+  }, [chaveCotacao, chaveSincronizada, cotacaoAtual, simbolo, strikeParaCotacao, dispatch]);
 
   // Juros do simulador é a taxa base global
   const aoMudarPosicao = (parcial: Partial<SimulatorState>) => {

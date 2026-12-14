@@ -1,41 +1,53 @@
-import { useContext, useMemo, useState } from 'react';
+import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { calculate } from '../../../../lib/financas/calculator';
 import { diasUteisAteVencimento, hojeComoTexto } from '../../../../lib/datas/diasUteis';
 import { parseBR } from '../../../../lib/formatacao/numbers';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { ContextoValoresSimulacao } from '../../../../lib/simulador/valoresSimulacao';
 import { entradasValidas } from '../schema/entradasValidas';
+import { calculadoraSlice } from '../../../../store/calculadoraSlice';
+import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
+
+const acoes = calculadoraSlice.actions;
 
 // Campos da calculadora, sincronizados com o simulador, e o resultado do retorno da operação
 const useCalculadoraRetorno = () => {
-  const [premio, setPremio] = useState('');
-  const [qtd, setQtd] = useState('');
-  const [strike, setStrike] = useState('');
-  const [garantiaManual, setGarantiaManual] = useState('');
-  const [preco, setPreco] = useState('');
-  const [recompra, setRecompra] = useState('');
+  // Campos na store: continuam ao trocar de página
+  const dispatch = useAppDispatch();
+  const campos = useAppSelector((s) => s.calculadora);
+  const { premio, qtd, strike, garantiaManual, preco, recompra } = campos;
+  const setPremio = (valor: string) => dispatch(acoes.setPremio(valor));
+  const setQtd = (valor: string) => dispatch(acoes.setQtd(valor));
+  const setStrike = (valor: string) => dispatch(acoes.setStrike(valor));
+  const setGarantiaManual = (valor: string) => dispatch(acoes.setGarantiaManual(valor));
+  const setPreco = (valor: string) => dispatch(acoes.setPreco(valor));
+  const setRecompra = (valor: string) => dispatch(acoes.setRecompra(valor));
   // Taxa da Renda Plus é a taxa de juros compartilhada pela página (barra de mercado e demais seções)
   const { taxaBase, setTaxaBase } = useMercado();
 
   // Prêmio, quantidade e strike seguem o simulador a cada mudança nele; depois, os campos continuam editáveis
   const { valores } = useContext(ContextoValoresSimulacao);
-  const [valoresVistos, setValoresVistos] = useState(valores);
-  // Dias digitados pelo usuário; nulo enquanto o campo segue o vencimento do simulador
-  const [diasDigitados, setDiasDigitados] = useState<string | null>(null);
-  if (valoresVistos !== valores) {
-    setValoresVistos(valores);
-    setPremio(valores.premio);
-    setQtd(valores.qtd);
-    setStrike(valores.strike);
+  const valoresVistos = useRef(valores);
+  useEffect(() => {
+    const anterior = valoresVistos.current;
+    valoresVistos.current = valores;
+    // Só mudança de conteúdo no simulador sincroniza: uma publicação igual (voltar à página) não sobrescreve a calculadora
+    const mudou =
+      anterior.premio !== valores.premio || anterior.qtd !== valores.qtd || anterior.strike !== valores.strike || anterior.venc !== valores.venc;
+    if (!mudou) return;
     // Vencimento novo no simulador: os dias voltam a ser contados até ele
-    if (valoresVistos.venc !== valores.venc) setDiasDigitados(null);
-  }
+    dispatch(
+      acoes.sincronizarComSimulador({ premio: valores.premio, qtd: valores.qtd, strike: valores.strike, zerarDias: anterior.venc !== valores.venc }),
+    );
+  }, [valores, dispatch]);
+  // Dias digitados pelo usuário; nulo enquanto o campo segue o vencimento do simulador
+  const diasDigitados = campos.dias;
 
   // Dias úteis de hoje (fixo ao abrir a página) até o vencimento do simulador, a mesma contagem do simulador
   const [hoje] = useState(() => hojeComoTexto());
   const diasDoVencimento = diasUteisAteVencimento(valores.venc, hoje);
   const dias = diasDigitados ?? (diasDoVencimento === null ? '' : String(diasDoVencimento));
-  const setDias = (novo: string) => setDiasDigitados(novo);
+  const setDias = (novo: string) => dispatch(acoes.setDias(novo));
 
   const { resultado } = useMemo(() => {
     const valido = entradasValidas({ premio, qtd, strike, garantiaManual, recompra, dias });
@@ -62,8 +74,23 @@ const useCalculadoraRetorno = () => {
   }, [premio, qtd, strike, garantiaManual, preco, recompra, dias, taxaBase]);
 
   return {
-    premio, setPremio, qtd, setQtd, strike, setStrike, garantiaManual, setGarantiaManual,
-    preco, setPreco, recompra, setRecompra, dias, setDias, taxaBase, setTaxaBase, resultado,
+    premio,
+    setPremio,
+    qtd,
+    setQtd,
+    strike,
+    setStrike,
+    garantiaManual,
+    setGarantiaManual,
+    preco,
+    setPreco,
+    recompra,
+    setRecompra,
+    dias,
+    setDias,
+    taxaBase,
+    setTaxaBase,
+    resultado,
   };
 };
 
