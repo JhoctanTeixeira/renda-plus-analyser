@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import { HistogramSeries, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type MouseEventParams, type Time } from 'lightweight-charts';
 import { COR_BANDA } from '../../../../lib/constants';
+import { formatoDePrecoDoGrafico } from '../../../../lib/formatacao/numbers';
 import { CATALOGO_INDICADORES, type DefinicaoIndicador, type ParametrosIndicador } from '../../../../lib/indicadores/catalogo';
 import { calcularIndicador, type CandleComVolume, type LinhaIndicador } from '../../../../lib/indicadores/calcularIndicador';
 import { corDaLinhaDoIndicador, type CoresDosIndicadores } from '../../../../lib/indicadores/coresDosIndicadores';
@@ -42,7 +43,7 @@ const criarSerie = (chart: IChartApi, linha: LinhaIndicador, cor: string, painel
   }
   return chart.addSeries(
     LineSeries,
-    { color: cor, lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: true },
+    { color: cor, lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: true, priceFormat: formatoDePrecoDoGrafico },
     painel,
   ) as SerieIndicador;
 };

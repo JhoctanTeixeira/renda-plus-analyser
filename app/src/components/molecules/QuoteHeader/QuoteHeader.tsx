@@ -1,5 +1,4 @@
 import { Flex, Text } from '@chakra-ui/react';
-import { formatCompact } from '../../../lib/formatacao/numbers';
 import { horaDeBrasilia } from '../../../lib/mercado/pregao';
 import type { QuoteHeaderProps } from './types/QuoteHeader.types';
 
@@ -29,7 +28,6 @@ const QuoteHeader = ({ cotacao, compacto = false, complemento }: QuoteHeaderProp
               whiteSpace="nowrap"
             >
               último negócio {horaDeBrasilia(cotacao.horarioUltimoNegocio)}
-              {cotacao.volume !== null && ` · volume ${formatCompact(cotacao.volume)}`}
             </Text>
           )}
         </Flex>

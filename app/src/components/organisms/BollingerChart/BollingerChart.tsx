@@ -62,7 +62,7 @@ import {
   LuScale,
   LuTriangleAlert,
 } from 'react-icons/lu';
-import { corDoValor, formatNumber, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
+import { corDoValor, formatCompact, formatNumber, formatoDePrecoDoGrafico, formatPercent, parseBR } from '../../../lib/formatacao/numbers';
 import { windowInterval } from '../../../lib/graficos/chartWindow';
 import { PERIODOS, PERIODO_PADRAO, periodoDe } from '../../../lib/graficos/periodos';
 import { formatarHora, rotuloFuso } from '../../../lib/datas/relogio';
@@ -83,6 +83,7 @@ import { SeletorIndicadores } from '../SeletorIndicadores/SeletorIndicadores';
 import { LinhaDeIndicadorNoGrafico } from '../../molecules/LinhaDeIndicadorNoGrafico/LinhaDeIndicadorNoGrafico';
 import { montarCoresDoSeletor } from './utils/coresDoSeletor';
 import { LegendaDeIndicadores } from '../LegendaDeIndicadores/LegendaDeIndicadores';
+import { BotaoRecolherLegenda } from '../../molecules/BotaoRecolherLegenda/BotaoRecolherLegenda';
 import { mesclarOcultos, mesclarParametrosSalvos, parametrosDoIndicador } from '../../../lib/indicadores/configuracaoDosIndicadores';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
@@ -153,7 +154,13 @@ const criarSerie = (chart: IChartApi, tipo: TipoGrafico, velas: Candle[], autosc
     return s as unknown as SeriePreco;
   }
   if (tipo === 'linha') {
-    const s = chart.addSeries(LineSeries, { color: COR_SERIES[2], lineWidth: 2, priceLineVisible: false, ...extra });
+    const s = chart.addSeries(LineSeries, {
+      color: COR_SERIES[2],
+      lineWidth: 2,
+      priceLineVisible: false,
+      priceFormat: formatoDePrecoDoGrafico,
+      ...extra,
+    });
     s.setData(porFechamento as never);
     return s as unknown as SeriePreco;
   }
@@ -259,6 +266,8 @@ const BollingerChart = () => {
   const [tipo, setTipo] = useState<TipoGrafico>('candles');
   const [escala, setEscala] = useState<EscalaPreco>('normal');
   const [fixado, setFixado] = useState(false);
+  // Legenda recolhida: esconde as linhas de indicadores e bandas, deixando só o botão com a contagem
+  const [legendaRecolhida, setLegendaRecolhida] = useState(false);
   const fixadoRef = useRef(false);
   const linhasRef = useRef<IPriceLine[]>([]);
   const marcadoresRef = useRef<ISeriesMarkersPluginApi<Time> | null>(null);
@@ -368,12 +377,12 @@ const BollingerChart = () => {
         vertLine: { style: LineStyle.Dashed },
         horzLine: { style: LineStyle.Dashed },
       },
-      localization: { locale: 'pt-BR', priceFormatter: (p: number) => formatNumber(p, 2), dateFormat: 'dd/MM/yyyy' },
+      localization: { locale: 'pt-BR', dateFormat: 'dd/MM/yyyy' },
       timeScale: { rightOffset: 6, tickMarkFormatter: (time: Time) => (intradiarioRef.current ? dataEHoraDoGrafico(time) : dataDoGrafico(time)) },
     });
     // Candles ocupam a parte de cima; o volume fica numa faixa embaixo
     chart.priceScale('right').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.26 } });
-    const linha = { lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: true };
+    const linha = { lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: true, priceFormat: formatoDePrecoDoGrafico };
     seriesRef.current = {
       superior: chart.addSeries(LineSeries, { ...linha, color: COR_BAIXA }),
       media: chart.addSeries(LineSeries, { ...linha, color: COR_MEDIA }),
@@ -381,9 +390,11 @@ const BollingerChart = () => {
       superior1: chart.addSeries(LineSeries, { ...linha, lineStyle: LineStyle.Dotted, color: COR_BAIXA }),
       inferior1: chart.addSeries(LineSeries, { ...linha, lineStyle: LineStyle.Dotted, color: COR_ALTA }),
       volume: chart.addSeries(HistogramSeries, {
-        priceFormat: { type: 'volume' },
+        // Formato compacto (ex.: 20,1 mi), igual ao que o cabeçalho mostrava
+        priceFormat: { type: 'custom', formatter: formatCompact, minMove: 1 },
         priceScaleId: 'volume',
-        lastValueVisible: false,
+        // O último volume aparece no eixo de preço, embaixo, na faixa do volume
+        lastValueVisible: true,
         priceLineVisible: false,
       }),
       banda: new BandaPreenchida(COR_PREENCHIMENTO_BANDA),
@@ -864,6 +875,9 @@ const BollingerChart = () => {
     />
   );
 
+  // Linhas da legenda: um por indicador ligado e uma por banda ligada
+  const quantidadeDeLinhas = idsNoGrafico.length + (camadas.bandas ? 1 : 0) + (camadas.bandaUm ? 1 : 0);
+
   return (
     <Stack gap={0} rounded="lg" overflow="hidden" bg="bg.panel">
       {!telaCheia && barraDeTickers}
@@ -887,7 +901,7 @@ const BollingerChart = () => {
           overflow={telaCheia ? 'hidden' : 'visible'}
         >
           {carregando && dados.length === 0 && <CarregandoBloco sobreposto rotulo="Carregando gráfico" />}
-          <Stack position="absolute" top={2} left={3} zIndex={10} gap={1} maxW={{ base: '85%', md: '75%' }} pointerEvents="none">
+          <Stack position="absolute" top={2} left={3} zIndex={10} gap={1} maxW={{ base: '75%', md: '75%' }} pointerEvents="none">
             {cotacao && (
               <ParametersPopover
                 dentroDaTelaCheia={telaCheia}
@@ -932,7 +946,7 @@ const BollingerChart = () => {
                 />
               </ParametersPopover>
             )}
-            {idsNoGrafico.length > 0 && (
+            {!legendaRecolhida && idsNoGrafico.length > 0 && (
               <LegendaDeIndicadores
                 ids={idsNoGrafico}
                 valores={valoresIndicadores}
@@ -949,8 +963,8 @@ const BollingerChart = () => {
                 dentroDaTelaCheia={telaCheia}
               />
             )}
-            {(camadas.bandas || camadas.bandaUm) && (
-              <Flex direction="column" gap={1} alignSelf="flex-start" maxW={{ base: '62%', md: '100%' }}>
+            {!legendaRecolhida && (camadas.bandas || camadas.bandaUm) && (
+              <Flex direction="column" gap={1} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
                 {camadas.bandas && (
                   <LinhaDeIndicadorNoGrafico
                     titulo={`BB ${periodo || 20} SMA close ${desvios || 2}`}
@@ -983,6 +997,16 @@ const BollingerChart = () => {
                   />
                 )}
               </Flex>
+            )}
+
+            {quantidadeDeLinhas > 0 && (
+              <Box pointerEvents="auto" alignSelf="flex-start">
+                <BotaoRecolherLegenda
+                  recolhida={legendaRecolhida}
+                  quantidade={quantidadeDeLinhas}
+                  onAlternar={() => setLegendaRecolhida((recolhidaAtual) => !recolhidaAtual)}
+                />
+              </Box>
             )}
           </Stack>
           <Box

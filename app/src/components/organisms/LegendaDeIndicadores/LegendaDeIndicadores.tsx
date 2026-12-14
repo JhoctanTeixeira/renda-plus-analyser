@@ -45,7 +45,7 @@ const LegendaDeIndicadores = ({
   onRemover,
   dentroDaTelaCheia = false,
 }: LegendaDeIndicadoresProps) => (
-  <Flex direction="column" gap={1} alignSelf="flex-start" maxW={{ base: '62%', md: '100%' }}>
+  <Flex direction="column" gap={1} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
     {ids.map((id) => {
       const definicao = definicaoDe(id);
       if (!definicao) return null;

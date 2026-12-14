@@ -47,6 +47,9 @@ const formatCompact = (valor: number): string => {
   return formatNumber(valor, 0);
 };
 
+// Formato dos rótulos de preço no eixo do gráfico: vírgula decimal, como no resto do app
+const formatoDePrecoDoGrafico = { type: 'custom' as const, formatter: (valor: number) => formatNumber(valor, 2), minMove: 0.01 };
+
 // Valores que podem não existir: vazio quando faltam, para a tabela ficar limpa
 const brlOuVazio = (valor: number | null): string =>
   valor === null ? '' : (Math.abs(valor) < 0.005 ? 0 : valor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -55,4 +58,18 @@ const pctOuVazio = (valor: number | null): string =>
 const numOuVazio = (valor: number | null): string =>
   valor === null ? '' : valor.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-export { brlOuVazio, pctOuVazio, numOuVazio, parseBR, formatBRL, formatPercent, formatNumber, formatCompact, formatInput, signed, comSinal, corDoValor };
+export {
+  formatoDePrecoDoGrafico,
+  brlOuVazio,
+  pctOuVazio,
+  numOuVazio,
+  parseBR,
+  formatBRL,
+  formatPercent,
+  formatNumber,
+  formatCompact,
+  formatInput,
+  signed,
+  comSinal,
+  corDoValor,
+};

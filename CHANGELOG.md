@@ -6,6 +6,10 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
 
+- Gráfico: botão de recolher a legenda, no fim das linhas, com a quantidade de linhas ao lado (ex.: "3"); recolhida, a legenda some e o botão vira "Mostrar legendas". O estado vale só para a sessão.
+- Gráfico: a legenda alinha as ações de cada linha numa coluna no celular, e no desktop fica compacta; o nome e os valores quebram dentro da linha, sem empurrar as ações.
+- Gráfico: o volume saiu do cabeçalho e aparece como rótulo no fim do eixo de preço, na faixa do volume (ex.: "23,0 mi"), e os rótulos de preço do eixo voltaram a usar vírgula decimal.
+- Gráfico: as ações de cada linha da legenda (ocultar, parâmetros e remover) têm o mesmo estilo, sem cor de perigo na lixeira, e ganham uma borda fina ao passar o mouse.
 - Gráfico: as duas bandas de Bollinger usam as mesmas linhas da legenda, cada uma com as próprias ações (ocultar, parâmetros e remover), que aparecem só ao passar o mouse; o painel de período e desvios perdeu a seção de cores, que agora fica só nas bolinhas das linhas
 - Gráfico: cada indicador ligado vira uma linha na legenda, com cor, nome e parâmetros (ex.: "SMA 20"), valor e três ações: ocultar (sem desligar, continua contando no limite), parâmetros (engrenagem, com "Restaurar padrão") e remover (lixeira); os parâmetros editados passam a valer no cálculo e ficam salvos no navegador
 - Gráfico: a legenda de bandas mostra também a banda de 1 desvio ("BB 20 SMA close 1"), acima da de 2 desvios, quando ela está ligada
