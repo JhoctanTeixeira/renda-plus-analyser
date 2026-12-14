@@ -5,7 +5,7 @@ import type { MenuAcoesLateralProps } from './types/MenuAcoesLateral.types';
 
 // Ações do cabeçalho na coluna lateral do desktop, com o mesmo visual dos links de página
 const MenuAcoesLateral = ({ acoes, recolhido = false }: MenuAcoesLateralProps) => (
-  <Stack as="nav" aria-label="Ações" gap={1}>
+  <Stack as="nav" aria-label="Ações" gap={1} css={{ '& svg': { width: '5', height: '5', flexShrink: '0' } }}>
     {acoes.map((acao) => {
       const botao = (
         <Button
@@ -31,7 +31,7 @@ const MenuAcoesLateral = ({ acoes, recolhido = false }: MenuAcoesLateralProps) =
       return (
         <Fragment key={acao.valor}>
           {recolhido ? (
-            <InfoTooltip texto={acao.label} sublinhado={false}>
+            <InfoTooltip texto={acao.label} sublinhado={false} posicao="right">
               {botao}
             </InfoTooltip>
           ) : (

@@ -36,7 +36,7 @@ const MenuNavegacao = ({ orientacao, recolhido = false }: MenuNavegacaoProps) =>
     return (
       <Fragment key={item.caminho}>
         {recolhido ? (
-          <InfoTooltip texto={item.label} sublinhado={false}>
+          <InfoTooltip texto={item.label} sublinhado={false} posicao="right">
             {link}
           </InfoTooltip>
         ) : (
@@ -53,7 +53,7 @@ const MenuNavegacao = ({ orientacao, recolhido = false }: MenuNavegacaoProps) =>
       </Flex>
     );
   return (
-    <Stack as="nav" aria-label="Páginas" gap={1}>
+    <Stack as="nav" aria-label="Páginas" gap={1} css={{ '& svg': { width: '5', height: '5', flexShrink: '0' } }}>
       {itens}
     </Stack>
   );

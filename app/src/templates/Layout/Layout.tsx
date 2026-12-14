@@ -84,6 +84,7 @@ const Layout = ({ children }: LayoutProps) => {
             variant="ghost"
             size="sm"
             flexShrink={0}
+            css={{ '& svg': { width: '5', height: '5', flexShrink: '0' } }}
             aria-label={menuRecolhido ? 'Expandir menu' : 'Recolher menu'}
             aria-expanded={!menuRecolhido}
             onClick={() => setMenuRecolhido((recolhido) => !recolhido)}
