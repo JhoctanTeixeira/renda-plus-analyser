@@ -114,18 +114,18 @@ const Simulator = () => {
         onChange={aoMudarPosicao}
         p={p}
         cotacao={cotacao}
-        temEntrada={temEntrada}
         lista={lista}
         strikes={strikes}
         opcaoSelecionada={opcaoSelecionada}
         status={status}
-        mostrarPrecoEVolatilidade={visao === 'precoVol'}
       />
 
       <Stack gap={4} borderWidth="1px" borderColor="pastelGreen.solid" rounded="md" p={3} bg="bg.subtle">
         <Flex gap={2} wrap="nowrap" align="center">
           <Box flex="1" minW={0}>
             <SegmentedControl
+              larguraTotal
+              somenteIconeNoMobile
               label="Visão do simulador"
               valor={visao ?? ''}
               onChange={(v) => setVisao(v as View)}
@@ -153,7 +153,11 @@ const Simulator = () => {
           />
         )}
         {visao === 'precoVol' &&
-          (p ? <PrecoVolatilidadeChart p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver o gráfico.</Text>)}
+          (p ? (
+            <PrecoVolatilidadeChart p={p} temEntrada={temEntrada} />
+          ) : (
+            <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver o gráfico.</Text>
+          ))}
         {visao === '3d' &&
           (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
         {visao === 'basket' &&

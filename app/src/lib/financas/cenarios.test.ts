@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { cenariosDePrecoEVolatilidade, cenariosDoAtivo, curvasDePrecoEVolatilidade } from './cenarios';
+import { cenariosDePrecoEVolatilidade, curvasDePrecoEVolatilidade } from './cenarios';
 
 const P = {
   tipo: 'put' as const,
@@ -16,13 +16,6 @@ const P = {
 };
 
 describe('cenários da posição', () => {
-  it('cria quatro cenários de preço, cada um com o preço da ação daquele cenário', () => {
-    const linhas = cenariosDoAtivo(P);
-    expect(linhas.map((l) => l.chave)).toEqual([-0.1, -0.05, 0.05, 0.1]);
-    expect(linhas[0].S).toBeCloseTo(36, 6);
-    expect(linhas.every((l) => l.vol === P.vol)).toBe(true);
-  });
-
   it('combina cada variação do preço com 5 pontos abaixo e acima da volatilidade', () => {
     const linhas = cenariosDePrecoEVolatilidade(P);
     expect(linhas).toHaveLength(8);
@@ -49,7 +42,7 @@ describe('cenários da posição', () => {
   });
 
   it('PUT vendida com ação acima do strike no vencimento: resultado é o prêmio (0,75 × 200 = R$ 150)', () => {
-    const linhas = cenariosDoAtivo({ ...P, S: 50 });
+    const linhas = cenariosDePrecoEVolatilidade({ ...P, S: 50 });
     expect(linhas.every((l) => Math.abs(l.plVencimento - 150) < 1e-6)).toBe(true);
   });
 });

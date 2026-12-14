@@ -14,13 +14,6 @@ const resultadoEm = (p: PricingParams, S: number, vol: number): Pick<LinhaDeCena
   plVencimento: position(positionParams(p), S, vol, 0).pl,
 });
 
-// Cenários de variação do preço do ativo, com a volatilidade atual
-const cenariosDoAtivo = (p: PricingParams): LinhaDeCenario[] =>
-  VARIACOES_DO_ATIVO.map((variacao) => {
-    const S = p.S * (1 + variacao);
-    return { chave: variacao, S, vol: p.vol, ...resultadoEm(p, S, p.vol) };
-  });
-
 // Cenário que combina uma variação do preço com uma variação da volatilidade (em pontos percentuais)
 type LinhaDePrecoEVolatilidade = LinhaDeCenario & { variacao: number; pontosDeVolatilidade: number };
 
@@ -61,5 +54,5 @@ const curvasDePrecoEVolatilidade = (p: PricingParams, n = 80): CurvaDePrecoEVola
   return [...noVencimento, { nome: 'Hoje, vol. atual', pontos: pontosDe(p.vol, p.diasAte) }];
 };
 
-export { cenariosDoAtivo, cenariosDePrecoEVolatilidade, curvasDePrecoEVolatilidade };
+export { cenariosDePrecoEVolatilidade, curvasDePrecoEVolatilidade };
 export type { LinhaDeCenario, LinhaDePrecoEVolatilidade };

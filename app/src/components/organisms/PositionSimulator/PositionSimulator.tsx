@@ -2,29 +2,15 @@ import { Box, Grid, Stack, Text } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { Combobox } from '../../atoms/Combobox/Combobox';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
-import { formatBRL, formatNumber, signed, parseBR } from '../../../lib/formatacao/numbers';
-import { cenariosDePrecoEVolatilidade, cenariosDoAtivo } from '../../../lib/financas/cenarios';
+import { formatBRL, formatNumber, parseBR } from '../../../lib/formatacao/numbers';
 import { effectiveStrike } from '../../../lib/simulador/strikes';
 import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
-import { AJUDA_CENARIO } from './types/PositionSimulator.types';
-import { ScenarioTable } from './ScenarioTable/ScenarioTable';
 import { OptionQuote } from '../OptionQuote/OptionQuote';
 import type { PositionSimulatorProps } from './types/PositionSimulator.types';
 
-// Campos do lançamento (C/V, tipo, vencimento e strike), quantidade, preço e volatilidade, cotação da opção e cenários.
+// Campos do lançamento (C/V, tipo, vencimento e strike), quantidade, preço e volatilidade e cotação da opção.
 // Os juros vêm da taxa de juros da barra de mercado.
-const PositionSimulator = ({
-  estado,
-  onChange,
-  p,
-  cotacao,
-  temEntrada,
-  lista,
-  strikes,
-  opcaoSelecionada,
-  status,
-  mostrarPrecoEVolatilidade,
-}: PositionSimulatorProps) => {
+const PositionSimulator = ({ estado, onChange, p, cotacao, lista, strikes, opcaoSelecionada, status }: PositionSimulatorProps) => {
   const S = parseBR(estado.cotacao) || 40;
   const faltaCotacao = estado.cotacao.trim() === '' || estado.qtd.trim() === '';
   const mensagem = status || (faltaCotacao ? 'Informe a quantidade e a cotação do ativo para ver a cotação da opção.' : '');
@@ -128,33 +114,6 @@ const PositionSimulator = ({
       )}
 
       {cotacao && <OptionQuote cotacao={cotacao} />}
-
-      {p && temEntrada && (
-        <Grid templateColumns={{ base: '1fr', md: 'repeat(2, 1fr)' }} gap={4}>
-          <ScenarioTable
-            titulo="Preço do ativo × tempo"
-            primeiraColuna={{ titulo: 'Variação do ativo', ajuda: AJUDA_CENARIO.variacaoAtivo }}
-            linhas={cenariosDoAtivo(p).map((l) => ({
-              chave: l.chave,
-              texto: `${signed(Math.round(l.chave * 100))}% (${formatBRL(l.S)})`,
-              plHoje: l.plHoje,
-              plVencimento: l.plVencimento,
-            }))}
-          />
-          {mostrarPrecoEVolatilidade && (
-            <ScenarioTable
-              titulo="Preço × volatilidade"
-              primeiraColuna={{ titulo: 'Ativo e volatilidade', ajuda: AJUDA_CENARIO.precoEVolatilidade }}
-              linhas={cenariosDePrecoEVolatilidade(p).map((l) => ({
-                chave: l.chave,
-                texto: `${signed(Math.round(l.variacao * 100))}% (${formatBRL(l.S)}), vol. ${signed(l.pontosDeVolatilidade)} p.p.`,
-                plHoje: l.plHoje,
-                plVencimento: l.plVencimento,
-              }))}
-            />
-          )}
-        </Grid>
-      )}
     </Stack>
   );
 };
