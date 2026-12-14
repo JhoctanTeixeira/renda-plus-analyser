@@ -35,7 +35,7 @@ npm run format:check # confere a formatação sem alterar arquivos
 npx vitest run   # testes das fórmulas
 ```
 
-Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx vitest run` passando.
+Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx vitest run` passando, e a tela conferida no navegador para não haver controle ou informação repetida (ver "Controle só em um lugar" e "Informação só uma vez" em Regras de interface).
 
 ## Cores e modo
 
@@ -195,6 +195,8 @@ Pedidos que se repetiram ao longo do trabalho e viram regra:
 - **Valores de exemplo**: exemplos iniciais devem ser realistas e documentados no código (ex.: a cesta padrão). Campo vazio que zera o resultado precisa ser explicado no diálogo de ajuda do cartão.
 - **Menu**: coluna lateral no desktop e barra inferior com ícones no celular (`MenuNavegacao`). Só páginas aparecem no menu. Seções dentro de uma página (ex.: Simulador, Calculadora, Ganhos) não viram item de menu. A página inicial se chama "Home".
 - **Informação só uma vez**: não repetir na mesma tela o que já aparece em outro lugar (título que repete campo, contagem que repete a tabela, texto de status que repete o botão).
+- **Controle só em um lugar**: antes de criar um botão, um seletor ou um campo, procurar se a mesma ação ou o mesmo valor já existe na tela. Não repetir a mesma ação fora da linha que ela controla (ex.: olho e engrenagem soltos ao lado de uma linha que já tem os próprios), nem o mesmo seletor em dois lugares (ex.: cor no painel e na bolinha da legenda). Quando duas partes da tela têm a mesma estrutura, usar um só componente (ex.: a linha de indicador serve também para as bandas de Bollinger).
+- **Ações de linha** (legenda, lista, tabela): os botões de ocultar e configurar ficam sem borda (`variant="ghost"`) e só aparecem com o mouse sobre a linha (`opacity` `{ base: 1, md: 0 }` com `_groupHover` e `_focusWithin`), porque no celular não há hover. A linha tem `className="group"`. A exceção é o botão de remover, que segue a regra abaixo.
 - **Remover**: botão de remover é só ícone, vermelho, com contorno (`IconButton` `variant="outline"` `colorPalette="red"`), com `aria-label` e dica no tooltip do Chakra (`InfoTooltip`). Não usar texto junto ao ícone.
 - **Valores fictícios**: exemplos com números inventados são marcados como "Exemplo ilustrativo" nas explicações.
 - **Interação**: depois de mudar interface, conferir no navegador (captura de tela ou teste com puppeteer) antes de dar por pronto.

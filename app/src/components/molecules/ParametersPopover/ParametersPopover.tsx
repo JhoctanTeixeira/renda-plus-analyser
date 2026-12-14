@@ -1,10 +1,8 @@
-import { CloseButton, Flex, Popover, Portal, Stack, Text } from '@chakra-ui/react';
-import { ColorInput } from '../../atoms/ColorInput/ColorInput';
+import { CloseButton, Flex, Popover, Portal, Stack } from '@chakra-ui/react';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import type { ParametersPopoverProps } from './types/ParametersPopover.types';
-import { ROTULOS_DAS_CORES } from './types/ParametersPopover.types';
 
-// Painel com o período, os desvios e as cores das linhas, aberto pelo rótulo do gráfico
+// Painel com o período e os desvios da Bollinger, aberto pela legenda. As cores ficam nas bolinhas de cada linha da legenda
 const ParametersPopover = ({
   aberto,
   onAbertoChange,
@@ -12,8 +10,6 @@ const ParametersPopover = ({
   onPeriodo,
   desvios,
   onDesvios,
-  cores,
-  onMudarCor,
   dentroDaTelaCheia = false,
   children,
 }: ParametersPopoverProps) => (
@@ -32,17 +28,6 @@ const ParametersPopover = ({
                 <NumberField label="Período" valor={periodo} onMudar={onPeriodo} casas={0} placeholder="20" />
                 <NumberField label="Desvios" valor={desvios} onMudar={onDesvios} casas={1} placeholder="2" />
               </Flex>
-              <Stack gap={2} borderTopWidth="1px" borderColor="border" pt={3}>
-                <Text fontSize="xs" fontWeight="semibold" color="fg.muted">
-                  Cores das linhas
-                </Text>
-                {ROTULOS_DAS_CORES.map(({ chave, rotulo }) => (
-                  <Flex key={chave} align="center" justify="space-between" gap={3}>
-                    <Text fontSize="sm">{rotulo}</Text>
-                    <ColorInput valor={cores[chave]} onMudar={(cor) => onMudarCor(chave, cor)} nomeAcessivel={`Cor: ${rotulo}`} />
-                  </Flex>
-                ))}
-              </Stack>
             </Stack>
           </Popover.Body>
           <Popover.CloseTrigger asChild>

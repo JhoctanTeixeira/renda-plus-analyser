@@ -6,6 +6,7 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
 
+- Gráfico: as duas bandas de Bollinger usam as mesmas linhas da legenda, cada uma com as próprias ações (ocultar, parâmetros e remover), que aparecem só ao passar o mouse; o painel de período e desvios perdeu a seção de cores, que agora fica só nas bolinhas das linhas
 - Gráfico: cada indicador ligado vira uma linha na legenda, com cor, nome e parâmetros (ex.: "SMA 20"), valor e três ações: ocultar (sem desligar, continua contando no limite), parâmetros (engrenagem, com "Restaurar padrão") e remover (lixeira); os parâmetros editados passam a valer no cálculo e ficam salvos no navegador
 - Gráfico: a legenda de bandas mostra também a banda de 1 desvio ("BB 20 SMA close 1"), acima da de 2 desvios, quando ela está ligada
 - Gráfico: o modal **Indicadores** mostra a cor de cada linha ligada (bolinha ao lado do nome) e lista as camadas ligadas em **Ligados**, como a banda de 1 desvio

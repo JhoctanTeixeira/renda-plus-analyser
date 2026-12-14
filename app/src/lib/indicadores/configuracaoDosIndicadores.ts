@@ -78,6 +78,11 @@ export const resumoDosParametros = (parametros: ParametrosIndicador): string =>
 export const nomeDaLinhaIndicador = (definicao: DefinicaoIndicador): string =>
   definicao.saidas.length === 1 ? definicao.saidas[0].nome : definicao.nome.replace(/\s*\(.*\)$/, '');
 
+// Id da banda de 1 desvio quando oculta: não é indicador do catálogo, mas pode ficar oculta como as demais linhas
+export const ID_BANDA_UM = 'bandaUm';
+
 // Ids dos indicadores ocultos (ligados, mas sem desenho no gráfico); ids desconhecidos são descartados
 export const mesclarOcultos = (guardado: unknown): string[] =>
-  Array.isArray(guardado) ? guardado.filter((id): id is string => typeof id === 'string' && definicaoDe(id) !== undefined) : [];
+  Array.isArray(guardado)
+    ? guardado.filter((id): id is string => typeof id === 'string' && (definicaoDe(id) !== undefined || id === ID_BANDA_UM))
+    : [];

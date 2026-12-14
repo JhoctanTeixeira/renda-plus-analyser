@@ -20,7 +20,7 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import { Box, Flex, List, Stack, Text } from '@chakra-ui/react';
+import { Box, Flex, IconButton, List, Stack, Text } from '@chakra-ui/react';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { toCandles, toVolumeBars } from '../../../lib/mercado/brapi';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
@@ -48,8 +48,6 @@ import { CarregandoBloco } from '../../molecules/CarregandoBloco/CarregandoBloco
 import { ListaDeTickers } from '../ListaDeTickers/ListaDeTickers';
 import {
   LuCamera,
-  LuEye,
-  LuEyeOff,
   LuSettings,
   LuChartArea,
   LuChartCandlestick,
@@ -82,7 +80,7 @@ import { chaveDaCorDaLinha, mesclarCoresDosIndicadores, type CoresDosIndicadores
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { useIndicadoresGrafico } from './hooks/useIndicadoresGrafico';
 import { SeletorIndicadores } from '../SeletorIndicadores/SeletorIndicadores';
-import { LinhaDaLegendaDeBandas } from '../../molecules/LinhaDaLegendaDeBandas/LinhaDaLegendaDeBandas';
+import { LinhaDeIndicadorNoGrafico } from '../../molecules/LinhaDeIndicadorNoGrafico/LinhaDeIndicadorNoGrafico';
 import { montarCoresDoSeletor } from './utils/coresDoSeletor';
 import { LegendaDeIndicadores } from '../LegendaDeIndicadores/LegendaDeIndicadores';
 import { mesclarOcultos, mesclarParametrosSalvos, parametrosDoIndicador } from '../../../lib/indicadores/configuracaoDosIndicadores';
@@ -202,6 +200,8 @@ const criarSerie = (chart: IChartApi, tipo: TipoGrafico, velas: Candle[], autosc
 };
 
 const fmt = (v?: number) => (v === undefined ? '-' : formatNumber(v, 2));
+// Superior, média e inferior de uma banda na legenda; vazio enquanto não há dado
+const valoresDaBanda = (sup?: number, med?: number, inf?: number): string[] => (sup === undefined ? [] : [fmt(sup), fmt(med), fmt(inf)]);
 
 // Dados do candle no índice, com variação sobre o fechamento do candle anterior
 const velaComVariacao = (velas: Candle[], indice: number): VelaLegenda | undefined => {
@@ -341,6 +341,16 @@ const BollingerChart = () => {
   // Na horizontal, fora da tela cheia, o botão de tela cheia fica destacado como sugestão
   const sugerirTelaCheia = paisagem && !telaCheia;
   const [painelParametrosAberto, setPainelParametrosAberto] = useState(false);
+  // Cor da banda de 1 desvio, usada pela linha da legenda e pelo seletor de camadas
+  const coresBandaUm = [{ nome: 'Banda de 1 desvio', cor: cores.bandaUmDesvio, onMudar: (c: string) => alterarCor('bandaUmDesvio', c) }];
+  // Engrenagem das linhas de banda: abre o painel de período e desvios
+  const botaoParametros = (
+    <InfoTooltip texto="Período e desvios" sublinhado={false}>
+      <IconButton variant="ghost" size="xs" aria-label="Período e desvios" onClick={() => setPainelParametrosAberto(true)}>
+        <LuSettings />
+      </IconButton>
+    </InfoTooltip>
+  );
   const [seletorAberto, setSeletorAberto] = useState(false);
 
   const dadosRef = useRef<Candle[]>([]);
@@ -507,8 +517,8 @@ const BollingerChart = () => {
     const k = Math.max(0.1, parseBR(desvios) || 2);
     const bandas = calculateBollinger(dadosVivos, p, k);
     const bandasDeUm = calculateBollinger(dadosVivos, p, 1);
-    const exibirBandas = camadas.bandas;
-    const exibirBandaUm = camadas.bandaUm;
+    const exibirBandas = camadas.bandas && !ocultos.includes('bollinger');
+    const exibirBandaUm = camadas.bandaUm && !ocultos.includes('bandaUm');
     s.superior1?.setData((exibirBandaUm ? bandasDeUm.superior : []) as never);
     s.inferior1?.setData((exibirBandaUm ? bandasDeUm.inferior : []) as never);
     s.superior.setData((exibirBandas ? bandas.superior : []) as never);
@@ -527,7 +537,7 @@ const BollingerChart = () => {
       vela: ultimo >= 0 ? velaComVariacao(dadosVivos, ultimo) : undefined,
     };
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
-  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm]);
+  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm, ocultos]);
 
   // Indicadores ligados: sobrepostos ao preço, ou em painel próprio abaixo dele (o Bollinger tem desenho próprio, acima)
   const valoresIndicadores = useIndicadoresGrafico({
@@ -829,7 +839,7 @@ const BollingerChart = () => {
                 label: 'Banda de 1 desvio',
                 marcado: camadas.bandaUm,
                 onMudar: (m) => alterarCamada('bandaUm', m),
-                cores: [{ nome: 'Banda de 1 desvio', cor: cores.bandaUmDesvio, onMudar: (c) => alterarCor('bandaUmDesvio', c) }],
+                cores: coresBandaUm,
               },
               { valor: 'faixa', label: 'Faixa até vencimento', marcado: camadas.faixa, onMudar: (m) => alterarCamada('faixa', m) },
               { valor: 'faixa52', label: 'Mínima e máxima de 52 semanas', marcado: camadas.faixa52, onMudar: (m) => alterarCamada('faixa52', m) },
@@ -881,8 +891,6 @@ const BollingerChart = () => {
             {cotacao && (
               <ParametersPopover
                 dentroDaTelaCheia={telaCheia}
-                cores={cores}
-                onMudarCor={alterarCor}
                 aberto={painelParametrosAberto}
                 onAbertoChange={setPainelParametrosAberto}
                 periodo={periodo}
@@ -941,77 +949,40 @@ const BollingerChart = () => {
                 dentroDaTelaCheia={telaCheia}
               />
             )}
-            {(legenda.sup !== undefined || legenda.sup1 !== undefined) && (
-              <InfoTooltip texto="Período e desvios" sublinhado={false}>
-                <Box
-                  className="group"
-                  alignSelf="flex-start"
-                  fontSize="xs"
-                  whiteSpace="nowrap"
-                  pointerEvents="auto"
-                  cursor="pointer"
-                  onClick={() => setPainelParametrosAberto(true)}
-                  borderWidth="1px"
-                  borderColor="transparent"
-                  rounded="sm"
-                  px={0}
-                  py={0}
-                  _hover={{ borderColor: 'pastelGreen.500' }}
-                >
-                  {legenda.sup1 !== undefined && (
-                    <LinhaDaLegendaDeBandas
-                      periodo={periodo || 20}
-                      desvios={1}
-                      valores={[
-                        { texto: fmt(legenda.sup1), cor: COR_GRAFICO[modo].baixaTexto },
-                        { texto: fmt(legenda.med), cor: COR_GRAFICO[modo].texto },
-                        { texto: fmt(legenda.inf1), cor: COR_GRAFICO[modo].altaTexto },
-                      ]}
-                    />
-                  )}
-                  <LinhaDaLegendaDeBandas
-                    periodo={periodo || 20}
-                    desvios={desvios || 2}
-                    valores={[
-                      { texto: fmt(legenda.sup), cor: COR_GRAFICO[modo].baixaTexto },
-                      { texto: fmt(legenda.med), cor: COR_GRAFICO[modo].texto },
-                      { texto: fmt(legenda.inf), cor: COR_GRAFICO[modo].altaTexto },
-                    ]}
-                  >
-                    {fixado && (
-                      <Text as="span" color="fg.muted">
-                        {' '}
-                        · fixado
-                      </Text>
-                    )}
-                  </LinhaDaLegendaDeBandas>
-                  <BotaoBarra
-                    ariaLabel={camadas.bandas ? 'Ocultar bandas' : 'Mostrar bandas'}
-                    ml={2}
-                    bg="transparent"
-                    opacity={{ base: 1, md: 0 }}
-                    _groupHover={{ opacity: 1 }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      alterarCamada('bandas', !camadas.bandas);
-                    }}
-                  >
-                    {camadas.bandas ? <LuEye /> : <LuEyeOff />}
-                  </BotaoBarra>
-                  <BotaoBarra
-                    ariaLabel="Período e desvios"
-                    bg="transparent"
-                    opacity={{ base: 1, md: 0 }}
-                    _groupHover={{ opacity: 1 }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setPainelParametrosAberto(true);
-                    }}
-                  >
-                    <LuSettings />
-                  </BotaoBarra>
-                </Box>
-              </InfoTooltip>
+            {(camadas.bandas || camadas.bandaUm) && (
+              <Flex direction="column" gap={1} alignSelf="flex-start" maxW={{ base: '62%', md: '100%' }}>
+                {camadas.bandas && (
+                  <LinhaDeIndicadorNoGrafico
+                    titulo={`BB ${periodo || 20} SMA close ${desvios || 2}`}
+                    cores={coresDoSeletor.bollinger}
+                    valores={ocultos.includes('bollinger') ? [] : valoresDaBanda(legenda.sup, legenda.med, legenda.inf)}
+                    oculto={ocultos.includes('bollinger')}
+                    onAlternarOculto={() => alternarOculto('bollinger')}
+                    onRemover={() => alterarCamada('bandas', false)}
+                    configuracao={botaoParametros}
+                    extra={
+                      fixado ? (
+                        <Text as="span" color="fg.muted">
+                          · fixado
+                        </Text>
+                      ) : undefined
+                    }
+                    dentroDaTelaCheia={telaCheia}
+                  />
+                )}
+                {camadas.bandaUm && (
+                  <LinhaDeIndicadorNoGrafico
+                    titulo={`BB ${periodo || 20} SMA close 1`}
+                    cores={coresBandaUm}
+                    valores={ocultos.includes('bandaUm') ? [] : valoresDaBanda(legenda.sup1, legenda.med, legenda.inf1)}
+                    oculto={ocultos.includes('bandaUm')}
+                    onAlternarOculto={() => alternarOculto('bandaUm')}
+                    onRemover={() => alterarCamada('bandaUm', false)}
+                    configuracao={botaoParametros}
+                    dentroDaTelaCheia={telaCheia}
+                  />
+                )}
+              </Flex>
             )}
           </Stack>
           <Box

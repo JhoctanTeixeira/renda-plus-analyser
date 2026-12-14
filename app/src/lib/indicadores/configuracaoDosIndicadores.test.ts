@@ -58,5 +58,6 @@ describe('mesclarOcultos', () => {
   it('mantém só ids de indicadores que existem', () => {
     expect(mesclarOcultos(['sma', 'nada', 3])).toEqual(['sma']);
     expect(mesclarOcultos('sma')).toEqual([]);
+    expect(mesclarOcultos(['bandaUm', 'bollinger'])).toEqual(['bandaUm', 'bollinger']);
   });
 });

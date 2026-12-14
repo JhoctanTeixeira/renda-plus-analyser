@@ -4,7 +4,7 @@ import type { LinhaDeIndicadorNoGraficoProps } from './types/LinhaDeIndicadorNoG
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { SeletorDeCor } from '../SeletorDeCor/SeletorDeCor';
 
-// Uma linha da legenda de indicadores: cor, nome com parâmetros, valor e as ações do indicador
+// Uma linha da legenda: cor, nome com parâmetros, valor e as ações. As ações só aparecem com o mouse sobre a linha (e sempre no celular)
 const LinhaDeIndicadorNoGrafico = ({
   titulo,
   cores,
@@ -13,9 +13,10 @@ const LinhaDeIndicadorNoGrafico = ({
   onAlternarOculto,
   onRemover,
   configuracao,
+  extra,
   dentroDaTelaCheia = false,
 }: LinhaDeIndicadorNoGraficoProps) => (
-  <Flex align="center" gap={1.5} fontSize="xs" color="fg.muted" pointerEvents="auto" opacity={oculto ? 0.5 : 1} minW={0}>
+  <Flex className="group" align="center" gap={1.5} fontSize="xs" color="fg.muted" pointerEvents="auto" opacity={oculto ? 0.5 : 1} minW={0}>
     {cores.map((corDaLinha) => (
       <SeletorDeCor
         key={corDaLinha.nome}
@@ -33,17 +34,20 @@ const LinhaDeIndicadorNoGrafico = ({
         {valor}
       </Text>
     ))}
-    <InfoTooltip texto={oculto ? 'Mostrar no gráfico' : 'Ocultar no gráfico'} sublinhado={false}>
-      <IconButton variant="ghost" size="xs" aria-label={`${oculto ? 'Mostrar' : 'Ocultar'} ${titulo}`} onClick={onAlternarOculto}>
-        {oculto ? <LuEyeOff /> : <LuEye />}
-      </IconButton>
-    </InfoTooltip>
-    {configuracao}
-    <InfoTooltip texto="Remover do gráfico" sublinhado={false}>
-      <IconButton variant="outline" colorPalette="red" size="xs" aria-label={`Remover ${titulo}`} onClick={onRemover}>
-        <LuTrash2 />
-      </IconButton>
-    </InfoTooltip>
+    {extra}
+    <Flex align="center" opacity={{ base: 1, md: 0 }} _groupHover={{ opacity: 1 }} _focusWithin={{ opacity: 1 }}>
+      <InfoTooltip texto={oculto ? 'Mostrar no gráfico' : 'Ocultar no gráfico'} sublinhado={false}>
+        <IconButton variant="ghost" size="xs" aria-label={`${oculto ? 'Mostrar' : 'Ocultar'} ${titulo}`} onClick={onAlternarOculto}>
+          {oculto ? <LuEyeOff /> : <LuEye />}
+        </IconButton>
+      </InfoTooltip>
+      {configuracao}
+      <InfoTooltip texto="Remover do gráfico" sublinhado={false}>
+        <IconButton variant="outline" colorPalette="red" size="xs" aria-label={`Remover ${titulo}`} onClick={onRemover}>
+          <LuTrash2 />
+        </IconButton>
+      </InfoTooltip>
+    </Flex>
   </Flex>
 );
 
