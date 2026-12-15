@@ -1,0 +1,92 @@
+# Plano: visão Trava no simulador
+
+Última atualização: 2026-12-15
+
+Plano de implementação da trava de baixa de PUT (*bull put spread*) no Renda Plus Analyser. A fase 1 cobre o cálculo puro e a visão Trava no simulador. A calculadora em modo trava e o ajuste de proventos ficam para as fases seguintes. Nenhuma dependência nova é necessária.
+
+## 🎯 Objetivo
+
+Mostrar, para uma venda de PUT protegida por uma compra de PUT no mesmo vencimento:
+
+- o crédito líquido da operação;
+- a largura da trava (distância entre os strikes);
+- a perda máxima;
+- o breakeven;
+- as curvas de cada perna e da soma, hoje e no vencimento.
+
+## 1. Cálculo puro (`app/src/lib/simulador/trava.ts`)
+
+Funções sem React, com teste em `trava.test.ts`.
+
+| Item | Fórmula (`qtd` em opções) |
+| --- | --- |
+| Crédito líquido por opção | prêmio da venda − prêmio da compra |
+| Largura | strike da venda − strike da compra |
+| Perda máxima | (largura − crédito) × `qtd` |
+| Breakeven | strike da venda − crédito líquido |
+
+Validações:
+
+- o strike da compra precisa ser menor que o da venda;
+- o crédito líquido precisa ser maior que zero.
+
+Caso de referência para o teste: venda strike 37,48 com prêmio 0,88; compra strike 35,00 com prêmio 0,25; 1.000 opções. Resultado esperado:
+
+- crédito: R$ 0,63 por opção (R$ 630,00 no total);
+- largura: R$ 2,48;
+- perda máxima: R$ 1.850,00;
+- breakeven: R$ 36,85.
+
+## 2. Tipo e estado
+
+- Acrescentar `'trava'` ao tipo `View` (`components/organisms/Simulator/types/Simulator.types.ts`) e ao `VisaoSimulador` (`components/molecules/ViewExplanation/types/ViewExplanation.types.ts`). São dois tipos duplicados, então os dois mudam juntos.
+- Guardar as duas pernas da trava em `store/simuladorSlice.ts`, para entrarem no `localStorage` que já existe (`simulador-store-v1`).
+
+## 3. Visão no simulador
+
+- Opção **Trava** no `SegmentedControl` de `Simulator.tsx`, com a explicação em `ViewExplanation`.
+- Novo componente `TravaSimulator/`, com formulário fixo de duas pernas. Cada perna tem C/V fixo, tipo, vencimento, strike, quantidade, prêmio e volatilidade. As pernas não são uma lista livre.
+- Resumo acima do gráfico com crédito, largura, perda máxima e breakeven.
+- Gráfico com a curva da perna de venda, a da perna de compra e a soma, hoje e no vencimento.
+- Linhas de referência nos dois strikes e na perda máxima, com `createPriceLine`, como os outros níveis do gráfico.
+- Estado vazio: o gráfico só aparece quando cotação, quantidade e preço de entrada das duas pernas estão preenchidos. Isso estende `camposMinimosPreenchidos`.
+
+## 4. Calculadora em modo trava (fase 2)
+
+- O simulador já publica prêmio, quantidade e strike para a calculadora (`valores`). Na visão Trava, publica também o strike e o prêmio da compra.
+- A calculadora ganha um seletor **PUT vendida** ou **Trava**, com os campos da perna de compra e a tabela comparativa entre PUT pura e Trava.
+- A garantia da trava vira campo de entrada. Ela depende das regras da corretora e da B3, então não é fixada no código.
+
+## 5. Proventos (fase 3)
+
+- Interruptor de ajuste no formulário da trava, que desloca os dois strikes pelo valor do provento antes do cálculo.
+- O gráfico mostra as curvas antes e depois do ajuste.
+- A data-com e a data-ex ficam documentadas no guia de PUT (`PutGuide`).
+
+## 6. Verificação
+
+- Testes unitários do cálculo, incluindo o caso de referência e as validações.
+- Teste de componente para o resumo da trava.
+- Script de Playwright no modelo de `navegacao.js`: preencher as duas pernas, conferir o resumo, trocar de página e recarregar a aba.
+- `npm run lint` sem avisos, `tsc --noEmit`, `npm run build` e `npx vitest run`.
+- Entrada pendente no `CHANGELOG.md`. Nada é publicado em `main` sem pedido explícito.
+
+## 7. Ordem de entrega
+
+1. Cálculo puro com testes.
+2. Tipos e estado.
+3. Visão Trava no simulador, com resumo e gráfico.
+4. Verificação no navegador e ajustes visuais com o responsável pelo produto.
+5. Calculadora em modo trava.
+6. Ajuste de proventos.
+
+## ⚠️ Riscos e limitações
+
+- As visões 3D e Preço × vol. não entram na fase 1. Elas precisariam somar as duas pernas na superfície.
+- A planilha importada não tem bid/ask por perna. Esse dado fica fora desta fase.
+- Regras de garantia e de margem dependem da corretora e da B3. O app não deve exibir um valor de garantia como fato sem essa confirmação.
+
+## ❓ Decisões em aberto
+
+- A trava é uma visão nova no simulador (proposta deste plano) ou uma ação dentro da cesta que monta duas pernas?
+- A fase 1 é validada visualmente antes de começar a calculadora?
