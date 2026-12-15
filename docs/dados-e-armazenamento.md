@@ -1,6 +1,6 @@
 # 🗄️ Dados e armazenamento
 
-Última atualização: 2026-12-12
+Última atualização: 2026-12-15
 
 Não há servidor. Tudo o que o usuário digita fica no navegador deste computador.
 
@@ -52,6 +52,8 @@ Regras:
 
 O app não usa token da brapi: as consultas são feitas sem autenticação.
 
+**Petróleo WTI (EIA).** Preço spot diário do WTI (Cushing), em US$ por barril, na API v2 de petróleo da EIA (`api.eia.gov/v2/petroleum/pri/spt/data/`, produto `EPCWTI`, série diária, as 5.000 datas mais recentes (limite máximo por consulta da API)). A série é guardada no navegador (`renda-plus-petroleo-wti-v2`). Uma nova consulta só acontece quando a linha está ligada sem cache, ou quando o botão de recarregar cotação e gráfico é usado com a linha ligada. Precisa da chave da EIA em `app/.env`, na variável `VITE_EIA_API_KEY`. Como o projeto não tem servidor, a chave vai junto com o site, então é uma chave gratuita e só de leitura. Em dia sem preço do WTI, a linha mantém o último valor, e depois da última data da EIA a linha para.
+
 **Atualização da cotação.** No pregão (dias úteis, das 10h às 17h30 de Brasília, sem os feriados da B3), a cotação é consultada de novo 10 segundos depois do minuto seguinte ao horário do último negócio (`regularMarketTime`), que a brapi publica no segundo 30 de cada minuto. Se a resposta ainda traz o horário anterior, a consulta é repetida em 10 segundos. Se o horário do último negócio tem mais de 5 minutos, a consulta volta a ser de um minuto. Fora do pregão, a consulta espera a abertura seguinte. A aba em segundo plano não consulta. O cabeçalho mostra a hora do último negócio. O histórico é consultado uma vez por ativo e fica em cache por 24 horas (`lib/mercado/pregao.ts`). A camada "Mínima e máxima de 52 semanas", na seção "Camadas do gráfico" do modal Indicadores (desligada por padrão), desenha as linhas `fiftyTwoWeekLow` e `fiftyTwoWeekHigh` da cotação e entra no ajuste de escala enquanto estiver ligada. O cabeçalho do gráfico mostra o horário do último negócio e o volume do dia (`regularMarketVolume`, em formato compacto, como "45,1 mi"). A barra do pregão de hoje no gráfico usa o preço, a abertura, a máxima e a mínima da cotação (`lib/graficos/cotacaoDoDia.ts`): se o histórico ainda não tem o dia de hoje, a barra é acrescentada, e a janela visível segue até ela uma vez por dia.
 
 ## 📄 Planilha de opções da B3
@@ -84,4 +86,4 @@ flowchart LR
 ## 🔐 Privacidade
 
 - 📜 O aviso de que o conteúdo é educacional, sem recomendação de investimento, fica no rodapé do `Layout`.
-- 🚫 Não enviar dados pessoais a serviços externos. As únicas chamadas de rede são para a brapi, com o ticker digitado.
+- 🚫 Não enviar dados pessoais a serviços externos. As únicas chamadas de rede são para a brapi, com o ticker digitado, e para a EIA, sem dado pessoal.

@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Flex } from '@chakra-ui/react';
 import type { LegendaDeIndicadoresProps } from './types/LegendaDeIndicadores.types';
 import { CATALOGO_INDICADORES, type DefinicaoIndicador } from '../../../lib/indicadores/catalogo';
+import { ajudaDoParametro } from '../../../lib/indicadores/ajudaDosParametros';
+import { TODOS_OS_TIPOS, configPadrao, montarEstiloDoEditor, tiposPadraoDoIndicador } from '../../../lib/indicadores/estiloDasLinhas';
 import {
   nomeDaLinhaIndicador,
   parametrosDoIndicador,
@@ -33,6 +35,7 @@ const camposDo = (definicao: DefinicaoIndicador, parametros: Record<string, numb
     rotulo: rotuloDoParametro(chave),
     valor: parametros[chave],
     padrao,
+    ajuda: ajudaDoParametro(chave),
   }));
 
 // Legenda do gráfico: uma linha por indicador ligado, com cor, nome e parâmetros, valor e as ações (ocultar, parâmetros e remover)
@@ -41,9 +44,11 @@ const LegendaDeIndicadores = ({
   valores,
   coresDosIndicadores,
   parametrosSalvos,
+  estilosSalvos,
   ocultos,
   onSalvarParametros,
   onSalvarCoresDoIndicador,
+  onSalvarEstilo,
   onAlternarOculto,
   onRemover,
   dentroDaTelaCheia = false,
@@ -83,6 +88,7 @@ const LegendaDeIndicadores = ({
           onSalvar={(valoresNovos) => onSalvarParametros(editando, valoresNovos)}
           cores={coresDosIndicadores[editando] ?? []}
           onSalvarCores={(coresNovas) => onSalvarCoresDoIndicador(editando, coresNovas)}
+          estilo={montarEstiloDoEditor(editando, estilosSalvos, tiposPadraoDoIndicador(definicaoEditada.saidas).map(configPadrao), TODOS_OS_TIPOS, (estilo) => onSalvarEstilo(editando, estilo))}
           dentroDaTelaCheia={dentroDaTelaCheia}
         />
       )}

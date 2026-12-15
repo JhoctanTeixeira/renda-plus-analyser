@@ -1,0 +1,32 @@
+// Texto de ajuda de cada parâmetro dos indicadores, em português simples (ícone de informação ao lado do campo)
+const AJUDA_DOS_PARAMETROS: Record<string, string> = {
+  periodo: 'Quantidade de candles usada no cálculo. Quanto maior, mais suave fica a linha.',
+  desvios: 'Quantos desvios padrão ficam as bandas acima e abaixo da média.',
+  deslocamento: 'Quantos candles a linha é empurrada: positivo para a direita, negativo para a esquerda.',
+  sigma: 'Suavização do filtro. Quanto maior, mais suave a linha.',
+  fatorVolume: 'Fator aplicado ao volume no cálculo deste indicador.',
+  curta: 'Período da média curta, a mais rápida.',
+  longa: 'Período da média longa, a mais lenta.',
+  limiteRapido: 'Nível de referência superior do oscilador.',
+  limiteLento: 'Nível de referência inferior do oscilador.',
+  alta: 'Quantidade de candles usada para a máxima.',
+  baixa: 'Quantidade de candles usada para a mínima.',
+  base: 'Período da linha base.',
+  conversao: 'Período da linha de conversão.',
+  spanB: 'Período usado para o cálculo do Span B.',
+  passo: 'Quanto o fator de aceleração cresce a cada candle.',
+  maximo: 'Valor máximo que o fator de aceleração pode atingir.',
+  multiplicador: 'Fator que multiplica a amplitude para definir a distância.',
+  rapida: 'Período da média rápida.',
+  lenta: 'Período da média lenta.',
+  sinal: 'Período da linha de sinal.',
+  periodoK: 'Quantidade de candles usada para o %K.',
+  suavizacaoK: 'Suavização aplicada ao %K.',
+  periodoD: 'Quantidade de candles usada para o %D.',
+  largura: 'Largura da faixa em relação ao preço.',
+  atr: 'Quantidade de candles usada na amplitude média (ATR).',
+  ema: 'Período da média exponencial usada como base.',
+  stop: 'Distância do stop, em múltiplos da amplitude.',
+};
+
+export const ajudaDoParametro = (chave: string): string | undefined => AJUDA_DOS_PARAMETROS[chave];

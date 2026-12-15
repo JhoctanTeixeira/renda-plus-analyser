@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 // Uma aba do editor: o valor técnico, o rótulo na tela e o conteúdo
-export type AbaDoEditor = { valor: string; rotulo: string; conteudo: ReactNode };
+export type AbaDoEditor = { valor: string; rotulo: string; icone?: ReactNode; conteudo: ReactNode };
 
 export type EditorEmAbasProps = {
   aberto: boolean;

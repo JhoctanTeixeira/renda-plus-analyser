@@ -28,6 +28,8 @@ const COR_PREENCHIMENTO_BANDA = comAlpha(COR_ALTA, 0.04);
 const COR_VENCIMENTO = '#C2185B';
 // Linha do preço atual da ação: dourado escuro, sem uso nas outras linhas (3:1 ou mais nos dois modos; rótulo branco com 4,5:1)
 const COR_PRECO_ATUAL = '#8F6A00';
+// Petróleo WTI (linha de comparação): roxo, 5,4:1 no claro e 3,2:1 no escuro
+const COR_PETROLEO = '#7B4FB0';
 
 // Autor e links do projeto, mostrados no rodapé. Preencher `linkedin` com a URL do perfil (vazio = não aparece).
 const AUTOR = {
@@ -38,7 +40,7 @@ const AUTOR = {
   site: 'https://rpanalyser.netlify.app',
 } as const;
 
-export { AUTOR, COR_FUNDO, COR_GRAFICO, COR_ALTA, COR_BAIXA, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_VENCIMENTO, COR_PRECO_ATUAL, COR_MEDIA_50 };
+export { AUTOR, COR_FUNDO, COR_GRAFICO, COR_ALTA, COR_BAIXA, COR_MEDIA, COR_SERIES, COR_VOLUME_ALTA, COR_VOLUME_BAIXA, COR_BANDA, COR_PREENCHIMENTO_BANDA, COR_VENCIMENTO, COR_PRECO_ATUAL, COR_MEDIA_50, COR_PETROLEO };
 
 // Fonte e tamanho dos números dos eixos do gráfico: iguais no eixo de preço e no de datas, como no resto do site (Fira Code)
 export const FONTE_DO_GRAFICO = {

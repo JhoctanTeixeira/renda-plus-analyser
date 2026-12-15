@@ -12,7 +12,8 @@ export type LinhaDeIndicadorNoGraficoProps = {
   onAlternarOculto: () => void;
   onRemover: () => void;
   // Botão de parâmetros, montado por quem usa a linha
-  configuracao: ReactNode;
+  // Engrenagem da linha; ausente quando a configuração fica em outra linha (ex.: as duas bandas usam o mesmo editor)
+  configuracao?: ReactNode;
   // Texto extra no fim da linha (ex.: "· fixado")
   extra?: ReactNode;
 };

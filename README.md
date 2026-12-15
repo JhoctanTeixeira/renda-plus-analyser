@@ -2,7 +2,7 @@
 
 > Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus.
 
-Última atualização: 2026-12-14
+Última atualização: 2026-12-15
 
 ## 🧭 Visão geral
 
@@ -27,7 +27,7 @@ flowchart LR
 | Menu | Caminho | O que faz |
 | --- | --- | --- |
 | 📘 **Guia PUT** | `/guia` | Passo a passo da venda de PUT coberta, com exemplo de lastro e cenários no vencimento |
-| 🏠 **Home** | `/` | Topo (ticker, cotação e taxa de juros só para leitura, alterada nos campos de taxa das seções), gráfico de Bollinger com candles (abas de tickers, começando por PETR4, com + para adicionar PETR4, MGLU3, VALE3 e ITUB4, os gratuitos da brapi; barra de tempo com 9 períodos, de 1 dia a máximo, cada um com seu tamanho de candle), simulador de opções e calculadora de retorno |
+| 🏠 **Home** | `/` | Topo (ticker, cotação e taxa de juros só para leitura, alterada nos campos de taxa das seções), gráfico de Bollinger com candles (abas de tickers, começando por PETR4, com + para adicionar PETR4, MGLU3, VALE3 e ITUB4, os gratuitos da brapi; barra de tempo com 9 períodos, de 1 dia a máximo, cada um com seu tamanho de candle), simulador de opções e calculadora de retorno Camadas do gráfico incluem a linha do petróleo WTI (EIA, em escala própria, com chave em `VITE_EIA_API_KEY`) e o editor de indicadores (Valores, Estilo e Visibilidade por período) |
 | 📒 **Operações** | `/operacoes` | Tabela de operações de PUT e o resumo dos ganhos, logo abaixo |
 | 📋 **Opções** | `/opcoes` | Opções importadas da planilha da B3, com busca, filtros, ordenação e paginação (10, 20, 50 ou 100 linhas por página) |
 | 💰 **Patrimônio** | `/projecao` | Projeção de patrimônio mês a mês, com SELIC convertida para o mês |

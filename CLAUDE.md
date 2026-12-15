@@ -65,7 +65,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Cabeçalho de cada cartão com `SectionHeader` (`molecules/`): título principal em caixa alta pequena (`Heading` com `textTransform="uppercase"`, `size` sm no celular e md no desktop) e, logo abaixo, um subtítulo curto em `fg.muted`. O texto do título segue com iniciais maiúsculas (ex.: "Simulador de Opções"); a caixa alta é só de exibição. Subtítulos de blocos internos do cartão continuam `Heading size="md" mb={2}`. Largura máxima de 1440px (já no `Layout`).
 - Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Espaçamento interno `gap={5}`. No celular, todo cartão, inclusive o gráfico, fica dentro da margem da página, com espaço igual nas quatro pontas (margem lateral e entre cartões), padding interno `p={3}`, cantos arredondados (`xl`) e brilho verde (token `brilhoVerde`).
 - Ordem dentro do cartão: título e subtítulo → `Explanation` recolhida, logo abaixo do título → campos (agrupados) → resultado (`Kpi`, em destaque) → tabelas e gráficos → ações secundárias (ex.: "Limpar campos", ao lado do seletor de visão).
-- Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Texto sem rótulo em tabela: `TextInput`. Cor sem rótulo: `ColorInput`. Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
+- Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Texto sem rótulo em tabela: `TextInput`. Cor: `ColorPicker` (átomo com o seletor de cor do Chakra). Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
 - **Espaçamento em escala**: só os valores 1, 2, 3, 4 e 5 do Chakra (`gap`, `p`, `m`), sem `px` e sem valores soltos. Papel de cada um:
   - `5`: entre cartões na página no desktop, e entre blocos grandes do cartão;
   - `6`: entre cartões na página no celular (cada cartão tem brilho verde, então precisa de mais espaço);
@@ -74,7 +74,11 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
   - `2`: entre itens de uma linha de botões ou de uma lista, e abaixo de subtítulos de bloco (`mb={2}`);
   - `1`: entre título e subtítulo do cabeçalho (`SectionHeader`) e entre ícone e texto, onde `1.5` também é aceito.
   - Mesmo papel, mesmo valor: se uma tela usa 4 entre campos e outra usa 3, uma delas está errada.
-- Ações: principal em `solid`, secundária em `outline`, ambas `size="sm"`. Só botões de ícone em linha de tabela usam `xs` e `ghost`.
+- Ações: principal em `solid`, secundária em `outline`, ambas `size="sm"`.
+- **Altura dos controles (padrão único):** todo controle que fica lado a lado numa linha tem a mesma altura, `h="8"` (32 px): seletor (`Select`), botão de cor (`ColorPicker`, 8 × 8), controle segmentado (`SegmentedControl`), campo numérico (`NumericInput`) e botão `size="sm"`. Nenhum controle de linha tem altura própria. Conferir com `getBoundingClientRect` no navegador antes de dar como pronto.
+- **Editores de indicador:** diálogo `largura="xl"` (576 px), abas e rótulos em `md`. Painel de cor sem rolagem interna: a área de cor tem `h="32"` e o painel sobe até a tela, sem barra própria.
+- **Nome longo em linha de controle:** o nome corta com reticências (`truncate`) e mostra o nome completo na dica (`InfoTooltip`, prop `truncar` do `CheckboxField`). Seletores, botões de cor e segmentos ficam fixos à direita (`flexShrink={0}`) e nunca são cortados.
+- **Lista aberta de seletor:** a lista cresce até o maior item (`minW="max-content"`), e há 12 px entre o ícone e o texto de cada opção. Nenhuma opção encosta na borda. Só botões de ícone em linha de tabela usam `xs` e `ghost`.
 - Tabelas: `DataTable` de largura total; quando as colunas não cabem, rola na horizontal dentro do cartão (barra sempre visível), nunca corta colunas.
 - Blocos de explicação com `Explanation` (molécula), que sempre traz as fontes da seção quando houver.
 - Botões de escolha única com `SegmentedControl` (ativo em `solid`, demais em `outline`). Não usar `RadioGroup` direto.
@@ -115,6 +119,8 @@ Regra de classificação: se só tem um elemento visual, é átomo. Se combina �
 
 
 ## Componentes do Chakra
+
+**Componentes do Chakra primeiro.** Todo controle usa o componente do Chakra que existe para ele (ex.: `ColorPicker` para cor, `Slider`, `Combobox`, `Select`, `Switch`, `Tabs`). Não criar controle próprio, nem usar elemento nativo (`<input type="color">`, `<input type="date">`, `<select>`) quando o Chakra tem o equivalente. O componente do Chakra fica encapsulado num átomo.
 
 Compostos com `.Root` (ex.: `NativeSelect.Root`, `Field.Root`, `Table.Root`) **não aparecem direto em página ou organismo**. Ficam encapsulados em átomos (`Select`, `DataTable`, `TextField`, `TextList`, `TextListItem`, `ModalDialog`, `Disclosure`). Tabelas dentro de átomos podem usar `Table.Header`, `Table.Row`, `Table.Cell` etc.
 
@@ -191,6 +197,7 @@ Pedidos que se repetiram ao longo do trabalho e viram regra:
 - **Destaque**: áreas de destaque (gráficos de simulação, indicadores principais) usam borda `pastelGreen.solid` com o token `bg.subtle` por fora. Uma moldura só envolve um conjunto de controles e gráfico: não criar molduras separadas dentro dela.
 - **Gráficos do simulador**: o gráfico só aparece depois que a visão (2D, 3D ou Basket) é escolhida, com um aviso no lugar. Os campos de posição ficam visíveis o tempo todo.
 - **Controles de tempo e volatilidade**: "Passagem do tempo" tem controle de data entre a data inicial (último negócio da opção importada, ou hoje) e o vencimento; "Variação da volatilidade" tem controle de volatilidade em percentual. O gráfico muda conforme o controle.
+- **Cores configuráveis**: toda linha de indicador, camada ou série de comparação do gráfico (inclusive as novas) tem cor escolhível em dois lugares: na lista de camadas ou indicadores do modal (`cores`) e no botão de configuração da linha na legenda, que abre o editor de cores. A cor padrão fica em `CORES_DAS_LINHAS_PADRAO` (ou `PALETA_INDICADORES`), e a cor escolhida é salva. Série sem essa opção não está pronta.
 - **Números que mudam**: valor recalculado em tabela pisca uma vez em verde (`CelulaPiscante`, que não pisca na primeira exibição). Resultados em destaque (`Kpi` com `numero`) contam até o novo valor. Números em tabela alinham à direita, e variações têm sinal "+" quando positivas (`comSinal`). Máximo e mínimo de uma coluna são marcados com "máx." e "mín." (`extremosDaLista`). Os três efeitos respeitam "reduzir movimento".
 - **Valores de exemplo**: exemplos iniciais devem ser realistas e documentados no código (ex.: a cesta padrão). Campo vazio que zera o resultado precisa ser explicado no diálogo de ajuda do cartão.
 - **Menu**: coluna lateral no desktop e barra inferior com ícones no celular (`MenuNavegacao`). Só páginas aparecem no menu. Seções dentro de uma página (ex.: Simulador, Calculadora, Ganhos) não viram item de menu. A página inicial se chama "Home".

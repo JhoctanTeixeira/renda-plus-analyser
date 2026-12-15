@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchCotacao, fetchHistorico } from '../../../lib/mercado/brapi';
 import { fetchSelic } from '../../../lib/mercado/selic';
 import { toQuote } from '../../../lib/mercado/quote';
@@ -40,15 +40,17 @@ const useConsultasMercado = (simbolo: string) => {
     retryDelay,
   });
   // Lupa do ticker: sempre busca de novo a cotação; o histórico só no primeiro clique de cada ticker (depois segue o cache de 24h)
+  const queryClient = useQueryClient();
   const { refetch: recarregarCotacao } = cotacao;
   const { refetch: recarregarHistorico } = historico;
   const historicoJaRecarregado = useRef<Set<string>>(new Set());
+  // O botão também atualiza o petróleo WTI, mas só se a linha estiver ligada (o cache do navegador vale até lá)
   const recarregarCotacaoEHistoricoNaPrimeiraVez = useCallback(async () => {
-    await recarregarCotacao();
+    await Promise.all([recarregarCotacao(), queryClient.invalidateQueries({ queryKey: ['eia'] })]);
     if (historicoJaRecarregado.current.has(simbolo)) return;
     historicoJaRecarregado.current.add(simbolo);
     await recarregarHistorico();
-  }, [simbolo, recarregarCotacao, recarregarHistorico]);
+  }, [simbolo, queryClient, recarregarCotacao, recarregarHistorico]);
   return {
     cotacao,
     historico,

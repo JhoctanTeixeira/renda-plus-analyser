@@ -8,11 +8,12 @@ import { RodapeDoEditor } from '../RodapeDoEditor/RodapeDoEditor';
 const EditorEmAbas = ({ aberto, onAbertoChange, titulo, abas, aoAbrir, onPadroes, onOk, dentroDaTelaCheia = false }: EditorEmAbasProps) => {
   useAoAbrir(aberto, aoAbrir);
   return (
-    <ModalDialog titulo={titulo} aberto={aberto} onAbertoChange={onAbertoChange} dentroDaTelaCheia={dentroDaTelaCheia}>
-      <Tabs.Root defaultValue={abas[0]?.valor} variant="line" size="sm">
+    <ModalDialog titulo={titulo} aberto={aberto} onAbertoChange={onAbertoChange} dentroDaTelaCheia={dentroDaTelaCheia} largura="xl">
+      <Tabs.Root defaultValue={abas[0]?.valor} variant="line" size="md">
         <Tabs.List>
           {abas.map((aba) => (
             <Tabs.Trigger key={aba.valor} value={aba.valor}>
+              {aba.icone}
               {aba.rotulo}
             </Tabs.Trigger>
           ))}

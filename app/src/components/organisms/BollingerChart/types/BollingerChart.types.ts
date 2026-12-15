@@ -4,6 +4,8 @@ import { CATALOGO_INDICADORES, type CategoriaIndicador, type IdIndicador } from 
 export type VelaLegenda = { open: number; high: number; low: number; close: number; variacao?: number; variacaoPercentual?: number };
 
 // sup e inf são da banda de 2 desvios; sup1 e inf1 da banda de 1 desvio (a média é a mesma)
+import type { PontoLinhaWti } from '../../../../lib/petroleo/wti';
+
 export type Legenda = {
   sup?: number;
   med?: number;
@@ -13,6 +15,7 @@ export type Legenda = {
   vela?: VelaLegenda;
   volume?: number;
   volumeAlta?: boolean;
+  petroleo?: PontoLinhaWti;
 };
 
 export type TipoGrafico = 'candles' | 'barras' | 'linha' | 'area' | 'baseline';
@@ -37,6 +40,8 @@ export type CamadasGrafico = {
   vencimento: boolean;
   // Barras de volume na faixa de baixo do gráfico
   volume: boolean;
+  // Petróleo WTI (EIA) em escala própria, como linha de comparação
+  petroleo: boolean;
   // Ids do catálogo de indicadores ligados (exceto os que têm chave própria acima)
   indicadores: string[];
 };
@@ -55,6 +60,7 @@ export const CAMADAS_PADRAO: CamadasGrafico = {
   mediaVolume: false,
   vencimento: false,
   volume: true,
+  petroleo: false,
   indicadores: [],
 };
 

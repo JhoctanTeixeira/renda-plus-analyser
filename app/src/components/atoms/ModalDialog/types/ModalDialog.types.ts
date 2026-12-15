@@ -10,4 +10,6 @@ export type ModalDialogProps = {
   children: ReactNode;
   // Sem portal: o diálogo fica no lugar do gatilho (necessário quando um elemento está em tela cheia)
   dentroDaTelaCheia?: boolean;
+  // Largura do diálogo: editores de indicador usam 'md' (compacto); os demais, '5xl'
+  largura?: 'md' | 'xl' | '5xl';
 };

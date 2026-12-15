@@ -5,7 +5,7 @@ import { opcoesVencimento } from '../../../../lib/simulador/vencimentos';
 import { CheckboxField } from '../../../atoms/CheckboxField/CheckboxField';
 import { NumberField } from '../../../atoms/NumberField/NumberField';
 import { Select } from '../../../atoms/Select/Select';
-import { ColorInput } from '../../../atoms/ColorInput/ColorInput';
+import { SeletorDeCor } from '../../../molecules/SeletorDeCor/SeletorDeCor';
 import type { CurveRowProps } from './types/CurveRow.types';
 
 // Uma linha da tabela de curvas: mostrar no gráfico, cor, tipo, data e volatilidade
@@ -16,7 +16,7 @@ const CurveRow = ({ numero, curva: c, modo, onAlterar, onRemover }: CurveRowProp
           <Flex gap={3} align="center">
             <Text fontWeight="semibold">Curva {numero}</Text>
             <CheckboxField marcado={c.ver} onMudar={(ver) => onAlterar({ ver })} label="Mostrar no gráfico" nomeAcessivel={`Ver curva ${numero}`} />
-            <ColorInput valor={c.cor} onMudar={(cor) => onAlterar({ cor })} nomeAcessivel={`Cor da curva ${numero}`} />
+            <SeletorDeCor cor={c.cor} nome={`Curva ${numero}`} onMudar={(cor) => onAlterar({ cor })} />
           </Flex>
           <Button size="xs" variant="ghost" colorPalette="red" aria-label={`Remover curva ${numero}`} onClick={onRemover}>
             <LuTrash2 />

@@ -12,6 +12,7 @@ const SegmentedControl = <T extends string>({
   onChange,
   label,
   somenteIconeNoMobile = false,
+  somenteIcone = false,
   larguraTotal = false,
 }: SegmentedControlProps<T>) => (
   <SegmentGroup.Root
@@ -32,7 +33,7 @@ const SegmentedControl = <T extends string>({
       const conteudo = (
         <Flex as="span" align="center" justify="center" gap={1.5} whiteSpace="nowrap">
           {o.icone}
-          {somenteIconeNoMobile ? (
+          {somenteIcone ? null : somenteIconeNoMobile ? (
             <Box as="span" display={{ base: 'none', md: 'inline' }}>
               {o.label}
             </Box>
@@ -42,9 +43,9 @@ const SegmentedControl = <T extends string>({
         </Flex>
       );
       return (
-        <SegmentGroup.Item key={o.valor} value={o.valor} minH={{ base: '8', md: 'auto' }} aria-label={somenteIconeNoMobile ? o.label : undefined}>
+        <SegmentGroup.Item key={o.valor} value={o.valor} minH={{ base: '8', md: 'auto' }} aria-label={somenteIconeNoMobile || somenteIcone ? o.label : undefined}>
           <SegmentGroup.ItemText>
-            {somenteIconeNoMobile ? (
+            {somenteIconeNoMobile || somenteIcone ? (
               <InfoTooltip texto={o.label} sublinhado={false}>
                 {conteudo}
               </InfoTooltip>

@@ -32,5 +32,13 @@ const windowInterval = (valor: string, fim: number, inicioSessao: number | null 
   return { de, ate: fim };
 };
 
-export { CHART_WINDOWS, windowInterval };
+// Menor valor dos pontos que caem na janela do período (undefined sem pontos nela)
+const minimoNaJanela = (pontos: { time: number; value: number }[], valor: string): number | undefined => {
+  if (pontos.length === 0) return undefined;
+  const intervalo = windowInterval(valor, pontos[pontos.length - 1].time);
+  const visiveis = pontos.filter((ponto) => !intervalo || ponto.time >= intervalo.de);
+  return visiveis.length > 0 ? Math.min(...visiveis.map((ponto) => ponto.value)) : undefined;
+};
+
+export { CHART_WINDOWS, minimoNaJanela, windowInterval };
 export type { ChartWindow, WindowInterval };

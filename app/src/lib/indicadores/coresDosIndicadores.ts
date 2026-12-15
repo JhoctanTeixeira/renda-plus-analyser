@@ -1,7 +1,6 @@
 // Cor escolhida para cada linha de cada indicador. A chave é `id:indice`, onde indice é a posição da linha em `saidas`
+import { ehCorValida } from '../graficos/cores';
 export type CoresDosIndicadores = Record<string, string>;
-
-const COR_HEXADECIMAL = /^#[0-9a-f]{6}$/i;
 
 export const chaveDaCorDaLinha = (id: string, indice: number): string => `${id}:${indice}`;
 
@@ -9,7 +8,7 @@ export const chaveDaCorDaLinha = (id: string, indice: number): string => `${id}:
 export const mesclarCoresDosIndicadores = (salvas: unknown): CoresDosIndicadores => {
   if (typeof salvas !== 'object' || salvas === null) return {};
   return Object.fromEntries(
-    Object.entries(salvas).filter((entrada): entrada is [string, string] => typeof entrada[1] === 'string' && COR_HEXADECIMAL.test(entrada[1])),
+    Object.entries(salvas).filter((entrada): entrada is [string, string] => ehCorValida(entrada[1])),
   );
 };
 

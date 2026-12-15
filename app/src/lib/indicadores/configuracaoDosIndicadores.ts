@@ -82,7 +82,8 @@ export const nomeDaLinhaIndicador = (definicao: DefinicaoIndicador): string =>
 export const ID_BANDA_UM = 'bandaUm';
 // Id da linha de volume quando oculta: também não é indicador do catálogo
 export const ID_VOLUME = 'volume';
-const LINHAS_OCULTAVEIS_SEM_CATALOGO = [ID_BANDA_UM, ID_VOLUME];
+const ID_PETROLEO = 'petroleo';
+const LINHAS_OCULTAVEIS_SEM_CATALOGO = [ID_BANDA_UM, ID_VOLUME, ID_PETROLEO];
 
 // Ids dos indicadores ocultos (ligados, mas sem desenho no gráfico); ids desconhecidos são descartados
 export const mesclarOcultos = (guardado: unknown): string[] =>

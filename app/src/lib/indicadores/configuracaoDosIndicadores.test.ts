@@ -64,4 +64,8 @@ describe('mesclarOcultos', () => {
   it('mantém o volume oculto, que não está no catálogo', () => {
     expect(mesclarOcultos(['volume', 'sma'])).toEqual(['volume', 'sma']);
   });
+
+  it('mantém o petróleo oculto, que não está no catálogo', () => {
+    expect(mesclarOcultos(['petroleo', 'sma'])).toEqual(['petroleo', 'sma']);
+  });
 });

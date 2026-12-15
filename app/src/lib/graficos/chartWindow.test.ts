@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { windowInterval } from './chartWindow';
+import { minimoNaJanela, windowInterval } from './chartWindow';
 
 const DIA = 86400;
 
@@ -37,3 +37,25 @@ describe('janela 1D e 1S', () => {
     expect(windowInterval('1S', fim)).toEqual({ de: fim - 7 * DIA, ate: fim });
   });
 });
+
+describe('mínimo da janela', () => {
+  const pontos = [
+    { time: 0, value: 10 },
+    { time: 100 * 86400, value: 50 },
+    { time: 200 * 86400, value: 40 },
+    { time: 300 * 86400, value: 45 },
+  ];
+
+  it('considera só os pontos dentro da janela, não o histórico inteiro', () => {
+    expect(minimoNaJanela(pontos, '6M')).toBe(40);
+  });
+
+  it('o máximo usa todo o histórico', () => {
+    expect(minimoNaJanela(pontos, 'MAX')).toBe(10);
+  });
+
+  it('sem pontos, não há mínimo', () => {
+    expect(minimoNaJanela([], '6M')).toBeUndefined();
+  });
+});
+

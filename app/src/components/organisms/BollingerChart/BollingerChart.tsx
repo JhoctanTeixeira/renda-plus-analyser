@@ -37,6 +37,7 @@ import {
   COR_GRAFICO,
   COR_MEDIA,
   COR_MEDIA_50,
+  COR_PETROLEO,
   COR_PRECO_ATUAL,
   COR_SERIES,
   COR_VENCIMENTO,
@@ -77,6 +78,8 @@ import { EditorDeParametros } from '../EditorDeParametros/EditorDeParametros';
 import { chaveDaCorDaLinha, mesclarCoresDosIndicadores, type CoresDosIndicadores } from '../../../lib/indicadores/coresDosIndicadores';
 import { usePersistido } from '../../../lib/persistencia/hooks/usePersistido';
 import { useIndicadoresGrafico } from './hooks/useIndicadoresGrafico';
+import { useSerieWti } from '../../../lib/petroleo/hooks/useSerieWti';
+import { alinharWti } from '../../../lib/petroleo/wti';
 import { SeletorIndicadores } from '../SeletorIndicadores/SeletorIndicadores';
 import { LinhaDeIndicadorNoGrafico } from '../../molecules/LinhaDeIndicadorNoGrafico/LinhaDeIndicadorNoGrafico';
 import { montarCoresDoSeletor } from './utils/coresDoSeletor';
@@ -88,6 +91,10 @@ import { VALORES_PADRAO_DO_VOLUME } from '../EditorDeVolume/utils/valoresDoVolum
 import { BotaoRecolherLegenda } from '../../molecules/BotaoRecolherLegenda/BotaoRecolherLegenda';
 import { BotaoDeConfiguracao } from '../../molecules/BotaoDeConfiguracao/BotaoDeConfiguracao';
 import { mesclarOcultos, mesclarParametrosSalvos, parametrosDoIndicador } from '../../../lib/indicadores/configuracaoDosIndicadores';
+import { CHAVE_ESTILOS_INDICADORES, configPadrao, estiloDoIndicador, montarEstiloDoEditor, TODOS_OS_TIPOS, type ConfigDaLinha, type EstiloDoIndicador, type EstilosSalvos } from '../../../lib/indicadores/estiloDasLinhas';
+import { aparenciaDaLinha } from './utils/aparenciaDasLinhas';
+import { aplicarBaseDasColunas, criarSerieDaLinha, opcoesDeCor, type SerieDaLinha } from './utils/criarSerieDaLinha';
+import { mapearEscalaDoPetroleo, type EstadoDaSincronia } from '../../../lib/graficos/escalaVinculada';
 import { INITIAL_OPERATIONS, CHAVE_OPERACOES, type Operacao } from '../../../lib/financas/operations';
 import { ContextoValoresSimulacao } from '../../../lib/simulador/valoresSimulacao';
 import {
@@ -252,6 +259,8 @@ const MARGEM_APOS_VENCIMENTO_PX = 80;
 
 // Período e desvios padrão das bandas de Bollinger, vindos do catálogo de indicadores
 const PADRAO_DA_BANDA = parametrosDoIndicador('bollinger', {});
+// Padrão de cada linha das bandas, na ordem 2 desvios, média e 1 desvio: a banda de 1 desvio é pontilhada, como sempre foi
+const PADROES_DAS_BANDAS: ConfigDaLinha[] = [configPadrao('linha'), configPadrao('linha'), { ...configPadrao('linha'), estilo: 'pontilhado' }];
 
 const BollingerChart = () => {
   const divRef = useRef<HTMLDivElement>(null);
@@ -268,6 +277,7 @@ const BollingerChart = () => {
     banda?: BandaPreenchida;
     media50?: ISeriesApi<'Line'>;
     vencimento?: ISeriesApi<'Line'>;
+    petroleo?: SerieDaLinha;
   }>({});
 
   const { modo } = useColorMode();
@@ -347,6 +357,14 @@ const BollingerChart = () => {
     setParametrosGuardados({ ...parametrosSalvos, [id]: { ...parametrosDoIndicador(id, parametrosSalvos), [chave]: valor } });
   const salvarParametrosDoIndicador = (id: string, valores: Record<string, number>) =>
     setParametrosGuardados({ ...parametrosSalvos, [id]: { ...parametrosDoIndicador(id, parametrosSalvos), ...valores } });
+  // Estilo de cada indicador: tipo, traço, espessura e visibilidade de cada linha, e os períodos em que aparece
+  const [estilosSalvos, setEstilosSalvos] = usePersistido<EstilosSalvos>(CHAVE_ESTILOS_INDICADORES, {});
+  const salvarEstiloDoIndicador = (id: string, estilo: EstiloDoIndicador) =>
+    setEstilosSalvos({ ...estilosSalvos, [id]: { linhas: estilo.linhas, periodos: estilo.periodos } });
+  // Estilo das bandas (2 desvios, média e 1 desvio) e do petróleo, já com o padrão de cada linha
+  const estiloBandas = useMemo(() => estiloDoIndicador('bollinger', estilosSalvos, PADROES_DAS_BANDAS), [estilosSalvos]);
+  const estiloPetroleo = useMemo(() => estiloDoIndicador('petroleo', estilosSalvos, [configPadrao('linha')]), [estilosSalvos]);
+  const tipoPetroleo = estiloPetroleo.linhas[0].tipo;
   // Indicadores ligados escondidos do gráfico: continuam na legenda e contam no limite
   const [ocultosGuardados, setOcultosGuardados] = usePersistido<unknown>(CHAVE_INDICADORES_OCULTOS, []);
   const ocultos = useMemo(() => mesclarOcultos(ocultosGuardados), [ocultosGuardados]);
@@ -359,6 +377,9 @@ const BollingerChart = () => {
   const faixaLigada = camadas.faixa;
   const faixa52Ligada = camadas.faixa52;
   const vencimentoLigado = camadas.vencimento;
+  // Petróleo WTI da EIA: linha de comparação em escala própria, alinhada às datas dos candles
+  const serieWti = useSerieWti(camadas.petroleo);
+  const linhaWti = useMemo(() => alinharWti(serieWti.data ?? [], dadosVivos), [serieWti.data, dadosVivos]);
   // Strike e equilíbrio da opção do simulador, nas cores escolhidas no modal de indicadores
   const simboloDoSimulador = !!simbolo && valores.ativo.trim().toUpperCase() === simbolo;
   const niveisDaOpcaoNoGrafico = useMemo(
@@ -399,6 +420,13 @@ const BollingerChart = () => {
   // Candles intradiários mostram data e hora no eixo; o diário, só a data
   const intradiarioRef = useRef(false);
   const [legenda, setLegenda] = useState<Legenda>({});
+  // Texto da linha do WTI: o valor sob o cursor, ou o último valor quando o cursor sai do gráfico
+  const valorWti = legenda.petroleo ? `${fmt(legenda.petroleo.value)} US$/bbl` : undefined;
+  const textoWti = serieWti.isError
+    ? `Erro: ${serieWti.error instanceof Error ? serieWti.error.message : 'falha na consulta'}`
+    : (valorWti ?? 'Carregando…');
+  const petroleoPorTempo = useMemo(() => new Map(linhaWti.map((ponto) => [ponto.time, ponto])), [linhaWti]);
+  const petroleoPorTempoRef = useRef(petroleoPorTempo);
   // Valores da última barra: a legenda mostra estes quando o cursor não está sobre o gráfico
   const ultimaLegendaRef = useRef<Legenda>({});
   const agora = useAgora();
@@ -408,6 +436,7 @@ const BollingerChart = () => {
   // Na horizontal, fora da tela cheia, o botão de tela cheia fica destacado como sugestão
   const sugerirTelaCheia = paisagem && !telaCheia;
   const [painelParametrosAberto, setPainelParametrosAberto] = useState(false);
+  const [painelPetroleoAberto, setPainelPetroleoAberto] = useState(false);
   // Cor da banda de 1 desvio, usada pela linha da legenda e pelo seletor de camadas
   const coresBandaUm = [
     {
@@ -423,6 +452,8 @@ const BollingerChart = () => {
     setCoresSalvas({ ...coresSalvas, bandaDoisDesvios, media, bandaUmDesvio });
   // Engrenagem das linhas de banda: abre o editor de período, desvios e cores
   const botaoParametros = <BotaoDeConfiguracao dica="Período e desvios" rotulo="Período e desvios" onClick={() => setPainelParametrosAberto(true)} />;
+  const coresDoPetroleo = [{ nome: 'Petróleo WTI', cor: cores.petroleo, padrao: CORES_DAS_LINHAS_PADRAO.petroleo, onMudar: (c: string) => alterarCor('petroleo', c) }];
+  const botaoPetroleo = <BotaoDeConfiguracao dica="Cor da linha" rotulo="Cor da linha do petróleo" onClick={() => setPainelPetroleoAberto(true)} />;
   // Engrenagem da linha de volume: abre o editor do volume
   const botaoEditorVolume = <BotaoDeConfiguracao dica="Editar volume" rotulo="Editar volume" onClick={() => setEditorVolumeAberto(true)} />;
   const [seletorAberto, setSeletorAberto] = useState(false);
@@ -473,6 +504,7 @@ const BollingerChart = () => {
       lastValueVisible: false,
       priceLineVisible: false,
     });
+    // Petróleo WTI numa escala própria (US$ por barril), sem misturar com o preço da ação
     seriesRef.current.superior?.attachPrimitive(seriesRef.current.banda as BandaPreenchida);
 
     // Valores de cada linha de banda no ponto do cursor (ou do clique)
@@ -482,6 +514,7 @@ const BollingerChart = () => {
         return p && 'value' in p ? (p.value as number) : undefined;
       };
       const indice = dadosRef.current.findIndex((c) => c.time === param.time);
+      const petroleo = petroleoPorTempoRef.current.get(param.time as number);
       return {
         sup: valor(seriesRef.current.superior),
         med: valor(seriesRef.current.media),
@@ -491,6 +524,7 @@ const BollingerChart = () => {
         vela: indice >= 0 ? velaComVariacao(dadosRef.current, indice) : undefined,
         volume: volumesRef.current.get(param.time as number)?.valor,
         volumeAlta: volumesRef.current.get(param.time as number)?.alta,
+        petroleo,
       };
     };
     chart.subscribeCrosshairMove((param) => {
@@ -511,6 +545,15 @@ const BollingerChart = () => {
       chartRef.current = null;
     };
   }, []);
+
+  // Petróleo recriado quando muda o tipo (linha, área, colunas); dados e cores são reaplicados pelos efeitos seguintes
+  useEffect(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    if (seriesRef.current.petroleo) chart.removeSeries(seriesRef.current.petroleo);
+    seriesRef.current.petroleo = criarSerieDaLinha(chart, COR_PETROLEO, tipoPetroleo, 0, { priceScaleId: 'petroleo', priceFormat: { type: 'price', precision: 2, minMove: 0.01 } });
+    chart.priceScale('petroleo').applyOptions({ scaleMargins: { top: 0.06, bottom: 0.26 } });
+  }, [tipoPetroleo]);
 
   // Série principal: recriada quando muda o tipo ou os dados; o ajuste de escala considera os níveis da opção
   useEffect(() => {
@@ -591,6 +634,16 @@ const BollingerChart = () => {
     chartRef.current?.applyOptions({ rightPriceScale: { mode: MODO_ESCALA[escala] } });
   }, [escala]);
 
+  // Cor escolhida da linha do WTI, aplicada à série já criada
+  useEffect(() => {
+    seriesRef.current.petroleo?.applyOptions(opcoesDeCor(tipoPetroleo, cores.petroleo) as never);
+  }, [cores.petroleo, tipoPetroleo]);
+
+  // Valores do WTI por candle, lidos pela legenda ao passar o cursor
+  useEffect(() => {
+    petroleoPorTempoRef.current = petroleoPorTempo;
+  }, [petroleoPorTempo]);
+
   // Bandas: recalculadas com o período e os desvios digitados
   useEffect(() => {
     const s = seriesRef.current;
@@ -600,18 +653,26 @@ const BollingerChart = () => {
     const k = Math.max(0.1, parseBR(desvios) || PADRAO_DA_BANDA.desvios);
     const bandas = calculateBollinger(dadosVivos, p, k);
     const bandasDeUm = calculateBollinger(dadosVivos, p, 1);
-    const exibirBandas = camadas.bandas && !ocultos.includes('bollinger');
-    const exibirBandaUm = camadas.bandaUm && !ocultos.includes('bandaUm');
+    // Cada linha aparece se o indicador estiver ligado, não ocultado, marcado no estilo e no período atual
+    const bandasNoPeriodo = estiloBandas.periodos.includes(periodoDeTempo);
+    const linhaDasBandasVisivel = (indice: number) => bandasNoPeriodo && estiloBandas.linhas[indice].visivel;
+    const exibirBandas = camadas.bandas && !ocultos.includes('bollinger') && linhaDasBandasVisivel(0);
+    const exibirMedia = camadas.bandas && !ocultos.includes('bollinger') && linhaDasBandasVisivel(1);
+    const exibirBandaUm = camadas.bandaUm && !ocultos.includes('bandaUm') && linhaDasBandasVisivel(2);
+    const exibirPetroleo = camadas.petroleo && !ocultos.includes('petroleo') && estiloPetroleo.periodos.includes(periodoDeTempo) && estiloPetroleo.linhas[0].visivel;
     s.superior1?.setData((exibirBandaUm ? bandasDeUm.superior : []) as never);
     s.inferior1?.setData((exibirBandaUm ? bandasDeUm.inferior : []) as never);
     s.superior.setData((exibirBandas ? bandas.superior : []) as never);
-    s.media?.setData((exibirBandas ? bandas.media : []) as never);
+    s.media?.setData((exibirMedia ? bandas.media : []) as never);
     s.inferior?.setData((exibirBandas ? bandas.inferior : []) as never);
     s.banda?.setDados(exibirBandas ? bandas.superior : [], exibirBandas ? bandas.inferior : []);
     s.media50?.setData((camadas.media50 ? calculateBollinger(dadosVivos, 50, 0).media : []) as never);
+    s.petroleo?.setData((exibirPetroleo ? linhaWti : []) as never);
+    aplicarBaseDasColunas(s.petroleo, tipoPetroleo, exibirPetroleo ? linhaWti : [], periodo);
     // Parada, a legenda mostra os valores da última barra; ao passar o cursor, mostra os da barra apontada
     const ultimo = dadosVivos.length - 1;
     ultimaLegendaRef.current = {
+      petroleo: linhaWti.at(-1),
       sup: bandas.superior.at(-1)?.value,
       med: bandas.media.at(-1)?.value,
       inf: bandas.inferior.at(-1)?.value,
@@ -627,7 +688,7 @@ const BollingerChart = () => {
           : undefined,
     };
     if (!fixadoRef.current) setLegenda(ultimaLegendaRef.current);
-  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm, ocultos, cotacao, ehDiario]);
+  }, [dadosVivos, periodo, desvios, camadas.media50, camadas.bandas, camadas.bandaUm, camadas.petroleo, linhaWti, ocultos, cotacao, ehDiario, periodoDeTempo, estiloBandas, estiloPetroleo, tipoPetroleo]);
 
   // Indicadores ligados: sobrepostos ao preço, ou em painel próprio abaixo dele (o Bollinger tem desenho próprio, acima)
   const valoresIndicadores = useIndicadoresGrafico({
@@ -637,8 +698,56 @@ const BollingerChart = () => {
     corDoRsi: cores.rsi,
     coresSalvas: coresIndicadores,
     parametrosSalvos,
+    estilosSalvos,
+    periodo: periodoDeTempo,
     ocultos,
   });
+
+  // Traço, espessura e tipo das bandas e do petróleo: aplicados às séries que já existem
+  useEffect(() => {
+    const s = seriesRef.current;
+    const [dois, media, um] = estiloBandas.linhas;
+    s.superior?.applyOptions(aparenciaDaLinha(dois) as never);
+    s.inferior?.applyOptions(aparenciaDaLinha(dois) as never);
+    s.media?.applyOptions(aparenciaDaLinha(media) as never);
+    s.superior1?.applyOptions(aparenciaDaLinha(um) as never);
+    s.inferior1?.applyOptions(aparenciaDaLinha(um) as never);
+    s.petroleo?.applyOptions(aparenciaDaLinha(estiloPetroleo.linhas[0]) as never);
+  }, [estiloBandas, estiloPetroleo, tipoPetroleo]);
+
+  // Escala do petróleo acompanha o zoom e o deslocamento da escala da ação (proporcionalmente); volta ao automático junto com ela
+  useEffect(() => {
+    let quadro = 0;
+    let estado: EstadoDaSincronia | null = null;
+    const sincronizar = () => {
+      const chart = chartRef.current;
+      if (chart && seriesRef.current.petroleo) {
+        const escalaAcao = chart.priceScale('right');
+        const escalaPetroleo = chart.priceScale('petroleo');
+        if (escalaAcao.options().autoScale) {
+          if (!escalaPetroleo.options().autoScale) escalaPetroleo.applyOptions({ autoScale: true });
+          estado = null;
+        } else {
+          const acao = escalaAcao.getVisibleRange();
+          const petroleo = escalaPetroleo.getVisibleRange();
+          if (acao && petroleo) {
+            const faixaAcao = { de: acao.from, ate: acao.to };
+            if (!estado) {
+              estado = { acao: faixaAcao, petroleo: { de: petroleo.from, ate: petroleo.to } };
+            } else if (faixaAcao.de !== estado.acao.de || faixaAcao.ate !== estado.acao.ate) {
+              const nova = mapearEscalaDoPetroleo(estado, faixaAcao);
+              escalaPetroleo.applyOptions({ autoScale: false });
+              escalaPetroleo.setVisibleRange({ from: nova.de, to: nova.ate });
+              estado = { acao: faixaAcao, petroleo: nova };
+            }
+          }
+        }
+      }
+      quadro = requestAnimationFrame(sincronizar);
+    };
+    quadro = requestAnimationFrame(sincronizar);
+    return () => cancelAnimationFrame(quadro);
+  }, []);
 
   // Cores das linhas: aplicadas às séries que já existem; o RSI pega a cor quando é criado ou trocado
   useEffect(() => {
@@ -797,6 +906,7 @@ const BollingerChart = () => {
           { label: 'MetaTrader 5 (fórmula)', url: 'https://www.metatrader5.com/pt/terminal/help/indicators/trend_indicators/bb' },
           { label: 'InfoMoney (Bandas de Bollinger)', url: 'https://www.infomoney.com.br/?p=400898' },
           { label: 'brapi (histórico)', url: 'https://brapi.dev/docs/acoes/historico' },
+          { label: 'EIA (preço spot do WTI)', url: 'https://www.eia.gov/opendata/' },
           { label: 'Lightweight Charts (TradingView)', url: 'https://tradingview.github.io/lightweight-charts/docs' },
         ]}
       >
@@ -1010,6 +1120,13 @@ const BollingerChart = () => {
                 marcado: camadas.vencimento,
                 onMudar: (m) => alterarCamada('vencimento', m),
               },
+              {
+                valor: 'petroleo',
+                label: 'Petróleo WTI (EIA)',
+                marcado: camadas.petroleo,
+                onMudar: (m) => alterarCamada('petroleo', m),
+                cores: coresDoPetroleo,
+              },
             ]}
           />
           {botoesDoGrafico}
@@ -1027,7 +1144,7 @@ const BollingerChart = () => {
   };
 
   // Linhas da legenda: um por indicador ligado e uma por banda ligada
-  const quantidadeDeLinhas = idsNoGrafico.length + (camadas.bandas ? 1 : 0) + (camadas.bandaUm ? 1 : 0) + (camadas.volume ? 1 : 0);
+  const quantidadeDeLinhas = idsNoGrafico.length + (camadas.bandas ? 1 : 0) + (camadas.bandaUm ? 1 : 0) + (camadas.volume ? 1 : 0) + (camadas.petroleo ? 1 : 0);
 
   return (
     <Stack gap={0} rounded="lg" overflow="hidden" bg="bg.panel">
@@ -1109,9 +1226,11 @@ const BollingerChart = () => {
                 valores={valoresIndicadores}
                 coresDosIndicadores={coresDoSeletor}
                 parametrosSalvos={parametrosSalvos}
+                estilosSalvos={estilosSalvos}
                 ocultos={ocultos}
                 onSalvarParametros={salvarParametrosDoIndicador}
                 onSalvarCoresDoIndicador={salvarCoresDoIndicador}
+                onSalvarEstilo={salvarEstiloDoIndicador}
                 onAlternarOculto={alternarOculto}
                 onRemover={(id) => {
                   alterarIndicador(id, false);
@@ -1120,7 +1239,7 @@ const BollingerChart = () => {
                 dentroDaTelaCheia={telaCheia}
               />
             )}
-            {!legendaRecolhida && (camadas.bandas || camadas.bandaUm) && (
+            {!legendaRecolhida && (camadas.bandas || camadas.bandaUm || camadas.petroleo) && (
               <Flex direction="column" gap={0.5} alignSelf={{ base: 'stretch', md: 'flex-start' }}>
                 {camadas.bandas && (
                   <LinhaDeIndicadorNoGrafico
@@ -1150,7 +1269,16 @@ const BollingerChart = () => {
                     oculto={ocultos.includes('bandaUm')}
                     onAlternarOculto={() => alternarOculto('bandaUm')}
                     onRemover={() => alterarCamada('bandaUm', false)}
-                    configuracao={botaoParametros}
+                  />
+                )}
+                {camadas.petroleo && (
+                  <LinhaDeIndicadorNoGrafico
+                    titulo="Petróleo WTI (EIA)"
+                    valores={[{ texto: textoWti, cor: valorWti ? cores.petroleo : undefined }]}
+                    oculto={ocultos.includes('petroleo')}
+                    onAlternarOculto={() => alternarOculto('petroleo')}
+                    onRemover={() => alterarCamada('petroleo', false)}
+                    configuracao={botaoPetroleo}
                   />
                 )}
               </Flex>
@@ -1181,6 +1309,18 @@ const BollingerChart = () => {
             }}
             cores={coresDasBandas}
             onSalvarCores={salvarCoresDasBandas}
+            estilo={montarEstiloDoEditor('bollinger', estilosSalvos, PADROES_DAS_BANDAS, TODOS_OS_TIPOS, (estilo) => salvarEstiloDoIndicador('bollinger', estilo))}
+          />
+          <EditorDeParametros
+            aberto={painelPetroleoAberto}
+            onAbertoChange={setPainelPetroleoAberto}
+            dentroDaTelaCheia={telaCheia}
+            titulo="Petróleo WTI (EIA)"
+            campos={[]}
+            onSalvar={() => undefined}
+            cores={coresDoPetroleo}
+            onSalvarCores={(novas) => alterarCor('petroleo', novas[0])}
+            estilo={montarEstiloDoEditor('petroleo', estilosSalvos, [configPadrao('linha')], TODOS_OS_TIPOS, (estilo) => salvarEstiloDoIndicador('petroleo', estilo))}
           />
           <EditorDeVolume
             aberto={editorVolumeAberto}

@@ -1,14 +1,16 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
-import { HistogramSeries, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type MouseEventParams, type Time } from 'lightweight-charts';
+import { LineStyle, type IChartApi, type MouseEventParams, type Time } from 'lightweight-charts';
 import { COR_BANDA } from '../../../../lib/constants';
-import { formatoDePrecoDoGrafico } from '../../../../lib/formatacao/numbers';
 import { CATALOGO_INDICADORES, type DefinicaoIndicador, type ParametrosIndicador } from '../../../../lib/indicadores/catalogo';
 import { calcularIndicador, type CandleComVolume, type LinhaIndicador } from '../../../../lib/indicadores/calcularIndicador';
 import { corDaLinhaDoIndicador, type CoresDosIndicadores } from '../../../../lib/indicadores/coresDosIndicadores';
 import { parametrosDoIndicador, type ParametrosSalvos } from '../../../../lib/indicadores/configuracaoDosIndicadores';
+import { configPadrao, estiloDoIndicador, tiposPadraoDoIndicador, type ConfigDaLinha, type EstiloDoIndicador, type EstilosSalvos, type TipoDeLinha } from '../../../../lib/indicadores/estiloDasLinhas';
+import { aparenciaDaLinha } from '../utils/aparenciaDasLinhas';
+import { aplicarBaseDasColunas, criarSerieDaLinha, type SerieDaLinha } from '../utils/criarSerieDaLinha';
 
-type SerieIndicador = ISeriesApi<'Line'>;
-type GrupoDeSeries = { series: SerieIndicador[]; nomes: string[] };
+type SerieIndicador = SerieDaLinha;
+type GrupoDeSeries = { series: SerieIndicador[]; nomes: string[]; tipos: TipoDeLinha[] };
 
 // Valor atual de uma linha, mostrado na legenda do gráfico; id e indice dizem de qual linha é, para trocar a cor
 export type ValorIndicador = { chave: string; id: string; indice: number; nome: string; valor: number; cor: string };
@@ -24,11 +26,17 @@ type Parametros = {
   coresSalvas: CoresDosIndicadores;
   // Parâmetros escolhidos pelo usuário; o que falta vem do catálogo
   parametrosSalvos: ParametrosSalvos;
+  // Estilo escolhido por linha (tipo, traço, espessura, visibilidade) e por período
+  estilosSalvos: EstilosSalvos;
+  // Período de tempo do gráfico, para mostrar ou esconder cada indicador
+  periodo: string;
   // Indicadores ligados que ficam fora do desenho (continuam na legenda)
   ocultos: string[];
 };
 
 const definicaoDe = (id: string): DefinicaoIndicador | undefined => CATALOGO_INDICADORES.find((definicao) => definicao.id === id);
+
+const padroesDo = (id: string): ConfigDaLinha[] => tiposPadraoDoIndicador(definicaoDe(id)?.saidas ?? []).map(configPadrao);
 
 // Cor de cada linha: a escolhida pelo usuário; sem escolha, o RSI usa a cor do painel de configuração e os demais, a padrão do catálogo
 const corDaLinha = (id: string, indice: number, corDoRsi: string, coresSalvas: CoresDosIndicadores): string => {
@@ -36,22 +44,17 @@ const corDaLinha = (id: string, indice: number, corDoRsi: string, coresSalvas: C
   return corDaLinhaDoIndicador(id, indice, coresSalvas, padrao);
 };
 
-// Histograma e linha são criados de formas diferentes, mas a mesma interface serve para os dois
-const criarSerie = (chart: IChartApi, linha: LinhaIndicador, cor: string, painel: number): SerieIndicador => {
-  if (linha.tipo === 'histograma') {
-    return chart.addSeries(HistogramSeries, { color: cor, priceLineVisible: false, lastValueVisible: false }, painel) as unknown as SerieIndicador;
-  }
-  return chart.addSeries(
-    LineSeries,
-    { color: cor, lineWidth: 1 as const, priceLineVisible: false, lastValueVisible: true, priceFormat: formatoDePrecoDoGrafico },
-    painel,
-  ) as SerieIndicador;
+
+// Aplica cor, traço, espessura, tipo e visibilidade a uma série já criada
+const aplicarEstiloNaSerie = (serie: SerieIndicador, cor: string, tipo: TipoDeLinha, config: ConfigDaLinha, periodoVisivel: boolean) => {
+  // Cada tipo de série aceita só as próprias opções; as que não se aplicam são ignoradas pelo gráfico
+  serie.applyOptions({ ...aparenciaDaLinha({ ...config, tipo }), visible: config.visivel && periodoVisivel, color: cor, lineColor: cor } as never);
 };
 
 // Desenha os indicadores ligados: os sobrepostos no gráfico de preço e cada painel num espaço próprio, abaixo dele
-export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSalvas, parametrosSalvos, ocultos }: Parametros) => {
+export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSalvas, parametrosSalvos, estilosSalvos, periodo, ocultos }: Parametros) => {
   const grupos = useRef(new Map<string, GrupoDeSeries>());
-  // Quais séries existem e em que painel: quando muda, tudo é montado de novo
+  // Quais séries existem, em que painel e de que tipo: quando muda, tudo é montado de novo
   const layoutRef = useRef('');
   const ultimosRef = useRef<ValorIndicador[]>([]);
   const [valores, setValores] = useState<ValorIndicador[]>([]);
@@ -67,14 +70,31 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSal
     [chaveParametros],
   );
 
-  // Cálculo e desenho: roda quando muda a lista, os dados ou alguma cor
+  // Estilo de cada indicador desenhado: tipo, traço, espessura, visibilidade e períodos
+  const estilos = useMemo(
+    () => new Map<string, EstiloDoIndicador>(idsEstaveis.map((id) => [id, estiloDoIndicador(id, estilosSalvos, padroesDo(id))])),
+    [idsEstaveis, estilosSalvos],
+  );
+  // Só os tipos de linha mudam o desenho (e exigem montar as séries de novo); traço e visibilidade não
+  const chaveTipos = JSON.stringify(idsEstaveis.map((id) => [id, estilos.get(id)?.linhas.map((linha) => linha.tipo)]));
+  const estilosRef = useRef(estilos);
+  const coresRef = useRef({ corDoRsi, coresSalvas });
+
+  // Estilos e cores atuais para o desenho, antes de qualquer efeito que os use
+  useEffect(() => {
+    estilosRef.current = estilos;
+    coresRef.current = { corDoRsi, coresSalvas };
+  }, [estilos, corDoRsi, coresSalvas]);
+
+  // Cálculo e desenho: roda quando muda a lista, os dados, os tipos de linha ou alguma cor
   useEffect(() => {
     let cancelado = false;
 
     const sincronizar = (chart: IChartApi, resultados: Map<string, LinhaIndicador[]>) => {
       const mapa = grupos.current;
       const paineis = idsEstaveis.filter((id) => definicaoDe(id)?.local === 'painel');
-      const layout = idsEstaveis.map((id) => `${id}:${definicaoDe(id)?.local}:${resultados.get(id)?.length ?? 0}`).join('|');
+      const tiposDe = (id: string): TipoDeLinha[] => estilosRef.current.get(id)?.linhas.map((linha) => linha.tipo) ?? [];
+      const layout = idsEstaveis.map((id) => `${id}:${definicaoDe(id)?.local}:${resultados.get(id)?.length ?? 0}:${tiposDe(id).join('.')}`).join('|');
 
       if (layout !== layoutRef.current) {
         // Muda o conjunto: remove todas as séries e monta cada indicador no seu lugar
@@ -90,8 +110,9 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSal
           const linhas = resultados.get(id);
           if (!linhas) return;
           const painel = definicaoDe(id)?.local === 'painel' ? paineis.indexOf(id) + 1 : 0;
-          const series = linhas.map((linha, i) => criarSerie(chart, linha, corDaLinha(id, i, corDoRsi, coresSalvas), painel));
-          mapa.set(id, { series, nomes: linhas.map((linha) => linha.nome) });
+          const tipos = tiposDe(id);
+          const series = linhas.map((_, i) => criarSerieDaLinha(chart, corDaLinha(id, i, corDoRsi, coresSalvas), tipos[i] ?? 'linha', painel) as SerieIndicador);
+          mapa.set(id, { series, nomes: linhas.map((linha) => linha.nome), tipos });
           definicaoDe(id)?.niveis?.forEach(({ valor, titulo }) =>
             series[0].createPriceLine({
               price: valor,
@@ -106,16 +127,17 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSal
         layoutRef.current = layout;
       }
 
-      // Valores: atualiza as séries que já existem
+      // Valores: atualiza as séries que já existem, com cor e estilo escolhidos
       idsEstaveis.forEach((id) => {
         const linhas = resultados.get(id);
         const grupo = mapa.get(id);
         if (!linhas || !grupo) return;
         grupo.series.forEach((serie, i) => {
-          serie.applyOptions({ color: corDaLinha(id, i, corDoRsi, coresSalvas) });
           serie.setData(linhas[i].pontos as never);
+          aplicarBaseDasColunas(serie, grupo.tipos[i] ?? 'linha', linhas[i].pontos as never, periodo);
         });
       });
+      aplicarEstilos(mapa, estilosRef.current, periodo, coresRef.current);
       chart
         .panes()
         .slice(1)
@@ -159,7 +181,12 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSal
     return () => {
       cancelado = true;
     };
-  }, [chartRef, idsEstaveis, dados, corDoRsi, coresSalvas, parametrosEstaveis]);
+  }, [chartRef, idsEstaveis, dados, periodo, corDoRsi, coresSalvas, parametrosEstaveis, chaveTipos]);
+
+  // Traço, espessura, visibilidade e período: mudam sem recalcular os valores
+  useEffect(() => {
+    aplicarEstilos(grupos.current, estilos, periodo, { corDoRsi, coresSalvas });
+  }, [estilos, periodo, corDoRsi, coresSalvas]);
 
   // Ao passar o cursor, a legenda mostra os valores da barra apontada
   useEffect(() => {
@@ -194,3 +221,22 @@ export const useIndicadoresGrafico = ({ chartRef, dados, ids, corDoRsi, coresSal
 
   return valores;
 };
+
+// Aplica o estilo de cada linha desenhada: cor, traço, espessura, tipo e visibilidade no período atual
+function aplicarEstilos(
+  mapa: Map<string, GrupoDeSeries>,
+  estilos: Map<string, EstiloDoIndicador>,
+  periodoAtual: string,
+  cores: { corDoRsi: string; coresSalvas: CoresDosIndicadores },
+) {
+  mapa.forEach((grupo, id) => {
+    const estilo = estilos.get(id);
+    if (!estilo) return;
+    const periodoVisivel = estilo.periodos.includes(periodoAtual);
+    grupo.series.forEach((serie, i) => {
+      const config = estilo.linhas[i];
+      if (!config) return;
+      aplicarEstiloNaSerie(serie, corDaLinha(id, i, cores.corDoRsi, cores.coresSalvas), grupo.tipos[i] ?? 'linha', config, periodoVisivel);
+    });
+  });
+}
