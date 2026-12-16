@@ -6,7 +6,7 @@ import { camposMinimosPreenchidos } from '../schema/camposMinimosPreenchidos';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';
 import { DEFAULT_LEGS, simulatorParams, taxaDeJuros, type SimulatorState, type SavedLeg } from '../../../../lib/simulador/simulator';
-import { PERNAS_TRAVA_PADRAO, sugerirTrava } from '../../../../lib/simulador/trava';
+import { PERNAS_TRAVA_PADRAO, pernasPelaRegra, sugerirTrava } from '../../../../lib/simulador/trava';
 import { DEFAULT_CURVES, type SavedCurve, type SimulatorMode } from '../../../../lib/simulador/curvas';
 import { effectiveStrike, strikeSugerido, strikesForAsset } from '../../../../lib/simulador/strikes';
 import { acharOpcao, estadoDaOpcao, mensagemDaOpcao } from '../../../../lib/planilha/planilhaOpcoes';
@@ -41,12 +41,15 @@ const useSimulador = () => {
     const S = parseBR(estado.cotacao) || 0;
     return S > 0 ? { S, r: taxaDeJuros(taxaBase) } : null;
   }, [estado.cotacao, taxaBase]);
-  // Enquanto a trava estiver no exemplo padrão, a base vem das opções importadas (se formarem uma trava); ao editar, vale o que o usuário escolheu
+  // Enquanto a trava estiver no exemplo padrão, a base vem das opções importadas ou, sem elas, da regra do simulador (strikes e prêmios do modelo).
+  // Ao editar, vale o que o usuário escolheu.
   const pernasTravaBase = useMemo(() => {
     const exemploPadrao = JSON.stringify(pernasTrava) === JSON.stringify(PERNAS_TRAVA_PADRAO);
-    const sugestao = parametrosTrava ? sugerirTrava(opcoes, parametrosTrava.S) : null;
-    return exemploPadrao && sugestao ? sugestao : pernasTrava;
-  }, [pernasTrava, parametrosTrava, opcoes]);
+    if (!exemploPadrao || !parametrosTrava) return pernasTrava;
+    const { S, r } = parametrosTrava;
+    const sugestao = sugerirTrava(opcoes, S) ?? pernasPelaRegra(strikesForAsset(simbolo, S), S, r, PERNAS_TRAVA_PADRAO[0].venc);
+    return sugestao ?? pernasTrava;
+  }, [pernasTrava, parametrosTrava, opcoes, simbolo]);
 
   const atualizar = (parcial: Partial<SimulatorState>) => dispatch(atualizarEstado(parcial));
 

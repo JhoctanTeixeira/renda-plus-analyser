@@ -1,5 +1,9 @@
 import { parseBR } from '../formatacao/numbers';
 import { curvasDaCesta, paramsDaCesta, pernaDaOpcao, type PontoDaCurva } from './cesta';
+import { strikeSugerido } from './strikes';
+import { bs } from '../financas/blackScholes';
+import { diasDoVencimento } from './vencimentos';
+import { formatNumber } from '../formatacao/numbers';
 import type { OpcaoImportada } from '../planilha/planilhaOpcoes';
 import type { ParamsPerna, PricingParams, SavedLeg } from './simulator';
 
@@ -71,8 +75,8 @@ export const curvasDaTrava = (params: [ParamsPerna, ParamsPerna], precoAtual: nu
 const PERNA_VAZIA_VENDA: SavedLeg = { cv: 'venda', qtd: '1000', tipo: 'put', venc: '', strike: '', entrada: '', vol: '' };
 const PERNA_VAZIA_COMPRA: SavedLeg = { ...PERNA_VAZIA_VENDA, cv: 'compra' };
 
-// Escolhe um vencimento com ao menos duas PUTs com prêmio (o mais próximo), a venda na PUT com strike mais alto abaixo da cotação
-// e a compra no strike imediatamente abaixo, com prêmio menor que o da venda (trava de baixa com crédito).
+// Escolhe um vencimento com ao menos duas PUTs com prêmio (o mais próximo), a venda no strike sugerido da cotação (o mais próximo de R$ 2,00 abaixo)
+// e a compra no strike mais próximo de R$ 2,00 abaixo da venda, entre as PUTs com strike menor e prêmio menor que o da venda (trava de baixa com crédito).
 // Devolve null se as opções importadas não formam uma trava.
 export const sugerirTrava = (opcoes: OpcaoImportada[], cotacao: number): SavedLeg[] | null => {
   const putsComPremio = opcoes.filter((o) => o.tipo === 'put' && o.premio != null && o.premio > 0);
@@ -85,9 +89,31 @@ export const sugerirTrava = (opcoes: OpcaoImportada[], cotacao: number): SavedLe
   const dias = (grupo: OpcaoImportada[]) => grupo[0].diasVencimento ?? Number.POSITIVE_INFINITY;
   const grupo = grupos.sort((a, b) => dias(a) - dias(b))[0];
   if (!grupo) return null;
-  const venda = grupo.filter((o) => o.strike <= cotacao).sort((a, b) => b.strike - a.strike)[0];
+  const strikeDaVenda = strikeSugerido(grupo.map((o) => o.strike), cotacao);
+  const venda = grupo.find((o) => o.strike === strikeDaVenda);
   if (!venda) return null;
-  const compra = grupo.filter((o) => o.strike < venda.strike && (o.premio ?? 0) < (venda.premio ?? 0)).sort((a, b) => b.strike - a.strike)[0];
+  const candidatas = grupo.filter((o) => o.strike < venda.strike && (o.premio ?? 0) < (venda.premio ?? 0));
+  if (candidatas.length === 0) return null;
+  const strikeDaCompra = strikeSugerido(candidatas.map((o) => o.strike), venda.strike);
+  const compra = candidatas.find((o) => o.strike === strikeDaCompra);
   if (!compra) return null;
   return [pernaDaOpcao(PERNA_VAZIA_VENDA, venda), pernaDaOpcao(PERNA_VAZIA_COMPRA, compra)];
+};
+
+// Volatilidade do exemplo sem opções importadas: a mesma do exemplo da simulação (32%), para o prêmio e o cálculo baterem
+const VOLATILIDADE_EXEMPLO = '32';
+
+// Sem opções importadas: venda no strike sugerido da cotação (R$ 2,00 abaixo) e compra no strike sugerido para a largura de R$ 2,00
+// abaixo da venda. Os prêmios vêm do modelo, com a volatilidade do exemplo, para o resultado de hoje ficar em zero.
+export const pernasPelaRegra = (strikes: number[], S: number, r: number, venc: string): SavedLeg[] | null => {
+  const strikeVenda = strikeSugerido(strikes, S);
+  const abaixoDaVenda = strikes.filter((k) => k < strikeVenda);
+  if (abaixoDaVenda.length === 0) return null;
+  const strikeCompra = strikeSugerido(abaixoDaVenda, strikeVenda);
+  const T = diasDoVencimento(venc) / 252;
+  const premioDe = (K: number) => formatNumber(bs('put', S, K, T, parseBR(VOLATILIDADE_EXEMPLO) / 100, r).preco, 2);
+  return [
+    { cv: 'venda', qtd: '1000', tipo: 'put', venc, strike: formatNumber(strikeVenda, 2), entrada: premioDe(strikeVenda), vol: VOLATILIDADE_EXEMPLO },
+    { cv: 'compra', qtd: '1000', tipo: 'put', venc, strike: formatNumber(strikeCompra, 2), entrada: premioDe(strikeCompra), vol: VOLATILIDADE_EXEMPLO },
+  ];
 };

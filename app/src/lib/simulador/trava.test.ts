@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { paramsDaCesta } from './cesta';
-import { calcularTrava, curvasDaTrava, PERNAS_TRAVA_PADRAO, pernaTravaDe, sugerirTrava, type PernaTrava } from './trava';
+import { calcularTrava, curvasDaTrava, PERNAS_TRAVA_PADRAO, pernaTravaDe, pernasPelaRegra, sugerirTrava, type PernaTrava } from './trava';
 import type { ParamsPerna, PricingParams } from './simulator';
 import type { OpcaoImportada } from '../planilha/planilhaOpcoes';
 
@@ -77,6 +77,17 @@ describe('sugerirTrava', () => {
     expect(pernas?.every((p) => p.venc === '19/02/2027' && p.tipo === 'put')).toBe(true);
   });
 
+  it('a venda segue o strike sugerido da cotação (o mais próximo de R$ 2,00 abaixo), como na cesta', () => {
+    const pernas = sugerirTrava([opcao(37.2, 0.9), opcao(38.5, 1.3), opcao(35, 0.25)], 39);
+    expect(pernas?.[0].strike).toBe('37,20');
+    expect(pernas?.[1].strike).toBe('35,00');
+  });
+
+  it('a compra segue a largura de R$ 2,00 abaixo da venda, entre as PUTs com prêmio menor', () => {
+    const pernas = sugerirTrava([opcao(37.48, 0.88), opcao(36.5, 0.5), opcao(35.4, 0.3)], 39);
+    expect(pernas?.[1].strike).toBe('35,40');
+  });
+
   it('prefere o vencimento mais próximo que tenha ao menos duas PUTs', () => {
     const longe = [opcao(35, 0.1, { vencimento: '18/06/2027', diasVencimento: 150 }), opcao(37, 0.4, { vencimento: '18/06/2027', diasVencimento: 150 })];
     const perto = [opcao(35, 0.25), opcao(37.48, 0.88)];
@@ -95,5 +106,22 @@ describe('sugerirTrava', () => {
 
   it('ignora CALLs e opções sem prêmio', () => {
     expect(sugerirTrava([opcao(35, 0.25), opcao(37.48, null as unknown as number), { ...opcao(38, 0.9), tipo: 'call' }], 39)).toBeNull();
+  });
+});
+
+describe('pernasPelaRegra', () => {
+  it('venda no strike sugerido da cotação e compra a R$ 2,00 abaixo da venda, com prêmios do modelo menores para a compra', () => {
+    const strikes = [33, 34, 35, 36, 37, 38, 39, 40];
+    const pernas = pernasPelaRegra(strikes, 39, 0.1375, '19/02/2027');
+    expect(pernas?.map((p) => [p.cv, p.strike])).toEqual([
+      ['venda', '37,00'],
+      ['compra', '35,00'],
+    ]);
+    const [venda, compra] = pernas ?? [];
+    expect(Number(venda?.entrada.replace(',', '.'))).toBeGreaterThan(Number(compra?.entrada.replace(',', '.')));
+  });
+
+  it('não forma trava quando não há strike abaixo da venda', () => {
+    expect(pernasPelaRegra([40], 39, 0.1375, '19/02/2027')).toBeNull();
   });
 });
