@@ -7,6 +7,7 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 - Trava: a perna vendida é a própria posição do simulador, sem o formulário repetido; a perna comprada mostra só opção importada, strike, preço de entrada e volatilidade, e herda vencimento e quantidade da venda. A trava exige quantidade na posição.
 - Trava: o resumo separa as unidades (crédito e largura por opção; perda máxima total); a compra do exemplo e a do modelo aparecem marcadas como "Exemplo ilustrativo".
 - Trava: a compra sugerida vem da opção importada do mesmo vencimento; sem opções importadas, o prêmio vem do modelo com volatilidade de 32%.
+- Trava: a compra digitada à mão vale só para a opção da venda em que foi digitada; ao mudar a opção da venda, a compra volta à sugestão automática.
 - Trava: a compra de proteção é sugerida no strike mais próximo do equilíbrio da venda (strike menos prêmio), em vez de R$ 2,00 abaixo. Com a compra nesse strike, a perda máxima passa a ser o prêmio pago pela proteção.
 - Documentação: fórmulas da trava em `calculos.md`, componentes em `arquitetura.md`, chaves da store Redux em `dados-e-armazenamento.md`.
 

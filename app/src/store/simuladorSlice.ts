@@ -17,6 +17,8 @@ export type EstadoDoSimulador = {
   valores: ValoresSimulacao;
   // Perna comprada da trava; a vendida é a própria posição do simulador
   pernaCompraTrava: PernaCompraTrava;
+  // Venda para a qual a perna comprada foi digitada; se a venda mudar, a compra volta à sugestão
+  chaveDaCompraTrava: string;
 };
 
 const estadoInicial: EstadoDoSimulador = {
@@ -26,6 +28,7 @@ const estadoInicial: EstadoDoSimulador = {
   chaveSincronizada: '',
   valores: VALORES_VAZIOS,
   pernaCompraTrava: PERNA_COMPRA_PADRAO,
+  chaveDaCompraTrava: '',
 };
 
 const simuladorSlice = createSlice({
@@ -38,8 +41,9 @@ const simuladorSlice = createSlice({
     setModo: (state, action: PayloadAction<SimulatorMode>) => {
       state.modo = action.payload;
     },
-    setPernaCompraTrava: (state, action: PayloadAction<PernaCompraTrava>) => {
-      state.pernaCompraTrava = action.payload;
+    setPernaCompraTrava: (state, action: PayloadAction<{ compra: PernaCompraTrava; chaveDaVenda: string }>) => {
+      state.pernaCompraTrava = action.payload.compra;
+      state.chaveDaCompraTrava = action.payload.chaveDaVenda;
     },
     publicarValores: (state, action: PayloadAction<ValoresSimulacao>) => {
       // Só troca a referência quando algum campo mudou; senão a publicação repetida não re-renderiza ninguém

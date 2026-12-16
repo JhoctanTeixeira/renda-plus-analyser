@@ -8,6 +8,7 @@ import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido'
 import { DEFAULT_LEGS, simulatorParams, taxaDeJuros, type SimulatorState, type SavedLeg } from '../../../../lib/simulador/simulator';
 import {
   PERNA_COMPRA_PADRAO,
+  chaveDaVendaTrava,
   sugerirCompraImportada,
   sugerirCompraPelaRegra,
   type OrigemPernaCompra,
@@ -41,7 +42,7 @@ const useSimulador = () => {
   const setVisao = (novo: View | null) => dispatch(definirVisao(novo));
   const setModo = (novo: SimulatorMode) => dispatch(definirModo(novo));
   const pernaCompraTrava = useAppSelector((s) => s.simulador.pernaCompraTrava);
-  const setPernaCompraTrava = (nova: PernaCompraTrava) => dispatch(definirPernaCompraTrava(nova));
+  const chaveDaCompraTrava = useAppSelector((s) => s.simulador.chaveDaCompraTrava);
   const [curvas, setCurvas] = usePersistido<SavedCurve[]>('simulador-curvas-v1', DEFAULT_CURVES);
   const [pernas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
@@ -120,20 +121,23 @@ const useSimulador = () => {
         : null,
     [estado.lado, estado.tipo, estado.qtd, estado.venc, strikeAtual, entradaDaVenda, estadoPosicao.vol],
   );
-  // Enquanto a compra estiver no exemplo padrão, sugere a PUT importada do mesmo vencimento; sem ela, o prêmio vem do modelo.
-  // Ao editar, vale o que o usuário escolheu.
+  // Sem compra digitada para esta venda, sugere a PUT importada do mesmo vencimento; sem ela, o prêmio vem do modelo.
+  // A compra digitada vale só enquanto a venda for a mesma: ao mudar a opção da venda, volta à sugestão.
+  const chaveVenda = chaveDaVendaTrava(vendaTrava);
   const { compra: pernaCompra, origem: origemPernaCompra } = useMemo<{ compra: PernaCompraTrava; origem: OrigemPernaCompra }>(() => {
-    const exemploPadrao = JSON.stringify(pernaCompraTrava) === JSON.stringify(PERNA_COMPRA_PADRAO);
-    if (!exemploPadrao) return { compra: pernaCompraTrava, origem: 'manual' };
-    if (!vendaTrava) return { compra: pernaCompraTrava, origem: 'padrao' };
+    const digitadaParaEstaVenda = chaveDaCompraTrava !== '' && chaveDaCompraTrava === chaveVenda;
+    if (digitadaParaEstaVenda) return { compra: pernaCompraTrava, origem: 'manual' };
+    if (!vendaTrava) return { compra: PERNA_COMPRA_PADRAO, origem: 'padrao' };
     const importada = sugerirCompraImportada(opcoes, vendaTrava);
     if (importada) return { compra: importada, origem: 'importada' };
     if (parametrosTrava) {
       const pelaRegra = sugerirCompraPelaRegra(strikesForAsset(simbolo, parametrosTrava.S), parametrosTrava.S, parametrosTrava.r, vendaTrava);
       if (pelaRegra) return { compra: pelaRegra, origem: 'regra' };
     }
-    return { compra: pernaCompraTrava, origem: 'padrao' };
-  }, [pernaCompraTrava, vendaTrava, opcoes, parametrosTrava, simbolo]);
+    return { compra: PERNA_COMPRA_PADRAO, origem: 'padrao' };
+  }, [pernaCompraTrava, chaveDaCompraTrava, chaveVenda, vendaTrava, opcoes, parametrosTrava, simbolo]);
+  // Compra digitada na tela: fica marcada com a venda atual
+  const setPernaCompraTrava = (nova: PernaCompraTrava) => dispatch(definirPernaCompraTrava({ compra: nova, chaveDaVenda: chaveVenda }));
 
   // Preço simulado, quantidade e strike vão para a calculadora de retorno como ponto de partida
   const { publicar } = useContext(ContextoValoresSimulacao);

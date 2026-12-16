@@ -95,6 +95,9 @@ export const pernaCompraDaOpcao = (opcao: OpcaoImportada): PernaCompraTrava => {
   return { strike: formatNumber(opcao.strike, 2), entrada: campos.entrada ?? '', vol: campos.vol ?? '' };
 };
 
+// Identifica a venda pela opção (strike e vencimento): quando ela muda, a compra digitada deixa de valer
+export const chaveDaVendaTrava = (venda: SavedLeg | null): string => (venda ? `${venda.strike}|${venda.venc}` : '');
+
 // Equilíbrio da venda: strike menos o prêmio recebido. É o preço abaixo do qual a venda começa a dar prejuízo.
 export const equilibrioDaVenda = (venda: SavedLeg): number => parseBR(venda.strike) - parseBR(venda.entrada);
 

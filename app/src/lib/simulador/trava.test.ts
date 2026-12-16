@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { paramsDaCesta } from './cesta';
 import {
   calcularTrava,
+  chaveDaVendaTrava,
   curvasDaTrava,
   equilibrioDaVenda,
   montarTrava,
@@ -34,6 +35,21 @@ const opcao = (strike: number, premio: number, extra: Partial<OpcaoImportada> = 
   vencimento: '19/02/2027',
   diasVencimento: 43,
   ...extra,
+});
+
+describe('chaveDaVendaTrava', () => {
+  it('muda quando o strike ou o vencimento da venda muda', () => {
+    expect(chaveDaVendaTrava(vendaCom('37,48', '0,88'))).not.toBe(chaveDaVendaTrava(vendaCom('36,98', '0,88')));
+    expect(chaveDaVendaTrava({ ...VENDA_EXEMPLO, venc: '18/06/2027' })).not.toBe(chaveDaVendaTrava(VENDA_EXEMPLO));
+  });
+
+  it('não muda quando só o preço de entrada muda', () => {
+    expect(chaveDaVendaTrava(vendaCom('37,48', '0,88'))).toBe(chaveDaVendaTrava(vendaCom('37,48', '0,90')));
+  });
+
+  it('é vazia sem venda', () => {
+    expect(chaveDaVendaTrava(null)).toBe('');
+  });
 });
 
 describe('calcularTrava', () => {

@@ -105,7 +105,8 @@ Válida só com strike da compra menor que o da venda, crédito líquido maior q
 - **Equilíbrio da venda** (`equilibrioDaVenda`): strike da venda menos o prêmio recebido. Com a compra nesse strike, a perda máxima da trava é exatamente o prêmio pago pela compra × quantidade, e o breakeven é o equilíbrio mais o prêmio pago.
 - **Sugestão da compra** (`sugerirCompraImportada`): PUT importada do mesmo vencimento da venda, com prêmio menor que o da venda, no strike mais próximo do equilíbrio da venda.
 - **Sem opções importadas** (`sugerirCompraPelaRegra`): strike mais próximo do equilíbrio da venda, com prêmio de Black-Scholes e volatilidade de 32%. Exemplo ilustrativo, marcado como tal na tela.
-- O exemplo inicial (`PERNA_COMPRA_PADRAO`, strike 35,00 e prêmio 0,25) só aparece se nenhuma das duas sugestões existir. Quando o usuário edita a compra, a escolha dele passa a valer.
+- O exemplo inicial (`PERNA_COMPRA_PADRAO`, strike 35,00 e prêmio 0,25) só aparece se nenhuma das duas sugestões existir.
+- Compra digitada pelo usuário vale só para a opção da venda em que foi digitada (strike e vencimento). Ao mudar a opção da venda, a compra volta à sugestão (`chaveDaVendaTrava`).
 
 ## 📈 Dica do gráfico (`QuoteTooltip`)
 
