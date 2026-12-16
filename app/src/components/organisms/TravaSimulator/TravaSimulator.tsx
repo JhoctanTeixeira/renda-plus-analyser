@@ -3,53 +3,61 @@ import { LuArrowLeftRight, LuSigma, LuTarget, LuTrendingDown } from 'react-icons
 import { COR_SERIES } from '../../../lib/constants';
 import { corDoValor, formatBRL } from '../../../lib/formatacao/numbers';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
-import { pernaDaOpcao, resultadoDaOpcao } from '../../../lib/simulador/cesta';
-import { calcularTrava, curvasDaTrava, paramsDaTrava, pernaTravaDe } from '../../../lib/simulador/trava';
-import { BasketLeg } from '../BasketSimulator/BasketLeg/BasketLeg';
+import { calcularTrava, curvasDaTrava, montarTrava, paramsDaTrava, pernaCompraDaOpcao, pernaTravaDe } from '../../../lib/simulador/trava';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { LineChart } from '../../molecules/LineChart/LineChart';
-import type { SavedLeg } from '../../../lib/simulador/simulator';
+import { PernaCompraTrava } from '../../molecules/PernaCompraTrava/PernaCompraTrava';
 import type { TravaSimulatorProps } from './types/TravaSimulator.types';
 
-const TITULOS_DAS_PERNAS = ['Perna vendida', 'Perna comprada'];
-
-// Trava de baixa de PUT: as duas pernas são fixas, e o resumo e o gráfico saem delas
-const TravaSimulator = ({ parametros, pernas, onPernas }: TravaSimulatorProps) => {
+// Trava de baixa de PUT: a venda é a posição do simulador, e a compra é a única perna escolhida aqui
+const TravaSimulator = ({ parametros, venda, compra, origemCompra, onCompra }: TravaSimulatorProps) => {
   const { opcoes } = useMercado();
-  const [venda, compra] = pernas;
+  const opcoesDoVencimento = opcoes.filter((o) => o.tipo === 'put' && o.vencimento === venda.venc);
+  const pernas = montarTrava(venda, compra);
   const params = paramsDaTrava(pernas, parametros, opcoes);
-  const resultadosHoje = params.map((pp) => resultadoDaOpcao(pp, parametros.S, pp.du));
-  const resultado = calcularTrava(pernaTravaDe(venda), pernaTravaDe(compra));
+  const resultado = calcularTrava(pernaTravaDe(pernas[0]), pernaTravaDe(pernas[1]));
   const curvas = curvasDaTrava(params, parametros.S);
-
-  const alterarPerna = (i: number, parcial: Partial<SavedLeg>) => onPernas(pernas.map((perna, idx) => (idx === i ? { ...perna, ...parcial } : perna)));
 
   return (
     <Stack gap={4}>
       <Text fontSize="sm" color="fg.muted">
-        Venda uma PUT e compra outra de strike menor, no mesmo vencimento. As duas pernas ficam fixas.
+        A perna vendida é a posição acima. A comprada usa o mesmo vencimento e a mesma quantidade.
       </Text>
-      <Stack gap={3}>
-        {pernas.map((perna, i) => (
-          <BasketLeg
-            key={i}
-            numero={i + 1}
-            titulo={TITULOS_DAS_PERNAS[i]}
-            opcao={perna}
-            opcoesImportadas={opcoes}
-            resultadoHoje={resultadosHoje[i]}
-            onAlterar={(parcial) => alterarPerna(i, parcial)}
-            onEscolherImportada={(importada) => alterarPerna(i, pernaDaOpcao(perna, importada))}
-          />
-        ))}
-      </Stack>
+
+      <PernaCompraTrava
+        compra={compra}
+        opcoesImportadas={opcoesDoVencimento}
+        onAlterar={(parcial) => onCompra({ ...compra, ...parcial })}
+        onEscolherImportada={(opcaoEscolhida) => onCompra(pernaCompraDaOpcao(opcaoEscolhida))}
+      />
+      {origemCompra === 'importada' && (
+        <Text fontSize="sm" color="fg.muted">
+          Sugerida pela opção importada do mesmo vencimento, com strike mais próximo de R$ 2,00 abaixo da venda.
+        </Text>
+      )}
+      {(origemCompra === 'regra' || origemCompra === 'padrao') && (
+        <Text fontSize="sm" color="fg.muted">
+          Exemplo ilustrativo: sem opção importada, o prêmio da compra vem do modelo, com volatilidade de 32%.
+        </Text>
+      )}
 
       {resultado ? (
         <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(4, minmax(0, 1fr))' }} gap={3}>
-          <Kpi icone={<LuSigma />} label="Crédito líquido por opção" valor={formatBRL(resultado.creditoLiquido)} destaque cor={corDoValor(resultado.creditoLiquido)} />
-          <Kpi icone={<LuArrowLeftRight />} label="Largura da trava" valor={formatBRL(resultado.largura)} />
-          <Kpi icone={<LuTrendingDown />} label="Perda máxima" valor={formatBRL(resultado.perdaMaxima)} cor={corDoValor(-resultado.perdaMaxima)} />
-          <Kpi icone={<LuTarget />} label="Breakeven" valor={formatBRL(resultado.breakeven)} />
+          <Kpi
+            icone={<LuSigma />}
+            label="Crédito líquido por opção"
+            valor={formatBRL(resultado.creditoLiquido)}
+            destaque
+            cor={corDoValor(resultado.creditoLiquido)}
+          />
+          <Kpi icone={<LuArrowLeftRight />} label="Largura por opção" valor={formatBRL(resultado.largura)} />
+          <Kpi
+            icone={<LuTrendingDown />}
+            label="Perda máxima total"
+            valor={formatBRL(resultado.perdaMaxima)}
+            cor={corDoValor(-resultado.perdaMaxima)}
+          />
+          <Kpi icone={<LuTarget />} label="Breakeven da ação" valor={formatBRL(resultado.breakeven)} />
         </Grid>
       ) : (
         <Text fontSize="sm" color="fg.muted">
@@ -70,8 +78,8 @@ const TravaSimulator = ({ parametros, pernas, onPernas }: TravaSimulatorProps) =
           maxS={parametros.S * 1.4}
           precoAtual={parametros.S}
           referencias={[
-            { x: pernaTravaDe(venda).strike },
-            { x: pernaTravaDe(compra).strike },
+            { x: pernaTravaDe(pernas[0]).strike },
+            { x: pernaTravaDe(pernas[1]).strike },
             { x: resultado.breakeven },
             { y: -resultado.perdaMaxima, rotulo: 'Perda máxima', posicao: 'base' },
           ]}

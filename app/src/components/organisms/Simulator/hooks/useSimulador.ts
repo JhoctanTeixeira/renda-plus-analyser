@@ -6,7 +6,13 @@ import { camposMinimosPreenchidos } from '../schema/camposMinimosPreenchidos';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';
 import { DEFAULT_LEGS, simulatorParams, taxaDeJuros, type SimulatorState, type SavedLeg } from '../../../../lib/simulador/simulator';
-import { PERNAS_TRAVA_PADRAO, pernasPelaRegra, sugerirTrava } from '../../../../lib/simulador/trava';
+import {
+  PERNA_COMPRA_PADRAO,
+  sugerirCompraImportada,
+  sugerirCompraPelaRegra,
+  type OrigemPernaCompra,
+  type PernaCompraTrava,
+} from '../../../../lib/simulador/trava';
 import { DEFAULT_CURVES, type SavedCurve, type SimulatorMode } from '../../../../lib/simulador/curvas';
 import { effectiveStrike, strikeSugerido, strikesForAsset } from '../../../../lib/simulador/strikes';
 import { acharOpcao, estadoDaOpcao, mensagemDaOpcao } from '../../../../lib/planilha/planilhaOpcoes';
@@ -14,7 +20,13 @@ import { cotacaoDaOpcao } from '../../../../lib/simulador/cotacaoOpcao';
 import { hojeComoTexto } from '../../../../lib/datas/diasUteis';
 import { ContextoValoresSimulacao, VALORES_VAZIOS } from '../../../../lib/simulador/valoresSimulacao';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
-import { aplicarCotacao, atualizarEstado, setModo as definirModo, setPernasTrava as definirPernasTrava, setVisao as definirVisao } from '../../../../store/simuladorSlice';
+import {
+  aplicarCotacao,
+  atualizarEstado,
+  setModo as definirModo,
+  setPernaCompraTrava as definirPernaCompraTrava,
+  setVisao as definirVisao,
+} from '../../../../store/simuladorSlice';
 
 // Estado e regras do simulador: posição, valores derivados, publicação para a calculadora, cesta e curvas.
 // A tela só mostra o que este hook devolve.
@@ -28,8 +40,8 @@ const useSimulador = () => {
   const chaveSincronizada = useAppSelector((s) => s.simulador.chaveSincronizada);
   const setVisao = (novo: View | null) => dispatch(definirVisao(novo));
   const setModo = (novo: SimulatorMode) => dispatch(definirModo(novo));
-  const pernasTrava = useAppSelector((s) => s.simulador.pernasTrava);
-  const setPernasTrava = (novas: SavedLeg[]) => dispatch(definirPernasTrava(novas));
+  const pernaCompraTrava = useAppSelector((s) => s.simulador.pernaCompraTrava);
+  const setPernaCompraTrava = (nova: PernaCompraTrava) => dispatch(definirPernaCompraTrava(nova));
   const [curvas, setCurvas] = usePersistido<SavedCurve[]>('simulador-curvas-v1', DEFAULT_CURVES);
   const [pernas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
@@ -41,16 +53,6 @@ const useSimulador = () => {
     const S = parseBR(estado.cotacao) || 0;
     return S > 0 ? { S, r: taxaDeJuros(taxaBase) } : null;
   }, [estado.cotacao, taxaBase]);
-  // Enquanto a trava estiver no exemplo padrão, a base vem das opções importadas ou, sem elas, da regra do simulador (strikes e prêmios do modelo).
-  // Ao editar, vale o que o usuário escolheu.
-  const pernasTravaBase = useMemo(() => {
-    const exemploPadrao = JSON.stringify(pernasTrava) === JSON.stringify(PERNAS_TRAVA_PADRAO);
-    if (!exemploPadrao || !parametrosTrava) return pernasTrava;
-    const { S, r } = parametrosTrava;
-    const sugestao = sugerirTrava(opcoes, S) ?? pernasPelaRegra(strikesForAsset(simbolo, S), S, r, PERNAS_TRAVA_PADRAO[0].venc);
-    return sugestao ?? pernasTrava;
-  }, [pernasTrava, parametrosTrava, opcoes, simbolo]);
-
   const atualizar = (parcial: Partial<SimulatorState>) => dispatch(atualizarEstado(parcial));
 
   const S = parseBR(estado.cotacao) || 40;
@@ -99,6 +101,39 @@ const useSimulador = () => {
     [estadoGlobal, strikeAtual, estado.vol, p],
   );
   const cotacao = useMemo(() => (p ? cotacaoDaOpcao(p, opcaoSelecionada) : null), [p, opcaoSelecionada]);
+
+  // Na trava, a venda é a própria posição quando ela é uma PUT vendida; sem isso, a visão pede essa escolha
+  // Sem preço de entrada digitado, a venda usa o preço simulado da própria posição, como a tabela mostra
+  const entradaDaVenda = entradaEfetiva !== '' ? entradaEfetiva : cotacao ? formatNumber(cotacao.linha.precoSimulado, 2) : '';
+  const vendaTrava = useMemo<SavedLeg | null>(
+    () =>
+      estado.lado === 'venda' && estado.tipo === 'put'
+        ? {
+            cv: 'venda',
+            qtd: estado.qtd,
+            tipo: 'put',
+            venc: estado.venc,
+            strike: formatNumber(strikeAtual, 2),
+            entrada: entradaDaVenda,
+            vol: estadoPosicao.vol,
+          }
+        : null,
+    [estado.lado, estado.tipo, estado.qtd, estado.venc, strikeAtual, entradaDaVenda, estadoPosicao.vol],
+  );
+  // Enquanto a compra estiver no exemplo padrão, sugere a PUT importada do mesmo vencimento; sem ela, o prêmio vem do modelo.
+  // Ao editar, vale o que o usuário escolheu.
+  const { compra: pernaCompra, origem: origemPernaCompra } = useMemo<{ compra: PernaCompraTrava; origem: OrigemPernaCompra }>(() => {
+    const exemploPadrao = JSON.stringify(pernaCompraTrava) === JSON.stringify(PERNA_COMPRA_PADRAO);
+    if (!exemploPadrao) return { compra: pernaCompraTrava, origem: 'manual' };
+    if (!vendaTrava) return { compra: pernaCompraTrava, origem: 'padrao' };
+    const importada = sugerirCompraImportada(opcoes, vendaTrava);
+    if (importada) return { compra: importada, origem: 'importada' };
+    if (parametrosTrava) {
+      const pelaRegra = sugerirCompraPelaRegra(strikesForAsset(simbolo, parametrosTrava.S), parametrosTrava.S, parametrosTrava.r, vendaTrava);
+      if (pelaRegra) return { compra: pelaRegra, origem: 'regra' };
+    }
+    return { compra: pernaCompraTrava, origem: 'padrao' };
+  }, [pernaCompraTrava, vendaTrava, opcoes, parametrosTrava, simbolo]);
 
   // Preço simulado, quantidade e strike vão para a calculadora de retorno como ponto de partida
   const { publicar } = useContext(ContextoValoresSimulacao);
@@ -164,8 +199,10 @@ const useSimulador = () => {
     setCurvas,
     pernas,
     setPernas,
-    pernasTrava: pernasTravaBase,
-    setPernasTrava,
+    vendaTrava,
+    pernaCompra,
+    origemPernaCompra,
+    setPernaCompraTrava,
     parametrosTrava,
     status,
     estadoGlobal,

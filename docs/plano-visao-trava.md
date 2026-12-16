@@ -40,16 +40,17 @@ Caso de referência para o teste: venda strike 37,48 com prêmio 0,88; compra st
 ## 2. Tipo e estado
 
 - Acrescentar `'trava'` ao tipo `View` (`components/organisms/Simulator/types/Simulator.types.ts`) e ao `VisaoSimulador` (`components/molecules/ViewExplanation/types/ViewExplanation.types.ts`). São dois tipos duplicados, então os dois mudam juntos.
-- Guardar as duas pernas da trava em `store/simuladorSlice.ts`, para entrarem no `localStorage` que já existe (`simulador-store-v1`).
+- Guardar a perna comprada da trava em `store/simuladorSlice.ts`, para entrar no `localStorage` que já existe (`simulador-store-v1`). A perna vendida não é guardada: é a posição do simulador.
 
 ## 3. Visão no simulador
 
 - Opção **Trava** no `SegmentedControl` de `Simulator.tsx`, com a explicação em `ViewExplanation`.
-- Novo componente `TravaSimulator/`, com formulário fixo de duas pernas. Cada perna tem C/V fixo, tipo, vencimento, strike, quantidade, prêmio e volatilidade. As pernas não são uma lista livre.
+- Novo componente `TravaSimulator/`. A perna vendida é a posição do simulador (C/V venda e tipo PUT), sem formulário próprio, para não repetir campos na tela. A perna comprada tem só strike, preço de entrada e volatilidade (molécula `PernaCompraTrava`), e herda vencimento e quantidade da venda.
 - Resumo acima do gráfico com crédito, largura, perda máxima e breakeven.
 - Gráfico com a curva da perna de venda, a da perna de compra e a soma, hoje e no vencimento.
 - Linhas de referência nos dois strikes e na perda máxima, com `createPriceLine`, como os outros níveis do gráfico.
-- Estado vazio: a trava só depende da cotação e da taxa de juros, não da quantidade da posição. O gráfico aparece quando a cotação é válida e as duas pernas formam uma trava válida; sem cotação, aparece a mensagem "Preencha a cotação do ativo para ver a trava."
+- Estado vazio: sem cotação, aparece "Preencha a cotação do ativo para ver a trava."; com a posição em outro lado ou tipo que não PUT vendida, aparece "Escolha Venda e PUT na posição acima para ver a trava.". Com as duas pernas, o gráfico aparece quando a trava é válida.
+- Decisão de 2026-12-15: a quantidade vem da posição, então a trava depende dela. Isso evita repetir campos (C/V, tipo, vencimento, strike, quantidade, preço de entrada e volatilidade) em dois blocos da mesma tela.
 
 ## 4. Calculadora em modo trava (fase 2)
 

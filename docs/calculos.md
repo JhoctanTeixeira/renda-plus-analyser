@@ -1,6 +1,6 @@
 # Cálculos
 
-Última atualização: 2026-12-13
+Última atualização: 2026-12-15
 
 Cada fórmula fica em `app/src/lib/` como função pura e tem teste em `*.test.ts`. Ao mudar uma fórmula, mude o teste junto e atualize este documento.
 
@@ -88,6 +88,23 @@ Exclui fins de semana e os dias sem pregão da B3 listados em [calendario-b3.md]
 - **Controle de volatilidade**: o gráfico também só é recalculado ao soltar o marcador.
 - **Modo "Variação da volatilidade"** (`curveDefinitions('vol', ...)`): duas curvas, a da volatilidade escolhida (em %, de 5% a 80%) e a da volatilidade atual da posição.
 - **Modo "Datas relevantes"**: curvas definidas pela tabela de curvas do usuário.
+
+## ⇆ Trava de baixa de PUT (`lib/simulador/trava.ts`)
+
+A perna vendida é a posição do simulador (PUT vendida, com strike, quantidade, vencimento e preço de entrada dela). Sem preço de entrada digitado, a venda usa o preço simulado da própria posição, como mostrado na tabela. A perna comprada é outra PUT do mesmo vencimento, com a mesma quantidade e strike menor. Só strike, preço de entrada e volatilidade da compra são escolhidos na visão.
+
+| Item | Cálculo (`qtd` em opções) |
+| --- | --- |
+| Crédito líquido por opção | prêmio da venda − prêmio da compra |
+| Largura por opção | strike da venda − strike da compra |
+| Perda máxima total | (largura − crédito líquido) × `qtd` |
+| Breakeven da ação | strike da venda − crédito líquido |
+
+Válida só com strike da compra menor que o da venda, crédito líquido maior que zero, e quantidades iguais, inteiras e positivas. Fora disso, a tela mostra a explicação e não os números.
+
+- **Sugestão da compra** (`sugerirCompraImportada`): PUT importada do mesmo vencimento da venda, com prêmio menor que o da venda, no strike mais próximo de R$ 2,00 abaixo dela.
+- **Sem opções importadas** (`sugerirCompraPelaRegra`): strike a R$ 2,00 abaixo da venda, com prêmio de Black-Scholes e volatilidade de 32%. Exemplo ilustrativo, marcado como tal na tela.
+- O exemplo inicial (`PERNA_COMPRA_PADRAO`, strike 35,00 e prêmio 0,25) só aparece se nenhuma das duas sugestões existir. Quando o usuário edita a compra, a escolha dele passa a valer.
 
 ## 📈 Dica do gráfico (`QuoteTooltip`)
 

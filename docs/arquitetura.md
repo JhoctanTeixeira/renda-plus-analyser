@@ -1,6 +1,6 @@
 # 🏗️ Arquitetura técnica
 
-Última atualização: 2026-12-14
+Última atualização: 2026-12-15
 
 ## 🧭 Visão geral
 
@@ -78,8 +78,8 @@ flowchart TB
 ```
 
 - **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select`, `DataTable`, `NumberField`, `FileField`). Páginas e organismos não usam `.Root` diretamente.
-- **Moléculas** combinam átomos sem regra de negócio: `MenuNavegacao` (coluna lateral e barra inferior), `FaixaCotacao` (preço e variação no topo), `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `CarrosselDeExplicacao` (passos do diálogo, com o `Carousel` do Chakra), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `BotaoDeConfiguracao`, `EditorEmAbas`, `RodapeDoEditor`, `QuoteTooltip`, `ViewExplanation`.
-- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `OptionsImport`, `EditorDeParametros`, `EditorDeVolume`.
+- **Moléculas** combinam átomos sem regra de negócio: `MenuNavegacao` (coluna lateral e barra inferior), `FaixaCotacao` (preço e variação no topo), `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `CarrosselDeExplicacao` (passos do diálogo, com o `Carousel` do Chakra), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `BotaoDeConfiguracao`, `EditorEmAbas`, `RodapeDoEditor`, `QuoteTooltip`, `ViewExplanation`, `PernaCompraTrava` (campos da perna comprada da trava).
+- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `TravaSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `OptionsImport`, `EditorDeParametros`, `EditorDeVolume`.
 
 Regras completas de classificação e de interface estão no `CLAUDE.md`.
 
@@ -123,10 +123,11 @@ Dentro da Home, o simulador tem uma moldura única que envolve as visões, os co
 flowchart TB
     CAMPOS["📝 Campos de posição<br/>sempre visíveis"]:::input --> PAR["📐 lib/simulator<br/>parâmetros da posição"]:::logic
     PAR --> VIS{"👆 Visão escolhida?"}:::decide
-    VIS -- "nenhuma" --> AVISO["⚠️ Aviso: escolha 2D, 3D ou Basket"]:::warn
+    VIS -- "nenhuma" --> AVISO["⚠️ Aviso: escolha uma visão"]:::warn
     VIS -- "2D" --> CURVAS["📈 CurvesSimulator"]:::view
     VIS -- "3D" --> SUP["🧊 Surface3D (Plotly)"]:::view
     VIS -- "Basket" --> CESTA["🧺 BasketSimulator"]:::view
+    VIS -- "Trava" --> TRAVA["⇆ TravaSimulator<br/>venda = posição acima"]:::view
     CURVAS --> MODO{"🎛️ Modo"}:::decide
     MODO -- "Datas relevantes" --> DAT["📅 Curvas da tabela"]:::mode
     MODO -- "Passagem do tempo" --> TEMPO["⏱️ Slider de data<br/>último negócio → vencimento"]:::mode

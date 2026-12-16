@@ -2,9 +2,14 @@
 
 Registro das mudanças mais recentes da branch `develop`, da mais nova para a mais antiga. Cada linha traz o hash do commit.
 
-## Alterações ainda não commitadas
+## Entregas de 2026-12-15
 
-Estas mudanças estão na árvore de trabalho, sem commit, aguardando autorização:
+- Trava: a perna vendida é a própria posição do simulador, sem o formulário repetido; a perna comprada mostra só opção importada, strike, preço de entrada e volatilidade, e herda vencimento e quantidade da venda. A trava exige quantidade na posição.
+- Trava: o resumo separa as unidades (crédito e largura por opção; perda máxima total); a compra do exemplo e a do modelo aparecem marcadas como "Exemplo ilustrativo".
+- Trava: a compra sugerida vem da opção importada do mesmo vencimento; sem opções importadas, o prêmio vem do modelo com volatilidade de 32%.
+- Documentação: fórmulas da trava em `calculos.md`, componentes em `arquitetura.md`, chaves da store Redux em `dados-e-armazenamento.md`.
+
+## Alterações anteriores
 
 - Entenda: cada tópico fica num único passo do guia. Antes, o título de um tópico (ex.: "1. O papel de cada linha" no Bollinger) era um passo e a lista dele caía no passo seguinte. Agora título e lista formam um bloco só, e a Calculadora de Retorno junta premissas e tabela, e os cálculos com a nota de fonte.
 - Entenda: a altura do passo acompanha o conteúdo do passo atual, sem vão em branco quando há passos mais longos; o corpo do diálogo não rola mais sozinho ao trocar de passo.

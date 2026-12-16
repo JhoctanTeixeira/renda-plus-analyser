@@ -1,6 +1,17 @@
 import type { ReactNode } from 'react';
 import { Text } from '@chakra-ui/react';
-import { LuActivity, LuArrowLeftRight, LuCalculator, LuChartLine, LuClock, LuLayers, LuLightbulb, LuMousePointerClick, LuTarget, LuTrendingUp } from 'react-icons/lu';
+import {
+  LuActivity,
+  LuArrowLeftRight,
+  LuCalculator,
+  LuChartLine,
+  LuClock,
+  LuLayers,
+  LuLightbulb,
+  LuMousePointerClick,
+  LuTarget,
+  LuTrendingUp,
+} from 'react-icons/lu';
 import { Explanation } from '../Explanation/Explanation';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
 import type { VisaoSimulador, ViewExplanationProps } from './types/ViewExplanation.types';
@@ -130,17 +141,27 @@ const CONTEUDO_TRAVA = (
   <>
     <ExplanationItem icone={<LuArrowLeftRight />}>
       <Text>
-        A trava de baixa de PUT vende uma PUT e compra outra de strike menor, no mesmo vencimento. A compra limita a perda se a ação cair.
+        A trava de baixa de PUT usa a posição do simulador como perna vendida, e a perna comprada é outra PUT de strike menor, no mesmo vencimento e
+        com a mesma quantidade. A compra limita a perda se a ação cair.
       </Text>
     </ExplanationItem>
     <ExplanationItem icone={<LuTarget />}>
       <Text>
-        O crédito líquido é o prêmio recebido menos o pago. A perda máxima é a largura da trava menos o crédito, multiplicada pela quantidade. O
-        breakeven é o strike vendido menos o crédito.
+        O crédito líquido por opção é o prêmio recebido menos o pago. A largura é a distância entre os strikes. A perda máxima total é a largura menos
+        o crédito, multiplicada pela quantidade. O breakeven é o strike vendido menos o crédito.
       </Text>
     </ExplanationItem>
     <ExplanationItem icone={<LuChartLine />}>
-      <Text>As duas pernas aparecem à parte, e a linha da trava é a soma delas. Ela fica no crédito líquido acima do strike vendido e cai até a perda máxima abaixo do strike comprado.</Text>
+      <Text>
+        As duas pernas aparecem à parte, e a linha da trava é a soma delas. Ela fica no crédito líquido acima do strike vendido e cai até a perda
+        máxima abaixo do strike comprado.
+      </Text>
+    </ExplanationItem>
+    <ExplanationItem icone={<LuLightbulb />}>
+      <Text>
+        <b>Exemplo ilustrativo:</b> venda de PUT com strike de R$ 37,48 e prêmio de R$ 0,88, compra de PUT com strike de R$ 35,00 e prêmio de R$ 0,25,
+        1.000 opções. O crédito é R$ 0,63 por opção, a perda máxima é R$ 1.850,00 e o breakeven é R$ 36,85.
+      </Text>
     </ExplanationItem>
   </>
 );

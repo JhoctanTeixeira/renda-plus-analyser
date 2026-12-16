@@ -26,8 +26,10 @@ const Simulator = () => {
     setCurvas,
     pernas,
     setPernas,
-    pernasTrava,
-    setPernasTrava,
+    vendaTrava,
+    pernaCompra,
+    origemPernaCompra,
+    setPernaCompraTrava,
     parametrosTrava,
     status,
     estadoPosicao,
@@ -161,10 +163,18 @@ const Simulator = () => {
         {visao === '3d' &&
           (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
         {visao === 'trava' &&
-          (parametrosTrava ? (
-            <TravaSimulator parametros={parametrosTrava} pernas={pernasTrava} onPernas={setPernasTrava} />
-          ) : (
+          (!parametrosTrava ? (
             <Text color="fg.muted">Preencha a cotação do ativo para ver a trava.</Text>
+          ) : vendaTrava ? (
+            <TravaSimulator
+              parametros={parametrosTrava}
+              venda={vendaTrava}
+              compra={pernaCompra}
+              origemCompra={origemPernaCompra}
+              onCompra={setPernaCompraTrava}
+            />
+          ) : (
+            <Text color="fg.muted">Escolha Venda e PUT na posição acima para ver a trava.</Text>
           ))}
         {visao === 'basket' &&
           (p ? (

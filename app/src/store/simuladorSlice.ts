@@ -3,8 +3,8 @@ import type { View } from '../components/organisms/Simulator/types/Simulator.typ
 import { INITIAL_STATE } from '../components/organisms/Simulator/types/useSimulador.types';
 import type { SimulatorMode } from '../lib/simulador/curvas';
 import { VALORES_VAZIOS, type ValoresSimulacao } from '../lib/simulador/valoresSimulacao';
-import type { SavedLeg, SimulatorState } from '../lib/simulador/simulator';
-import { PERNAS_TRAVA_PADRAO } from '../lib/simulador/trava';
+import type { SimulatorState } from '../lib/simulador/simulator';
+import { PERNA_COMPRA_PADRAO, type PernaCompraTrava } from '../lib/simulador/trava';
 
 // Estado do simulador na store: continua ao trocar de página, enquanto o app estiver aberto
 export type EstadoDoSimulador = {
@@ -15,8 +15,8 @@ export type EstadoDoSimulador = {
   chaveSincronizada: string;
   // Valores publicados para o gráfico e a calculadora: na store, a publicação ao voltar é igual à guardada
   valores: ValoresSimulacao;
-  // Duas pernas da trava: [venda, compra], no mesmo vencimento
-  pernasTrava: SavedLeg[];
+  // Perna comprada da trava; a vendida é a própria posição do simulador
+  pernaCompraTrava: PernaCompraTrava;
 };
 
 const estadoInicial: EstadoDoSimulador = {
@@ -25,7 +25,7 @@ const estadoInicial: EstadoDoSimulador = {
   modo: 'datas',
   chaveSincronizada: '',
   valores: VALORES_VAZIOS,
-  pernasTrava: PERNAS_TRAVA_PADRAO,
+  pernaCompraTrava: PERNA_COMPRA_PADRAO,
 };
 
 const simuladorSlice = createSlice({
@@ -38,8 +38,8 @@ const simuladorSlice = createSlice({
     setModo: (state, action: PayloadAction<SimulatorMode>) => {
       state.modo = action.payload;
     },
-    setPernasTrava: (state, action: PayloadAction<SavedLeg[]>) => {
-      state.pernasTrava = action.payload;
+    setPernaCompraTrava: (state, action: PayloadAction<PernaCompraTrava>) => {
+      state.pernaCompraTrava = action.payload;
     },
     publicarValores: (state, action: PayloadAction<ValoresSimulacao>) => {
       // Só troca a referência quando algum campo mudou; senão a publicação repetida não re-renderiza ninguém
@@ -59,5 +59,5 @@ const simuladorSlice = createSlice({
   },
 });
 
-export const { setVisao, setModo, setPernasTrava, atualizarEstado, aplicarCotacao, publicarValores } = simuladorSlice.actions;
+export const { setVisao, setModo, setPernaCompraTrava, atualizarEstado, aplicarCotacao, publicarValores } = simuladorSlice.actions;
 export { simuladorSlice };
