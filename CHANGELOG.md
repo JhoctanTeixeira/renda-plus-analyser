@@ -6,7 +6,8 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 - Simulador e gráfico: o preço de entrada da venda é o mesmo da trava (ex.: R$ 0,83 do último negócio da opção importada, em vez do preço simulado). O equilíbrio do gráfico e o da trava passam a bater.
 - Calculadora: interruptor "Mostrar trava de proteção", desligado por padrão, com crédito líquido, perda máxima, breakeven da trava e o resultado no vencimento sem e com a trava. A compra de proteção vem do simulador.
-- Calculadora: o resultado no vencimento só aparece com o preço da ação no vencimento preenchido.
+- Calculadora: sem preço da ação no vencimento, os resultados sem e com a trava usam o strike de proteção como cenário de trava exercida. Um preço digitado substitui esse cenário.
+- Calculadora: o cartão "Lucro máximo com a trava" mostra o crédito líquido total (crédito por opção × quantidade). Os valores dos cartões são coloridos pelo sinal (ganho e perda).
 - Interface: novo átomo `SwitchField` (interruptor do Chakra).
 - Documentação: fórmula do resultado no vencimento em `calculos.md` e estado da fase 2 em `plano-visao-trava.md`.
 

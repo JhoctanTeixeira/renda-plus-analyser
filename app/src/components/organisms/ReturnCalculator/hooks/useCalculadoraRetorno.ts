@@ -82,7 +82,7 @@ const useCalculadoraRetorno = () => {
   const travaCalculo = useMemo(() => {
     // Valor salvo por versão anterior não traz os campos da compra: ausente conta como sem compra (vazio ou undefined)
     if (!valores.compraStrike || !valores.compraPremio) {
-      return { compraDisponivel: false, resultadoTrava: null, noVencimento: null, semPreco: false, precoDoCenario: null };
+      return { compraDisponivel: false, resultadoTrava: null, noVencimento: null, semPreco: false, precoDoCenario: null, lucroMaximo: null };
     }
     const quantidade = parseBR(qtd);
     const venda: PernaTrava = { strike: parseBR(strike), premio: parseBR(premio), quantidade };
@@ -91,12 +91,15 @@ const useCalculadoraRetorno = () => {
     const precoInformado = parseBR(preco);
     const semPreco = !Number.isFinite(precoInformado);
     const precoDoCenario = semPreco ? compra.strike : precoInformado;
+    const resultadoTrava = calcularTrava(venda, compra);
     return {
       compraDisponivel: true,
-      resultadoTrava: calcularTrava(venda, compra),
+      resultadoTrava,
       noVencimento: resultadosNoVencimento(venda, compra, precoDoCenario),
       semPreco,
       precoDoCenario,
+      // Lucro total se a trava expirar sem exercício: crédito líquido por opção × quantidade
+      lucroMaximo: resultadoTrava ? resultadoTrava.creditoLiquido * quantidade : null,
     };
   }, [valores.compraStrike, valores.compraPremio, premio, qtd, strike, preco]);
 

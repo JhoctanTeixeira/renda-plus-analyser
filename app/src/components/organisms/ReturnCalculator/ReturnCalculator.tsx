@@ -1,6 +1,6 @@
 import { LuPercent, LuLock, LuCoins, LuCalendarClock, LuLandmark, LuPlus, LuShield, LuTarget, LuTrendingUp } from 'react-icons/lu';
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
-import { comSinal, formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
+import { comSinal, corDoValor, formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import { useCalculadoraRetorno } from './hooks/useCalculadoraRetorno';
 import { NumberField } from '../../atoms/NumberField/NumberField';
 import { SwitchField } from '../../atoms/SwitchField/SwitchField';
@@ -37,6 +37,7 @@ const ReturnCalculator = () => {
   const r = resultado;
   const trava = travaCalculo.resultadoTrava;
   const noVencimento = travaCalculo.noVencimento;
+  const lucroMaximo = travaCalculo.lucroMaximo;
 
   return (
     <Stack gap={5}>
@@ -179,6 +180,7 @@ const ReturnCalculator = () => {
                   valor={trava ? formatBRL(trava.creditoLiquido) : TRACO}
                   numero={trava ? trava.creditoLiquido : null}
                   formatar={formatBRL}
+                  cor={corDoValor(trava?.creditoLiquido ?? null)}
                 />
                 <Kpi
                   icone={<LuLock />}
@@ -186,6 +188,7 @@ const ReturnCalculator = () => {
                   valor={trava ? formatBRL(trava.perdaMaxima) : TRACO}
                   numero={trava ? trava.perdaMaxima : null}
                   formatar={formatBRL}
+                  cor="perda.fg"
                 />
                 <Kpi
                   icone={<LuTarget />}
@@ -200,13 +203,15 @@ const ReturnCalculator = () => {
                   valor={noVencimento ? comSinal(noVencimento.pura, formatBRL(noVencimento.pura)) : TRACO}
                   numero={noVencimento ? noVencimento.pura : null}
                   formatar={(n) => comSinal(n, formatBRL(n))}
+                  cor={corDoValor(noVencimento?.pura ?? null)}
                 />
                 <Kpi
                   icone={<LuTrendingUp />}
-                  label="Resultado com a trava"
-                  valor={noVencimento ? comSinal(noVencimento.comTrava, formatBRL(noVencimento.comTrava)) : TRACO}
-                  numero={noVencimento ? noVencimento.comTrava : null}
-                  formatar={(n) => comSinal(n, formatBRL(n))}
+                  label="Lucro máximo com a trava"
+                  valor={lucroMaximo !== null ? formatBRL(lucroMaximo) : TRACO}
+                  numero={lucroMaximo}
+                  formatar={formatBRL}
+                  cor={corDoValor(lucroMaximo)}
                   destaque
                 />
               </Grid>
