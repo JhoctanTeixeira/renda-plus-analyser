@@ -57,7 +57,7 @@ const TaxaDeJuros = ({ tamanho = 'sm' }: { tamanho?: 'xs' | 'sm' }) => {
     : 'Não foi possível consultar a Selic meta do Banco Central. Sem ela, a taxa começa em 13,75. Pode ser alterada nos campos de taxa das seções.';
   return (
     <InfoTooltip texto={ajuda}>
-      <Text fontSize={tamanho} color="fg.muted" flexShrink={0} whiteSpace="nowrap">
+      <Text fontSize={tamanho} flexShrink={0} whiteSpace="nowrap">
         Juros {taxaBase}% a.a.
       </Text>
     </InfoTooltip>
@@ -72,8 +72,8 @@ const CotacaoDolar = ({ tamanho = 'sm' }: { tamanho?: 'xs' | 'sm' }) => {
     : 'Não foi possível consultar o dólar no Banco Central.';
   return (
     <InfoTooltip texto={ajuda}>
-      <Text fontSize={tamanho} color="fg.muted" flexShrink={0} whiteSpace="nowrap">
-        {dolar ? `Dólar R$ ${formatNumber(dolar.cotacao, 4)}` : 'Dólar -'}
+      <Text fontSize={tamanho} flexShrink={0} whiteSpace="nowrap">
+        {dolar ? `Dólar R$ ${formatNumber(dolar.cotacao, 2)}` : 'Dólar -'}
       </Text>
     </InfoTooltip>
   );
@@ -191,7 +191,9 @@ const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
         <Separador />
         <Flex align="center" gap={3} flexShrink={0}>
           <IndicadorPregao />
+          <Separador />
           <TaxaDeJuros tamanho="xs" />
+          <Separador />
           <CotacaoDolar tamanho="xs" />
         </Flex>
       </Flex>
