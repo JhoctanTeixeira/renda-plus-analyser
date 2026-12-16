@@ -1,9 +1,17 @@
 import { Grid, Stack, Text } from '@chakra-ui/react';
 import { LuArrowLeftRight, LuSigma, LuTarget, LuTrendingDown } from 'react-icons/lu';
 import { COR_SERIES } from '../../../lib/constants';
-import { corDoValor, formatBRL } from '../../../lib/formatacao/numbers';
+import { corDoValor, formatBRL, parseBR } from '../../../lib/formatacao/numbers';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
-import { calcularTrava, curvasDaTrava, montarTrava, paramsDaTrava, pernaCompraDaOpcao, pernaTravaDe } from '../../../lib/simulador/trava';
+import {
+  calcularTrava,
+  curvasDaTrava,
+  equilibrioDaVenda,
+  montarTrava,
+  paramsDaTrava,
+  pernaCompraDaOpcao,
+  pernaTravaDe,
+} from '../../../lib/simulador/trava';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { LineChart } from '../../molecules/LineChart/LineChart';
 import { PernaCompraTrava } from '../../molecules/PernaCompraTrava/PernaCompraTrava';
@@ -32,7 +40,9 @@ const TravaSimulator = ({ parametros, venda, compra, origemCompra, onCompra }: T
       />
       {origemCompra === 'importada' && (
         <Text fontSize="sm" color="fg.muted">
-          Sugerida pela opção importada do mesmo vencimento, com strike mais próximo de R$ 2,00 abaixo da venda.
+          Sugerida pela opção importada do mesmo vencimento: o strike fica {formatBRL(parseBR(venda.strike) - parseBR(compra.strike))} abaixo da
+          venda. A regra busca o equilíbrio da venda, de {formatBRL(equilibrioDaVenda(venda))}, e usa a opção mais próxima dele entre as de prêmio
+          menor que o da venda.
         </Text>
       )}
       {(origemCompra === 'regra' || origemCompra === 'padrao') && (

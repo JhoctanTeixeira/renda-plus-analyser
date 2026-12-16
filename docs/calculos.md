@@ -102,8 +102,9 @@ A perna vendida é a posição do simulador (PUT vendida, com strike, quantidade
 
 Válida só com strike da compra menor que o da venda, crédito líquido maior que zero, e quantidades iguais, inteiras e positivas. Fora disso, a tela mostra a explicação e não os números.
 
-- **Sugestão da compra** (`sugerirCompraImportada`): PUT importada do mesmo vencimento da venda, com prêmio menor que o da venda, no strike mais próximo de R$ 2,00 abaixo dela.
-- **Sem opções importadas** (`sugerirCompraPelaRegra`): strike a R$ 2,00 abaixo da venda, com prêmio de Black-Scholes e volatilidade de 32%. Exemplo ilustrativo, marcado como tal na tela.
+- **Equilíbrio da venda** (`equilibrioDaVenda`): strike da venda menos o prêmio recebido. Com a compra nesse strike, a perda máxima da trava é exatamente o prêmio pago pela compra × quantidade, e o breakeven é o equilíbrio mais o prêmio pago.
+- **Sugestão da compra** (`sugerirCompraImportada`): PUT importada do mesmo vencimento da venda, com prêmio menor que o da venda, no strike mais próximo do equilíbrio da venda.
+- **Sem opções importadas** (`sugerirCompraPelaRegra`): strike mais próximo do equilíbrio da venda, com prêmio de Black-Scholes e volatilidade de 32%. Exemplo ilustrativo, marcado como tal na tela.
 - O exemplo inicial (`PERNA_COMPRA_PADRAO`, strike 35,00 e prêmio 0,25) só aparece se nenhuma das duas sugestões existir. Quando o usuário edita a compra, a escolha dele passa a valer.
 
 ## 📈 Dica do gráfico (`QuoteTooltip`)

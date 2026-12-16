@@ -1,6 +1,5 @@
 import { formatNumber, parseBR } from '../formatacao/numbers';
 import { curvasDaCesta, paramsDaCesta, type PontoDaCurva } from './cesta';
-import { strikeSugerido } from './strikes';
 import { bs } from '../financas/blackScholes';
 import { diasDoVencimento } from './vencimentos';
 import { estadoDaOpcao, type OpcaoImportada } from '../planilha/planilhaOpcoes';
@@ -96,7 +95,14 @@ export const pernaCompraDaOpcao = (opcao: OpcaoImportada): PernaCompraTrava => {
   return { strike: formatNumber(opcao.strike, 2), entrada: campos.entrada ?? '', vol: campos.vol ?? '' };
 };
 
-// Compra sugerida pelas opções importadas: PUT do mesmo vencimento da venda, com strike mais próximo de R$ 2,00 abaixo dela
+// Equilíbrio da venda: strike menos o prêmio recebido. É o preço abaixo do qual a venda começa a dar prejuízo.
+export const equilibrioDaVenda = (venda: SavedLeg): number => parseBR(venda.strike) - parseBR(venda.entrada);
+
+// Strike da lista mais perto do alvo
+const maisProximoDe = (lista: number[], alvo: number): number =>
+  lista.reduce((melhor, strike) => (Math.abs(strike - alvo) < Math.abs(melhor - alvo) ? strike : melhor));
+
+// Compra sugerida pelas opções importadas: PUT do mesmo vencimento da venda, com strike mais próximo do equilíbrio da venda
 // e prêmio menor que o da venda (crédito positivo). Devolve null quando não há opção assim.
 export const sugerirCompraImportada = (opcoes: OpcaoImportada[], venda: SavedLeg): PernaCompraTrava | null => {
   const strikeVenda = parseBR(venda.strike);
@@ -105,9 +111,9 @@ export const sugerirCompraImportada = (opcoes: OpcaoImportada[], venda: SavedLeg
     (o) => o.tipo === 'put' && o.vencimento === venda.venc && (o.premio ?? 0) > 0 && o.strike < strikeVenda && (o.premio ?? 0) < premioVenda,
   );
   if (candidatas.length === 0) return null;
-  const strikeCompra = strikeSugerido(
+  const strikeCompra = maisProximoDe(
     candidatas.map((o) => o.strike),
-    strikeVenda,
+    equilibrioDaVenda(venda),
   );
   const compra = candidatas.find((o) => o.strike === strikeCompra);
   return compra ? pernaCompraDaOpcao(compra) : null;
@@ -116,13 +122,13 @@ export const sugerirCompraImportada = (opcoes: OpcaoImportada[], venda: SavedLeg
 // Volatilidade do exemplo sem opções importadas: a mesma do exemplo da simulação (32%), para o prêmio e o cálculo baterem
 const VOLATILIDADE_EXEMPLO = '32';
 
-// Compra sem opções importadas: strike sugerido para R$ 2,00 abaixo da venda, com prêmio do modelo e a volatilidade do exemplo.
+// Compra sem opções importadas: strike mais próximo do equilíbrio da venda, com prêmio do modelo e a volatilidade do exemplo.
 // Devolve null quando não há strike abaixo da venda.
 export const sugerirCompraPelaRegra = (strikes: number[], S: number, r: number, venda: SavedLeg): PernaCompraTrava | null => {
   const strikeVenda = parseBR(venda.strike);
   const abaixoDaVenda = strikes.filter((k) => k < strikeVenda);
   if (abaixoDaVenda.length === 0) return null;
-  const strikeCompra = strikeSugerido(abaixoDaVenda, strikeVenda);
+  const strikeCompra = maisProximoDe(abaixoDaVenda, equilibrioDaVenda(venda));
   const T = diasDoVencimento(venda.venc) / 252;
   const premio = bs('put', S, strikeCompra, T, parseBR(VOLATILIDADE_EXEMPLO) / 100, r).preco;
   return { strike: formatNumber(strikeCompra, 2), entrada: formatNumber(premio, 2), vol: VOLATILIDADE_EXEMPLO };

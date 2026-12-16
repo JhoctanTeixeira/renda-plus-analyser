@@ -3,6 +3,7 @@ import { paramsDaCesta } from './cesta';
 import {
   calcularTrava,
   curvasDaTrava,
+  equilibrioDaVenda,
   montarTrava,
   PERNA_COMPRA_PADRAO,
   pernaTravaDe,
@@ -42,6 +43,17 @@ describe('calcularTrava', () => {
     expect(resultado?.largura).toBeCloseTo(2.48);
     expect(resultado?.perdaMaxima).toBeCloseTo(1850);
     expect(resultado?.breakeven).toBeCloseTo(36.85);
+  });
+
+  it('com a compra no equilíbrio da venda, a perda máxima é o prêmio pago pela compra', () => {
+    const compraNoEquilibrio: PernaTrava = { strike: 36.6, premio: 0.3, quantidade: 1000 };
+    const resultado = calcularTrava(venda, compraNoEquilibrio);
+    expect(resultado?.perdaMaxima).toBeCloseTo(300);
+    expect(resultado?.breakeven).toBeCloseTo(36.9);
+  });
+
+  it('o equilíbrio da venda é o strike menos o prêmio recebido', () => {
+    expect(equilibrioDaVenda(vendaCom('37,48', '0,88'))).toBeCloseTo(36.6);
   });
 
   it('o strike da compra precisa ser menor que o da venda', () => {
@@ -103,14 +115,14 @@ describe('curvasDaTrava', () => {
 });
 
 describe('sugerirCompraImportada', () => {
-  it('escolhe o strike mais próximo de R$ 2,00 abaixo da venda, com o prêmio da própria opção', () => {
+  it('escolhe o strike mais próximo do equilíbrio da venda (37,48 - 0,88 = 36,60), com o prêmio da própria opção', () => {
     const compraSugerida = sugerirCompraImportada([opcao(35, 0.25), opcao(36.5, 0.5), opcao(40, 1.6)], vendaCom('37,48', '0,88'));
-    expect(compraSugerida).toMatchObject({ strike: '35,00', entrada: '0,25' });
+    expect(compraSugerida).toMatchObject({ strike: '36,50', entrada: '0,50' });
   });
 
-  it('a largura de R$ 2,00 vale entre as PUTs com prêmio menor que o da venda', () => {
-    const compraSugerida = sugerirCompraImportada([opcao(37.48, 0.88), opcao(36.5, 0.5), opcao(35.4, 0.3)], vendaCom('37,48', '0,88'));
-    expect(compraSugerida?.strike).toBe('35,40');
+  it('só considera PUTs com prêmio menor que o da venda', () => {
+    const compraSugerida = sugerirCompraImportada([opcao(37.48, 0.88), opcao(36.5, 0.5), opcao(36.2, 0.3)], vendaCom('37,48', '0,88'));
+    expect(compraSugerida?.strike).toBe('36,50');
   });
 
   it('não sugere compra com prêmio igual ou maior que o da venda (sem crédito)', () => {
@@ -134,10 +146,10 @@ describe('sugerirCompraImportada', () => {
 });
 
 describe('sugerirCompraPelaRegra', () => {
-  it('compra a R$ 2,00 abaixo da venda, com prêmio do modelo e volatilidade do exemplo', () => {
+  it('compra no strike mais próximo do equilíbrio da venda (37,00 - 0,50 = 36,50), com prêmio do modelo e volatilidade do exemplo', () => {
     const strikes = [33, 34, 35, 36, 37, 38, 39, 40];
     const compraSugerida = sugerirCompraPelaRegra(strikes, 39, 0.1375, vendaCom('37,00', '0,50'));
-    expect(compraSugerida?.strike).toBe('35,00');
+    expect(compraSugerida?.strike).toBe('36,00');
     expect(compraSugerida?.vol).toBe('32');
     expect(Number(compraSugerida?.entrada.replace(',', '.'))).toBeGreaterThan(0);
   });
