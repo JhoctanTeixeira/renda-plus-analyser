@@ -80,7 +80,8 @@ const useCalculadoraRetorno = () => {
   const mostrarTrava = campos.mostrarTrava === true;
   const setMostrarTrava = (ligada: boolean) => dispatch(acoes.setMostrarTrava(ligada));
   const travaCalculo = useMemo(() => {
-    if (valores.compraStrike === '' || valores.compraPremio === '') return { compraDisponivel: false, resultadoTrava: null, noVencimento: null };
+    // Valor salvo por versão anterior não traz os campos da compra: ausente conta como sem compra (vazio ou undefined)
+    if (!valores.compraStrike || !valores.compraPremio) return { compraDisponivel: false, resultadoTrava: null, noVencimento: null };
     const quantidade = parseBR(qtd);
     const venda: PernaTrava = { strike: parseBR(strike), premio: parseBR(premio), quantidade };
     const compra: PernaTrava = { strike: parseBR(valores.compraStrike), premio: parseBR(valores.compraPremio), quantidade };
