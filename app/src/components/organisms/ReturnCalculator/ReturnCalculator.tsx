@@ -1,8 +1,9 @@
-import { LuPercent, LuLock, LuCoins, LuCalendarClock, LuLandmark, LuPlus, LuTrendingUp } from 'react-icons/lu';
+import { LuPercent, LuLock, LuCoins, LuCalendarClock, LuLandmark, LuPlus, LuShield, LuTarget, LuTrendingUp } from 'react-icons/lu';
 import { Box, Grid, Stack, Table, Text } from '@chakra-ui/react';
 import { comSinal, formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
 import { useCalculadoraRetorno } from './hooks/useCalculadoraRetorno';
 import { NumberField } from '../../atoms/NumberField/NumberField';
+import { SwitchField } from '../../atoms/SwitchField/SwitchField';
 import { Kpi } from '../../molecules/Kpi/Kpi';
 import { DataTable } from '../../atoms/DataTable/DataTable';
 import { Explanation } from '../../molecules/Explanation/Explanation';
@@ -28,9 +29,14 @@ const ReturnCalculator = () => {
     taxaBase,
     setTaxaBase,
     resultado,
+    mostrarTrava,
+    setMostrarTrava,
+    travaCalculo,
   } = useCalculadoraRetorno();
   const TRACO = '-';
   const r = resultado;
+  const trava = travaCalculo.resultadoTrava;
+  const noVencimento = travaCalculo.noVencimento;
 
   return (
     <Stack gap={5}>
@@ -152,6 +158,63 @@ const ReturnCalculator = () => {
           ajuda="Taxa de juros compartilhada: mudar aqui muda também a taxa do topo e das outras seções. Vazio: volta a seguir a Selic meta."
         />
       </Grid>
+
+      <SwitchField marcado={mostrarTrava} onMudar={setMostrarTrava} label="Mostrar trava de proteção" nomeAcessivel="Mostrar trava de proteção" />
+
+      {mostrarTrava && (
+        <Stack gap={3}>
+          {travaCalculo.compraDisponivel ? (
+            <>
+              <Text fontSize="sm" color="fg.muted">
+                A compra de proteção vem do simulador, com o mesmo vencimento e quantidade. Os resultados no vencimento aparecem quando o preço da
+                ação no vencimento está preenchido. A garantia que a corretora exige para a trava não é calculada aqui.
+              </Text>
+              <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
+                <Kpi
+                  icone={<LuShield />}
+                  label="Crédito líquido por opção"
+                  valor={trava ? formatBRL(trava.creditoLiquido) : TRACO}
+                  numero={trava ? trava.creditoLiquido : null}
+                  formatar={formatBRL}
+                />
+                <Kpi
+                  icone={<LuLock />}
+                  label="Perda máxima total"
+                  valor={trava ? formatBRL(trava.perdaMaxima) : TRACO}
+                  numero={trava ? trava.perdaMaxima : null}
+                  formatar={formatBRL}
+                />
+                <Kpi
+                  icone={<LuTarget />}
+                  label="Breakeven da trava"
+                  valor={trava ? formatBRL(trava.breakeven) : TRACO}
+                  numero={trava ? trava.breakeven : null}
+                  formatar={formatBRL}
+                />
+                <Kpi
+                  icone={<LuCoins />}
+                  label="Resultado sem a trava"
+                  valor={noVencimento ? comSinal(noVencimento.pura, formatBRL(noVencimento.pura)) : TRACO}
+                  numero={noVencimento ? noVencimento.pura : null}
+                  formatar={(n) => comSinal(n, formatBRL(n))}
+                />
+                <Kpi
+                  icone={<LuTrendingUp />}
+                  label="Resultado com a trava"
+                  valor={noVencimento ? comSinal(noVencimento.comTrava, formatBRL(noVencimento.comTrava)) : TRACO}
+                  numero={noVencimento ? noVencimento.comTrava : null}
+                  formatar={(n) => comSinal(n, formatBRL(n))}
+                  destaque
+                />
+              </Grid>
+            </>
+          ) : (
+            <Text fontSize="sm" color="fg.muted">
+              Sem PUT vendida no simulador: a compra de proteção aparece quando o simulador estiver com uma PUT vendida.
+            </Text>
+          )}
+        </Stack>
+      )}
 
       <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
         <Kpi

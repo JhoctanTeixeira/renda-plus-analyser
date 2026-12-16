@@ -139,24 +139,28 @@ const useSimulador = () => {
   // Compra digitada na tela: fica marcada com a venda atual
   const setPernaCompraTrava = (nova: PernaCompraTrava) => dispatch(definirPernaCompraTrava({ compra: nova, chaveDaVenda: chaveVenda }));
 
-  // Preço simulado, quantidade e strike vão para a calculadora de retorno como ponto de partida
+  // Preço de entrada da venda (o mesmo da trava), quantidade, strike e a compra de proteção vão para a calculadora e o gráfico
   const { publicar } = useContext(ContextoValoresSimulacao);
   useEffect(() => {
     const ativo = estado.ativo.trim().toUpperCase();
+    const compraPublicada = vendaTrava ? { compraStrike: pernaCompra.strike, compraPremio: pernaCompra.entrada, compraVol: pernaCompra.vol } : null;
     publicar(
       vazio
         ? { ...VALORES_VAZIOS, ativo, venc: estado.venc }
         : {
             ativo,
-            premio: cotacao ? formatNumber(cotacao.linha.precoSimulado, 2) : '',
+            premio: entradaDaVenda,
             qtd: estado.qtd,
             strike: formatNumber(strikeAtual, 2),
             vol: p ? formatNumber(p.vol * 100, 2) : '',
             venc: estado.venc,
             codigo: opcaoSelecionada?.ticker ?? '',
+            compraStrike: compraPublicada?.compraStrike ?? '',
+            compraPremio: compraPublicada?.compraPremio ?? '',
+            compraVol: compraPublicada?.compraVol ?? '',
           },
     );
-  }, [publicar, vazio, p, cotacao, estado.qtd, estado.ativo, estado.venc, strikeAtual, opcaoSelecionada]);
+  }, [publicar, vazio, p, entradaDaVenda, estado.qtd, estado.ativo, estado.venc, strikeAtual, opcaoSelecionada, vendaTrava, pernaCompra]);
 
   // Trocar strike ou vencimento traz prêmio e volatilidade da opção correspondente na planilha.
   // A cotação só é preenchida se estiver vazia, para não sobrescrever uma cotação atual buscada na brapi.

@@ -2,6 +2,14 @@
 
 Registro das mudanças mais recentes da branch `develop`, da mais nova para a mais antiga. Cada linha traz o hash do commit.
 
+## Entregas de 2026-12-16
+
+- Simulador e gráfico: o preço de entrada da venda é o mesmo da trava (ex.: R$ 0,83 do último negócio da opção importada, em vez do preço simulado). O equilíbrio do gráfico e o da trava passam a bater.
+- Calculadora: interruptor "Mostrar trava de proteção", desligado por padrão, com crédito líquido, perda máxima, breakeven da trava e o resultado no vencimento sem e com a trava. A compra de proteção vem do simulador.
+- Calculadora: o resultado no vencimento só aparece com o preço da ação no vencimento preenchido.
+- Interface: novo átomo `SwitchField` (interruptor do Chakra).
+- Documentação: fórmula do resultado no vencimento em `calculos.md` e estado da fase 2 em `plano-visao-trava.md`.
+
 ## Entregas de 2026-12-15
 
 - Trava: a perna vendida é a própria posição do simulador, sem o formulário repetido; a perna comprada mostra só opção importada, strike, preço de entrada e volatilidade, e herda vencimento e quantidade da venda. A trava exige quantidade na posição.

@@ -107,6 +107,7 @@ Válida só com strike da compra menor que o da venda, crédito líquido maior q
 - **Sem opções importadas** (`sugerirCompraPelaRegra`): strike mais próximo do equilíbrio da venda, com prêmio de Black-Scholes e volatilidade de 32%. Exemplo ilustrativo, marcado como tal na tela.
 - O exemplo inicial (`PERNA_COMPRA_PADRAO`, strike 35,00 e prêmio 0,25) só aparece se nenhuma das duas sugestões existir.
 - Compra digitada pelo usuário vale só para a opção da venda em que foi digitada (strike e vencimento). Ao mudar a opção da venda, a compra volta à sugestão (`chaveDaVendaTrava`).
+- **Resultado no vencimento** (`resultadosNoVencimento`), em reais, com a quantidade e um preço `S` da ação no vencimento. Sem a trava: (prêmio − máx(0; strike − S)) × qtd. Com a trava: (crédito líquido − máx(0; strike da venda − S) + máx(0; strike da compra − S)) × qtd. Sem `S`, nenhum resultado é mostrado. Na calculadora, o interruptor "Mostrar trava de proteção" liga esse cálculo, com a compra vinda do simulador.
 
 ## 📈 Dica do gráfico (`QuoteTooltip`)
 

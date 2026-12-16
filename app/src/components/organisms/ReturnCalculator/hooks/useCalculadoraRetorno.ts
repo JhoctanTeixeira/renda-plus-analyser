@@ -4,6 +4,8 @@ import { diasUteisAteVencimento, hojeComoTexto } from '../../../../lib/datas/dia
 import { parseBR } from '../../../../lib/formatacao/numbers';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { ContextoValoresSimulacao } from '../../../../lib/simulador/valoresSimulacao';
+import { calcularTrava, type PernaTrava } from '../../../../lib/simulador/trava';
+import { resultadosNoVencimento } from '../../../../lib/simulador/travaVencimento';
 import { entradasValidas } from '../schema/entradasValidas';
 import { calculadoraSlice } from '../../../../store/calculadoraSlice';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
@@ -73,7 +75,26 @@ const useCalculadoraRetorno = () => {
     };
   }, [premio, qtd, strike, garantiaManual, preco, recompra, dias, taxaBase]);
 
+  // Trava: a venda é a PUT desta calculadora; a compra de proteção vem do simulador (mesmo vencimento e quantidade).
+  // Sem compra no simulador (ex.: sem PUT vendida), a trava não tem o que calcular.
+  const mostrarTrava = campos.mostrarTrava === true;
+  const setMostrarTrava = (ligada: boolean) => dispatch(acoes.setMostrarTrava(ligada));
+  const travaCalculo = useMemo(() => {
+    if (valores.compraStrike === '' || valores.compraPremio === '') return { compraDisponivel: false, resultadoTrava: null, noVencimento: null };
+    const quantidade = parseBR(qtd);
+    const venda: PernaTrava = { strike: parseBR(strike), premio: parseBR(premio), quantidade };
+    const compra: PernaTrava = { strike: parseBR(valores.compraStrike), premio: parseBR(valores.compraPremio), quantidade };
+    return {
+      compraDisponivel: true,
+      resultadoTrava: calcularTrava(venda, compra),
+      noVencimento: resultadosNoVencimento(venda, compra, parseBR(preco)),
+    };
+  }, [valores.compraStrike, valores.compraPremio, premio, qtd, strike, preco]);
+
   return {
+    mostrarTrava,
+    setMostrarTrava,
+    travaCalculo,
     premio,
     setPremio,
     qtd,

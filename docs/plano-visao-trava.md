@@ -54,9 +54,10 @@ Caso de referência para o teste: venda strike 37,48 com prêmio 0,88; compra st
 
 ## 4. Calculadora em modo trava (fase 2)
 
-- O simulador já publica prêmio, quantidade e strike para a calculadora (`valores`). Na visão Trava, publica também o strike e o prêmio da compra.
-- A calculadora ganha um seletor **PUT vendida** ou **Trava**, com os campos da perna de compra e a tabela comparativa entre PUT pura e Trava.
-- A garantia da trava vira campo de entrada. Ela depende das regras da corretora e da B3, então não é fixada no código.
+- ✅ Feito: o simulador publica à calculadora o preço de entrada da venda (o mesmo da trava, como o último negócio da opção importada) e a compra de proteção (strike, prêmio e volatilidade). O gráfico usa o mesmo preço de entrada no equilíbrio.
+- ✅ Feito: a calculadora ganha o interruptor **Mostrar trava de proteção**, desligado por padrão. A venda é a PUT da própria calculadora e a compra vem do simulador. Mostra crédito líquido, perda máxima, breakeven da trava e o resultado no vencimento sem e com a trava.
+- Pendente: a compra não é editada dentro da calculadora (vem do simulador), e a tabela comparativa ainda é um par de resultados, não uma tabela de cenários.
+- Pendente: a garantia da trava vira campo de entrada. Ela depende das regras da corretora e da B3, então não é fixada no código.
 
 ## 5. Proventos (fase 3)
 
@@ -78,7 +79,7 @@ Caso de referência para o teste: venda strike 37,48 com prêmio 0,88; compra st
 2. Tipos e estado. ✅ Feito: `'trava'` nos dois tipos de visão, e as duas pernas em `pernasTrava` na store (`simuladorSlice`), com exemplo inicial documentado.
 3. Visão Trava no simulador, com resumo e gráfico. ✅ Parcial: visão, pernas fixas, resumo com os quatro números e gráfico (cada perna, a soma hoje e no vencimento). Linhas de referência nos dois strikes, no breakeven e na perda máxima (`ReferenceLine` do Recharts, com eixo de preço numérico). Gate ligado só à cotação e à taxa (a quantidade não é exigida).
 4. Verificação no navegador e ajustes visuais com o responsável pelo produto. ✅ Validado no navegador: resumo com cotação e sem quantidade (crédito R$ 0,63, perda máxima R$ 1.850,00), sem estouro horizontal em 390 px e sem erros de página. Ajuste: rótulos de strike e breakeven saíram do gráfico, porque se sobrepunham no celular; as linhas ficam tracejadas. Pendências: a mensagem "Informe a quantidade e a cotação do ativo para ver a cotação da opção." (bloco de posição, compartilhado com a Basket) aparece também na Trava; o estado vazio de cotação não foi reproduzido, porque a cotação vem preenchida pela brapi. Aguarda decisão do responsável pelo produto.
-5. Calculadora em modo trava.
+5. Calculadora em modo trava. ✅ Parcial: interruptor "Mostrar trava de proteção" (desligado por padrão), com crédito, perda máxima, breakeven e resultado no vencimento sem e com a trava. Pendente: edição da compra dentro da calculadora, tabela de cenários e garantia.
 6. Ajuste de proventos.
 
 ## ⚠️ Riscos e limitações

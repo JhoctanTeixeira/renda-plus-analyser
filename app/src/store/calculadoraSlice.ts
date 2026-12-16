@@ -10,9 +10,20 @@ export type CamposDaCalculadora = {
   recompra: string;
   // Dias digitados pelo usuário; nulo enquanto o campo segue o vencimento do simulador
   dias: string | null;
+  // Trava de proteção desligada por padrão: a calculadora mostra só a PUT vendida até o usuário ligá-la
+  mostrarTrava: boolean;
 };
 
-const camposIniciais: CamposDaCalculadora = { premio: '', qtd: '', strike: '', garantiaManual: '', preco: '', recompra: '', dias: null };
+const camposIniciais: CamposDaCalculadora = {
+  premio: '',
+  qtd: '',
+  strike: '',
+  garantiaManual: '',
+  preco: '',
+  recompra: '',
+  dias: null,
+  mostrarTrava: false,
+};
 
 const calculadoraSlice = createSlice({
   name: 'calculadora',
@@ -39,6 +50,9 @@ const calculadoraSlice = createSlice({
     setDias: (state, action: PayloadAction<string | null>) => {
       state.dias = action.payload;
     },
+    setMostrarTrava: (state, action: PayloadAction<boolean>) => {
+      state.mostrarTrava = action.payload;
+    },
     // Prêmio, quantidade e strike do simulador entram na calculadora; o vencimento novo volta a contar os dias
     sincronizarComSimulador: (state, action: PayloadAction<{ premio: string; qtd: string; strike: string; zerarDias: boolean }>) => {
       state.premio = action.payload.premio;
@@ -49,5 +63,6 @@ const calculadoraSlice = createSlice({
   },
 });
 
-export const { setPremio, setQtd, setStrike, setGarantiaManual, setPreco, setRecompra, setDias, sincronizarComSimulador } = calculadoraSlice.actions;
+export const { setPremio, setQtd, setStrike, setGarantiaManual, setPreco, setRecompra, setDias, setMostrarTrava, sincronizarComSimulador } =
+  calculadoraSlice.actions;
 export { calculadoraSlice };
