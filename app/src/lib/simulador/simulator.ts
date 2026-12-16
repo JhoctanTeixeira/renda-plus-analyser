@@ -59,11 +59,13 @@ const volatilidadeDoPremio = (
   return impliedVolatility(p.tipo, p.S, p.K, p.diasAte / 252, p.r, premio);
 };
 
+// Taxa de juros do modelo a partir do texto digitado (% a.a.); campo vazio usa a Selic de referência
+const taxaDeJuros = (juros: string): number => (juros.trim() === '' ? TAXA_JUROS_REFERENCIA : parseBR(juros) / 100);
+
 const simulatorParams = (e: SimulatorState, negocioDaEntrada: UltimoNegocio | null = null): PricingParams => {
   const S = parseBR(e.cotacao) || 0;
   const K = e.strike;
-  // Juros digitados (% a.a.); campo vazio usa a Selic de referência
-  const r = e.juros.trim() === '' ? TAXA_JUROS_REFERENCIA : parseBR(e.juros) / 100;
+  const r = taxaDeJuros(e.juros);
   const entrada = parseBR(e.entrada) || 0;
   const diasAte = diasDoVencimento(e.venc);
   const base = { tipo: e.tipo, S, K, r, venc: e.venc, entrada, diasAte };
@@ -98,5 +100,5 @@ const paramsPerna = (g: SavedLeg, S: number, r: number, volDaPlanilha: number | 
   return { tipo: g.tipo, signed: g.cv === 'venda' ? -1 : 1, K: strike, qtd, entrada, r, du, vol };
 };
 
-export { DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, simulatorParams, positionParams, paramsPerna, volatilidadeDoPremio };
+export { DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, taxaDeJuros, simulatorParams, positionParams, paramsPerna, volatilidadeDoPremio };
 export type { SavedLeg, SimulatorState, PricingParams, ParamsPerna, UltimoNegocio };

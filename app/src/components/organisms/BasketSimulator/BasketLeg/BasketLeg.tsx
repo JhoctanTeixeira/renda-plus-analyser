@@ -13,22 +13,24 @@ import { InfoTooltip } from '../../../atoms/InfoTooltip/InfoTooltip';
 const SEM_IMPORTADA = 'manual';
 
 // Uma opção da cesta: escolha de opção importada (ou manual) e os campos da posição
-const BasketLeg = ({ numero, opcao, opcoesImportadas, resultadoHoje, onAlterar, onEscolherImportada, onRemover }: BasketLegProps) => {
+const BasketLeg = ({ numero, opcao, opcoesImportadas, resultadoHoje, onAlterar, onEscolherImportada, onRemover, titulo }: BasketLegProps) => {
   const indiceImportada = indiceDaOpcao(opcao, opcoesImportadas);
   const digitandoManual = indiceImportada === -1;
 
   return (
     <Collapsible
       acao={
-        <InfoTooltip texto={`Remover opção ${numero}`} sublinhado={false}>
-          <IconButton size="xs" variant="ghost" colorPalette="red" aria-label={`Remover opção ${numero}`} onClick={onRemover}>
-            <LuTrash2 />
-          </IconButton>
-        </InfoTooltip>
+        onRemover && (
+          <InfoTooltip texto={`Remover opção ${numero}`} sublinhado={false}>
+            <IconButton size="xs" variant="ghost" colorPalette="red" aria-label={`Remover opção ${numero}`} onClick={onRemover}>
+              <LuTrash2 />
+            </IconButton>
+          </InfoTooltip>
+        )
       }
       titulo={
         <Flex as="span" justify="space-between" align="center" gap={3} w="100%">
-          <span>{`Opção ${numero}`}</span>
+          <span>{titulo ?? `Opção ${numero}`}</span>
           <Text as="span" fontWeight="semibold" color={corDoValor(resultadoHoje)}>{formatBRL(resultadoHoje)}</Text>
         </Flex>
       }

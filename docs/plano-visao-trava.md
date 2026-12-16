@@ -49,7 +49,7 @@ Caso de referência para o teste: venda strike 37,48 com prêmio 0,88; compra st
 - Resumo acima do gráfico com crédito, largura, perda máxima e breakeven.
 - Gráfico com a curva da perna de venda, a da perna de compra e a soma, hoje e no vencimento.
 - Linhas de referência nos dois strikes e na perda máxima, com `createPriceLine`, como os outros níveis do gráfico.
-- Estado vazio: o gráfico só aparece quando cotação, quantidade e preço de entrada das duas pernas estão preenchidos. Isso estende `camposMinimosPreenchidos`.
+- Estado vazio: a trava só depende da cotação e da taxa de juros, não da quantidade da posição. O gráfico aparece quando a cotação é válida e as duas pernas formam uma trava válida; sem cotação, aparece a mensagem "Preencha a cotação do ativo para ver a trava."
 
 ## 4. Calculadora em modo trava (fase 2)
 
@@ -73,10 +73,10 @@ Caso de referência para o teste: venda strike 37,48 com prêmio 0,88; compra st
 
 ## 7. Ordem de entrega
 
-1. Cálculo puro com testes.
-2. Tipos e estado.
-3. Visão Trava no simulador, com resumo e gráfico.
-4. Verificação no navegador e ajustes visuais com o responsável pelo produto.
+1. Cálculo puro com testes. ✅ Feito em `lib/simulador/trava.ts`, com 4 testes, incluindo o caso de referência.
+2. Tipos e estado. ✅ Feito: `'trava'` nos dois tipos de visão, e as duas pernas em `pernasTrava` na store (`simuladorSlice`), com exemplo inicial documentado.
+3. Visão Trava no simulador, com resumo e gráfico. ✅ Parcial: visão, pernas fixas, resumo com os quatro números e gráfico (cada perna, a soma hoje e no vencimento). Linhas de referência nos dois strikes, no breakeven e na perda máxima (`ReferenceLine` do Recharts, com eixo de preço numérico). Gate ligado só à cotação e à taxa (a quantidade não é exigida).
+4. Verificação no navegador e ajustes visuais com o responsável pelo produto. ✅ Validado no navegador: resumo com cotação e sem quantidade (crédito R$ 0,63, perda máxima R$ 1.850,00), sem estouro horizontal em 390 px e sem erros de página. Ajuste: rótulos de strike e breakeven saíram do gráfico, porque se sobrepunham no celular; as linhas ficam tracejadas. Pendências: a mensagem "Informe a quantidade e a cotação do ativo para ver a cotação da opção." (bloco de posição, compartilhado com a Basket) aparece também na Trava; o estado vazio de cotação não foi reproduzido, porque a cotação vem preenchida pela brapi. Aguarda decisão do responsável pelo produto.
 5. Calculadora em modo trava.
 6. Ajuste de proventos.
 

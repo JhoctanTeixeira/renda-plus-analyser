@@ -1,5 +1,5 @@
 import { Box, Flex, Stack, Text } from '@chakra-ui/react';
-import { LuActivity, LuBox, LuCalculator, LuChartLine, LuFileSpreadsheet, LuLayers, LuSigma, LuTable } from 'react-icons/lu';
+import { LuActivity, LuArrowLeftRight, LuBox, LuCalculator, LuChartLine, LuFileSpreadsheet, LuLayers, LuSigma, LuTable } from 'react-icons/lu';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
@@ -8,6 +8,7 @@ import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
 import { PositionSimulator } from '../PositionSimulator/PositionSimulator';
 import { CurvesSimulator } from '../CurvesSimulator/CurvesSimulator';
 import { BasketSimulator } from '../BasketSimulator/BasketSimulator';
+import { TravaSimulator } from '../TravaSimulator/TravaSimulator';
 import { Surface3D } from '../Surface3D/Surface3D';
 import { PrecoVolatilidadeChart } from '../PrecoVolatilidadeChart/PrecoVolatilidadeChart';
 import { useSimulador } from './hooks/useSimulador';
@@ -25,6 +26,9 @@ const Simulator = () => {
     setCurvas,
     pernas,
     setPernas,
+    pernasTrava,
+    setPernasTrava,
+    parametrosTrava,
     status,
     estadoPosicao,
     lista,
@@ -132,6 +136,7 @@ const Simulator = () => {
                 { valor: '2d', label: '2D', icone: <LuChartLine /> },
                 { valor: '3d', label: '3D', icone: <LuBox /> },
                 { valor: 'basket', label: 'Basket', icone: <LuLayers /> },
+                { valor: 'trava', label: 'Trava', icone: <LuArrowLeftRight /> },
                 { valor: 'precoVol', label: 'Preço × vol.', icone: <LuActivity /> },
               ]}
             />
@@ -155,6 +160,12 @@ const Simulator = () => {
           (p ? <PrecoVolatilidadeChart p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver o gráfico.</Text>)}
         {visao === '3d' &&
           (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
+        {visao === 'trava' &&
+          (parametrosTrava ? (
+            <TravaSimulator parametros={parametrosTrava} pernas={pernasTrava} onPernas={setPernasTrava} />
+          ) : (
+            <Text color="fg.muted">Preencha a cotação do ativo para ver a trava.</Text>
+          ))}
         {visao === 'basket' &&
           (p ? (
             <BasketSimulator p={p} pernas={pernas} onPernas={setPernas} />

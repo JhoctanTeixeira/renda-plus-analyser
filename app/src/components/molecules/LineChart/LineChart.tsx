@@ -7,7 +7,7 @@ import { QuoteTooltip } from '../QuoteTooltip/QuoteTooltip';
 import type { LineChartProps } from './types/LineChart.types';
 
 // Curvas de resultado em função do preço do ativo, com o Chakra Charts (Recharts por baixo)
-const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
+const LineChart = ({ curvas, precoAtual, referencias = [] }: LineChartProps) => {
   const [dataHoje] = useState(() => new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }));
   // Cada curva vira uma série; todas compartilham a mesma grade de preços
   const dados = (curvas[0]?.pontos ?? []).map((p, i) => ({
@@ -26,10 +26,20 @@ const LineChart = ({ curvas, precoAtual }: LineChartProps) => {
       <ResponsiveContainer width="100%" height={320}>
       <RechartsLineChart data={chart.data} margin={{ top: 8, right: 16, bottom: 0, left: 0 }}>
         <CartesianGrid stroke={chart.color('border')} vertical={false} />
-        <XAxis dataKey="preco" tickFormatter={(v: number) => formatNumber(v, 2)} tickLine={false} axisLine={false} minTickGap={24} />
+        <XAxis dataKey="preco" type="number" domain={['dataMin', 'dataMax']} tickFormatter={(v: number) => formatNumber(v, 2)} tickLine={false} axisLine={false} minTickGap={24} />
         <YAxis tickFormatter={(v: number) => formatNumber(v, 2)} tickLine={false} axisLine={false} width="auto" />
         <ReferenceLine y={0} stroke={chart.color('fg.muted')} strokeDasharray="4 4" />
-        <ReferenceLine x={precoAtual} stroke={chart.color('fg.muted')} strokeDasharray="2 3" label="Cotação" />
+        <ReferenceLine x={precoAtual} stroke={chart.color('fg.muted')} strokeDasharray="2 3" label={{ value: 'Cotação', position: 'insideBottom', fill: chart.color('fg.muted') }} />
+        {referencias.map((referencia) => (
+          <ReferenceLine
+            key={referencia.rotulo}
+            x={referencia.x}
+            y={referencia.y}
+            stroke={chart.color('fg.muted')}
+            strokeDasharray="6 4"
+            label={referencia.rotulo ? { value: referencia.rotulo, position: referencia.posicao === 'base' ? 'insideBottom' : 'insideTop', fill: chart.color('fg.muted') } : undefined}
+          />
+        ))}
         <Tooltip
           cursor={{ stroke: chart.color('border.emphasized'), strokeDasharray: '4 4' }}
           animationDuration={100}

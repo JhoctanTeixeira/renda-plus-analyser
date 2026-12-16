@@ -8,5 +8,8 @@ export type BasketLegProps = {
   resultadoHoje: number;
   onAlterar: (parcial: Partial<SavedLeg>) => void;
   onEscolherImportada: (opcaoImportada: OpcaoImportada) => void;
-  onRemover: () => void;
+  // Sem remoção, a perna é fixa (como nas pernas da trava)
+  onRemover?: () => void;
+  // Título do cartão; sem ele, mostra "Opção" com o número
+  titulo?: string;
 };

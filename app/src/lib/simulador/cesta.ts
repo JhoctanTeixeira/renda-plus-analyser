@@ -34,7 +34,8 @@ const volDaPlanilha = (g: SavedLeg, opcoes: OpcaoImportada[]): number | null =>
   acharOpcao(opcoes, { tipo: g.tipo, strike: parseBR(g.strike), venc: g.venc })?.volImplicita ?? null;
 
 // Parâmetros de cada opção da cesta, com a volatilidade da planilha quando houver
-const paramsDaCesta = (pernas: SavedLeg[], p: PricingParams, opcoes: OpcaoImportada[]): ParamsPerna[] =>
+// Cotação e taxa são o que as pernas usam; a posição (quantidade, strike) não entra aqui
+const paramsDaCesta = (pernas: SavedLeg[], p: Pick<PricingParams, 'S' | 'r'>, opcoes: OpcaoImportada[]): ParamsPerna[] =>
   pernas.map((g) => paramsPerna(g, p.S, p.r, volDaPlanilha(g, opcoes)));
 
 // Resultado de uma opção da cesta no preço S, com os dias úteis informados

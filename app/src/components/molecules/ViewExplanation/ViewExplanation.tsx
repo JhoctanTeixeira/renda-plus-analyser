@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Text } from '@chakra-ui/react';
-import { LuActivity, LuCalculator, LuChartLine, LuClock, LuLayers, LuLightbulb, LuMousePointerClick, LuTarget, LuTrendingUp } from 'react-icons/lu';
+import { LuActivity, LuArrowLeftRight, LuCalculator, LuChartLine, LuClock, LuLayers, LuLightbulb, LuMousePointerClick, LuTarget, LuTrendingUp } from 'react-icons/lu';
 import { Explanation } from '../Explanation/Explanation';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
 import type { VisaoSimulador, ViewExplanationProps } from './types/ViewExplanation.types';
@@ -9,6 +9,7 @@ const TITULOS: Record<VisaoSimulador, string> = {
   '2d': 'Como analisar o gráfico 2D',
   '3d': 'Como analisar o gráfico 3D',
   basket: 'Como analisar a cesta',
+  trava: 'Como analisar a trava de PUT',
   precoVol: 'Como analisar preço × volatilidade',
 };
 
@@ -125,7 +126,32 @@ const CONTEUDO_PRECO_VOL = (
   </>
 );
 
-const CONTEUDO: Record<VisaoSimulador, ReactNode> = { '2d': CONTEUDO_2D, '3d': CONTEUDO_3D, basket: CONTEUDO_BASKET, precoVol: CONTEUDO_PRECO_VOL };
+const CONTEUDO_TRAVA = (
+  <>
+    <ExplanationItem icone={<LuArrowLeftRight />}>
+      <Text>
+        A trava de baixa de PUT vende uma PUT e compra outra de strike menor, no mesmo vencimento. A compra limita a perda se a ação cair.
+      </Text>
+    </ExplanationItem>
+    <ExplanationItem icone={<LuTarget />}>
+      <Text>
+        O crédito líquido é o prêmio recebido menos o pago. A perda máxima é a largura da trava menos o crédito, multiplicada pela quantidade. O
+        breakeven é o strike vendido menos o crédito.
+      </Text>
+    </ExplanationItem>
+    <ExplanationItem icone={<LuChartLine />}>
+      <Text>As duas pernas aparecem à parte, e a linha da trava é a soma delas. Ela fica no crédito líquido acima do strike vendido e cai até a perda máxima abaixo do strike comprado.</Text>
+    </ExplanationItem>
+  </>
+);
+
+const CONTEUDO: Record<VisaoSimulador, ReactNode> = {
+  '2d': CONTEUDO_2D,
+  '3d': CONTEUDO_3D,
+  basket: CONTEUDO_BASKET,
+  trava: CONTEUDO_TRAVA,
+  precoVol: CONTEUDO_PRECO_VOL,
+};
 
 // Ícone de informação ao lado do seletor de visão: explica só o gráfico da visão escolhida
 const ViewExplanation = ({ visao }: ViewExplanationProps) => {

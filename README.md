@@ -41,6 +41,7 @@ Dentro da Home, o simulador tem três visões, sempre com o gráfico escondido a
 | 📈 **2D** | Curvas de payoff, delta e theta. O modo "Passagem do tempo" tem um controle de data, do último negócio (ou hoje) até o vencimento. O modo "Variação da volatilidade" tem um controle de volatilidade |
 | 🧊 **3D** | Superfície do resultado por preço da ação e dias até o vencimento |
 | 🧺 **Basket** | Cesta de opções, cada uma em um acordeão. Ao escolher uma opção importada, os campos são preenchidos sozinhos |
+| ⇆ **Trava** | Trava de baixa de PUT com duas pernas fixas (venda e compra). Resumo com crédito, largura, perda máxima e breakeven, e gráfico com as linhas de referência. Sem opções importadas, usa um exemplo ilustrativo; com elas, sugere a trava pelo vencimento mais próximo |
 
 A volatilidade é digitada, ou vem da planilha importada quando a opção corresponde a uma delas, ou é calculada a partir do preço de entrada.
 

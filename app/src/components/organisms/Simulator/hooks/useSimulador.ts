@@ -5,7 +5,8 @@ import { strikesParaEscolha } from '../../../../lib/simulador/strikes';
 import { camposMinimosPreenchidos } from '../schema/camposMinimosPreenchidos';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';
-import { DEFAULT_LEGS, simulatorParams, type SimulatorState, type SavedLeg } from '../../../../lib/simulador/simulator';
+import { DEFAULT_LEGS, simulatorParams, taxaDeJuros, type SimulatorState, type SavedLeg } from '../../../../lib/simulador/simulator';
+import { PERNAS_TRAVA_PADRAO, sugerirTrava } from '../../../../lib/simulador/trava';
 import { DEFAULT_CURVES, type SavedCurve, type SimulatorMode } from '../../../../lib/simulador/curvas';
 import { effectiveStrike, strikeSugerido, strikesForAsset } from '../../../../lib/simulador/strikes';
 import { acharOpcao, estadoDaOpcao, mensagemDaOpcao } from '../../../../lib/planilha/planilhaOpcoes';
@@ -13,7 +14,7 @@ import { cotacaoDaOpcao } from '../../../../lib/simulador/cotacaoOpcao';
 import { hojeComoTexto } from '../../../../lib/datas/diasUteis';
 import { ContextoValoresSimulacao, VALORES_VAZIOS } from '../../../../lib/simulador/valoresSimulacao';
 import { useAppDispatch, useAppSelector } from '../../../../store/hooks';
-import { aplicarCotacao, atualizarEstado, setModo as definirModo, setVisao as definirVisao } from '../../../../store/simuladorSlice';
+import { aplicarCotacao, atualizarEstado, setModo as definirModo, setPernasTrava as definirPernasTrava, setVisao as definirVisao } from '../../../../store/simuladorSlice';
 
 // Estado e regras do simulador: posição, valores derivados, publicação para a calculadora, cesta e curvas.
 // A tela só mostra o que este hook devolve.
@@ -27,12 +28,25 @@ const useSimulador = () => {
   const chaveSincronizada = useAppSelector((s) => s.simulador.chaveSincronizada);
   const setVisao = (novo: View | null) => dispatch(definirVisao(novo));
   const setModo = (novo: SimulatorMode) => dispatch(definirModo(novo));
+  const pernasTrava = useAppSelector((s) => s.simulador.pernasTrava);
+  const setPernasTrava = (novas: SavedLeg[]) => dispatch(definirPernasTrava(novas));
   const [curvas, setCurvas] = usePersistido<SavedCurve[]>('simulador-curvas-v1', DEFAULT_CURVES);
   const [pernas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
   const [status, setStatus] = useState('');
   // Ativo, cotação e juros vêm do estado global, alimentado pela consulta do gráfico
   const { simbolo, cotacao: cotacaoAtual, taxaBase, setTaxaBase, opcoes } = useMercado();
+  // Cotação e taxa para a trava: sem cotação válida, a trava fica sem gráfico
+  const parametrosTrava = useMemo(() => {
+    const S = parseBR(estado.cotacao) || 0;
+    return S > 0 ? { S, r: taxaDeJuros(taxaBase) } : null;
+  }, [estado.cotacao, taxaBase]);
+  // Enquanto a trava estiver no exemplo padrão, a base vem das opções importadas (se formarem uma trava); ao editar, vale o que o usuário escolheu
+  const pernasTravaBase = useMemo(() => {
+    const exemploPadrao = JSON.stringify(pernasTrava) === JSON.stringify(PERNAS_TRAVA_PADRAO);
+    const sugestao = parametrosTrava ? sugerirTrava(opcoes, parametrosTrava.S) : null;
+    return exemploPadrao && sugestao ? sugestao : pernasTrava;
+  }, [pernasTrava, parametrosTrava, opcoes]);
 
   const atualizar = (parcial: Partial<SimulatorState>) => dispatch(atualizarEstado(parcial));
 
@@ -147,6 +161,9 @@ const useSimulador = () => {
     setCurvas,
     pernas,
     setPernas,
+    pernasTrava: pernasTravaBase,
+    setPernasTrava,
+    parametrosTrava,
     status,
     estadoGlobal,
     estadoPosicao,
