@@ -166,8 +166,11 @@ const ReturnCalculator = () => {
           {travaCalculo.compraDisponivel ? (
             <>
               <Text fontSize="sm" color="fg.muted">
-                A compra de proteção vem do simulador, com o mesmo vencimento e quantidade. Os resultados no vencimento aparecem quando o preço da
-                ação no vencimento está preenchido. A garantia que a corretora exige para a trava não é calculada aqui.
+                {travaCalculo.semPreco && travaCalculo.precoDoCenario !== null
+                  ? `Sem preço no vencimento, os resultados são do cenário com a trava exercida: a ação no strike de proteção, ${formatBRL(travaCalculo.precoDoCenario)}. Preencha o preço para ver outro cenário. `
+                  : 'Os resultados são do preço da ação no vencimento informado. '}
+                A compra de proteção vem do simulador, com o mesmo vencimento e quantidade. A garantia que a corretora exige para a trava não é
+                calculada aqui.
               </Text>
               <Grid templateColumns={{ base: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }} gap={3}>
                 <Kpi

@@ -81,14 +81,22 @@ const useCalculadoraRetorno = () => {
   const setMostrarTrava = (ligada: boolean) => dispatch(acoes.setMostrarTrava(ligada));
   const travaCalculo = useMemo(() => {
     // Valor salvo por versão anterior não traz os campos da compra: ausente conta como sem compra (vazio ou undefined)
-    if (!valores.compraStrike || !valores.compraPremio) return { compraDisponivel: false, resultadoTrava: null, noVencimento: null };
+    if (!valores.compraStrike || !valores.compraPremio) {
+      return { compraDisponivel: false, resultadoTrava: null, noVencimento: null, semPreco: false, precoDoCenario: null };
+    }
     const quantidade = parseBR(qtd);
     const venda: PernaTrava = { strike: parseBR(strike), premio: parseBR(premio), quantidade };
     const compra: PernaTrava = { strike: parseBR(valores.compraStrike), premio: parseBR(valores.compraPremio), quantidade };
+    // Sem preço no vencimento, o cenário é a trava exercida: a ação no strike de proteção, a partir de onde a trava limita a perda
+    const precoInformado = parseBR(preco);
+    const semPreco = !Number.isFinite(precoInformado);
+    const precoDoCenario = semPreco ? compra.strike : precoInformado;
     return {
       compraDisponivel: true,
       resultadoTrava: calcularTrava(venda, compra),
-      noVencimento: resultadosNoVencimento(venda, compra, parseBR(preco)),
+      noVencimento: resultadosNoVencimento(venda, compra, precoDoCenario),
+      semPreco,
+      precoDoCenario,
     };
   }, [valores.compraStrike, valores.compraPremio, premio, qtd, strike, preco]);
 
