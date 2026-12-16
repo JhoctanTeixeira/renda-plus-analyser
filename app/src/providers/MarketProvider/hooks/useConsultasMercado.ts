@@ -2,18 +2,26 @@ import { useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchCotacao, fetchHistorico } from '../../../lib/mercado/brapi';
 import { fetchSelic } from '../../../lib/mercado/selic';
+import { fetchDolar } from '../../../lib/mercado/dolar';
 import { toQuote } from '../../../lib/mercado/quote';
 import { retryDelay, shouldRetry } from '../../../lib/http';
 import { esperaAtePregao, esperaProximaCotacao, estaNoPregao } from '../../../lib/mercado/pregao';
-import { VALIDADE_COTACAO_MS, VALIDADE_HISTORICO_MS } from '../types/MarketProvider.types';
+import { VALIDADE_COTACAO_MS, VALIDADE_DOLAR_MS, VALIDADE_HISTORICO_MS } from '../types/MarketProvider.types';
 
-// Consultas globais de mercado: cotação e histórico do ativo (com cache) e a Selic meta do Banco Central
+// Consultas globais de mercado: cotação e histórico do ativo (com cache), a Selic meta e o dólar PTAX do Banco Central
 const useConsultasMercado = (simbolo: string) => {
   // Selic meta: só exibida como sugestão, nunca usada sem o usuário escolher
   const selicQuery = useQuery({
     queryKey: ['bcb', 'selic'],
     queryFn: ({ signal }) => fetchSelic(signal),
     staleTime: VALIDADE_HISTORICO_MS,
+    retry: 1,
+  });
+  // Dólar PTAX de venda: só exibido na faixa, sem entrar em nenhum cálculo
+  const dolarQuery = useQuery({
+    queryKey: ['bcb', 'dolar'],
+    queryFn: ({ signal }) => fetchDolar(signal),
+    staleTime: VALIDADE_DOLAR_MS,
     retry: 1,
   });
 
@@ -55,6 +63,7 @@ const useConsultasMercado = (simbolo: string) => {
     cotacao,
     historico,
     selic: selicQuery.data ?? null,
+    dolar: dolarQuery.data ?? null,
     recarregarPelaLupa: recarregarCotacaoEHistoricoNaPrimeiraVez,
   };
 };

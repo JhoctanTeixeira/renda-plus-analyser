@@ -1,13 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Box, Flex, Grid, Text } from '@chakra-ui/react';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { useMercado } from '../../../lib/mercado/hooks/useMercado';
-import { corDoValor, formatBRL, formatPercent } from '../../../lib/formatacao/numbers';
+import { corDoValor, formatBRL, formatNumber, formatPercent } from '../../../lib/formatacao/numbers';
 import type { Cotacao } from '../../../lib/mercado/quote';
 import { useHistoricoDePrecos } from '../../../lib/mercado/hooks/useHistoricoDePrecos';
 import { Sparkline } from '../Sparkline/Sparkline';
 import { IndicadorPregao } from '../IndicadorPregao/IndicadorPregao';
-import { INTERVALO_DO_CARROSSEL_MS, SLIDE_COTACAO, SLIDE_JUROS, type FaixaCotacaoProps } from './types/FaixaCotacao.types';
+import {
+  INTERVALO_DO_CARROSSEL_MS,
+  QUANTIDADE_DE_SLIDES,
+  SLIDE_COTACAO,
+  SLIDE_DOLAR,
+  SLIDE_JUROS,
+  type FaixaCotacaoProps,
+} from './types/FaixaCotacao.types';
 
 // Celular: preço e variação do dia. Quando o preço muda, a linha pisca na cor da variação;
 // a animação é refeita pela chave (preço), e some para quem prefere menos movimento.
@@ -57,40 +64,60 @@ const TaxaDeJuros = ({ tamanho = 'sm' }: { tamanho?: 'xs' | 'sm' }) => {
   );
 };
 
-// Celular: um slide por vez (cotação, depois taxa), no mesmo lugar, sem quebra de linha
+// Dólar PTAX de venda do último dia publicado pelo Banco Central (só leitura: não entra em nenhum cálculo)
+const CotacaoDolar = ({ tamanho = 'sm' }: { tamanho?: 'xs' | 'sm' }) => {
+  const { dolar } = useMercado();
+  const ajuda = dolar
+    ? `Dólar PTAX de venda do Banco Central, cotação de ${dolar.data}. Só para consulta: não entra nos cálculos.`
+    : 'Não foi possível consultar o dólar no Banco Central.';
+  return (
+    <InfoTooltip texto={ajuda}>
+      <Text fontSize={tamanho} color="fg.muted" flexShrink={0} whiteSpace="nowrap">
+        {dolar ? `Dólar R$ ${formatNumber(dolar.cotacao, 4)}` : 'Dólar -'}
+      </Text>
+    </InfoTooltip>
+  );
+};
+
+const TickerDaFaixa = ({ ticker }: { ticker: string }) => (
+  <Text fontWeight="bold" fontSize="sm" flexShrink={0}>
+    {ticker}
+  </Text>
+);
+
+// Área de um slide do celular: todos ficam na mesma célula da grade, e só o ativo aparece
+const SlideDaFaixa = ({ ativo, children }: { ativo: boolean; children: ReactNode }) => (
+  <Flex
+    gridArea="faixa"
+    align="center"
+    justify="center"
+    gap={2}
+    minW={0}
+    opacity={ativo ? 1 : 0}
+    visibility={ativo ? 'visible' : 'hidden'}
+    transition="opacity 0.4s ease, visibility 0.4s"
+    _motionReduce={{ transition: 'none' }}
+  >
+    {children}
+  </Flex>
+);
+
+// Celular: um slide por vez (cotação, juros e dólar), no mesmo lugar, sem quebra de linha
 const CarrosselDaFaixa = ({ slide, historico }: { slide: number; historico: number[] }) => {
   const { cotacao } = useMercado();
-  const mostrandoCotacao = slide === SLIDE_COTACAO;
-  const transicao = { transition: 'opacity 0.4s ease, visibility 0.4s', _motionReduce: { transition: 'none' } };
   return (
     <Grid display={{ base: 'grid', md: 'none' }} gridTemplateAreas="'faixa'" minW={0}>
-      <Flex
-        gridArea="faixa"
-        justify="center"
-        minW={0}
-        opacity={mostrandoCotacao ? 1 : 0}
-        visibility={mostrandoCotacao ? 'visible' : 'hidden'}
-        {...transicao}
-      >
+      <SlideDaFaixa ativo={slide === SLIDE_COTACAO}>
         {cotacao && <LinhaCotacao key={cotacao.preco} cotacao={cotacao} historico={historico} />}
-      </Flex>
-      <Flex
-        gridArea="faixa"
-        align="center"
-        justify="center"
-        gap={2}
-        minW={0}
-        opacity={mostrandoCotacao ? 0 : 1}
-        visibility={mostrandoCotacao ? 'hidden' : 'visible'}
-        {...transicao}
-      >
-        {cotacao && (
-          <Text fontWeight="bold" fontSize="sm" flexShrink={0}>
-            {cotacao.ticker}
-          </Text>
-        )}
+      </SlideDaFaixa>
+      <SlideDaFaixa ativo={slide === SLIDE_JUROS}>
+        {cotacao && <TickerDaFaixa ticker={cotacao.ticker} />}
         <TaxaDeJuros />
-      </Flex>
+      </SlideDaFaixa>
+      <SlideDaFaixa ativo={slide === SLIDE_DOLAR}>
+        {cotacao && <TickerDaFaixa ticker={cotacao.ticker} />}
+        <CotacaoDolar />
+      </SlideDaFaixa>
     </Grid>
   );
 };
@@ -108,7 +135,7 @@ const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
   const historico = useHistoricoDePrecos(cotacao?.ticker ?? '', cotacao?.preco ?? null);
 
   useEffect(() => {
-    const id = setInterval(() => setSlide((atual) => (atual === SLIDE_COTACAO ? SLIDE_JUROS : SLIDE_COTACAO)), INTERVALO_DO_CARROSSEL_MS);
+    const id = setInterval(() => setSlide((atual) => (atual + 1) % QUANTIDADE_DE_SLIDES), INTERVALO_DO_CARROSSEL_MS);
     return () => clearInterval(id);
   }, []);
 
@@ -165,6 +192,7 @@ const FaixaCotacao = ({ logo, acoes }: FaixaCotacaoProps) => {
         <Flex align="center" gap={3} flexShrink={0}>
           <IndicadorPregao />
           <TaxaDeJuros tamanho="xs" />
+          <CotacaoDolar tamanho="xs" />
         </Flex>
       </Flex>
       <CarrosselDaFaixa slide={slide} historico={historico} />

@@ -50,6 +50,7 @@ Regras:
 | --- | --- | --- |
 | 📡 brapi (`brapi.dev`) | Cotação, nome, logo e candles (e volume) em cada intervalo, numa requisição a `/api/quote/{ticker}` com `range` e `interval`. Candles diários: 5 anos; semanais e mensais: histórico máximo; intradiários (5, 15 e 30 min): período curto. Os períodos da barra de tempo ficam em `lib/graficos/periodos.ts`. Intervalos e períodos que o plano sem token recusar mostram aviso no gráfico | `lib/mercado/brapi.ts`, `lib/mercado/intervalos.ts` e `lib/graficos/periodos.ts` |
 | 🏦 Banco Central do Brasil | Selic meta (série 432 do SGS), consulta de 365 dias até hoje; data do último ajuste | Taxa de juros compartilhada (topo e seções) |
+| 🏦 Banco Central do Brasil | Dólar PTAX de venda (série 1 do SGS), último valor publicado, com cache de 1 hora | Só a faixa do topo (sem cálculo) |
 | 🎓 B3 Bora Investir | Referência de conceitos (apenas links) | Explicações de cada seção |
 
 O app não usa token da brapi: as consultas são feitas sem autenticação.

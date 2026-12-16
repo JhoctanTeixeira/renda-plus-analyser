@@ -9,6 +9,7 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 - Calculadora: sem preço da ação no vencimento, os resultados sem e com a trava usam o strike de proteção como cenário de trava exercida. Um preço digitado substitui esse cenário.
 - Calculadora: o cartão "Lucro máximo com a trava" mostra o crédito líquido total (crédito por opção × quantidade). Os valores dos cartões são coloridos pelo sinal (ganho e perda).
 - Interface: novo átomo `SwitchField` (interruptor do Chakra).
+- Faixa do topo: dólar PTAX de venda (série 1 do Banco Central, último valor publicado), ao lado da Selic no desktop e como terceiro slide no celular. Só para consulta, sem entrar em cálculo.
 - Documentação: fórmula do resultado no vencimento em `calculos.md` e estado da fase 2 em `plano-visao-trava.md`.
 
 ## Entregas de 2026-12-15

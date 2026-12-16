@@ -3,8 +3,9 @@ import type { PriceHistory } from './brapi';
 import type { Cotacao } from './quote';
 import type { OpcaoImportada } from '../planilha/planilhaOpcoes';
 import type { SelicMeta } from './selic';
+import type { DolarPtax } from './dolar';
 
-// Estado global de mercado: ticker consultado, cotação, histórico e taxa base de juros
+// Estado global de mercado: ticker consultado, cotação, histórico, taxa base de juros e dólar PTAX
 type ValorMercado = {
   ticker: string;
   setTicker: (ticker: string) => void;
@@ -17,6 +18,7 @@ type ValorMercado = {
   taxaBase: string;
   setTaxaBase: (taxa: string) => void;
   selic: SelicMeta | null;
+  dolar: DolarPtax | null;
   opcoes: OpcaoImportada[];
   setOpcoes: (opcoes: OpcaoImportada[]) => void;
 };
@@ -32,6 +34,7 @@ const VALOR_INICIAL: ValorMercado = {
   taxaBase: '',
   setTaxaBase: () => {},
   selic: null,
+  dolar: null,
   opcoes: [],
   setOpcoes: () => {},
 };
