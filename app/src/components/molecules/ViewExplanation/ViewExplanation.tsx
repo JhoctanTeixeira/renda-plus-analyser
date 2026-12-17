@@ -116,8 +116,8 @@ const CONTEUDO_TRAVA = (
   <>
     <ExplanationItem icone={<LuArrowLeftRight />}>
       <Text>
-        A trava de baixa de PUT usa a posição do simulador como perna vendida, e a perna comprada é outra PUT de strike menor, no mesmo vencimento e
-        com a mesma quantidade. A compra limita a perda se a ação cair.
+        A trava de baixa de PUT usa a primeira opção da cesta como perna vendida, e a perna comprada é outra PUT de strike menor, no mesmo vencimento
+        e com a mesma quantidade. A compra limita a perda se a ação cair.
       </Text>
     </ExplanationItem>
     <ExplanationItem icone={<LuTarget />}>

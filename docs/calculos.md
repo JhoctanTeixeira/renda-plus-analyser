@@ -19,7 +19,7 @@ Cada fórmula fica em `app/src/lib/` como função pura e tem teste em `*.test.t
 
 Obrigatórios: prêmio, quantidade e strike. Dias são opcionais, e quantidade e dias precisam ser inteiros.
 
-O prêmio inicial é o preço simulado da opção no simulador (coluna Simulado, Preço, de hoje). Sem posição válida no simulador, o campo começa vazio. O usuário pode alterar o valor.
+O prêmio inicial é o preço de entrada da primeira opção da cesta, que é a posição de referência do simulador (com o prêmio da planilha quando a entrada está vazia). Sem essa opção, o campo começa vazio. O usuário pode alterar o valor.
 
 ## 💰 Projeção de patrimônio (`lib/projection.ts`)
 
@@ -91,7 +91,7 @@ Exclui fins de semana e os dias sem pregão da B3 listados em [calendario-b3.md]
 
 ## ⇆ Trava de baixa de PUT (`lib/simulador/trava.ts`)
 
-A perna vendida é a posição do simulador (PUT vendida, com strike, quantidade, vencimento e preço de entrada dela). Sem preço de entrada digitado, a venda usa o preço simulado da própria posição, como mostrado na tabela. A perna comprada é outra PUT do mesmo vencimento, com a mesma quantidade e strike menor. Só strike, preço de entrada e volatilidade da compra são escolhidos na visão.
+A perna vendida é a primeira opção da cesta (PUT vendida, com strike, quantidade, vencimento e preço de entrada dela). Sem preço de entrada digitado, a venda usa o prêmio da mesma opção na planilha importada; sem ela, a trava não aparece. A perna comprada é outra PUT do mesmo vencimento, com a mesma quantidade e strike menor. Só strike, preço de entrada e volatilidade da compra são escolhidos na visão.
 
 | Item | Cálculo (`qtd` em opções) |
 | --- | --- |

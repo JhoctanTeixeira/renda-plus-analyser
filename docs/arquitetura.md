@@ -79,7 +79,7 @@ flowchart TB
 
 - **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select`, `DataTable`, `NumberField`, `FileField`). Páginas e organismos não usam `.Root` diretamente.
 - **Moléculas** combinam átomos sem regra de negócio: `MenuNavegacao` (coluna lateral e barra inferior), `FaixaCotacao` (preço e variação no topo), `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `CarrosselDeExplicacao` (passos do diálogo, com o `Carousel` do Chakra), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `BotaoDeConfiguracao`, `EditorEmAbas`, `RodapeDoEditor`, `QuoteTooltip`, `ViewExplanation`, `PernaCompraTrava` (campos da perna comprada da trava).
-- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `TravaSimulator`, `PositionSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `OptionsImport`, `EditorDeParametros`, `EditorDeVolume`.
+- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `TravaSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `OptionsImport`, `EditorDeParametros`, `EditorDeVolume`.
 
 Regras completas de classificação e de interface estão no `CLAUDE.md`.
 
@@ -121,19 +121,18 @@ Dentro da Home, o simulador tem uma moldura única que envolve as visões, os co
 
 ```mermaid
 flowchart TB
-    CAMPOS["📝 Campos de posição<br/>sempre visíveis"]:::input --> PAR["📐 lib/simulator<br/>parâmetros da posição"]:::logic
+    CESTA["🧺 BasketSimulator<br/>tabela de opções sempre visível e total"]:::input --> PAR["📐 lib/simulator<br/>primeira opção = posição de referência"]:::logic
     PAR --> VIS{"👆 Visão escolhida?"}:::decide
     VIS -- "nenhuma" --> AVISO["⚠️ Aviso: escolha uma visão"]:::warn
-    VIS -- "2D" --> CESTA["🧺 BasketSimulator<br/>opções na QuoteTable e total"]:::view
     VIS -- "2D" --> CURVAS["📈 CurvesSimulator<br/>tabela de curvas somadas entre as opções"]:::view
     VIS -- "3D" --> SUP["🧊 Surface3D (Plotly)"]:::view
-    VIS -- "Trava" --> TRAVA["⇆ TravaSimulator<br/>venda = posição acima"]:::view
+    VIS -- "Preço × vol." --> PV["📉 PrecoVolatilidadeChart"]:::view
+    VIS -- "Trava" --> TRAVA["⇆ TravaSimulator<br/>venda = primeira opção da cesta"]:::view
     CURVAS --> MODO{"🎛️ Modo"}:::decide
     MODO -- "Datas relevantes" --> DAT["📅 Curvas da tabela"]:::mode
     MODO -- "Passagem do tempo" --> TEMPO["⏱️ Slider de data<br/>último negócio → vencimento"]:::mode
-    MODO -- "Variação da volatilidade" --> VOL["📉 Slider de volatilidade"]:::mode
-    CESTA --> PERNA["🧾 Opções da cesta<br/>linhas da tabela"]:::input
-    PERNA --> IMP["📄 Opção importada<br/>preenche campos"]:::data
+    MODO -- "Variação da volatilidade" --> VOL["🎚️ Slider de volatilidade"]:::mode
+    CESTA --> IMP["📄 Opção importada<br/>preenche campos"]:::data
 
     classDef input fill:#16a34a,stroke:#14532d,color:#fff,stroke-width:2px
     classDef logic fill:#ea580c,stroke:#9a3412,color:#fff,stroke-width:2px

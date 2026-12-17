@@ -1,10 +1,15 @@
 import { formatNumber, parseBR } from '../formatacao/numbers';
 import { position } from '../financas/position';
-import { acharOpcao, estadoDaOpcao, mesDoVencimento, type OpcaoImportada } from '../planilha/planilhaOpcoes';
+import { acharOpcao, estadoDaOpcao, mensagemDaOpcao, mesDoVencimento, type OpcaoImportada } from '../planilha/planilhaOpcoes';
 import { paramsPerna, type ParamsPerna, type PricingParams, type SavedLeg } from './simulator';
+import { strikeSugerido } from './strikes';
 
 // Opção nova da cesta, com valores de exemplo
 const PERNA_NOVA: SavedLeg = { cv: 'venda', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '37,48', entrada: '0,75', vol: '' };
+
+// Opção nova com o strike sugerido para a cotação (o mais próximo de R$ 2,00 abaixo dela), entre os strikes disponíveis
+const novaPernaParaCotacao = (S: number, strikesDisponiveis: number[]): SavedLeg =>
+  S > 0 && strikesDisponiveis.length > 0 ? { ...PERNA_NOVA, strike: formatNumber(strikeSugerido(strikesDisponiveis, S), 2) } : PERNA_NOVA;
 
 // Texto de uma opção importada no seletor: código, tipo, strike e vencimento
 const rotuloDaOpcao = (o: OpcaoImportada): string =>
@@ -25,18 +30,41 @@ const pernaDaOpcao = (g: SavedLeg, o: OpcaoImportada): SavedLeg => {
     strike: formatNumber(o.strike, 2),
     venc: campos.venc ?? g.venc,
     entrada: campos.entrada ?? '',
-    vol: campos.vol ?? '',
+    vol: campos.vol,
   };
+};
+
+// Ao mudar strike, vencimento ou tipo, a opção pega o prêmio e a volatilidade da planilha quando ela existe; sem ela, a volatilidade digitada some
+// Devolve também a mensagem sobre a planilha, ou null quando a mudança não toca na opção
+const aplicarAlteracaoPerna = (g: SavedLeg, parcial: Partial<SavedLeg>, opcoes: OpcaoImportada[]): { perna: SavedLeg; mensagem: string | null } => {
+  const perna = { ...g, ...parcial };
+  const mudouOpcao = parcial.strike !== undefined || parcial.venc !== undefined || parcial.tipo !== undefined;
+  if (!mudouOpcao || opcoes.length === 0) return { perna, mensagem: null };
+  const opcao = acharOpcao(opcoes, { tipo: perna.tipo, strike: parseBR(perna.strike), venc: perna.venc });
+  if (!opcao) {
+    return {
+      perna: { ...perna, vol: '' },
+      mensagem: `Strike ${formatNumber(parseBR(perna.strike), 2)} com vencimento ${perna.venc} não está na planilha importada.`,
+    };
+  }
+  return { perna: pernaDaOpcao(perna, opcao), mensagem: mensagemDaOpcao(opcao) };
 };
 
 // Volatilidade implícita da mesma opção na planilha, quando a opção da cesta corresponde a uma importada
 const volDaPlanilha = (g: SavedLeg, opcoes: OpcaoImportada[]): number | null =>
   acharOpcao(opcoes, { tipo: g.tipo, strike: parseBR(g.strike), venc: g.venc })?.volImplicita ?? null;
 
-// Parâmetros de cada opção da cesta, com a volatilidade da planilha quando houver
+// Preço de entrada vazio usa o prêmio da mesma opção na planilha importada
+const pernaComPremio = (g: SavedLeg, opcoes: OpcaoImportada[]): SavedLeg => {
+  if (String(g.entrada).trim() !== '') return g;
+  const premio = acharOpcao(opcoes, { tipo: g.tipo, strike: parseBR(g.strike), venc: g.venc })?.premio;
+  return premio != null ? { ...g, entrada: formatNumber(premio, 2) } : g;
+};
+
+// Parâmetros de cada opção da cesta, com o prêmio e a volatilidade da planilha quando houver
 // Cotação e taxa são o que as pernas usam; a posição (quantidade, strike) não entra aqui
 const paramsDaCesta = (pernas: SavedLeg[], p: Pick<PricingParams, 'S' | 'r'>, opcoes: OpcaoImportada[]): ParamsPerna[] =>
-  pernas.map((g) => paramsPerna(g, p.S, p.r, volDaPlanilha(g, opcoes)));
+  pernas.map((g) => paramsPerna(pernaComPremio(g, opcoes), p.S, p.r, volDaPlanilha(g, opcoes)));
 
 // Resultado de uma opção da cesta no preço S, com os dias úteis informados
 const resultadoDaOpcao = (pp: ParamsPerna, S: number, dias: number): number =>
@@ -59,5 +87,18 @@ const curvasDaCesta = (params: ParamsPerna[], precoAtual: number, passos = 80): 
   };
 };
 
-export { PERNA_NOVA, rotuloDaOpcao, indiceDaOpcao, pernaDaOpcao, volDaPlanilha, paramsDaCesta, resultadoDaOpcao, somaDaCesta, curvasDaCesta };
+export {
+  PERNA_NOVA,
+  novaPernaParaCotacao,
+  rotuloDaOpcao,
+  indiceDaOpcao,
+  pernaDaOpcao,
+  aplicarAlteracaoPerna,
+  volDaPlanilha,
+  pernaComPremio,
+  paramsDaCesta,
+  resultadoDaOpcao,
+  somaDaCesta,
+  curvasDaCesta,
+};
 export type { PontoDaCurva };

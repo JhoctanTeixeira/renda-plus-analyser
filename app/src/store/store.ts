@@ -27,8 +27,20 @@ const gravar = (chave: string, valor: unknown) => {
   }
 };
 
+// Versões anteriores guardavam a posição única e a chave da cotação: esses campos saem ao carregar
+const simuladorSalvo = (salvo: EstadoDoSimulador): EstadoDoSimulador => {
+  const inicial = simuladorSlice.getInitialState();
+  return {
+    visao: salvo.visao ?? inicial.visao,
+    modo: salvo.modo ?? inicial.modo,
+    valores: salvo.valores ?? inicial.valores,
+    pernaCompraTrava: salvo.pernaCompraTrava ?? inicial.pernaCompraTrava,
+    chaveDaCompraTrava: salvo.chaveDaCompraTrava ?? inicial.chaveDaCompraTrava,
+  };
+};
+
 const preloadedState = {
-  simulador: lerSalvo<EstadoDoSimulador>(CHAVE_SIMULADOR, simuladorSlice.getInitialState()),
+  simulador: simuladorSalvo(lerSalvo<EstadoDoSimulador>(CHAVE_SIMULADOR, simuladorSlice.getInitialState())),
   calculadora: lerSalvo<CamposDaCalculadora>(CHAVE_CALCULADORA, calculadoraSlice.getInitialState()),
 };
 

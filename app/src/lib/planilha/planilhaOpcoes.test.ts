@@ -1,19 +1,46 @@
 import { describe, expect, it } from 'vitest';
 import {
-  acharOpcao, estadoDaOpcao, interpretarTicker, lerOpcoesPlanilha, mensagemDaOpcao, mesclarOpcoes, mesDoVencimento, type OpcaoImportada,
+  acharOpcao,
+  estadoDaOpcao,
+  interpretarTicker,
+  lerOpcoesPlanilha,
+  mensagemDaOpcao,
+  mesclarOpcoes,
+  mesDoVencimento,
+  type OpcaoImportada,
 } from './planilhaOpcoes';
 
 const CABECALHO = [
-  'Ticker', 'F.M.', 'Mod.', 'Strike', 'A/I/OTM', 'Dist. (%) do Strike', 'Último', 'Var. (%)',
-  'Data/Hora', 'Núm. de Neg.', 'Vol. Financeiro', 'Vol. Impl. (%)', 'Delta', 'Gamma',
+  'Ticker',
+  'F.M.',
+  'Mod.',
+  'Strike',
+  'A/I/OTM',
+  'Dist. (%) do Strike',
+  'Último',
+  'Var. (%)',
+  'Data/Hora',
+  'Núm. de Neg.',
+  'Vol. Financeiro',
+  'Vol. Impl. (%)',
+  'Delta',
+  'Gamma',
 ];
 
 // Linha real da planilha de PETR4 (PETRN40), com números como o Excel os entrega
 const LINHA_PETRN40 = ['PETRN40', null, 'E', 37.98, 'OTM', -0.0643, 0.83, 0.2769, null, 7, 14666, 0.3244, -0.2329, 0.0538];
 
 const OPCAO: OpcaoImportada = {
-  ticker: 'PETRN40', tipo: 'put', mes: 2, strike: 37.98, situacao: 'OTM', premio: 0.83, volImplicita: 0.3244,
-  negocios: 7, precoAcao: 40.59, dataUltimoNegocio: '07/12/2026',
+  ticker: 'PETRN40',
+  tipo: 'put',
+  mes: 2,
+  strike: 37.98,
+  situacao: 'OTM',
+  premio: 0.83,
+  volImplicita: 0.3244,
+  negocios: 7,
+  precoAcao: 40.59,
+  dataUltimoNegocio: '07/12/2026',
 };
 
 describe('interpretarTicker', () => {
@@ -34,12 +61,7 @@ describe('interpretarTicker', () => {
 
 describe('lerOpcoesPlanilha', () => {
   it('lê as colunas pelo nome, depois das linhas de título, e converte a linha da B3', () => {
-    const { opcoes, ignoradas } = lerOpcoesPlanilha([
-      ['Opções PETR4 - CALLs e PUTs - lista, pesquisa e cotações'],
-      [],
-      CABECALHO,
-      LINHA_PETRN40,
-    ]);
+    const { opcoes, ignoradas } = lerOpcoesPlanilha([['Opções PETR4 - CALLs e PUTs - lista, pesquisa e cotações'], [], CABECALHO, LINHA_PETRN40]);
     expect(ignoradas).toBe(0);
     expect(opcoes).toHaveLength(1);
     expect(opcoes[0]).toMatchObject({ ticker: 'PETRN40', tipo: 'put', mes: 2, strike: 37.98, premio: 0.83, negocios: 7 });
@@ -93,8 +115,18 @@ describe('lerOpcoesPlanilha', () => {
   });
 
   it('avisa quando faltam as colunas Ticker ou Strike', () => {
-    expect(() => lerOpcoesPlanilha([['Papel', 'Preço'], ['PETRN40', 1]])).toThrow('Ticker');
-    expect(() => lerOpcoesPlanilha([['Ticker', 'Preço'], ['PETRN40', 1]])).toThrow('Strike');
+    expect(() =>
+      lerOpcoesPlanilha([
+        ['Papel', 'Preço'],
+        ['PETRN40', 1],
+      ]),
+    ).toThrow('Ticker');
+    expect(() =>
+      lerOpcoesPlanilha([
+        ['Ticker', 'Preço'],
+        ['PETRN40', 1],
+      ]),
+    ).toThrow('Strike');
   });
 });
 
@@ -122,9 +154,13 @@ describe('acharOpcao', () => {
 });
 
 describe('estadoDaOpcao', () => {
-  it('preenche strike, vencimento, cotação inferida, prêmio e volatilidade, sem mexer na quantidade', () => {
+  it('preenche strike, vencimento, prêmio e volatilidade da opção, sem mexer na quantidade', () => {
     expect(estadoDaOpcao(OPCAO)).toEqual({
-      tipo: 'put', strike: 37.98, venc: '19/02/2027', cotacao: '40,59', entrada: '0,83', vol: '32,44',
+      tipo: 'put',
+      strike: 37.98,
+      venc: '19/02/2027',
+      entrada: '0,83',
+      vol: '32,44',
     });
   });
 
@@ -146,8 +182,14 @@ describe('mensagemDaOpcao', () => {
 
 describe('mesclarOpcoes', () => {
   it('atualiza o ticker já existente no mesmo lugar e acrescenta os novos no fim', () => {
-    const atual = [{ ...OPCAO, ticker: 'PETRN40', premio: 1 }, { ...OPCAO, ticker: 'PETRN41', premio: 2 }];
-    const nova = [{ ...OPCAO, ticker: 'PETRN41', premio: 3 }, { ...OPCAO, ticker: 'PETRN42', premio: 4 }];
+    const atual = [
+      { ...OPCAO, ticker: 'PETRN40', premio: 1 },
+      { ...OPCAO, ticker: 'PETRN41', premio: 2 },
+    ];
+    const nova = [
+      { ...OPCAO, ticker: 'PETRN41', premio: 3 },
+      { ...OPCAO, ticker: 'PETRN42', premio: 4 },
+    ];
     const resultado = mesclarOpcoes(atual, nova);
     expect(resultado.map((o) => o.ticker)).toEqual(['PETRN40', 'PETRN41', 'PETRN42']);
     expect(resultado[1].premio).toBe(3);
@@ -160,9 +202,21 @@ describe('mesclarOpcoes', () => {
 
 describe('formato Opções.Net', () => {
   const CABECALHO_NET = [
-    'Ação', 'Opção', 'FM', 'Mod.', 'Vencimento', 'Dias Corridos p/ Vencimento', 'Strike', 'Distância % do Strike',
-    'Prêmio como % da última cotação', 'Último Negócio', 'Dias Atrás', 'Preço Fechamento', 'Vol. Impl. Últ. Negócio',
-    'Número de Negócios', 'Volume Total Negociado',
+    'Ação',
+    'Opção',
+    'FM',
+    'Mod.',
+    'Vencimento',
+    'Dias Corridos p/ Vencimento',
+    'Strike',
+    'Distância % do Strike',
+    'Prêmio como % da última cotação',
+    'Último Negócio',
+    'Dias Atrás',
+    'Preço Fechamento',
+    'Vol. Impl. Últ. Negócio',
+    'Número de Negócios',
+    'Volume Total Negociado',
   ];
 
   it('converte strike, prêmio e volatilidade de centavos e lê as colunas extras', () => {
@@ -189,16 +243,73 @@ describe('formato Opções.Net', () => {
 
 describe('formato da B3 e junção com o Opções.Net', () => {
   const CABECALHO_NET = [
-    'Ação', 'Opção', 'FM', 'Mod.', 'Vencimento', 'Dias Corridos p/ Vencimento', 'Strike', 'Distância % do Strike',
-    'Prêmio como % da última cotação', 'Último Negócio', 'Dias Atrás', 'Preço Fechamento', 'Vol. Impl. Últ. Negócio',
-    'Número de Negócios', 'Volume Total Negociado',
+    'Ação',
+    'Opção',
+    'FM',
+    'Mod.',
+    'Vencimento',
+    'Dias Corridos p/ Vencimento',
+    'Strike',
+    'Distância % do Strike',
+    'Prêmio como % da última cotação',
+    'Último Negócio',
+    'Dias Atrás',
+    'Preço Fechamento',
+    'Vol. Impl. Últ. Negócio',
+    'Número de Negócios',
+    'Volume Total Negociado',
   ];
   const CABECALHO_B3 = [
-    'Ticker', 'F.M.', 'Mod.', 'Strike', 'A/I/OTM', 'Dist. (%) do Strike', 'Último', 'Var. (%)', 'Data/Hora', 'Núm. de Neg.',
-    'Vol. Financeiro', 'Vol. Impl. (%)', 'Delta', 'Gamma', 'Theta ($)', 'Theta (%)', 'Vega', 'IQ', 'Coberto', 'Travado', 'Descob.', 'Tit.', 'Lanç.',
+    'Ticker',
+    'F.M.',
+    'Mod.',
+    'Strike',
+    'A/I/OTM',
+    'Dist. (%) do Strike',
+    'Último',
+    'Var. (%)',
+    'Data/Hora',
+    'Núm. de Neg.',
+    'Vol. Financeiro',
+    'Vol. Impl. (%)',
+    'Delta',
+    'Gamma',
+    'Theta ($)',
+    'Theta (%)',
+    'Vega',
+    'IQ',
+    'Coberto',
+    'Travado',
+    'Descob.',
+    'Tit.',
+    'Lanç.',
   ];
   // Linha real da planilha de PETR4 (PETRN384), com todas as colunas
-  const LINHA_PETRN384 = ['PETRN384', null, 'E', 37.23, 'OTM', -0.1012, 0.47, -0.3974, '10/12/2026', 1, 94, 0.3261, -0.1491, 0.0406, -0.0111, -0.0236, 4.0756, 0.5, 0, 0, 7200, 2, 4];
+  const LINHA_PETRN384 = [
+    'PETRN384',
+    null,
+    'E',
+    37.23,
+    'OTM',
+    -0.1012,
+    0.47,
+    -0.3974,
+    '10/12/2026',
+    1,
+    94,
+    0.3261,
+    -0.1491,
+    0.0406,
+    -0.0111,
+    -0.0236,
+    4.0756,
+    0.5,
+    0,
+    0,
+    7200,
+    2,
+    4,
+  ];
 
   it('lê as colunas extras da B3 e usa Vol. Financeiro como volume', () => {
     const [opcao] = lerOpcoesPlanilha([CABECALHO_B3, LINHA_PETRN384]).opcoes;
@@ -216,8 +327,14 @@ describe('formato da B3 e junção com o Opções.Net', () => {
   });
 
   it('junta as duas planilhas pelo ticker, em qualquer ordem, sem duplicar e sem apagar o que a outra traz', () => {
-    const net = lerOpcoesPlanilha([CABECALHO_NET, ['PETR4', 'PETRN104', null, 'E', '19/02/2027', 71, 10298, '+150,07', 14335, '07/12/2026', 3, 5903, 9030, 1, '17.709,00']]).opcoes;
-    const b3 = lerOpcoesPlanilha([CABECALHO_B3, ['PETRN104', null, 'E', 102.98, 'OTM', 0, 0.5, 0, '07/12/2026', 1, 100, 0.3, -0.2, 0.04, -0.01, -0.02, 4, 0.5, 0, 0, 0, 0, 0]]).opcoes;
+    const net = lerOpcoesPlanilha([
+      CABECALHO_NET,
+      ['PETR4', 'PETRN104', null, 'E', '19/02/2027', 71, 10298, '+150,07', 14335, '07/12/2026', 3, 5903, 9030, 1, '17.709,00'],
+    ]).opcoes;
+    const b3 = lerOpcoesPlanilha([
+      CABECALHO_B3,
+      ['PETRN104', null, 'E', 102.98, 'OTM', 0, 0.5, 0, '07/12/2026', 1, 100, 0.3, -0.2, 0.04, -0.01, -0.02, 4, 0.5, 0, 0, 0, 0, 0],
+    ]).opcoes;
     for (const resultado of [mesclarOpcoes(net, b3), mesclarOpcoes(b3, net)]) {
       expect(resultado).toHaveLength(1);
       expect(resultado[0].vencimento).toBe('19/02/2027');

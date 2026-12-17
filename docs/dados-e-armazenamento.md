@@ -34,7 +34,7 @@ Os estados que sobrevivem ao recarregamento passam por `usePersistido` (`app/src
 | `renda-plus-taxa-base-v1` | `localStorage` | Taxa de juros digitada pelo usuário em qualquer seção (% a.a.), compartilhada pela página; vazio = segue a Selic consultada | `MarketProvider.tsx` |
 | `simulador-curvas-v1` | `localStorage` | Curvas salvas no simulador | `Simulator.tsx` |
 | `simulador-basket-v1` | `localStorage` | Opções da cesta | `Simulator.tsx` |
-| `simulador-store-v1` | `localStorage` | Estado do simulador na store Redux: visão, campos da posição, modo, valores publicados para a calculadora e perna comprada da trava | `store/store.ts` |
+| `simulador-store-v1` | `localStorage` | Estado do simulador na store Redux: visão, modo, valores publicados para a calculadora e perna comprada da trava (a cesta fica em `simulador-basket-v1`) | `store/store.ts` |
 | `calculadora-store-v1` | `localStorage` | Campos da calculadora de retorno na store Redux | `store/store.ts` |
 | `renda-plus-tema` | `localStorage` | Modo claro ou escuro (gravado pelo `next-themes`) | `providers/ColorModeProvider` |
 | `simulador-opcoes-v1` | `sessionStorage` | Opções importadas de planilha (só nesta sessão) | `planilhaOpcoes.ts` |

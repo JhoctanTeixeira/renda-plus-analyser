@@ -2,7 +2,8 @@ import type { PricingParams, SavedLeg } from '../../../../lib/simulador/simulato
 import type { SavedCurve, SimulatorMode } from '../../../../lib/simulador/curvas';
 
 export type CurvesSimulatorProps = {
-  p: PricingParams;
+  // Cotação do ativo e taxa de juros: o gráfico usa o preço da ação
+  mercado: Pick<PricingParams, 'S' | 'r'>;
   pernas: SavedLeg[];
   modo: SimulatorMode;
   onModo: (modo: SimulatorMode) => void;

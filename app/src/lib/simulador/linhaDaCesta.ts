@@ -1,7 +1,7 @@
 import { parseBR } from '../formatacao/numbers';
 import { acharOpcao, type OpcaoImportada } from '../planilha/planilhaOpcoes';
 import { cotacaoDaOpcao, type LinhaCotacao } from './cotacaoOpcao';
-import { volDaPlanilha } from './cesta';
+import { pernaComPremio, volDaPlanilha } from './cesta';
 import { paramsPerna, type PricingParams, type SavedLeg } from './simulator';
 
 // Uma opção da cesta na tabela: a linha da cotação e as gregas por opção, como na corretora.
@@ -28,9 +28,9 @@ const opcaoImportadaDaPerna = (g: SavedLeg, opcoes: OpcaoImportada[]): OpcaoImpo
 // Ticker da opção da cesta, ou null quando ela é digitada à mão
 export const codigoDaOpcao = (g: SavedLeg, opcoes: OpcaoImportada[]): string | null => opcaoImportadaDaPerna(g, opcoes)?.ticker ?? null;
 
-// Linha da cesta: a cotação da opção, com as mesmas funções da posição única
+// Linha da cesta: a cotação da opção, com as mesmas funções usadas pela trava e pelos gráficos
 const linhaDaPerna = (g: SavedLeg, S: number, r: number, opcoes: OpcaoImportada[]): LinhaDaCesta => {
-  const pp = paramsPerna(g, S, r, volDaPlanilha(g, opcoes));
+  const pp = paramsPerna(pernaComPremio(g, opcoes), S, r, volDaPlanilha(g, opcoes));
   const parametros: PricingParams = {
     tipo: pp.tipo,
     S,
@@ -41,7 +41,6 @@ const linhaDaPerna = (g: SavedLeg, S: number, r: number, opcoes: OpcaoImportada[
     diasAte: pp.du,
     qtd: pp.qtd,
     signed: pp.signed,
-    volImp: null,
     vol: pp.vol,
   };
   const { linha } = cotacaoDaOpcao(parametros, opcaoImportadaDaPerna(g, opcoes));

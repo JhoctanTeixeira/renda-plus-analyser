@@ -13,7 +13,6 @@ const P = {
   diasAte: 46,
   qtd: 200,
   signed: -1,
-  volImp: 0.32,
   vol: 0.32,
 };
 

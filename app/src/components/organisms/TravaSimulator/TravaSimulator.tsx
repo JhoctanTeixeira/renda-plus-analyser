@@ -17,7 +17,7 @@ import { LineChart } from '../../molecules/LineChart/LineChart';
 import { PernaCompraTrava } from '../../molecules/PernaCompraTrava/PernaCompraTrava';
 import type { TravaSimulatorProps } from './types/TravaSimulator.types';
 
-// Trava de baixa de PUT: a venda é a posição do simulador, e a compra é a única perna escolhida aqui
+// Trava de baixa de PUT: a venda é a primeira opção da cesta, e a compra é a única perna escolhida aqui
 const TravaSimulator = ({ parametros, venda, compra, origemCompra, onCompra }: TravaSimulatorProps) => {
   const { opcoes } = useMercado();
   const opcoesDoVencimento = opcoes.filter((o) => o.tipo === 'put' && o.vencimento === venda.venc);
@@ -29,7 +29,7 @@ const TravaSimulator = ({ parametros, venda, compra, origemCompra, onCompra }: T
   return (
     <Stack gap={4}>
       <Text fontSize="sm" color="fg.muted">
-        A perna vendida é a posição acima. A comprada usa o mesmo vencimento e a mesma quantidade.
+        A perna vendida é a primeira opção da cesta. A comprada usa o mesmo vencimento e a mesma quantidade.
       </Text>
 
       <PernaCompraTrava

@@ -1,9 +1,17 @@
-import type { PricingParams, SavedLeg } from '../../../../lib/simulador/simulator';
+import type { LinhaDaCesta, TotaisDaCesta } from '../../../../lib/simulador/linhaDaCesta';
+import type { OpcaoImportada } from '../../../../lib/planilha/planilhaOpcoes';
+import type { SavedLeg } from '../../../../lib/simulador/simulator';
 
 export type BasketSimulatorProps = {
-  p: PricingParams;
   pernas: SavedLeg[];
-  onPernas: (pernas: SavedLeg[]) => void;
+  linhas: LinhaDaCesta[];
+  totais: TotaisDaCesta;
+  opcoes: OpcaoImportada[];
+  // Resumo da última planilha usada ou aviso de strike fora da planilha
+  mensagem: string;
+  onAlterar: (indice: number, parcial: Partial<SavedLeg>) => void;
+  onEscolherImportada: (indice: number, opcao: OpcaoImportada) => void;
+  onAdicionar: () => void;
   // Remove a opção pelo índice e também a volatilidade dela nas curvas
-  onRemoverPerna: (indice: number) => void;
+  onRemover: (indice: number) => void;
 };

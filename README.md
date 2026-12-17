@@ -2,7 +2,7 @@
 
 > Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus.
 
-Última atualização: 2026-12-16
+Última atualização: 2026-12-17
 
 ## 🧭 Visão geral
 
@@ -34,13 +34,16 @@ flowchart LR
 
 ## 🧮 Simulador de opções
 
-Dentro da Home, o simulador tem três visões, sempre com o gráfico escondido até você escolher uma:
+Dentro da Home, a tabela de opções fica sempre visível, no formato do opcoes.net: uma linha por opção, com C/V, quantidade, tipo, vencimento, strike, código da planilha e preço de entrada à esquerda; preço simulado, último negócio, volatilidade e gregas à direita; e o total e as gregas somadas no rodapé. A primeira opção é a posição de referência das visões 3D, Preço × vol. e Trava.
+
+Abaixo da tabela, as visões (o gráfico só aparece depois que você escolhe uma):
 
 | Visão | O que mostra |
 | --- | --- |
-| 📈 **2D** | Tabela de opções (cesta), com total e gregas somadas no rodapé, na ordem das colunas da tela de referência: operação, último negócio da opção importada, volatilidade e gregas. As curvas de payoff, delta e theta ficam numa tabela editável, com a volatilidade de cada opção, e são somadas entre as opções. Cada opção tem C/V, tipo, vencimento, strike, quantidade, preço e volatilidade próprios. O modo "Passagem do tempo" tem um controle de data, do último negócio (ou hoje) até o vencimento. O modo "Variação da volatilidade" tem um controle de volatilidade |
+| 📈 **2D** | Curvas de payoff, delta e theta numa tabela editável, com a volatilidade de cada opção, somadas entre as opções. O modo "Passagem do tempo" tem um controle de data, do último negócio (ou hoje) até o vencimento. O modo "Variação da volatilidade" tem um controle de volatilidade |
 | 🧊 **3D** | Superfície do resultado por preço da ação e dias até o vencimento |
-| ⇆ **Trava** | Trava de baixa de PUT: a perna vendida é a posição do simulador, e a comprada só escolhe strike, preço e volatilidade, no mesmo vencimento e quantidade. Resumo com crédito, largura, perda máxima e breakeven, e gráfico com as linhas de referência. Com opções importadas, sugere a compra pelo mesmo vencimento; sem elas, usa o modelo como exemplo ilustrativo |
+| ⇆ **Trava** | Trava de baixa de PUT: a perna vendida é a primeira opção da cesta, e a comprada só escolhe strike, preço e volatilidade, no mesmo vencimento e quantidade. Resumo com crédito, largura, perda máxima e breakeven, e gráfico com as linhas de referência. Com opções importadas, sugere a compra pelo mesmo vencimento; sem elas, usa o modelo como exemplo ilustrativo |
+| 📉 **Preço × vol.** | Resultado da primeira opção por preço da ação: uma curva hoje, com a volatilidade atual, e três no vencimento, com a volatilidade 5 pontos abaixo, atual e 5 acima |
 
 A volatilidade é digitada, ou vem da planilha importada quando a opção corresponde a uma delas, ou é calculada a partir do preço de entrada.
 

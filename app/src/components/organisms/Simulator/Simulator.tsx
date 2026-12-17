@@ -5,7 +5,6 @@ import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
 import { ViewExplanation } from '../../molecules/ViewExplanation/ViewExplanation';
 import { SectionHeader } from '../../molecules/SectionHeader/SectionHeader';
-import { PositionSimulator } from '../PositionSimulator/PositionSimulator';
 import { CurvesSimulator } from '../CurvesSimulator/CurvesSimulator';
 import { BasketSimulator } from '../BasketSimulator/BasketSimulator';
 import { TravaSimulator } from '../TravaSimulator/TravaSimulator';
@@ -14,7 +13,8 @@ import { PrecoVolatilidadeChart } from '../PrecoVolatilidadeChart/PrecoVolatilid
 import { useSimulador } from './hooks/useSimulador';
 import type { View } from './types/Simulator.types';
 
-// Simulador de opções: posição (2D), superfície 3D e cesta de pernas. Os valores de posição não são restaurados ao abrir.
+// Simulador de opções: a cesta fica sempre visível e as visões (2D, 3D, preço × volatilidade e trava) usam a cesta.
+// A primeira opção é a posição de referência dos gráficos 3D e preço × volatilidade e da trava.
 const Simulator = () => {
   const {
     visao,
@@ -24,23 +24,21 @@ const Simulator = () => {
     curvas,
     setCurvas,
     pernas,
-    setPernas,
     removerPerna,
+    alterarPerna,
+    escolherImportada,
+    adicionarPerna,
+    status,
+    opcoes,
+    mercado,
+    linhas,
+    totais,
+    p,
     vendaTrava,
     pernaCompra,
     origemPernaCompra,
     setPernaCompraTrava,
-    parametrosTrava,
-    status,
-    estadoPosicao,
-    lista,
-    strikes,
-    cotacao,
-    p,
-    pCesta,
-    opcaoSelecionada,
     dataDeHojeInicial,
-    aoMudarPosicao,
   } = useSimulador();
 
   return (
@@ -84,9 +82,9 @@ const Simulator = () => {
             <ExplanationItem icone={<LuCalculator />}>
               <Text>
                 O simulador estima o preço teórico de uma opção com o modelo Black-Scholes, que usa preço do ativo, strike, prazo, juros e
-                volatilidade. Os juros são a taxa de juros compartilhada pela página, que pode ser alterada em qualquer campo de taxa. Quando a
-                cotação chega, o strike sugerido é o mais próximo de R$ 2,00 abaixo dela. A volatilidade é a implícita no prêmio de entrada, salvo se
-                você informar outra. O prazo é contado em dias úteis divididos por 252, entre hoje e o vencimento, contando os dois dias e sem os
+                volatilidade. Os juros são a taxa de juros compartilhada pela página, que pode ser alterada em qualquer campo de taxa. Ao adicionar
+                uma opção, o strike sugerido é o mais próximo de R$ 2,00 abaixo da cotação. A volatilidade é a implícita no prêmio de entrada, salvo
+                se você informar outra. O prazo é contado em dias úteis divididos por 252, entre hoje e o vencimento, contando os dois dias e sem os
                 feriados e dias sem pregão da B3.
               </Text>
             </ExplanationItem>
@@ -100,33 +98,37 @@ const Simulator = () => {
             <ExplanationItem icone={<LuFileSpreadsheet />}>
               <Text>
                 Com uma planilha de opções da B3 importada (.xlsx ou .csv), trocar o strike ou o vencimento traz o prêmio e a volatilidade da opção
-                correspondente. A planilha não traz vencimento: ele vem da letra da série. A cotação do ativo é inferida da coluna Dist. (strike ÷ (1
-                + Dist.)), e o prêmio é o último negócio, que pode ser antigo ou de pouca liquidez.
+                correspondente. A planilha não traz vencimento: ele vem da letra da série. O prêmio é o último negócio, que pode ser antigo ou de
+                pouca liquidez.
               </Text>
             </ExplanationItem>
             <ExplanationItem icone={<LuTable />}>
               <Text>
-                Na tabela de cotação, Simulado mostra o preço teórico de hoje pelo modelo e o total da posição. Último negócio mostra o prêmio e a
-                data do último negócio da planilha, e a volatilidade que esse prêmio implica. Volatilidade e gregas mostra a volatilidade usada e as
-                sensibilidades da opção. A/I/OTM indica se a opção está ITM (dentro do dinheiro), ATM (no dinheiro) ou OTM (fora do dinheiro).
+                Na tabela, cada linha é uma opção. Simulado mostra o preço teórico de hoje pelo modelo e o total do preço de entrada, com sinal: venda
+                positivo, compra negativo. Último negócio mostra o prêmio e a data do último negócio da planilha, e a volatilidade que esse prêmio
+                implica. Volatilidade e gregas mostra a volatilidade usada e as sensibilidades de cada opção. A primeira opção é a posição de
+                referência do 3D, do preço × volatilidade e da trava.
               </Text>
             </ExplanationItem>
           </Explanation>
         }
       />
 
-      <PositionSimulator
-        estado={estadoPosicao}
-        onChange={aoMudarPosicao}
-        p={p}
-        cotacao={cotacao}
-        lista={lista}
-        strikes={strikes}
-        opcaoSelecionada={opcaoSelecionada}
-        status={status}
-      />
-
-      {visao === '2d' && pCesta && <BasketSimulator p={pCesta} pernas={pernas} onPernas={setPernas} onRemoverPerna={removerPerna} />}
+      {mercado ? (
+        <BasketSimulator
+          pernas={pernas}
+          linhas={linhas}
+          totais={totais}
+          opcoes={opcoes}
+          mensagem={status}
+          onAlterar={alterarPerna}
+          onEscolherImportada={escolherImportada}
+          onAdicionar={adicionarPerna}
+          onRemover={removerPerna}
+        />
+      ) : (
+        <Text color="fg.muted">Aguardando a cotação do ativo para montar a cesta.</Text>
+      )}
 
       <Stack gap={4} borderWidth="1px" borderColor="pastelGreen.solid" rounded="md" p={3} bg="bg.subtle">
         <Flex gap={2} wrap="nowrap" align="center">
@@ -150,9 +152,9 @@ const Simulator = () => {
 
         {visao === null && <Text color="fg.muted">Escolha uma visão acima para ver o gráfico.</Text>}
         {visao === '2d' &&
-          (pCesta ? (
+          (mercado ? (
             <CurvesSimulator
-              p={pCesta}
+              mercado={mercado}
               pernas={pernas}
               modo={modo}
               onModo={setModo}
@@ -161,25 +163,29 @@ const Simulator = () => {
               dataInicial={dataDeHojeInicial}
             />
           ) : (
-            <Text color="fg.muted">Preencha a cotação do ativo para ver o gráfico.</Text>
+            <Text color="fg.muted">Aguardando a cotação do ativo para ver o gráfico.</Text>
           ))}
         {visao === 'precoVol' &&
-          (p ? <PrecoVolatilidadeChart p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver o gráfico.</Text>)}
+          (p ? (
+            <PrecoVolatilidadeChart p={p} />
+          ) : (
+            <Text color="fg.muted">Adicione uma opção com cotação e preço de entrada para ver o gráfico.</Text>
+          ))}
         {visao === '3d' &&
-          (p ? <Surface3D p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver a superfície.</Text>)}
+          (p ? <Surface3D p={p} /> : <Text color="fg.muted">Adicione uma opção com cotação e preço de entrada para ver a superfície.</Text>)}
         {visao === 'trava' &&
-          (!parametrosTrava ? (
-            <Text color="fg.muted">Preencha a cotação do ativo para ver a trava.</Text>
+          (!mercado ? (
+            <Text color="fg.muted">Aguardando a cotação do ativo para ver a trava.</Text>
           ) : vendaTrava ? (
             <TravaSimulator
-              parametros={parametrosTrava}
+              parametros={mercado}
               venda={vendaTrava}
               compra={pernaCompra}
               origemCompra={origemPernaCompra}
               onCompra={setPernaCompraTrava}
             />
           ) : (
-            <Text color="fg.muted">Escolha Venda e PUT na posição acima para ver a trava.</Text>
+            <Text color="fg.muted">Use uma PUT vendida com preço de entrada como primeira opção da cesta para ver a trava.</Text>
           ))}
       </Stack>
     </Stack>

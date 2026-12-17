@@ -1,8 +1,19 @@
 import { describe, expect, it } from 'vitest';
-import { curvasDaCesta, indiceDaOpcao, pernaDaOpcao, PERNA_NOVA } from './cesta';
+import { aplicarAlteracaoPerna, curvasDaCesta, indiceDaOpcao, novaPernaParaCotacao, pernaComPremio, pernaDaOpcao, PERNA_NOVA } from './cesta';
 import type { OpcaoImportada } from '../planilha/planilhaOpcoes';
 
-const OPCAO: OpcaoImportada = { ticker: 'PETRN386', tipo: 'put', mes: 2, strike: 37.48, situacao: 'ATM', premio: 0.75, volImplicita: 0.3, negocios: 4, precoAcao: 41.4, dataUltimoNegocio: '09/12/2026' };
+const OPCAO: OpcaoImportada = {
+  ticker: 'PETRN386',
+  tipo: 'put',
+  mes: 2,
+  strike: 37.48,
+  situacao: 'ATM',
+  premio: 0.75,
+  volImplicita: 0.3,
+  negocios: 4,
+  precoAcao: 41.4,
+  dataUltimoNegocio: '09/12/2026',
+};
 
 describe('cesta', () => {
   it('acha a opção importada que bate com a opção da cesta', () => {
@@ -25,5 +36,45 @@ describe('cesta', () => {
     expect(curvas.hoje[0].S).toBeCloseTo(24, 6);
     expect(curvas.hoje[80].S).toBeCloseTo(56, 6);
     expect(curvas.vencimento).toHaveLength(81);
+  });
+});
+
+describe('alterar opção da cesta', () => {
+  it('ao mudar para uma opção da planilha, traz prêmio e volatilidade dela', () => {
+    const { perna, mensagem } = aplicarAlteracaoPerna({ ...PERNA_NOVA, strike: '30,00', vol: '40' }, { strike: '37,48' }, [OPCAO]);
+    expect(perna.entrada).toBe('0,75');
+    expect(perna.vol).toBe('30,00');
+    expect(perna.qtd).toBe(PERNA_NOVA.qtd);
+    expect(mensagem).toContain('PETRN386');
+  });
+
+  it('strike que não está na planilha limpa a volatilidade e avisa', () => {
+    const { perna, mensagem } = aplicarAlteracaoPerna(PERNA_NOVA, { strike: '30,00' }, [OPCAO]);
+    expect(perna.vol).toBe('');
+    expect(mensagem).toBe('Strike 30,00 com vencimento 19/02/2027 não está na planilha importada.');
+  });
+
+  it('mudar só a quantidade não mexe em nada da planilha', () => {
+    const { perna, mensagem } = aplicarAlteracaoPerna(PERNA_NOVA, { qtd: '300' }, [OPCAO]);
+    expect(perna).toEqual({ ...PERNA_NOVA, qtd: '300' });
+    expect(mensagem).toBeNull();
+  });
+});
+
+describe('preço de entrada da cesta', () => {
+  it('entrada vazia usa o prêmio da planilha; digitada, vale a digitada', () => {
+    expect(pernaComPremio({ ...PERNA_NOVA, entrada: '' }, [OPCAO]).entrada).toBe('0,75');
+    expect(pernaComPremio({ ...PERNA_NOVA, entrada: '0,90' }, [OPCAO]).entrada).toBe('0,90');
+  });
+});
+
+describe('opção nova', () => {
+  it('sugere o strike mais próximo de R$ 2,00 abaixo da cotação', () => {
+    expect(novaPernaParaCotacao(40.96, [36.98, 38.98, 42.98]).strike).toBe('38,98');
+  });
+
+  it('sem cotação ou sem strikes, usa o exemplo inicial', () => {
+    expect(novaPernaParaCotacao(0, [36.98])).toEqual(PERNA_NOVA);
+    expect(novaPernaParaCotacao(40, [])).toEqual(PERNA_NOVA);
   });
 });

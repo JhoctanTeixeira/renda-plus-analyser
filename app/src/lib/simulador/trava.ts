@@ -6,7 +6,7 @@ import { estadoDaOpcao, type OpcaoImportada } from '../planilha/planilhaOpcoes';
 import type { ParamsPerna, PricingParams, SavedLeg } from './simulator';
 
 // Trava de baixa de PUT (bull put spread): venda de uma PUT protegida pela compra de outra PUT de strike menor, no mesmo vencimento.
-// A venda é a posição do simulador; a compra só escolhe strike, preço de entrada e volatilidade, e herda vencimento e quantidade da venda.
+// A venda é a primeira opção da cesta; a compra só escolhe strike, preço de entrada e volatilidade, e herda vencimento e quantidade da venda.
 
 export type PernaTrava = {
   strike: number;

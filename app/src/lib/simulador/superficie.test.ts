@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { gradeDaSuperficie } from './superficie';
 import { position } from '../financas/position';
-import { positionParams, simulatorParams, type SimulatorState } from './simulator';
+import { positionParams, simulatorParams, type SavedLeg } from './simulator';
 
 describe('superfície 3D', () => {
-  const ESTADO: SimulatorState = {
-    ativo: 'PETR4', cotacao: '35,00', juros: '13,75', lado: 'venda', tipo: 'put', venc: '19/02/2027',
-    strike: 36, qtd: '1000', entrada: '1,20', vol: '30',
-  };
-  const p = simulatorParams(ESTADO);
+  const ESTADO: SavedLeg = { cv: 'venda', tipo: 'put', venc: '19/02/2027', strike: '36', qtd: '1000', entrada: '1,20', vol: '30' };
+  const p = simulatorParams(ESTADO, 35, 0.1375);
 
   it('monta 41 preços entre 60% e 140% da cotação e 31 dias', () => {
     const g = gradeDaSuperficie(p, 0.3);

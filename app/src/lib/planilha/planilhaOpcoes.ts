@@ -1,6 +1,5 @@
 import type { Tipo } from '../financas/blackScholes';
 import { formatBRL, formatNumber, parseBR } from '../formatacao/numbers';
-import { type SimulatorState } from '../simulador/simulator';
 import { EXPIRATIONS } from '../simulador/vencimentos';
 
 // Situação do strike em relação ao preço do ativo, como vem da coluna A/I/OTM da planilha
@@ -152,8 +151,7 @@ const textoDaCelula = (valor: unknown): string => {
 };
 
 // Nome de coluna sem acento, sem espaço extra e em minúsculas: "Último" vira "ultimo"
-const normalizarCabecalho = (texto: string): string =>
-  texto.replace(/ /g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
+const normalizarCabecalho = (texto: string): string => texto.replace(/ /g, ' ').normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase();
 
 // Número de uma célula: aceita número da planilha ou texto digitado no padrão brasileiro ("-7,05%")
 const numeroDaCelula = (valor: unknown): number | null => {
@@ -208,10 +206,9 @@ const mesDoVencimento = (mes: number): string | null => {
 // Acha as colunas pelo nome do cabeçalho, sem depender da posição; colunas opcionais ausentes valem -1
 const acharColunas = (cabecalho: string[], layout: LayoutPlanilha): IndicesColunas => {
   const indice = (nome: string | null) => (nome === null ? -1 : cabecalho.indexOf(nome));
-  const extras = Object.fromEntries((Object.keys(CABECALHOS_EXTRAS) as CampoExtra[]).map((campo) => [campo, indice(layout.extras[campo] ?? null)])) as Record<
-    CampoExtra,
-    number
-  >;
+  const extras = Object.fromEntries(
+    (Object.keys(CABECALHOS_EXTRAS) as CampoExtra[]).map((campo) => [campo, indice(layout.extras[campo] ?? null)]),
+  ) as Record<CampoExtra, number>;
   const colunas: IndicesColunas = {
     ticker: indice(layout.ticker),
     strike: indice(layout.strike),
@@ -286,7 +283,9 @@ const opcaoDaLinha = (linha: unknown[], colunas: IndicesColunas): OpcaoImportada
   const divisor = colunas.centavos ? 100 : 1;
   const strike = dividirSe(numeroDaCelula(linha[colunas.strike]), divisor);
   if (!serie || strike === null) return null;
-  const distancia = colunas.centavos ? fracaoDaDistanciaCentavos(celula(linha, colunas.dist)) : fracaoDoPercentual(numeroDaCelula(celula(linha, colunas.dist)));
+  const distancia = colunas.centavos
+    ? fracaoDaDistanciaCentavos(celula(linha, colunas.dist))
+    : fracaoDoPercentual(numeroDaCelula(celula(linha, colunas.dist)));
   return {
     distancia,
     vencimento: dataDaCelula(celula(linha, colunas.vencimento)),
@@ -324,7 +323,10 @@ const lerOpcoesPlanilha = (linhas: unknown[][]): ResultadoImportacao => {
   const achado = acharCabecalho(linhas);
   if (!achado) throw new Error('Não encontrei a coluna Ticker ou Opção na planilha.');
   const { inicio, layout } = achado;
-  const colunas = acharColunas(linhas[inicio].map((c) => normalizarCabecalho(textoDaCelula(c))), layout);
+  const colunas = acharColunas(
+    linhas[inicio].map((c) => normalizarCabecalho(textoDaCelula(c))),
+    layout,
+  );
 
   const opcoes: OpcaoImportada[] = [];
   let ignoradas = 0;
@@ -338,25 +340,19 @@ const lerOpcoesPlanilha = (linhas: unknown[][]): ResultadoImportacao => {
 };
 
 // Opção importada para o tipo, strike e vencimento escolhidos na simulação. Strike é comparado com tolerância de centavos.
-const acharOpcao = (
-  opcoes: OpcaoImportada[],
-  alvo: Pick<SimulatorState, 'tipo' | 'strike' | 'venc'>,
-): OpcaoImportada | null =>
-  opcoes.find(
-    (opcao) =>
-      opcao.tipo === alvo.tipo &&
-      Math.abs(opcao.strike - alvo.strike) < 0.005 &&
-      mesDoVencimento(opcao.mes) === alvo.venc,
-  ) ?? null;
+const acharOpcao = (opcoes: OpcaoImportada[], alvo: Pick<OpcaoImportada, 'tipo'> & { strike: number; venc: string }): OpcaoImportada | null =>
+  opcoes.find((opcao) => opcao.tipo === alvo.tipo && Math.abs(opcao.strike - alvo.strike) < 0.005 && mesDoVencimento(opcao.mes) === alvo.venc) ??
+  null;
 
-// Campos da simulação preenchidos a partir de uma opção importada. A quantidade continua com o usuário.
-const estadoDaOpcao = (opcao: OpcaoImportada): Partial<SimulatorState> => {
+// Campos de uma opção a partir da planilha importada: strike, vencimento, prêmio e volatilidade (em %). A quantidade continua com o usuário.
+type CamposDaOpcao = { tipo: OpcaoImportada['tipo']; strike: number; venc?: string; entrada?: string; vol: string };
+
+const estadoDaOpcao = (opcao: OpcaoImportada): CamposDaOpcao => {
   const venc = mesDoVencimento(opcao.mes);
   return {
     tipo: opcao.tipo,
     strike: opcao.strike,
     ...(venc ? { venc } : {}),
-    ...(opcao.precoAcao !== null ? { cotacao: formatNumber(opcao.precoAcao, 2) } : {}),
     ...(opcao.premio !== null ? { entrada: formatNumber(opcao.premio, 2) } : {}),
     vol: opcao.volImplicita !== null ? formatNumber(opcao.volImplicita * 100, 2) : '',
   };
@@ -390,7 +386,5 @@ const mesclarOpcoes = (atuais: OpcaoImportada[], novas: OpcaoImportada[]): Opcao
   return [...porTicker.values()];
 };
 
-export {
-  CHAVE_OPCOES_IMPORTADAS, interpretarTicker, lerOpcoesPlanilha, mesclarOpcoes, mesDoVencimento, acharOpcao, estadoDaOpcao, mensagemDaOpcao,
-};
+export { CHAVE_OPCOES_IMPORTADAS, interpretarTicker, lerOpcoesPlanilha, mesclarOpcoes, mesDoVencimento, acharOpcao, estadoDaOpcao, mensagemDaOpcao };
 export type { OpcaoImportada, ResultadoImportacao, Situacao };

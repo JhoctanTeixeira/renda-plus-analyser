@@ -10,7 +10,7 @@ import { useCurvesSimulator } from './hooks/useCurvesSimulator';
 
 // Gráfico de curvas (payoff, delta, theta). As curvas são editadas numa tabela, com a volatilidade de cada opção
 const CurvesSimulator = (props: CurvesSimulatorProps) => {
-  const { p, modo, onModo, curvas } = props;
+  const { mercado, modo, onModo, curvas } = props;
   const {
     deslocamento,
     setDeslocamento,
@@ -51,7 +51,7 @@ const CurvesSimulator = (props: CurvesSimulatorProps) => {
         />
       )}
 
-      <LineChart curvas={grafico} minS={p.S * 0.6} maxS={p.S * 1.4} precoAtual={p.S} />
+      <LineChart curvas={grafico} minS={mercado.S * 0.6} maxS={mercado.S * 1.4} precoAtual={mercado.S} />
 
       <Stack gap={3}>
         <Flex gap={3} wrap="wrap" align="center" justify="space-between">

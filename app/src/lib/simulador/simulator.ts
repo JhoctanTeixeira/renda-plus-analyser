@@ -17,19 +17,6 @@ const DEFAULT_LEGS: SavedLeg[] = [
 // Taxa livre de risco do modelo: Selic meta de 13,75% a.a., vigente após o Copom de 4/11/2026
 const TAXA_JUROS_REFERENCIA = 0.1375;
 
-type SimulatorState = {
-  ativo: string;
-  cotacao: string;
-  juros: string;
-  lado: 'venda' | 'compra';
-  tipo: Tipo;
-  venc: string;
-  strike: number;
-  qtd: string;
-  entrada: string;
-  vol: string;
-};
-
 type PricingParams = {
   tipo: Tipo;
   S: number;
@@ -40,7 +27,6 @@ type PricingParams = {
   diasAte: number;
   qtd: number;
   signed: number;
-  volImp: number | null;
   vol: number;
 };
 
@@ -62,27 +48,13 @@ const volatilidadeDoPremio = (
 // Taxa de juros do modelo a partir do texto digitado (% a.a.); campo vazio usa a Selic de referência
 const taxaDeJuros = (juros: string): number => (juros.trim() === '' ? TAXA_JUROS_REFERENCIA : parseBR(juros) / 100);
 
-const simulatorParams = (e: SimulatorState, negocioDaEntrada: UltimoNegocio | null = null): PricingParams => {
-  const S = parseBR(e.cotacao) || 0;
-  const K = e.strike;
-  const r = taxaDeJuros(e.juros);
-  const entrada = parseBR(e.entrada) || 0;
-  const diasAte = diasDoVencimento(e.venc);
-  const base = { tipo: e.tipo, S, K, r, venc: e.venc, entrada, diasAte };
-  const volImp = volatilidadeDoPremio(base, entrada, negocioDaEntrada);
-  // Volatilidade digitada (ou da planilha) tem prioridade; vazia, usa a implícita no prêmio
-  const volDigitada = parseBR(e.vol) / 100;
-  return {
-    ...base,
-    qtd: parseBR(e.qtd) || 0,
-    signed: e.lado === 'venda' ? -1 : 1,
-    volImp,
-    vol: volDigitada > 0 ? volDigitada : (volImp ?? 0.32),
-  };
-};
-
 const positionParams = (p: PricingParams): ParamsPosicao => ({
-  tipo: p.tipo, signed: p.signed, K: p.K, qtd: p.qtd, entrada: p.entrada, r: p.r,
+  tipo: p.tipo,
+  signed: p.signed,
+  K: p.K,
+  qtd: p.qtd,
+  entrada: p.entrada,
+  r: p.r,
 });
 
 type ParamsPerna = { tipo: Tipo; signed: number; K: number; qtd: number; entrada: number; r: number; du: number; vol: number };
@@ -100,5 +72,11 @@ const paramsPerna = (g: SavedLeg, S: number, r: number, volDaPlanilha: number | 
   return { tipo: g.tipo, signed: g.cv === 'venda' ? -1 : 1, K: strike, qtd, entrada, r, du, vol };
 };
 
+// Parâmetros de precificação de uma opção (a primeira da cesta, que é a posição de referência): o mesmo cálculo das demais opções
+const simulatorParams = (g: SavedLeg, S: number, r: number, volDaPlanilha: number | null = null): PricingParams => {
+  const pp = paramsPerna(g, S, r, volDaPlanilha);
+  return { tipo: g.tipo, S, K: pp.K, r, venc: g.venc, entrada: pp.entrada, diasAte: pp.du, qtd: pp.qtd, signed: pp.signed, vol: pp.vol };
+};
+
 export { DEFAULT_LEGS, TAXA_JUROS_REFERENCIA, taxaDeJuros, simulatorParams, positionParams, paramsPerna, volatilidadeDoPremio };
-export type { SavedLeg, SimulatorState, PricingParams, ParamsPerna, UltimoNegocio };
+export type { SavedLeg, PricingParams, ParamsPerna, UltimoNegocio };

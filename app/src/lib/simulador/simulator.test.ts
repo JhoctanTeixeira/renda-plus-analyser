@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { paramsPerna, simulatorParams, TAXA_JUROS_REFERENCIA, type SimulatorState, type SavedLeg } from './simulator';
+import { paramsPerna, simulatorParams, taxaDeJuros, TAXA_JUROS_REFERENCIA, type SavedLeg } from './simulator';
 import { DATA_DO_CONTROLE, curveDefinitions } from './curvas';
 import { effectiveStrike, strikeSugerido, strikesForAsset } from './strikes';
 import { volatilidadeDoPremio } from './simulator';
 import { bs } from '../financas/blackScholes';
 
-const ESTADO: SimulatorState = {
-  ativo: 'PETR4', cotacao: '40,59', juros: '13,75', lado: 'venda', tipo: 'put', venc: '19/02/2027',
-  strike: 37.98, qtd: '1000', entrada: '0,83', vol: '',
-};
+// Posição de referência: PUT vendida, com a ação a R$ 40,59 e juros de 13,75% a.a.
+const ESTADO: SavedLeg = { cv: 'venda', tipo: 'put', venc: '19/02/2027', strike: '37,98', qtd: '1000', entrada: '0,83', vol: '' };
+const S = 40.59;
+const R = 0.1375;
 
 describe('strikesForAsset', () => {
   it('mantém a lista da PETR4 quando não há opções importadas', () => {
@@ -24,21 +24,23 @@ describe('strikesForAsset', () => {
 });
 
 describe('simulatorParams', () => {
-  it('usa a volatilidade digitada (ou importada) no lugar da implícita do prêmio', () => {
-    const p = simulatorParams({ ...ESTADO, vol: '31,71' });
+  it('usa a volatilidade digitada no lugar da implícita do prêmio', () => {
+    const p = simulatorParams({ ...ESTADO, vol: '31,71' }, S, R);
     expect(p.vol).toBeCloseTo(0.3171, 4);
-    expect(p.volImp).not.toBeNull();
   });
 
-  it('usa os juros digitados, e a Selic de referência quando o campo está vazio', () => {
-    expect(simulatorParams(ESTADO).r).toBeCloseTo(0.1375, 6);
-    expect(simulatorParams({ ...ESTADO, juros: '' }).r).toBe(TAXA_JUROS_REFERENCIA);
+  it('usa a volatilidade da planilha antes da implícita, e a digitada antes das duas', () => {
+    expect(simulatorParams(ESTADO, S, R, 0.3).vol).toBe(0.3);
+    expect(simulatorParams({ ...ESTADO, vol: '31' }, S, R, 0.3).vol).toBeCloseTo(0.31, 6);
   });
 
   it('usa a volatilidade implícita do prêmio quando o campo está vazio', () => {
-    const p = simulatorParams(ESTADO);
-    expect(p.volImp).not.toBeNull();
-    expect(p.vol).toBe(p.volImp);
+    expect(simulatorParams(ESTADO, S, R).vol).toBe(paramsPerna(ESTADO, S, R).vol);
+  });
+
+  it('juros digitados valem; campo vazio usa a Selic de referência', () => {
+    expect(taxaDeJuros('13,75')).toBeCloseTo(0.1375, 6);
+    expect(taxaDeJuros('')).toBe(TAXA_JUROS_REFERENCIA);
   });
 });
 
@@ -74,7 +76,19 @@ describe('paramsPerna: volatilidade da perna', () => {
 });
 
 describe('curveDefinitions: curvas da tabela nos modos de tempo e de volatilidade', () => {
-  const P = { tipo: 'put' as const, S: 41.41, K: 37.48, r: 0.1375, venc: '19/02/2027', entrada: 0.75, diasAte: 46, qtd: 200, signed: -1, volImp: 0.32, vol: 0.32 };
+  const P = {
+    tipo: 'put' as const,
+    S: 41.41,
+    K: 37.48,
+    r: 0.1375,
+    venc: '19/02/2027',
+    entrada: 0.75,
+    diasAte: 46,
+    qtd: 200,
+    signed: -1,
+    volImp: 0.32,
+    vol: 0.32,
+  };
   const CURVA = { ver: true, cor: '#0072B2', tipo: 'pl' as const, data: 'hoje', vol: '' };
 
   it('no modo de tempo, a linha com Data do controle usa a data escolhida', () => {
@@ -95,7 +109,16 @@ describe('curveDefinitions: curvas da tabela nos modos de tempo e de volatilidad
   });
 
   it('no modo de volatilidade, linha em branco segue a volatilidade escolhida; digitada fica fixa', () => {
-    const defs = curveDefinitions('vol', P, [{ ...CURVA, vol: '' }, { ...CURVA, vol: '25' }], 46, 0.4);
+    const defs = curveDefinitions(
+      'vol',
+      P,
+      [
+        { ...CURVA, vol: '' },
+        { ...CURVA, vol: '25' },
+      ],
+      46,
+      0.4,
+    );
     expect(defs.map((d) => d.vol)).toEqual([0.4, 0.25]);
   });
 
@@ -120,9 +143,7 @@ describe('volatilidadeDoPremio: volatilidade implícita no preço de entrada', (
   });
 
   it('com negócio sem preço da ação, cai para a ação de hoje', () => {
-    expect(volatilidadeDoPremio(P, 0.54, { precoAcao: null, data: '10/12/2026' })).toBe(
-      volatilidadeDoPremio(P, 0.54, null),
-    );
+    expect(volatilidadeDoPremio(P, 0.54, { precoAcao: null, data: '10/12/2026' })).toBe(volatilidadeDoPremio(P, 0.54, null));
   });
 
   it('com a ação abaixo do preço do negócio, o simulado sobe acima do prêmio do negócio', () => {

@@ -9,5 +9,5 @@ export type BasketOperacaoProps = {
   onEscolherImportada: (opcaoImportada: OpcaoImportada) => void;
 };
 
-// Títulos das colunas de operação, na ordem das células de BasketOperacao
-export const COLUNAS_DA_OPERACAO = ['Código', 'C/V', 'Qtd', 'Tipo', 'Vencimento', 'Strike', 'Preço de entrada', 'Vol. digitada (%)'];
+// Títulos das colunas de operação, na mesma ordem das células de BasketOperacao (como no opcoes.net)
+export const COLUNAS_DA_OPERACAO = ['C/V', 'Qtd', 'Tipo', 'Vencimento', 'Strike', 'Código', 'Preço de entrada', 'Vol. digitada (%)'];

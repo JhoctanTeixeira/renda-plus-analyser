@@ -8,8 +8,8 @@ import type { BasketOperacaoProps } from './types/BasketOperacao.types';
 
 const SEM_IMPORTADA = 'manual';
 
-// Células editáveis de uma opção da cesta (código, C/V, quantidade, tipo, vencimento, strike, preço e volatilidade digitada).
-// A cotação e as gregas dela vêm da tabela de cotação, na mesma linha
+// Células editáveis de uma opção da cesta, na ordem das colunas de COLUNAS_DA_OPERACAO.
+// A cotação e as gregas dela vêm da tabela, na mesma linha
 const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolherImportada }: BasketOperacaoProps) => {
   const indiceImportada = indiceDaOpcao(opcao, opcoesImportadas);
   const opcoesDoCodigo = [
@@ -19,17 +19,6 @@ const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolher
 
   return (
     <>
-      <Table.Cell minW="14rem">
-        <Select
-          label={`Código da opção ${numero}`}
-          value={indiceImportada === -1 ? SEM_IMPORTADA : String(indiceImportada)}
-          largura="100%"
-          onChange={(v) => {
-            if (v !== SEM_IMPORTADA) onEscolherImportada(opcoesImportadas[Number(v)]);
-          }}
-          opcoes={opcoesDoCodigo}
-        />
-      </Table.Cell>
       <Table.Cell>
         <Select
           label={`C/V da opção ${numero}`}
@@ -80,6 +69,17 @@ const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolher
           valor={opcao.strike}
           onMudar={(strike) => onAlterar({ strike })}
           largura="6.5rem"
+        />
+      </Table.Cell>
+      <Table.Cell minW="14rem">
+        <Select
+          label={`Código da opção ${numero}`}
+          value={indiceImportada === -1 ? SEM_IMPORTADA : String(indiceImportada)}
+          largura="100%"
+          onChange={(v) => {
+            if (v !== SEM_IMPORTADA) onEscolherImportada(opcoesImportadas[Number(v)]);
+          }}
+          opcoes={opcoesDoCodigo}
         />
       </Table.Cell>
       <Table.Cell>

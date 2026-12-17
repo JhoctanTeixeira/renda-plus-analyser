@@ -2,6 +2,14 @@
 
 Registro das mudanças mais recentes da branch `develop`, da mais nova para a mais antiga. Cada linha traz o hash do commit.
 
+## Entregas de 2026-12-17
+
+- Simulador: a posição única saiu. A tabela de opções (antes só da aba 2D) fica sempre visível, acima das visões, e é a única entrada de dados: a primeira opção é a posição de referência do 3D, do preço × volatilidade e da trava, e a calculadora recebe dela o prêmio, a quantidade, o strike e o vencimento.
+- Simulador: a tabela segue o formato do opcoes.net nas colunas de operação: C/V, quantidade, tipo, vencimento, strike, código, preço de entrada e volatilidade digitada. Preço simulado, último negócio, volatilidade e gregas ficam à direita, com o total e as gregas somadas no rodapé.
+- Simulador: preço de entrada em branco usa o prêmio da mesma opção na planilha importada. Mudar strike, vencimento ou tipo traz prêmio e volatilidade dela, e uma opção fora da planilha limpa a volatilidade e avisa.
+- Simulador: versões anteriores guardavam a posição única no navegador; esses campos saem ao carregar a página.
+- Simulador: "Adicionar opção" sugere o strike mais próximo de R$ 2,00 abaixo da cotação. A cotação do ativo deixa de definir o strike sozinha e deixa de vir da planilha importada.
+
 ## Entregas de 2026-12-16
 
 - Simulador: na cesta, as gregas de cada linha são por opção, como no opcoes.net, e o rodapé soma delta, gama e theta pela quantidade de cada opção. A Vega fica em branco no rodapé. O total continua com sinal (venda positivo, compra negativo).

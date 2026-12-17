@@ -4,7 +4,7 @@ import type { OrigemPernaCompra, PernaCompraTrava } from '../../../../lib/simula
 export type TravaSimulatorProps = {
   // Cotação do ativo e taxa de juros
   parametros: Pick<PricingParams, 'S' | 'r'>;
-  // Perna vendida: a própria posição do simulador
+  // Perna vendida: a primeira opção da cesta
   venda: SavedLeg;
   // Perna comprada e de onde ela veio (digitada, importada, do modelo ou o exemplo inicial)
   compra: PernaCompraTrava;
