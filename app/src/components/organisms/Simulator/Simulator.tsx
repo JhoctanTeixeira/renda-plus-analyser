@@ -126,6 +126,8 @@ const Simulator = () => {
         status={status}
       />
 
+      {visao === '2d' && pCesta && <BasketSimulator p={pCesta} pernas={pernas} onPernas={setPernas} onRemoverPerna={removerPerna} />}
+
       <Stack gap={4} borderWidth="1px" borderColor="pastelGreen.solid" rounded="md" p={3} bg="bg.subtle">
         <Flex gap={2} wrap="nowrap" align="center">
           <Box flex="1" minW={0}>
@@ -149,18 +151,15 @@ const Simulator = () => {
         {visao === null && <Text color="fg.muted">Escolha uma visão acima para ver o gráfico.</Text>}
         {visao === '2d' &&
           (pCesta ? (
-            <Stack gap={5}>
-              <BasketSimulator p={pCesta} pernas={pernas} onPernas={setPernas} onRemoverPerna={removerPerna} />
-              <CurvesSimulator
-                p={pCesta}
-                pernas={pernas}
-                modo={modo}
-                onModo={setModo}
-                curvas={curvas}
-                onCurvas={setCurvas}
-                dataInicial={dataDeHojeInicial}
-              />
-            </Stack>
+            <CurvesSimulator
+              p={pCesta}
+              pernas={pernas}
+              modo={modo}
+              onModo={setModo}
+              curvas={curvas}
+              onCurvas={setCurvas}
+              dataInicial={dataDeHojeInicial}
+            />
           ) : (
             <Text color="fg.muted">Preencha a cotação do ativo para ver o gráfico.</Text>
           ))}

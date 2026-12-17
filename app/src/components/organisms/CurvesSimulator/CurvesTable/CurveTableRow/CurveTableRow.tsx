@@ -35,7 +35,7 @@ const CurveTableRow = ({ numero, curva: c, modo, rotulosDasOpcoes, onAlterar, on
       />
     </Table.Cell>
     <Table.Cell>
-      <Select label={`Data da curva ${numero}`} value={c.data} largura="12.5rem" onChange={(v) => onAlterar({ data: v })} opcoes={opcoesDaData()} />
+      <Select label={`Data da curva ${numero}`} value={c.data} largura="14rem" onChange={(v) => onAlterar({ data: v })} opcoes={opcoesDaData()} />
     </Table.Cell>
     {rotulosDasOpcoes.map((rotulo, k) => (
       <Table.Cell key={k}>

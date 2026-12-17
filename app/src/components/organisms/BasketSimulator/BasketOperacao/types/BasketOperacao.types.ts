@@ -1,14 +1,13 @@
 import type { OpcaoImportada } from '../../../../../lib/planilha/planilhaOpcoes';
 import type { SavedLeg } from '../../../../../lib/simulador/simulator';
-import type { LinhaDaCesta, NegocioDaOpcao } from '../../../../../lib/simulador/linhaDaCesta';
 
-export type BasketRowProps = {
+export type BasketOperacaoProps = {
   numero: number;
   opcao: SavedLeg;
   opcoesImportadas: OpcaoImportada[];
-  linha: LinhaDaCesta;
-  negocio: NegocioDaOpcao | null;
   onAlterar: (parcial: Partial<SavedLeg>) => void;
   onEscolherImportada: (opcaoImportada: OpcaoImportada) => void;
-  onRemover: () => void;
 };
+
+// Títulos das colunas de operação, na ordem das células de BasketOperacao
+export const COLUNAS_DA_OPERACAO = ['Código', 'C/V', 'Qtd', 'Tipo', 'Vencimento', 'Strike', 'Preço de entrada', 'Vol. digitada (%)'];

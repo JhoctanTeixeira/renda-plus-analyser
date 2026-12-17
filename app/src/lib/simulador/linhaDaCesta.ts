@@ -1,54 +1,73 @@
 import { parseBR } from '../formatacao/numbers';
-import { position } from '../financas/position';
 import { acharOpcao, type OpcaoImportada } from '../planilha/planilhaOpcoes';
-import type { ParamsPerna, SavedLeg } from './simulator';
+import { cotacaoDaOpcao, type LinhaCotacao } from './cotacaoOpcao';
+import { volDaPlanilha } from './cesta';
+import { paramsPerna, type PricingParams, type SavedLeg } from './simulator';
 
-// Linha da tabela da cesta: fluxo de entrada e gregas já com o lado e a quantidade, mais a volatilidade usada
-export type LinhaDaCesta = { total: number; delta: number; gama: number; teta: number; tetaPct: number | null; vega: number; volUsada: number };
+// Uma opção da cesta na tabela: a linha da cotação e as gregas por opção, como na corretora.
+// O total é o fluxo do preço de entrada da posição (venda positivo, compra negativo)
+export type LinhaDaCesta = {
+  linha: LinhaCotacao;
+  qtd: number;
+  total: number;
+  delta: number;
+  gama: number;
+  tetaDia: number;
+  vega: number;
+};
 
-// Último negócio da mesma opção na planilha importada: preço, volatilidade implícita (decimal) e data
-export type NegocioDaOpcao = { preco: number | null; vol: number | null; data: string | null };
+// Totais do rodapé: total do fluxo e delta, gama e theta somados pela quantidade de cada opção
+export type TotaisDaCesta = Pick<LinhaDaCesta, 'total' | 'delta' | 'gama' | 'tetaDia'>;
 
-// Totais da tabela: soma das linhas. O theta em percentual não é somado, porque não tem base comum entre as opções
-export type TotalDaCesta = Pick<LinhaDaCesta, 'total' | 'delta' | 'gama' | 'teta' | 'vega'>;
+// Opção importada que corresponde à opção da cesta, ou null se ela foi digitada à mão
+const opcaoImportadaDaPerna = (g: SavedLeg, opcoes: OpcaoImportada[]): OpcaoImportada | null => {
+  const strike = parseBR(String(g.strike));
+  return acharOpcao(opcoes, { tipo: g.tipo, strike, venc: g.venc }) ?? null;
+};
 
-// Linha de uma opção no preço S. A venda recebe o prêmio (total positivo) e a compra paga (total negativo).
-// Theta em percentual é o theta da posição sobre o valor de entrada da posição, como na corretora.
-const linhaDaPerna = (pp: ParamsPerna, S: number): LinhaDaCesta => {
-  const q = position({ tipo: pp.tipo, signed: pp.signed, K: pp.K, qtd: pp.qtd, entrada: pp.entrada, r: pp.r }, S, pp.vol, pp.du);
-  const base = pp.entrada * pp.qtd;
+// Ticker da opção da cesta, ou null quando ela é digitada à mão
+export const codigoDaOpcao = (g: SavedLeg, opcoes: OpcaoImportada[]): string | null => opcaoImportadaDaPerna(g, opcoes)?.ticker ?? null;
+
+// Linha da cesta: a cotação da opção, com as mesmas funções da posição única
+const linhaDaPerna = (g: SavedLeg, S: number, r: number, opcoes: OpcaoImportada[]): LinhaDaCesta => {
+  const pp = paramsPerna(g, S, r, volDaPlanilha(g, opcoes));
+  const parametros: PricingParams = {
+    tipo: pp.tipo,
+    S,
+    K: pp.K,
+    r: pp.r,
+    venc: g.venc,
+    entrada: pp.entrada,
+    diasAte: pp.du,
+    qtd: pp.qtd,
+    signed: pp.signed,
+    volImp: null,
+    vol: pp.vol,
+  };
+  const { linha } = cotacaoDaOpcao(parametros, opcaoImportadaDaPerna(g, opcoes));
   return {
-    total: -pp.signed * base,
-    delta: q.delta,
-    gama: q.gama,
-    teta: q.teta,
-    tetaPct: base > 0 ? (q.teta / base) * 100 : null,
-    vega: q.vega,
-    volUsada: pp.vol,
+    linha,
+    qtd: pp.qtd,
+    total: -pp.signed * pp.entrada * pp.qtd,
+    delta: linha.delta,
+    gama: linha.gama,
+    tetaDia: linha.tetaDia,
+    vega: linha.vega,
   };
 };
 
-// Soma das linhas da cesta
-const totalDaCesta = (linhas: LinhaDaCesta[]): TotalDaCesta =>
-  linhas.reduce<TotalDaCesta>(
-    (soma, linha) => ({
-      total: soma.total + linha.total,
-      delta: soma.delta + linha.delta,
-      gama: soma.gama + linha.gama,
-      teta: soma.teta + linha.teta,
-      vega: soma.vega + linha.vega,
+// Linhas da cesta, na ordem das opções
+export const linhasDaCesta = (pernas: SavedLeg[], p: Pick<PricingParams, 'S' | 'r'>, opcoes: OpcaoImportada[]): LinhaDaCesta[] =>
+  pernas.map((g) => linhaDaPerna(g, p.S, p.r, opcoes));
+
+// Rodapé: o total soma o fluxo; delta, gama e theta são ponderados pela quantidade de cada opção
+export const totaisDaCesta = (linhas: LinhaDaCesta[]): TotaisDaCesta =>
+  linhas.reduce(
+    (soma, l) => ({
+      total: soma.total + l.total,
+      delta: soma.delta + l.delta * l.qtd,
+      gama: soma.gama + l.gama * l.qtd,
+      tetaDia: soma.tetaDia + l.tetaDia * l.qtd,
     }),
-    { total: 0, delta: 0, gama: 0, teta: 0, vega: 0 },
+    { total: 0, delta: 0, gama: 0, tetaDia: 0 },
   );
-
-// Último negócio da opção da cesta na planilha importada, quando ela corresponde a uma opção importada
-const negocioDaOpcao = (g: SavedLeg, opcoes: OpcaoImportada[]): NegocioDaOpcao | null => {
-  const opcao = acharOpcao(opcoes, { tipo: g.tipo, strike: parseBR(g.strike), venc: g.venc });
-  return opcao ? { preco: opcao.premio, vol: opcao.volImplicita, data: opcao.dataUltimoNegocio } : null;
-};
-
-// Código da opção (ticker) quando ela corresponde a uma opção importada; sem correspondência, null
-const codigoDaOpcao = (g: SavedLeg, opcoes: OpcaoImportada[]): string | null =>
-  acharOpcao(opcoes, { tipo: g.tipo, strike: parseBR(g.strike), venc: g.venc })?.ticker ?? null;
-
-export { linhaDaPerna, totalDaCesta, negocioDaOpcao, codigoDaOpcao };

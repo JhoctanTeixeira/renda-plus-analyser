@@ -5,7 +5,7 @@ import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedCont
 import { formatBRL, formatNumber, parseBR } from '../../../lib/formatacao/numbers';
 import { effectiveStrike } from '../../../lib/simulador/strikes';
 import { opcoesVencimento } from '../../../lib/simulador/vencimentos';
-import { OptionQuote } from '../OptionQuote/OptionQuote';
+import { QuoteTable } from '../QuoteTable/QuoteTable';
 import type { PositionSimulatorProps } from './types/PositionSimulator.types';
 
 // Campos do lançamento (C/V, tipo, vencimento e strike), quantidade, preço e volatilidade e cotação da opção.
@@ -113,7 +113,18 @@ const PositionSimulator = ({ estado, onChange, p, cotacao, lista, strikes, opcao
         </Text>
       )}
 
-      {cotacao && <OptionQuote cotacao={cotacao} />}
+      {cotacao && (
+        <QuoteTable
+          linhas={[
+            {
+              chave: 'posicao',
+              linha: cotacao.linha,
+              total: cotacao.totalSimulado,
+              gregas: { delta: cotacao.linha.delta, gama: cotacao.linha.gama, tetaDia: cotacao.linha.tetaDia, vega: cotacao.linha.vega },
+            },
+          ]}
+        />
+      )}
     </Stack>
   );
 };

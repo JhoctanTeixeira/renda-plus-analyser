@@ -51,6 +51,8 @@ const CurvesSimulator = (props: CurvesSimulatorProps) => {
         />
       )}
 
+      <LineChart curvas={grafico} minS={p.S * 0.6} maxS={p.S * 1.4} precoAtual={p.S} />
+
       <Stack gap={3}>
         <Flex gap={3} wrap="wrap" align="center" justify="space-between">
           <Text fontSize="sm" color="fg.muted">
@@ -69,8 +71,6 @@ const CurvesSimulator = (props: CurvesSimulatorProps) => {
           onRemover={remover}
         />
       </Stack>
-
-      <LineChart curvas={grafico} minS={p.S * 0.6} maxS={p.S * 1.4} precoAtual={p.S} />
     </Stack>
   );
 };

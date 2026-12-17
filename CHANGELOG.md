@@ -4,6 +4,9 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 ## Entregas de 2026-12-16
 
+- Simulador: na cesta, as gregas de cada linha são por opção, como no opcoes.net, e o rodapé soma delta, gama e theta pela quantidade de cada opção. A Vega fica em branco no rodapé. O total continua com sinal (venda positivo, compra negativo).
+- Simulador: a cesta e a posição única usam a mesma tabela de cotação (`QuoteTable`), com as mesmas colunas de preço simulado, último negócio, volatilidade e gregas. A cesta acrescenta as colunas de operação antes da cotação. A tabela de cotação deixa de ser duplicada.
+- Simulador: o botão "Adicionar opção" fica acima da tabela da cesta, fora da moldura do gráfico; "Adicionar curva" fica abaixo do gráfico. A linha da cesta vem de `cotacaoDaOpcao`, a mesma função da posição única.
 - Simulador: a 2D vira tabela, na ordem de colunas da tela de referência. A lista de opções tem linha por opção, com total, último negócio da opção importada e gregas, e o rodapé soma o total, o delta, a gama e o theta em reais. Os cartões de opção e o cartão de curvas saem.
 - Simulador: as curvas são editadas numa tabela, com uma coluna de volatilidade por opção. Digitar a volatilidade numa opção vale só para ela; em branco, ela usa a própria volatilidade (ou a do controle no modo de volatilidade). Remover uma opção tira a volatilidade dela das curvas.
 - Simulador: a aba 2D passa a ser a análise completa. Lista de opções (cesta) com total de hoje e as curvas de payoff, delta e theta somadas entre as opções, nos três modos (datas, passagem do tempo e volatilidade). A aba Basket sai, e quem tinha a visão Basket salva cai na 2D. A trava continua como aba própria, por enquanto.

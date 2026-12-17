@@ -124,7 +124,7 @@ flowchart TB
     CAMPOS["📝 Campos de posição<br/>sempre visíveis"]:::input --> PAR["📐 lib/simulator<br/>parâmetros da posição"]:::logic
     PAR --> VIS{"👆 Visão escolhida?"}:::decide
     VIS -- "nenhuma" --> AVISO["⚠️ Aviso: escolha uma visão"]:::warn
-    VIS -- "2D" --> CESTA["🧺 BasketSimulator<br/>tabela de opções e total"]:::view
+    VIS -- "2D" --> CESTA["🧺 BasketSimulator<br/>opções na QuoteTable e total"]:::view
     VIS -- "2D" --> CURVAS["📈 CurvesSimulator<br/>tabela de curvas somadas entre as opções"]:::view
     VIS -- "3D" --> SUP["🧊 Surface3D (Plotly)"]:::view
     VIS -- "Trava" --> TRAVA["⇆ TravaSimulator<br/>venda = posição acima"]:::view
