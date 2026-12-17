@@ -32,18 +32,31 @@ const restanteDaPerna = (modo: SimulatorMode, c: SavedCurve, perna: PernaCurva, 
   return Math.max(0, perna.du - diasDoVencimento(c.data));
 };
 
-// Nome de cada curva na legenda: tipo, data e, no modo de volatilidade, a volatilidade usada
-const nomeDaCurvaDasPernas = (modo: SimulatorMode, c: SavedCurve, volDigitada: number, volSelecionada: number): string => {
+// Texto da volatilidade da linha para a opção de posição `indice`: a dela, ou a da linha quando não há a dela
+export const textoVolDaOpcao = (c: SavedCurve, indice: number): string => c.volPorPerna?.[indice] ?? c.vol;
+
+// Volatilidade digitada para uma opção da linha (em percentual), ou 0 quando está em branco
+export const volDigitadaDaPerna = (c: SavedCurve, indice: number): number => parseBR(textoVolDaOpcao(c, indice));
+
+// Lista de volatilidades por opção depois de digitar `texto` na opção `indice`; as demais mantêm o que já tinham
+export const alterarVolDaOpcao = (c: SavedCurve, quantidade: number, indice: number, texto: string): string[] =>
+  Array.from({ length: quantidade }, (_, k) => (k === indice ? texto : textoVolDaOpcao(c, k)));
+
+// Curvas sem a opção removida: cada linha perde a volatilidade dela, e as demais opções mantêm a sua
+export const curvasSemOpcao = (curvas: SavedCurve[], indice: number): SavedCurve[] =>
+  curvas.map((c) => (c.volPorPerna ? { ...c, volPorPerna: c.volPorPerna.filter((_, k) => k !== indice) } : c));
+
+// Nome de cada curva na legenda: tipo, data e, no modo de volatilidade sem volatilidade digitada, a volatilidade do controle
+const nomeDaCurvaDasPernas = (modo: SimulatorMode, c: SavedCurve, volSelecionada: number, algumaDigitada: boolean): string => {
   const segueControle = c.data === DATA_DO_CONTROLE || (modo === 'tempo' && c.data === 'hoje');
   const data = segueControle ? 'data do controle' : c.data === 'hoje' ? 'hoje' : c.data;
   const base = `${TYPE_NAMES[c.tipo]} · ${data}`;
-  if (modo !== 'vol') return base;
-  const volNome = volDigitada > 0 ? volDigitada : volSelecionada * 100;
-  return `${base} · vol ${formatNumber(volNome, 1)}%`;
+  if (modo !== 'vol' || algumaDigitada) return base;
+  return `${base} · vol ${formatNumber(volSelecionada * 100, 1)}%`;
 };
 
-// Curvas do gráfico, uma por linha marcada para mostrar. A volatilidade digitada na linha vale para todas as pernas;
-// em branco, cada perna usa a sua, e no modo de volatilidade usa a escolhida no controle
+// Curvas do gráfico, uma por linha marcada para mostrar. A volatilidade digitada na linha vale para cada opção;
+// em branco, cada opção usa a sua, e no modo de volatilidade usa a escolhida no controle
 const definicoesDasPernas = (
   modo: SimulatorMode,
   pernas: PernaCurva[],
@@ -54,14 +67,19 @@ const definicoesDasPernas = (
   curvas
     .filter((c) => c.ver)
     .map((c) => {
-      const volDigitada = parseBR(c.vol);
+      const digitadas = pernas.map((_, k) => volDigitadaDaPerna(c, k));
       return {
         cor: c.cor,
         tipo: c.tipo,
-        nome: nomeDaCurvaDasPernas(modo, c, volDigitada, volSelecionada),
+        nome: nomeDaCurvaDasPernas(
+          modo,
+          c,
+          volSelecionada,
+          digitadas.some((v) => v > 0),
+        ),
         restante: pernas.map((perna) => restanteDaPerna(modo, c, perna, dataEscolhida)),
-        vol: pernas.map((perna) => {
-          if (volDigitada > 0) return volDigitada / 100;
+        vol: pernas.map((perna, k) => {
+          if (digitadas[k] > 0) return digitadas[k] / 100;
           return modo === 'vol' ? volSelecionada : perna.vol;
         }),
       };

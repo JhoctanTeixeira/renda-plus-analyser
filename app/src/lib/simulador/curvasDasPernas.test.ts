@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import type { SavedCurve } from './curvas';
-import { definicoesDasPernas, maiorVencimento, pontosDasPernas, type PernaCurva } from './curvasDasPernas';
+import {
+  alterarVolDaOpcao,
+  curvasSemOpcao,
+  definicoesDasPernas,
+  maiorVencimento,
+  pontosDasPernas,
+  textoVolDaOpcao,
+  type PernaCurva,
+} from './curvasDasPernas';
 
 // Opção de exemplo com a mesma forma que a cesta entrega: venda de PUT de strike 37,48, prêmio 0,75 e 200 opções
 const perna = (parcial: Partial<PernaCurva> = {}): PernaCurva => ({
@@ -33,6 +41,12 @@ describe('definicoesDasPernas', () => {
     const defs = definicoesDasPernas('datas', [perna()], [curva({ ver: false }), curva({ tipo: 'delta' })], '16/12/2026', 0.32);
     expect(defs).toHaveLength(1);
     expect(defs[0].tipo).toBe('delta');
+  });
+
+  it('a volatilidade digitada numa opção vale só para ela; em branco, a opção usa a sua', () => {
+    const linha = curva({ volPorPerna: ['', '25'] });
+    const defs = definicoesDasPernas('datas', [perna({ vol: 0.3 }), perna({ vol: 0.35 })], [linha], '16/12/2026', 0.5);
+    expect(defs[0].vol).toEqual([0.3, 0.25]);
   });
 
   it('usa a volatilidade de cada opção quando a linha deixa em branco', () => {
@@ -81,5 +95,23 @@ describe('pontosDasPernas', () => {
       pontosDasPernas([p], 38.91, definicoesDasPernas('datas', [p], [curva({ tipo: 'delta' })], '16/12/2026', 0.32)[0])[40].v;
     expect(deltaDa(venda)).toBeGreaterThan(0);
     expect(deltaDa(compra)).toBeLessThan(0);
+  });
+});
+
+describe('volatilidade de cada opção na curva', () => {
+  it('texto da opção cai para a volatilidade da linha quando ela não tem a sua', () => {
+    expect(textoVolDaOpcao(curva({ vol: '40' }), 1)).toBe('40');
+    expect(textoVolDaOpcao(curva({ vol: '40', volPorPerna: ['', '25'] }), 1)).toBe('25');
+  });
+
+  it('digitar numa opção não muda as outras, mesmo as que ainda seguem a linha', () => {
+    const linha = curva({ vol: '40' });
+    expect(alterarVolDaOpcao(linha, 3, 1, '25')).toEqual(['40', '25', '40']);
+  });
+
+  it('remover uma opção tira a volatilidade dela e mantém a das outras', () => {
+    const linhas = [curva({ volPorPerna: ['10', '20', '30'] }), curva()];
+    expect(curvasSemOpcao(linhas, 1)[0].volPorPerna).toEqual(['10', '30']);
+    expect(curvasSemOpcao(linhas, 1)[1]).toEqual(linhas[1]);
   });
 });

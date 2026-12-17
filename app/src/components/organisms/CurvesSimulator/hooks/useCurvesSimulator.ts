@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react';
 import { CURVE_COLORS, type SavedCurve } from '../../../../lib/simulador/curvas';
-import { definicoesDasPernas, maiorVencimento, pontosDasPernas, type PernaCurva } from '../../../../lib/simulador/curvasDasPernas';
+import { alterarVolDaOpcao, definicoesDasPernas, maiorVencimento, pontosDasPernas, type PernaCurva } from '../../../../lib/simulador/curvasDasPernas';
 import { paramsDaCesta } from '../../../../lib/simulador/cesta';
+import { codigoDaOpcao } from '../../../../lib/simulador/linhaDaCesta';
 import { diasCorridosEntre, somarDiasCorridos } from '../../../../lib/datas/diasUteis';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import type { UseCurvesSimulatorArgs } from '../types/useCurvesSimulator.types';
@@ -47,7 +48,13 @@ const useCurvesSimulator = ({ p, pernas, modo, curvas, onCurvas, dataInicial }: 
     [modo, pernasDoGrafico, curvas, dataEscolhida, volPct, p.S],
   );
 
+  // Ticker de cada opção (ou "Opção n" quando digitada à mão), para os títulos das colunas de volatilidade
+  const rotulosDasOpcoes = useMemo(() => pernas.map((g, i) => codigoDaOpcao(g, opcoes) ?? `Opção ${i + 1}`), [pernas, opcoes]);
+
   const alterar = (i: number, parcial: Partial<SavedCurve>) => onCurvas(curvas.map((c, idx) => (idx === i ? { ...c, ...parcial } : c)));
+
+  const alterarVolDaCurva = (i: number, opcao: number, texto: string) =>
+    onCurvas(curvas.map((c, idx) => (idx === i ? { ...c, volPorPerna: alterarVolDaOpcao(c, pernasDoGrafico.length, opcao, texto) } : c)));
 
   const adicionar = () =>
     onCurvas([...curvas, { ver: true, cor: CURVE_COLORS[curvas.length % CURVE_COLORS.length], tipo: 'pl', data: 'hoje', vol: '' }]);
@@ -62,7 +69,9 @@ const useCurvesSimulator = ({ p, pernas, modo, curvas, onCurvas, dataInicial }: 
     volPct,
     setVolEscolhidaPct,
     grafico,
+    rotulosDasOpcoes,
     alterar,
+    alterarVolDaCurva,
     adicionar,
     remover,
   };

@@ -25,6 +25,7 @@ const Simulator = () => {
     setCurvas,
     pernas,
     setPernas,
+    removerPerna,
     vendaTrava,
     pernaCompra,
     origemPernaCompra,
@@ -149,7 +150,7 @@ const Simulator = () => {
         {visao === '2d' &&
           (pCesta ? (
             <Stack gap={5}>
-              <BasketSimulator p={pCesta} pernas={pernas} onPernas={setPernas} />
+              <BasketSimulator p={pCesta} pernas={pernas} onPernas={setPernas} onRemoverPerna={removerPerna} />
               <CurvesSimulator
                 p={pCesta}
                 pernas={pernas}

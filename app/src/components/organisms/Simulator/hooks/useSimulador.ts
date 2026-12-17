@@ -15,6 +15,7 @@ import {
   type PernaCompraTrava,
 } from '../../../../lib/simulador/trava';
 import { DEFAULT_CURVES, type SavedCurve, type SimulatorMode } from '../../../../lib/simulador/curvas';
+import { curvasSemOpcao } from '../../../../lib/simulador/curvasDasPernas';
 import { effectiveStrike, strikeSugerido, strikesForAsset } from '../../../../lib/simulador/strikes';
 import { acharOpcao, estadoDaOpcao, mensagemDaOpcao } from '../../../../lib/planilha/planilhaOpcoes';
 import { cotacaoDaOpcao } from '../../../../lib/simulador/cotacaoOpcao';
@@ -204,6 +205,12 @@ const useSimulador = () => {
     dispatch(aplicarCotacao({ chave: chaveCotacao, cotacao: preco, strike: strikeParaCotacao(simbolo, preco) }));
   }, [chaveCotacao, chaveSincronizada, cotacaoAtual, simbolo, strikeParaCotacao, dispatch]);
 
+  // Remover uma opção da cesta também tira a volatilidade dela de cada curva
+  const removerPerna = (indice: number) => {
+    setPernas(pernas.filter((_, idx) => idx !== indice));
+    setCurvas(curvasSemOpcao(curvas, indice));
+  };
+
   // Juros do simulador é a taxa base global
   const aoMudarPosicao = (parcial: Partial<SimulatorState>) => {
     if (parcial.juros !== undefined) return setTaxaBase(parcial.juros);
@@ -220,6 +227,7 @@ const useSimulador = () => {
     setCurvas,
     pernas,
     setPernas,
+    removerPerna,
     vendaTrava,
     pernaCompra,
     origemPernaCompra,

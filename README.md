@@ -38,7 +38,7 @@ Dentro da Home, o simulador tem três visões, sempre com o gráfico escondido a
 
 | Visão | O que mostra |
 | --- | --- |
-| 📈 **2D** | Lista de opções (cesta), com total de hoje, e as curvas de payoff, delta e theta somadas entre as opções. Cada opção tem C/V, tipo, vencimento, strike, quantidade, preço e volatilidade próprios. O modo "Passagem do tempo" tem um controle de data, do último negócio (ou hoje) até o vencimento. O modo "Variação da volatilidade" tem um controle de volatilidade |
+| 📈 **2D** | Tabela de opções (cesta), com total e gregas somadas no rodapé, na ordem das colunas da tela de referência: operação, último negócio da opção importada, volatilidade e gregas. As curvas de payoff, delta e theta ficam numa tabela editável, com a volatilidade de cada opção, e são somadas entre as opções. Cada opção tem C/V, tipo, vencimento, strike, quantidade, preço e volatilidade próprios. O modo "Passagem do tempo" tem um controle de data, do último negócio (ou hoje) até o vencimento. O modo "Variação da volatilidade" tem um controle de volatilidade |
 | 🧊 **3D** | Superfície do resultado por preço da ação e dias até o vencimento |
 | ⇆ **Trava** | Trava de baixa de PUT: a perna vendida é a posição do simulador, e a comprada só escolhe strike, preço e volatilidade, no mesmo vencimento e quantidade. Resumo com crédito, largura, perda máxima e breakeven, e gráfico com as linhas de referência. Com opções importadas, sugere a compra pelo mesmo vencimento; sem elas, usa o modelo como exemplo ilustrativo |
 

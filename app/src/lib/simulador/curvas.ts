@@ -5,7 +5,8 @@ import { diasDoVencimento } from './vencimentos';
 import { positionParams, type PricingParams } from './simulator';
 
 // Curva salva na tabela de curvas do simulador
-type SavedCurve = { ver: boolean; cor: string; tipo: 'pl' | 'delta' | 'theta'; data: string; vol: string };
+// Volatilidade `vol` vale para todas as opções; `volPorPerna` (na ordem da cesta) sobrepõe a de cada opção quando preenchida
+type SavedCurve = { ver: boolean; cor: string; tipo: 'pl' | 'delta' | 'theta'; data: string; vol: string; volPorPerna?: string[] };
 
 // Curva pronta para desenhar: resultado a calcular com os dias úteis e a volatilidade indicados
 type DefCurva = { cor: string; tipo: SavedCurve['tipo']; restante: number; vol: number; nome: string };
@@ -44,7 +45,13 @@ const nomeDaCurva = (modo: SimulatorMode, c: SavedCurve, vol: number): string =>
 
 // Curvas do gráfico: uma por linha da tabela marcada para mostrar, em qualquer modo.
 // Nos modos de tempo e de volatilidade, as linhas que seguem o controle usam o valor escolhido nele.
-const curveDefinitions = (modo: SimulatorMode, p: PricingParams, curvas: SavedCurve[], restanteSelecionado = p.diasAte, volSelecionada = p.vol): DefCurva[] =>
+const curveDefinitions = (
+  modo: SimulatorMode,
+  p: PricingParams,
+  curvas: SavedCurve[],
+  restanteSelecionado = p.diasAte,
+  volSelecionada = p.vol,
+): DefCurva[] =>
   curvas
     .filter((c) => c.ver)
     .map((c) => {
