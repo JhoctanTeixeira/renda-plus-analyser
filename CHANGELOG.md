@@ -4,6 +4,8 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 ## Entregas de 2026-12-16
 
+- Simulador: a aba 2D passa a ser a análise completa. Lista de opções (cesta) com total de hoje e as curvas de payoff, delta e theta somadas entre as opções, nos três modos (datas, passagem do tempo e volatilidade). A aba Basket sai, e quem tinha a visão Basket salva cai na 2D. A trava continua como aba própria, por enquanto.
+- Simulador: a 2D não depende mais da quantidade da posição acima; ela usa só a cotação e os juros. A posição continua valendo para 3D, Trava e Preço × volatilidade.
 - Simulador e gráfico: o preço de entrada da venda é o mesmo da trava (ex.: R$ 0,83 do último negócio da opção importada, em vez do preço simulado). O equilíbrio do gráfico e o da trava passam a bater.
 - Calculadora: interruptor "Mostrar trava de proteção", desligado por padrão, com crédito líquido, perda máxima, breakeven da trava e o resultado no vencimento sem e com a trava. A compra de proteção vem do simulador.
 - Calculadora: sem preço da ação no vencimento, os resultados sem e com a trava usam o strike de proteção como cenário de trava exercida. Um preço digitado substitui esse cenário.

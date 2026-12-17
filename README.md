@@ -2,7 +2,7 @@
 
 > Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus.
 
-Última atualização: 2026-12-15
+Última atualização: 2026-12-16
 
 ## 🧭 Visão geral
 
@@ -38,9 +38,8 @@ Dentro da Home, o simulador tem três visões, sempre com o gráfico escondido a
 
 | Visão | O que mostra |
 | --- | --- |
-| 📈 **2D** | Curvas de payoff, delta e theta. O modo "Passagem do tempo" tem um controle de data, do último negócio (ou hoje) até o vencimento. O modo "Variação da volatilidade" tem um controle de volatilidade |
+| 📈 **2D** | Lista de opções (cesta), com total de hoje, e as curvas de payoff, delta e theta somadas entre as opções. Cada opção tem C/V, tipo, vencimento, strike, quantidade, preço e volatilidade próprios. O modo "Passagem do tempo" tem um controle de data, do último negócio (ou hoje) até o vencimento. O modo "Variação da volatilidade" tem um controle de volatilidade |
 | 🧊 **3D** | Superfície do resultado por preço da ação e dias até o vencimento |
-| 🧺 **Basket** | Cesta de opções, cada uma em um acordeão. Ao escolher uma opção importada, os campos são preenchidos sozinhos |
 | ⇆ **Trava** | Trava de baixa de PUT: a perna vendida é a posição do simulador, e a comprada só escolhe strike, preço e volatilidade, no mesmo vencimento e quantidade. Resumo com crédito, largura, perda máxima e breakeven, e gráfico com as linhas de referência. Com opções importadas, sugere a compra pelo mesmo vencimento; sem elas, usa o modelo como exemplo ilustrativo |
 
 A volatilidade é digitada, ou vem da planilha importada quando a opção corresponde a uma delas, ou é calculada a partir do preço de entrada.

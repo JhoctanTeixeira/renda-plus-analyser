@@ -35,7 +35,9 @@ const useSimulador = () => {
   // Nenhuma visão no início: o gráfico só aparece depois de escolher 2D, 3D ou Basket
   // Visão, estado e modo ficam na store: continuam ao trocar de página
   const dispatch = useAppDispatch();
-  const visao = useAppSelector((s) => s.simulador.visao);
+  // Quem escolheu a aba Basket antes cai na 2D, que agora mostra a cesta junto do gráfico
+  const visaoSalva = useAppSelector((s) => s.simulador.visao) as string | null;
+  const visao = (visaoSalva === 'basket' ? '2d' : visaoSalva) as View | null;
   const estado = useAppSelector((s) => s.simulador.estado);
   const modo = useAppSelector((s) => s.simulador.modo);
   const chaveSincronizada = useAppSelector((s) => s.simulador.chaveSincronizada);
@@ -91,6 +93,17 @@ const useSimulador = () => {
   const p = useMemo(
     () => (vazio ? null : simulatorParams({ ...estadoGlobal, entrada: entradaEfetiva, strike: strikeAtual }, negocioDaEntrada)),
     [estadoGlobal, entradaEfetiva, strikeAtual, vazio, negocioDaEntrada],
+  );
+  // Preço da ação e juros para a 2D, que mostra a cesta e não depende da quantidade da posição acima
+  const pCesta = useMemo(
+    () =>
+      estadoGlobal.cotacao.trim() === ''
+        ? null
+        : simulatorParams(
+            { ...estadoGlobal, qtd: estadoGlobal.qtd.trim() === '' ? '0' : estadoGlobal.qtd, entrada: entradaEfetiva, strike: strikeAtual },
+            negocioDaEntrada,
+          ),
+    [estadoGlobal, entradaEfetiva, strikeAtual, negocioDaEntrada],
   );
   // A volatilidade aparece no campo mesmo sem ser digitada: é a implícita no preço de entrada, a que o cálculo usa
   const estadoPosicao = useMemo(
@@ -221,6 +234,7 @@ const useSimulador = () => {
     cotacao,
     temEntrada,
     p,
+    pCesta,
     opcaoSelecionada,
     dataDeHojeInicial,
     aoMudarPosicao,

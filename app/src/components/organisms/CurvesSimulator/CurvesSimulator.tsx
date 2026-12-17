@@ -12,7 +12,8 @@ import { useCurvesSimulator } from './hooks/useCurvesSimulator';
 // Gráfico de curvas (payoff, delta, theta), com as curvas editáveis em cartões, como no simulador original
 const CurvesSimulator = (props: CurvesSimulatorProps) => {
   const { p, modo, onModo, curvas } = props;
-  const { deslocamento, setDeslocamento, totalDias, volPct, setVolEscolhidaPct, grafico, alterar, adicionar, remover } = useCurvesSimulator(props);
+  const { deslocamento, setDeslocamento, totalDias, volMedia, volPct, setVolEscolhidaPct, grafico, alterar, adicionar, remover } =
+    useCurvesSimulator(props);
 
   return (
     <Stack gap={4}>
@@ -28,7 +29,7 @@ const CurvesSimulator = (props: CurvesSimulatorProps) => {
         ]}
       />
 
-      {modo === 'vol' && <VolatilidadeSlider key={p.vol} valor={volPct} onSoltar={setVolEscolhidaPct} />}
+      {modo === 'vol' && <VolatilidadeSlider key={volMedia} valor={volPct} onSoltar={setVolEscolhidaPct} />}
       {modo === 'tempo' && (
         <DataSimuladaSlider
           key={`${props.dataInicial}-${totalDias}`}

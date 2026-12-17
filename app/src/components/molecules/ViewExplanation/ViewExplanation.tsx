@@ -10,7 +10,6 @@ import {
   LuLightbulb,
   LuMousePointerClick,
   LuTarget,
-  LuTrendingUp,
 } from 'react-icons/lu';
 import { Explanation } from '../Explanation/Explanation';
 import { ExplanationItem } from '../ExplanationItem/ExplanationItem';
@@ -19,13 +18,18 @@ import type { VisaoSimulador, ViewExplanationProps } from './types/ViewExplanati
 const TITULOS: Record<VisaoSimulador, string> = {
   '2d': 'Como analisar o gráfico 2D',
   '3d': 'Como analisar o gráfico 3D',
-  basket: 'Como analisar a cesta',
   trava: 'Como analisar a trava de PUT',
   precoVol: 'Como analisar preço × volatilidade',
 };
 
 const CONTEUDO_2D = (
   <>
+    <ExplanationItem icone={<LuLayers />}>
+      <Text>
+        A lista de opções soma várias posições. Cada opção tem C/V, tipo, vencimento, strike, quantidade, preço de entrada e volatilidade próprios. O
+        total de hoje soma o resultado de todas, e as curvas do gráfico são essa soma.
+      </Text>
+    </ExplanationItem>
     <ExplanationItem icone={<LuChartLine />}>
       <Text>
         O gráfico 2D mostra o resultado da posição (em R$) para cada preço da ação. No eixo horizontal está o preço da ação; no vertical, o resultado.
@@ -91,35 +95,6 @@ const CONTEUDO_3D = (
   </>
 );
 
-const CONTEUDO_BASKET = (
-  <>
-    <ExplanationItem icone={<LuLayers />}>
-      <Text>A cesta soma várias opções. Cada opção tem C/V, tipo, vencimento, strike, quantidade, preço de entrada e volatilidade próprios.</Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuTrendingUp />}>
-      <Text>O gráfico mostra o resultado total de todas as opções juntas. Uma opção pode compensar o risco de outra.</Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuActivity />}>
-      <Text>
-        Se a volatilidade de uma opção ficar em branco, ela é calculada a partir do preço de entrada. Por isso o resultado de hoje começa em zero:
-        informe a volatilidade para ver o resultado atual.
-      </Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuCalculator />}>
-      <Text>
-        O total de hoje soma o resultado atual de todas as opções. Use-o para comparar combinações: adicione ou ajuste uma opção e veja se o total
-        melhora ou piora.
-      </Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuLightbulb />}>
-      <Text>
-        <b>Exemplo ilustrativo:</b> a primeira opção é a venda de PUT com strike de R$ 30,00, 1.000 opções e prêmio de R$ 1,00 (entra R$ 1.000,00). A
-        segunda opção é a compra de PUT com strike de R$ 25,00, 1.000 opções e prêmio de R$ 0,40 (sai R$ 400,00). O total de entrada é R$ 600,00.
-      </Text>
-    </ExplanationItem>
-  </>
-);
-
 const CONTEUDO_PRECO_VOL = (
   <>
     <ExplanationItem icone={<LuActivity />}>
@@ -169,7 +144,6 @@ const CONTEUDO_TRAVA = (
 const CONTEUDO: Record<VisaoSimulador, ReactNode> = {
   '2d': CONTEUDO_2D,
   '3d': CONTEUDO_3D,
-  basket: CONTEUDO_BASKET,
   trava: CONTEUDO_TRAVA,
   precoVol: CONTEUDO_PRECO_VOL,
 };
@@ -179,7 +153,7 @@ const ViewExplanation = ({ visao }: ViewExplanationProps) => {
   if (visao === null) {
     return (
       <Explanation titulo="Gráficos do simulador">
-        <Text>Escolha 2D, 3D ou Basket para ver a explicação do gráfico correspondente.</Text>
+        <Text>Escolha 2D, 3D, Trava ou Preço × volatilidade para ver a explicação do gráfico correspondente.</Text>
       </Explanation>
     );
   }

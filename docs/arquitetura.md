@@ -1,6 +1,6 @@
 # 🏗️ Arquitetura técnica
 
-Última atualização: 2026-12-15
+Última atualização: 2026-12-16
 
 ## 🧭 Visão geral
 
@@ -124,15 +124,15 @@ flowchart TB
     CAMPOS["📝 Campos de posição<br/>sempre visíveis"]:::input --> PAR["📐 lib/simulator<br/>parâmetros da posição"]:::logic
     PAR --> VIS{"👆 Visão escolhida?"}:::decide
     VIS -- "nenhuma" --> AVISO["⚠️ Aviso: escolha uma visão"]:::warn
-    VIS -- "2D" --> CURVAS["📈 CurvesSimulator"]:::view
+    VIS -- "2D" --> CESTA["🧺 BasketSimulator<br/>opções e total"]:::view
+    VIS -- "2D" --> CURVAS["📈 CurvesSimulator<br/>curvas somadas entre as opções"]:::view
     VIS -- "3D" --> SUP["🧊 Surface3D (Plotly)"]:::view
-    VIS -- "Basket" --> CESTA["🧺 BasketSimulator"]:::view
     VIS -- "Trava" --> TRAVA["⇆ TravaSimulator<br/>venda = posição acima"]:::view
     CURVAS --> MODO{"🎛️ Modo"}:::decide
     MODO -- "Datas relevantes" --> DAT["📅 Curvas da tabela"]:::mode
     MODO -- "Passagem do tempo" --> TEMPO["⏱️ Slider de data<br/>último negócio → vencimento"]:::mode
     MODO -- "Variação da volatilidade" --> VOL["📉 Slider de volatilidade"]:::mode
-    CESTA --> PERNA["🧾 Opções da cesta<br/>acordeões"]:::input
+    CESTA --> PERNA["🧾 Opções da cesta<br/>linhas da tabela"]:::input
     PERNA --> IMP["📄 Opção importada<br/>preenche campos"]:::data
 
     classDef input fill:#16a34a,stroke:#14532d,color:#fff,stroke-width:2px

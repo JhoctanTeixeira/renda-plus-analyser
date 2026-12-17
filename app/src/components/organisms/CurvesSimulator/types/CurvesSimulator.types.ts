@@ -1,15 +1,17 @@
 import type { SavedCurve, SimulatorMode } from '../../../../lib/simulador/curvas';
-import type { PricingParams } from '../../../../lib/simulador/simulator';
+import type { PricingParams, SavedLeg } from '../../../../lib/simulador/simulator';
 
 export type CurvesSimulatorProps = {
+  // Cotação atual do ativo: a grade de preços vai de 60% a 140% dela
   p: PricingParams;
+  // Opções da cesta: as curvas são a soma delas
+  pernas: SavedLeg[];
   modo: SimulatorMode;
   onModo: (m: SimulatorMode) => void;
   curvas: SavedCurve[];
   onCurvas: (c: SavedCurve[]) => void;
-  // Data de início do controle de tempo (último negócio da opção ou hoje) e vencimento, dd/mm/aaaa
+  // Data de início do controle de tempo (hoje), dd/mm/aaaa
   dataInicial: string;
-  venc: string;
 };
 
 // Texto da tabela de curvas, conforme o modo, para explicar o que cada linha faz

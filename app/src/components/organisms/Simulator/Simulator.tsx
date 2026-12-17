@@ -1,5 +1,5 @@
 import { Box, Flex, Stack, Text } from '@chakra-ui/react';
-import { LuActivity, LuArrowLeftRight, LuBox, LuCalculator, LuChartLine, LuFileSpreadsheet, LuLayers, LuSigma, LuTable } from 'react-icons/lu';
+import { LuActivity, LuArrowLeftRight, LuBox, LuCalculator, LuChartLine, LuFileSpreadsheet, LuSigma, LuTable } from 'react-icons/lu';
 import { Explanation } from '../../molecules/Explanation/Explanation';
 import { ExplanationItem } from '../../molecules/ExplanationItem/ExplanationItem';
 import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
@@ -19,7 +19,6 @@ const Simulator = () => {
   const {
     visao,
     setVisao,
-    estado,
     modo,
     setModo,
     curvas,
@@ -37,6 +36,7 @@ const Simulator = () => {
     strikes,
     cotacao,
     p,
+    pCesta,
     opcaoSelecionada,
     dataDeHojeInicial,
     aoMudarPosicao,
@@ -137,7 +137,6 @@ const Simulator = () => {
               opcoes={[
                 { valor: '2d', label: '2D', icone: <LuChartLine /> },
                 { valor: '3d', label: '3D', icone: <LuBox /> },
-                { valor: 'basket', label: 'Basket', icone: <LuLayers /> },
                 { valor: 'trava', label: 'Trava', icone: <LuArrowLeftRight /> },
                 { valor: 'precoVol', label: 'Preço × vol.', icone: <LuActivity /> },
               ]}
@@ -147,17 +146,23 @@ const Simulator = () => {
         </Flex>
 
         {visao === null && <Text color="fg.muted">Escolha uma visão acima para ver o gráfico.</Text>}
-        {visao === '2d' && p && (
-          <CurvesSimulator
-            p={p}
-            modo={modo}
-            onModo={setModo}
-            curvas={curvas}
-            onCurvas={setCurvas}
-            dataInicial={opcaoSelecionada?.dataUltimoNegocio ?? dataDeHojeInicial}
-            venc={estado.venc}
-          />
-        )}
+        {visao === '2d' &&
+          (pCesta ? (
+            <Stack gap={5}>
+              <BasketSimulator p={pCesta} pernas={pernas} onPernas={setPernas} />
+              <CurvesSimulator
+                p={pCesta}
+                pernas={pernas}
+                modo={modo}
+                onModo={setModo}
+                curvas={curvas}
+                onCurvas={setCurvas}
+                dataInicial={dataDeHojeInicial}
+              />
+            </Stack>
+          ) : (
+            <Text color="fg.muted">Preencha a cotação do ativo para ver o gráfico.</Text>
+          ))}
         {visao === 'precoVol' &&
           (p ? <PrecoVolatilidadeChart p={p} /> : <Text color="fg.muted">Preencha cotação, quantidade e preço de entrada para ver o gráfico.</Text>)}
         {visao === '3d' &&
@@ -175,12 +180,6 @@ const Simulator = () => {
             />
           ) : (
             <Text color="fg.muted">Escolha Venda e PUT na posição acima para ver a trava.</Text>
-          ))}
-        {visao === 'basket' &&
-          (p ? (
-            <BasketSimulator p={p} pernas={pernas} onPernas={setPernas} />
-          ) : (
-            <Text color="fg.muted">Preencha a cotação do ativo para ver a cesta.</Text>
           ))}
       </Stack>
     </Stack>
