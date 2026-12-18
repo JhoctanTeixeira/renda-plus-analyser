@@ -1346,8 +1346,7 @@ const BollingerChart = () => {
             overflow="hidden"
           />
           <Flex
-            px={3}
-            py={3}
+            p={2}
             borderTopWidth="1px"
             direction={{ base: 'column', md: 'row' }}
             align={{ base: 'stretch', md: 'center' }}

@@ -2,7 +2,7 @@
 
 > Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus.
 
-Última atualização: 2026-12-17
+Última atualização: 2026-12-18
 
 ## 🧭 Visão geral
 
@@ -41,9 +41,7 @@ Abaixo da tabela, as visões (o gráfico só aparece depois que você escolhe um
 | Visão | O que mostra |
 | --- | --- |
 | 📈 **2D** | Curvas de payoff, delta e theta numa tabela editável, com a volatilidade de cada opção, somadas entre as opções. O modo "Passagem do tempo" tem um controle de data, do último negócio (ou hoje) até o vencimento. O modo "Variação da volatilidade" tem um controle de volatilidade |
-| 🧊 **3D** | Superfície do resultado por preço da ação e dias até o vencimento |
 | ⇆ **Trava** | Trava de baixa de PUT: a perna vendida é a primeira opção da cesta, e a comprada só escolhe strike, preço e volatilidade, no mesmo vencimento e quantidade. Resumo com crédito, largura, perda máxima e breakeven, e gráfico com as linhas de referência. Com opções importadas, sugere a compra pelo mesmo vencimento; sem elas, usa o modelo como exemplo ilustrativo |
-| 📉 **Preço × vol.** | Resultado da primeira opção por preço da ação: uma curva hoje, com a volatilidade atual, e três no vencimento, com a volatilidade 5 pontos abaixo, atual e 5 acima |
 
 A volatilidade é digitada, ou vem da planilha importada quando a opção corresponde a uma delas, ou é calculada a partir do preço de entrada.
 
@@ -85,7 +83,7 @@ Detalhes de rotas, componentes e fluxo de dados estão em [docs/arquitetura.md](
 | --- | --- |
 | ⚡ Build | Vite 8 + TypeScript (`tsc -b` no build) |
 | ⚛️ Interface | React 19 e Chakra UI v3 |
-| 📈 Gráficos | lightweight-charts (candles e bandas), `@chakra-ui/charts` sobre Recharts 3 (linhas), Plotly sob demanda (3D) |
+| 📈 Gráficos | lightweight-charts (candles e bandas), `@chakra-ui/charts` sobre Recharts 3 (linhas) |
 | 🗄️ Dados de mercado | TanStack Query 5 (cache), axios (camada HTTP genérica) |
 | 📋 Tabelas | TanStack Table 8 (ordenação e filtros) |
 | 🔤 Fonte | Fira Code, única do site |

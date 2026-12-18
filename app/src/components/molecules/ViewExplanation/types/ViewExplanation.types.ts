@@ -1,4 +1,4 @@
-export type VisaoSimulador = '2d' | '3d' | 'trava' | 'precoVol';
+export type VisaoSimulador = '2d' | 'trava';
 
 export type ViewExplanationProps = {
   // Visão escolhida no seletor; null quando nenhuma foi escolhida

@@ -18,7 +18,7 @@ const ListaDeTickers = ({ acoes }: ListaDeTickersProps) => {
   const podeRemover = lista.length > 1 && lista.includes(ativo);
 
   return (
-    <Flex align="center" gap={2} minW={0} px={2} py={1}>
+    <Flex align="center" gap={2} minW={0} p={2}>
       <Flex flex="1" minW={0} align="center" gap={2} overflowX="auto" css={{ scrollbarWidth: 'none', '&::-webkit-scrollbar': { display: 'none' } }}>
         {lista.map((ticker) =>
           ticker === ativo ? (

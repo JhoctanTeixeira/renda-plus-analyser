@@ -12,7 +12,7 @@ export type QuoteTableLinha = {
   gregas: QuoteTableGregas;
 };
 
-// Colunas de operação antes da cotação (C/V, quantidade, tipo, vencimento, strike, código, entrada e volatilidade digitada)
+// Colunas de operação antes da cotação (C/V, quantidade, tipo, vencimento, strike, código e preço de entrada)
 export type QuoteTableOperacao = {
   colunas: string[];
   celulas: (indice: number) => ReactNode;
@@ -20,12 +20,18 @@ export type QuoteTableOperacao = {
 
 export type QuoteTableTotais = Pick<QuoteTableGregas, 'delta' | 'gama' | 'tetaDia'> & { total: number };
 
+// Grupos opcionais da cotação: começam ocultos e o usuário os mostra pelos checkboxes
+export type GruposVisiveis = { ultimoNegocio: boolean; volatilidadeEGregas: boolean };
+
 export type QuoteTableProps = {
   linhas: QuoteTableLinha[];
+  gruposVisiveis: GruposVisiveis;
   operacao: QuoteTableOperacao;
   totais: QuoteTableTotais;
-  // Ação da linha (remover), na última coluna
+  // Ação da linha (remover), na primeira coluna
   acoes: (indice: number) => ReactNode;
+  // Ação do cabeçalho da primeira coluna (adicionar)
+  acoesCabecalho: ReactNode;
 };
 
 export const SEM_VALOR = '—';

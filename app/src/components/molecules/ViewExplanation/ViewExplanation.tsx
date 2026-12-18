@@ -17,9 +17,7 @@ import type { VisaoSimulador, ViewExplanationProps } from './types/ViewExplanati
 
 const TITULOS: Record<VisaoSimulador, string> = {
   '2d': 'Como analisar o gráfico 2D',
-  '3d': 'Como analisar o gráfico 3D',
   trava: 'Como analisar a trava de PUT',
-  precoVol: 'Como analisar preço × volatilidade',
 };
 
 const CONTEUDO_2D = (
@@ -67,51 +65,6 @@ const CONTEUDO_2D = (
   </>
 );
 
-const CONTEUDO_3D = (
-  <>
-    <ExplanationItem icone={<LuLayers />}>
-      <Text>
-        A superfície cruza três informações: o preço da ação (horizontal), os dias úteis até o vencimento (em profundidade) e o resultado financeiro
-        (vertical).
-      </Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuMousePointerClick />}>
-      <Text>Arraste com o mouse para girar o gráfico e veja a superfície por outros ângulos.</Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuTarget />}>
-      <Text>
-        As partes da superfície acima de zero são preços e prazos em que a posição dá resultado positivo. As partes abaixo de zero são de perda.
-      </Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuActivity />}>
-      <Text>Use o controle de volatilidade do gráfico para ver como a superfície muda quando a volatilidade sobe ou desce.</Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuLightbulb />}>
-      <Text>
-        <b>Exemplo ilustrativo:</b> para a mesma PUT, um ponto da superfície com preço de R$ 35,00 e poucos dias para o vencimento fica perto do
-        prêmio recebido. Um ponto com preço de R$ 25,00 e o mesmo prazo fica bem abaixo de zero.
-      </Text>
-    </ExplanationItem>
-  </>
-);
-
-const CONTEUDO_PRECO_VOL = (
-  <>
-    <ExplanationItem icone={<LuActivity />}>
-      <Text>
-        Cada curva mostra o resultado em função do preço da ação, com uma volatilidade. No vencimento, há três volatilidades: 5 pontos abaixo, a atual
-        e 5 acima.
-      </Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuClock />}>
-      <Text>A curva de hoje usa a volatilidade atual com o prazo que ainda resta. Ela fica entre o resultado de hoje e o do vencimento.</Text>
-    </ExplanationItem>
-    <ExplanationItem icone={<LuMousePointerClick />}>
-      <Text>A linha vertical marca a cotação atual. Quanto maior a volatilidade, mais o resultado se afasta do vencimento.</Text>
-    </ExplanationItem>
-  </>
-);
-
 const CONTEUDO_TRAVA = (
   <>
     <ExplanationItem icone={<LuArrowLeftRight />}>
@@ -143,9 +96,7 @@ const CONTEUDO_TRAVA = (
 
 const CONTEUDO: Record<VisaoSimulador, ReactNode> = {
   '2d': CONTEUDO_2D,
-  '3d': CONTEUDO_3D,
   trava: CONTEUDO_TRAVA,
-  precoVol: CONTEUDO_PRECO_VOL,
 };
 
 // Ícone de informação ao lado do seletor de visão: explica só o gráfico da visão escolhida

@@ -1,5 +1,5 @@
 import { Table } from '@chakra-ui/react';
-import { indiceDaOpcao, rotuloDaOpcao } from '../../../../lib/simulador/cesta';
+import { indiceDaOpcao } from '../../../../lib/simulador/cesta';
 import type { SavedLeg } from '../../../../lib/simulador/simulator';
 import { opcoesVencimento } from '../../../../lib/simulador/vencimentos';
 import { NumericInput } from '../../../atoms/NumericInput/NumericInput';
@@ -14,7 +14,8 @@ const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolher
   const indiceImportada = indiceDaOpcao(opcao, opcoesImportadas);
   const opcoesDoCodigo = [
     { valor: SEM_IMPORTADA, label: 'Manual' },
-    ...opcoesImportadas.map((o, idx) => ({ valor: String(idx), label: rotuloDaOpcao(o) })),
+    // Só o código: tipo, strike e vencimento já estão nas outras colunas da linha
+    ...opcoesImportadas.map((o, idx) => ({ valor: String(idx), label: o.ticker })),
   ];
 
   return (
@@ -23,7 +24,7 @@ const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolher
         <Select
           label={`C/V da opção ${numero}`}
           value={opcao.cv}
-          largura="6.5rem"
+          largura="4.5rem"
           onChange={(v) => onAlterar({ cv: v as SavedLeg['cv'] })}
           opcoes={[
             { valor: 'venda', label: 'Venda' },
@@ -38,7 +39,7 @@ const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolher
           valor={opcao.qtd}
           onMudar={(qtd) => onAlterar({ qtd })}
           placeholder="ex.: 200"
-          largura="6rem"
+          largura="5rem"
         />
       </Table.Cell>
       <Table.Cell>
@@ -57,7 +58,7 @@ const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolher
         <Select
           label={`Vencimento da opção ${numero}`}
           value={opcao.venc}
-          largura="14rem"
+          largura="11rem"
           onChange={(v) => onAlterar({ venc: v })}
           opcoes={opcoesVencimento()}
         />
@@ -68,10 +69,10 @@ const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolher
           casas={2}
           valor={opcao.strike}
           onMudar={(strike) => onAlterar({ strike })}
-          largura="6.5rem"
+          largura="5.5rem"
         />
       </Table.Cell>
-      <Table.Cell minW="14rem">
+      <Table.Cell minW="8rem">
         <Select
           label={`Código da opção ${numero}`}
           value={indiceImportada === -1 ? SEM_IMPORTADA : String(indiceImportada)}
@@ -90,17 +91,7 @@ const BasketOperacao = ({ numero, opcao, opcoesImportadas, onAlterar, onEscolher
           valor={opcao.entrada}
           onMudar={(entrada) => onAlterar({ entrada })}
           placeholder="0,00"
-          largura="7rem"
-        />
-      </Table.Cell>
-      <Table.Cell>
-        <NumericInput
-          nomeAcessivel={`Volatilidade digitada da opção ${numero} (%)`}
-          casas={1}
-          valor={opcao.vol}
-          onMudar={(vol) => onAlterar({ vol })}
-          placeholder="implícita"
-          largura="6.5rem"
+          largura="5.5rem"
         />
       </Table.Cell>
     </>

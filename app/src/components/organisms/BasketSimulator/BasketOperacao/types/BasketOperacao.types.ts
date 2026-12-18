@@ -10,4 +10,4 @@ export type BasketOperacaoProps = {
 };
 
 // Títulos das colunas de operação, na mesma ordem das células de BasketOperacao (como no opcoes.net)
-export const COLUNAS_DA_OPERACAO = ['C/V', 'Qtd', 'Tipo', 'Vencimento', 'Strike', 'Código', 'Preço de entrada', 'Vol. digitada (%)'];
+export const COLUNAS_DA_OPERACAO = ['C/V', 'Qtd', 'Tipo', 'Vencimento', 'Strike', 'Código', 'Preço de entrada'];

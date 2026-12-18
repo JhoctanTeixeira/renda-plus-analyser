@@ -3,6 +3,9 @@ import type { OpcaoImportada } from '../../../../lib/planilha/planilhaOpcoes';
 import type { SavedLeg } from '../../../../lib/simulador/simulator';
 
 export type BasketSimulatorProps = {
+  // Mostra ou oculta a área de gráfico, controlada pelo checkbox ao lado dos grupos da tabela
+  mostrarGrafico: boolean;
+  onMostrarGrafico: (mostrar: boolean) => void;
   pernas: SavedLeg[];
   linhas: LinhaDaCesta[];
   totais: TotaisDaCesta;

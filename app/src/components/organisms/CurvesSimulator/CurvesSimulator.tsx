@@ -1,14 +1,21 @@
 import { Button, Flex, Stack, Text } from '@chakra-ui/react';
-import { LuActivity, LuCalendarDays, LuClock, LuPlus } from 'react-icons/lu';
+import { LuPlus } from 'react-icons/lu';
 import { DataSimuladaSlider } from './DataSimuladaSlider/DataSimuladaSlider';
 import { VolatilidadeSlider } from './VolatilidadeSlider/VolatilidadeSlider';
 import { CurvesTable } from './CurvesTable/CurvesTable';
 import { LineChart } from '../../molecules/LineChart/LineChart';
-import { SegmentedControl } from '../../molecules/SegmentedControl/SegmentedControl';
+import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { DESCRICAO_DA_TABELA, type CurvesSimulatorProps } from './types/CurvesSimulator.types';
 import { useCurvesSimulator } from './hooks/useCurvesSimulator';
 
 // Gráfico de curvas (payoff, delta, theta). As curvas são editadas numa tabela, com a volatilidade de cada opção
+// Um modo por vez: marcar um desmarca os outros, e o marcado não se desmarca sozinho
+const MODOS_DO_GRAFICO = [
+  { valor: 'datas', label: 'Datas relevantes' },
+  { valor: 'tempo', label: 'Passagem do tempo' },
+  { valor: 'vol', label: 'Variação da volatilidade' },
+] as const;
+
 const CurvesSimulator = (props: CurvesSimulatorProps) => {
   const { mercado, modo, onModo, curvas } = props;
   const {
@@ -28,17 +35,19 @@ const CurvesSimulator = (props: CurvesSimulatorProps) => {
 
   return (
     <Stack gap={4}>
-      <SegmentedControl
-        label="Modo do gráfico"
-        valor={modo}
-        onChange={onModo}
-        somenteIconeNoMobile
-        opcoes={[
-          { valor: 'datas', label: 'Datas relevantes', icone: <LuCalendarDays /> },
-          { valor: 'tempo', label: 'Passagem do tempo', icone: <LuClock /> },
-          { valor: 'vol', label: 'Variação da volatilidade', icone: <LuActivity /> },
-        ]}
-      />
+      <Flex gap={4} wrap="wrap" align="center">
+        {MODOS_DO_GRAFICO.map((opcao) => (
+          <CheckboxField
+            key={opcao.valor}
+            marcado={modo === opcao.valor}
+            // O modo ativo não pode ser desmarcado: sempre há um modo escolhido
+            desabilitado={modo === opcao.valor}
+            onMudar={(marcado) => marcado && onModo(opcao.valor)}
+            label={opcao.label}
+            nomeAcessivel={`Modo: ${opcao.label}`}
+          />
+        ))}
+      </Flex>
 
       {modo === 'vol' && <VolatilidadeSlider key={volMedia} valor={volPct} onSoltar={setVolEscolhidaPct} />}
       {modo === 'tempo' && (

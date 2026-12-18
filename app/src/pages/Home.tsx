@@ -3,6 +3,7 @@ import { Flex, Grid } from '@chakra-ui/react';
 import { AnchorSection } from '../components/molecules/AnchorSection/AnchorSection';
 import { ReturnCalculator } from '../components/organisms/ReturnCalculator/ReturnCalculator';
 import { CarregandoBloco } from '../components/molecules/CarregandoBloco/CarregandoBloco';
+import { PrecoTeto } from '../components/organisms/PrecoTeto/PrecoTeto';
 // Gráfico de candles e simulador trazem bibliotecas grandes: carregam logo ao abrir a página
 const BollingerChart = lazy(() => import('../components/organisms/BollingerChart/BollingerChart').then((m) => ({ default: m.BollingerChart })));
 const Simulator = lazy(() => import('../components/organisms/Simulator/Simulator').then((m) => ({ default: m.Simulator })));
@@ -24,6 +25,9 @@ const Home = () => (
       </AnchorSection>
       <AnchorSection id="calculadora">
         <ReturnCalculator />
+      </AnchorSection>
+      <AnchorSection id="teto">
+        <PrecoTeto />
       </AnchorSection>
     </Grid>
   </Flex>
