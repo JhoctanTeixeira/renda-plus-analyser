@@ -6,7 +6,8 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 - Projeção de patrimônio: "Valor investido" (gráfico e detalhe mês a mês) passa a somar só os aportes. Antes mostrava o saldo com os juros dos meses anteriores, por isso ficava colado ao total com juros. "Sem aporte" é recalculado sem aporte mensal nem extras. O total com juros não muda.
 - Simulador, visão Trava: o gráfico é separado em dois. "Trava" mostra só as curvas da trava (hoje e no vencimento), e "Pernas" mostra a venda e a compra. Antes, a escala era dominada pela perna vendida, e as linhas da trava ficavam achatadas perto de zero.
-- Gráfico de candles: com o ativo do simulador no gráfico, o strike da compra de proteção da trava aparece como linha própria, com cor escolhível no editor de cores. Antes, o gráfico só mostrava strike e equilíbrio da venda, embora o simulador já publicasse a compra.
+- Gráfico de candles: com o ativo do simulador no gráfico, a PUT comprada da trava aparece como linha "Strike da trava", com cor escolhível no editor de cores. Antes, o gráfico só mostrava strike e equilíbrio da venda, embora o simulador já publicasse a compra.
+- Calculadora: os campos de entrada cabem mais lado a lado: 2 colunas no celular, 3 a partir de md e 4 a partir de xl.
 - Cursor: seletores, calendário (setas e dias), interruptores e títulos recolhíveis passam a mostrar a mão ao passar o mouse, como os demais botões.
 - Páginas: Guia PUT, Opções importadas, Operações (tabela e ganhos) e Patrimônio mostram o conteúdo direto na página, sem moldura, sombra e cantos arredondados. Só a Home continua em cartões. Os links do menu seguem funcionando.
 - Dependências: removida a Plotly (`plotly.js-dist-min` e seus tipos), que já não era usada depois da saída da superfície 3D.

@@ -111,7 +111,11 @@ const ReturnCalculator = () => {
         />
       </Box>
 
-      <Grid templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(2, 1fr)' }} gap={{ base: 3, md: 4 }} alignItems="end">
+      <Grid
+        templateColumns={{ base: 'repeat(2, minmax(0, 1fr))', md: 'repeat(3, minmax(0, 1fr))', xl: 'repeat(4, minmax(0, 1fr))' }}
+        gap={{ base: 3, md: 4 }}
+        alignItems="end"
+      >
         <NumberField label="Prêmio por opção" valor={premio} onMudar={setPremio} casas={2} moeda obrigatorio placeholder="R$ 0,00" />
         <NumberField label="Quantidade de opções" valor={qtd} onMudar={setQtd} casas={0} obrigatorio placeholder="ex.: 1.000" />
         <NumberField label="Strike" valor={strike} onMudar={setStrike} casas={2} moeda obrigatorio placeholder="R$ 0,00" />

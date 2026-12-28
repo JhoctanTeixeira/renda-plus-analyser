@@ -426,7 +426,7 @@ const BollingerChart = () => {
   const coresDasOpcoes: CorDaLinhaNoSeletor[] = [
     ...(niveisDaOpcaoNoGrafico.some((n) => n.label === 'Strike') ? [corDaOpcao('strike', 'Strike')] : []),
     ...(niveisDaOpcaoNoGrafico.some((n) => n.label === 'Equilíbrio') ? [corDaOpcao('equilibrio', 'Equilíbrio')] : []),
-    ...(niveisDaCompraNoGrafico.length > 0 ? [corDaOpcao('compraStrike', 'Strike da compra')] : []),
+    ...(niveisDaCompraNoGrafico.length > 0 ? [corDaOpcao('compraStrike', 'Strike da trava')] : []),
   ];
   // Vencimento do simulador no tempo dos candles; nulo quando o ativo do simulador não é o do gráfico
   const vencimentoNoGrafico = useMemo(

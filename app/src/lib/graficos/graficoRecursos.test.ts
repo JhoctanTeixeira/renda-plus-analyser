@@ -27,7 +27,7 @@ describe('rotuloDaOpcao', () => {
 describe('niveisDaCompra', () => {
   it('o strike da compra vira uma linha sólida com o nome dela', () => {
     expect(niveisDaCompra(36.73, '', '#123456')).toEqual([
-      { preco: 36.73, label: 'Strike da compra', titulo: 'Strike da compra', cor: '#123456', estilo: 'solid' },
+      { preco: 36.73, label: 'Strike da trava', titulo: 'Strike da trava', cor: '#123456', estilo: 'solid' },
     ]);
   });
 
