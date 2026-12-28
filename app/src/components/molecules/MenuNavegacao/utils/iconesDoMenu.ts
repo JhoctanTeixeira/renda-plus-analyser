@@ -1,5 +1,5 @@
 import type { IconType } from 'react-icons';
-import { LuBookOpen, LuChartCandlestick, LuHouse, LuListChecks, LuTable, LuWallet } from 'react-icons/lu';
+import { LuBookOpen, LuChartCandlestick, LuHouse, LuLayoutGrid, LuListChecks, LuTable, LuWallet } from 'react-icons/lu';
 
 // Ícone de cada página do menu, pelo caminho (a lista de páginas fica em lib/navegacao)
 const ICONES_DO_MENU: Record<string, IconType> = {
@@ -7,6 +7,7 @@ const ICONES_DO_MENU: Record<string, IconType> = {
   '/': LuHouse,
   '/operacoes': LuListChecks,
   '/opcoes': LuTable,
+  '/grade': LuLayoutGrid,
   '/projecao': LuWallet,
 };
 

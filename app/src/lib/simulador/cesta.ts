@@ -3,6 +3,8 @@ import { position } from '../financas/position';
 import { acharOpcao, estadoDaOpcao, mensagemDaOpcao, mesDoVencimento, type OpcaoImportada } from '../planilha/planilhaOpcoes';
 import { paramsPerna, type ParamsPerna, type PricingParams, type SavedLeg } from './simulator';
 import { strikeSugerido } from './strikes';
+import type { AnaliseDaSerie } from '../mercado/opcoesAnalytics';
+import { volDaBrapi } from './volatilidadeBrapi';
 
 // Opção nova da cesta, com valores de exemplo
 const PERNA_NOVA: SavedLeg = { cv: 'venda', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '37,48', entrada: '0,75', vol: '' };
@@ -54,6 +56,10 @@ const aplicarAlteracaoPerna = (g: SavedLeg, parcial: Partial<SavedLeg>, opcoes: 
 const volDaPlanilha = (g: SavedLeg, opcoes: OpcaoImportada[]): number | null =>
   acharOpcao(opcoes, { tipo: g.tipo, strike: parseBR(g.strike), venc: g.venc })?.volImplicita ?? null;
 
+// Volatilidade de referência da perna sem digitação: a da brapi (PETR4) e, se não houver, a da planilha importada
+const volDeReferencia = (g: SavedLeg, opcoes: OpcaoImportada[], analises: AnaliseDaSerie[]): number | null =>
+  volDaBrapi(g, analises) ?? volDaPlanilha(g, opcoes);
+
 // Preço de entrada vazio usa o prêmio da mesma opção na planilha importada
 const pernaComPremio = (g: SavedLeg, opcoes: OpcaoImportada[]): SavedLeg => {
   if (String(g.entrada).trim() !== '') return g;
@@ -63,8 +69,12 @@ const pernaComPremio = (g: SavedLeg, opcoes: OpcaoImportada[]): SavedLeg => {
 
 // Parâmetros de cada opção da cesta, com o prêmio e a volatilidade da planilha quando houver
 // Cotação e taxa são o que as pernas usam; a posição (quantidade, strike) não entra aqui
-const paramsDaCesta = (pernas: SavedLeg[], p: Pick<PricingParams, 'S' | 'r'>, opcoes: OpcaoImportada[]): ParamsPerna[] =>
-  pernas.map((g) => paramsPerna(pernaComPremio(g, opcoes), p.S, p.r, volDaPlanilha(g, opcoes)));
+const paramsDaCesta = (
+  pernas: SavedLeg[],
+  p: Pick<PricingParams, 'S' | 'r'>,
+  opcoes: OpcaoImportada[],
+  analises: AnaliseDaSerie[] = [],
+): ParamsPerna[] => pernas.map((g) => paramsPerna(pernaComPremio(g, opcoes), p.S, p.r, volDeReferencia(g, opcoes, analises)));
 
 // Resultado de uma opção da cesta no preço S, com os dias úteis informados
 const resultadoDaOpcao = (pp: ParamsPerna, S: number, dias: number): number =>
@@ -95,6 +105,7 @@ export {
   pernaDaOpcao,
   aplicarAlteracaoPerna,
   volDaPlanilha,
+  volDeReferencia,
   pernaComPremio,
   paramsDaCesta,
   resultadoDaOpcao,

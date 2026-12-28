@@ -1,10 +1,13 @@
 import type { PricingParams, SavedLeg } from '../../../../lib/simulador/simulator';
+import type { AnaliseDaSerie } from '../../../../lib/mercado/opcoesAnalytics';
 import type { SavedCurve, SimulatorMode } from '../../../../lib/simulador/curvas';
 
 export type CurvesSimulatorProps = {
   // Cotação do ativo e taxa de juros: o gráfico usa o preço da ação
   mercado: Pick<PricingParams, 'S' | 'r'>;
   pernas: SavedLeg[];
+  // Análises da brapi (volatilidade implícita) das séries da cesta; vazio quando não há
+  analises: AnaliseDaSerie[];
   modo: SimulatorMode;
   onModo: (modo: SimulatorMode) => void;
   curvas: SavedCurve[];

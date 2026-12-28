@@ -10,8 +10,8 @@ type SavedLeg = { cv: 'venda' | 'compra'; qtd: string; tipo: Tipo; venc: string;
 
 // Exemplo inicial de cesta: PUT vendida e PUT comprada. A volatilidade de 32% é um exemplo, para o resultado de hoje não começar zerado
 const DEFAULT_LEGS: SavedLeg[] = [
-  { cv: 'venda', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '37,48', entrada: '0,75', vol: '32' },
-  { cv: 'compra', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '34,73', entrada: '0,20', vol: '32' },
+  { cv: 'venda', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '37,48', entrada: '0,75', vol: '' },
+  { cv: 'compra', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '34,73', entrada: '0,20', vol: '' },
 ];
 
 // Taxa livre de risco do modelo: Selic meta de 13,75% a.a., vigente após o Copom de 4/11/2026

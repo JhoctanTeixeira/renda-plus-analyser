@@ -13,6 +13,7 @@ import { CarregandoBloco } from './components/molecules/CarregandoBloco/Carregan
 // Páginas que não são a inicial carregam só quando o usuário as abre, para reduzir o primeiro carregamento
 const GuidePage = lazy(() => import('./pages/GuidePage').then((m) => ({ default: m.GuidePage })));
 const OptionsPage = lazy(() => import('./pages/OptionsPage').then((m) => ({ default: m.OptionsPage })));
+const GradePage = lazy(() => import('./pages/GradePage').then((m) => ({ default: m.GradePage })));
 const OperationsPage = lazy(() => import('./pages/OperationsPage').then((m) => ({ default: m.OperationsPage })));
 const ProjectionPage = lazy(() => import('./pages/ProjectionPage').then((m) => ({ default: m.ProjectionPage })));
 
@@ -31,6 +32,7 @@ const App = () => (
                     <Route path="/guia" element={<GuidePage />} />
                     <Route path="/operacoes" element={<OperationsPage />} />
                     <Route path="/opcoes" element={<OptionsPage />} />
+                    <Route path="/grade" element={<GradePage />} />
                     <Route path="/projecao" element={<ProjectionPage />} />
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>

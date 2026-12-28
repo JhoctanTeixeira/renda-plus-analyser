@@ -7,7 +7,7 @@ type RespostaHistorico = { results?: { historicalDataPrice?: PriceHistory[] }[] 
 type PriceHistory = { date: number; open: number; high: number; low: number; close: number; volume?: number };
 
 // Cliente da brapi, criado pelo cliente HTTP genérico (lib/http). Novas APIs usam o mesmo padrão.
-const brapi = createHttpClient({ baseURL: 'https://brapi.dev/api' });
+export const brapi = createHttpClient({ baseURL: 'https://brapi.dev/api' });
 
 // Cotação do ativo: preço atual, nome, logo e variação do dia (sem o histórico, resposta leve)
 const fetchCotacao = (ticker: string, signal?: AbortSignal): Promise<RespostaCotacao> =>

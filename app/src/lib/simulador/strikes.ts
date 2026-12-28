@@ -30,8 +30,7 @@ const strikesForAsset = (ativo: string, S: number, importados: number[] = []): n
 const DESLOCAMENTO_STRIKE_SUGERIDO = 2;
 
 // Strike da lista mais próximo do alvo
-const strikeMaisProximo = (lista: number[], alvo: number): number =>
-  lista.reduce((a, b) => (Math.abs(b - alvo) < Math.abs(a - alvo) ? b : a));
+const strikeMaisProximo = (lista: number[], alvo: number): number => lista.reduce((a, b) => (Math.abs(b - alvo) < Math.abs(a - alvo) ? b : a));
 
 // Strike sugerido: o da lista mais próximo de R$ 2,00 abaixo da cotação
 const strikeSugerido = (lista: number[], S: number): number => strikeMaisProximo(lista, S - DESLOCAMENTO_STRIKE_SUGERIDO);

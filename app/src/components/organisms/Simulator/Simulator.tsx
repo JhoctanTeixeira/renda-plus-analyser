@@ -23,6 +23,10 @@ const Simulator = () => {
     curvas,
     setCurvas,
     pernas,
+    analises,
+    opcoesVencimento,
+    strikesDaBrapi,
+    carregandoAnalises,
     removerPerna,
     alterarPerna,
     escolherImportada,
@@ -115,6 +119,10 @@ const Simulator = () => {
 
       {mercado ? (
         <BasketSimulator
+          analises={analises}
+          carregandoAnalises={carregandoAnalises}
+          opcoesVencimento={opcoesVencimento}
+          strikesDaBrapi={strikesDaBrapi}
           mostrarGrafico={mostrarGrafico}
           onMostrarGrafico={setMostrarGrafico}
           pernas={pernas}
@@ -156,6 +164,7 @@ const Simulator = () => {
               <CurvesSimulator
                 mercado={mercado}
                 pernas={pernas}
+                analises={analises}
                 modo={modo}
                 onModo={setModo}
                 curvas={curvas}
@@ -171,6 +180,7 @@ const Simulator = () => {
             ) : vendaTrava ? (
               <TravaSimulator
                 parametros={mercado}
+                analises={analises}
                 venda={vendaTrava}
                 compra={pernaCompra}
                 origemCompra={origemPernaCompra}

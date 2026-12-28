@@ -5,12 +5,19 @@ import { CheckboxField } from '../../atoms/CheckboxField/CheckboxField';
 import { InfoTooltip } from '../../atoms/InfoTooltip/InfoTooltip';
 import { QuoteTable } from '../QuoteTable/QuoteTable';
 import { BasketOperacao } from './BasketOperacao/BasketOperacao';
+import { chaveDaSerie, simboloDaBrapi } from '../../../lib/simulador/volatilidadeBrapi';
+import { serieDoStrike } from '../../../lib/simulador/cestaBrapi';
+import { parseBR } from '../../../lib/formatacao/numbers';
 import { COLUNAS_DA_OPERACAO } from './BasketOperacao/types/BasketOperacao.types';
 import type { BasketSimulatorProps } from './types/BasketSimulator.types';
 
 // Opções da simulação, no formato do opcoes.net: uma linha por opção, operação editável antes da cotação e total no rodapé.
 // Fica acima das visões de gráfico e serve de entrada para o 3D, o preço × volatilidade e a trava.
 const BasketSimulator = ({
+  analises,
+  carregandoAnalises,
+  opcoesVencimento,
+  strikesDaBrapi,
   mostrarGrafico,
   onMostrarGrafico,
   pernas,
@@ -24,6 +31,7 @@ const BasketSimulator = ({
   onRemover,
 }: BasketSimulatorProps) => {
   // Grupos da cotação começam ocultos; o usuário mostra cada um pelo checkbox
+  const seriesDaLinha = (i: number) => strikesDaBrapi[chaveDaSerie(pernas[i].tipo, pernas[i].venc)];
   const [gruposVisiveis, setGruposVisiveis] = useState({ ultimoNegocio: false, volatilidadeEGregas: false });
   // Único botão de adicionar: aparece no cabeçalho da tabela e, sem opções, ao lado da mensagem
   const botaoAdicionar = (
@@ -75,6 +83,10 @@ const BasketSimulator = ({
               numero={i + 1}
               opcao={pernas[i]}
               opcoesImportadas={opcoes}
+              opcoesVencimento={opcoesVencimento}
+              strikesDisponiveis={seriesDaLinha(i)?.map((s) => s.strike)}
+              codigoDaBrapi={serieDoStrike(seriesDaLinha(i) ?? [], parseBR(pernas[i].strike))?.simbolo ?? simboloDaBrapi(pernas[i], analises)}
+              codigoCarregando={carregandoAnalises}
               onAlterar={(parcial) => onAlterar(i, parcial)}
               onEscolherImportada={(importada) => onEscolherImportada(i, importada)}
             />

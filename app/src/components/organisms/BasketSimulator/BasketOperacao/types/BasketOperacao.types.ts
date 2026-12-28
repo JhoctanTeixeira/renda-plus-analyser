@@ -5,6 +5,14 @@ export type BasketOperacaoProps = {
   numero: number;
   opcao: SavedLeg;
   opcoesImportadas: OpcaoImportada[];
+  // Vencimentos do seletor: os da brapi (PETR4) ou os da plataforma
+  opcoesVencimento: { valor: string; label: string }[];
+  // Strikes negociados da série, da brapi; sem eles, o strike é digitado
+  strikesDisponiveis?: number[];
+  // Ticker da brapi da série, quando ela existe no strike escolhido
+  codigoDaBrapi: string | null;
+  // Brapi ainda carregando: o código fica vazio, sem mostrar Manual
+  codigoCarregando: boolean;
   onAlterar: (parcial: Partial<SavedLeg>) => void;
   onEscolherImportada: (opcaoImportada: OpcaoImportada) => void;
 };

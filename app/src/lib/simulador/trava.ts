@@ -1,3 +1,4 @@
+import type { AnaliseDaSerie } from '../mercado/opcoesAnalytics';
 import { formatNumber, parseBR } from '../formatacao/numbers';
 import { curvasDaCesta, paramsDaCesta, type PontoDaCurva } from './cesta';
 import { bs } from '../financas/blackScholes';
@@ -73,8 +74,13 @@ export const pernaTravaDe = (perna: SavedLeg): PernaTrava => ({
 });
 
 // Parâmetros das duas pernas, na ordem [venda, compra]
-export const paramsDaTrava = (pernas: SavedLeg[], p: Pick<PricingParams, 'S' | 'r'>, opcoes: OpcaoImportada[]): [ParamsPerna, ParamsPerna] => {
-  const [venda, compra] = paramsDaCesta(pernas, p, opcoes);
+export const paramsDaTrava = (
+  pernas: SavedLeg[],
+  p: Pick<PricingParams, 'S' | 'r'>,
+  opcoes: OpcaoImportada[],
+  analises: AnaliseDaSerie[] = [],
+): [ParamsPerna, ParamsPerna] => {
+  const [venda, compra] = paramsDaCesta(pernas, p, opcoes, analises);
   return [venda, compra];
 };
 

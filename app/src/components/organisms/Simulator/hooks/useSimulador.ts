@@ -5,14 +5,13 @@ import { strikesForAsset, strikesParaEscolha } from '../../../../lib/simulador/s
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';
 import { DEFAULT_LEGS, simulatorParams, taxaDeJuros, type SavedLeg } from '../../../../lib/simulador/simulator';
-import {
-  PERNA_NOVA,
-  aplicarAlteracaoPerna,
-  novaPernaParaCotacao,
-  pernaComPremio,
-  pernaDaOpcao,
-  volDaPlanilha,
-} from '../../../../lib/simulador/cesta';
+import { volDeReferencia } from '../../../../lib/simulador/cesta';
+import { opcoesDeVencimentoBrapi, opcoesVencimento } from '../../../../lib/simulador/vencimentos';
+import { useSeriesDaBrapiPorSerie, useVencimentosDaBrapi } from '../../../../lib/mercado/hooks/useOpcoesDaBrapi';
+import { ajustarStrikeNaBrapi } from '../../../../lib/simulador/cestaBrapi';
+import { chaveDaSerie, paraDataIso } from '../../../../lib/simulador/volatilidadeBrapi';
+import { useAnaliseOpcoes } from '../../../../lib/mercado/hooks/useAnaliseOpcoes';
+import { PERNA_NOVA, aplicarAlteracaoPerna, novaPernaParaCotacao, pernaComPremio, pernaDaOpcao } from '../../../../lib/simulador/cesta';
 import {
   PERNA_COMPRA_PADRAO,
   chaveDaVendaTrava,
@@ -44,7 +43,9 @@ const useSimulador = () => {
   const setModo = (novo: SimulatorMode) => dispatch(definirModo(novo));
   const setPernaCompraTrava = (nova: PernaCompraTrava, chaveDaVenda: string) => dispatch(definirPernaCompraTrava({ compra: nova, chaveDaVenda }));
   const [curvas, setCurvas] = usePersistido<SavedCurve[]>('simulador-curvas-v1', DEFAULT_CURVES);
-  const [pernas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
+  // A coluna de volatilidade digitada saiu da cesta: a volatilidade salva nas pernas antigas é ignorada (a da brapi, da planilha ou a implícita vale)
+  const [pernasGuardadas, setPernas] = usePersistido<SavedLeg[]>('simulador-basket-v1', DEFAULT_LEGS);
+  const pernasSemVol = useMemo(() => pernasGuardadas.map((g) => ({ ...g, vol: '' })), [pernasGuardadas]);
   // A planilha importada fica só nesta sessão do navegador: some ao fechar a aba
   const [status, setStatus] = useState('');
   const { simbolo, cotacao: cotacaoAtual, taxaBase, opcoes } = useMercado();
@@ -57,17 +58,38 @@ const useSimulador = () => {
   const mercado = useMemo(() => (S > 0 ? { S, r } : null), [S, r]);
   const strikesImportados = useMemo(() => opcoes.map((opcao) => opcao.strike), [opcoes]);
 
-  // Linhas e totais da cesta, que precisam da cotação para calcular
-  const linhas = useMemo(() => (mercado ? linhasDaCesta(pernas, mercado, opcoes) : []), [mercado, pernas, opcoes]);
+  // Séries da brapi (strike e ticker) de cada opção da cesta e da opção nova: o seletor de strike mostra só elas
+  const seriesDaBrapi = useSeriesDaBrapiPorSerie(
+    simbolo,
+    [...pernasSemVol, PERNA_NOVA].map((g) => ({ tipo: g.tipo, venc: g.venc })),
+    mercado !== null,
+  );
+  // Strike fora da lista da brapi vai para o sugerido (cotação menos R$ 2)
+  const pernas = useMemo(
+    () => pernasSemVol.map((g) => ajustarStrikeNaBrapi(g, seriesDaBrapi[chaveDaSerie(g.tipo, g.venc)], S)),
+    [pernasSemVol, seriesDaBrapi, S],
+  );
+  // Análises da brapi (volatilidade implícita e gregas) dos vencimentos da cesta; só PETR4 sem token
+  const vencimentosIso = useMemo(() => [...new Set(pernas.map((g) => paraDataIso(g.venc)))], [pernas]);
+  const { analises, carregando: carregandoAnalises } = useAnaliseOpcoes(simbolo, vencimentosIso, mercado !== null);
+  // Seletor de vencimento: datas negociadas da brapi para PETR4; sem elas, a lista da plataforma
+  const vencimentosBrapi = useVencimentosDaBrapi(simbolo, mercado !== null);
+  const opcoesDeVencimento = useMemo(
+    () => (vencimentosBrapi && vencimentosBrapi.length > 0 ? opcoesDeVencimentoBrapi(vencimentosBrapi) : opcoesVencimento()),
+    [vencimentosBrapi],
+  );
+  // Strikes negociados da opção nova, da brapi quando disponíveis
+  const strikesBrapiNova = seriesDaBrapi[chaveDaSerie(PERNA_NOVA.tipo, PERNA_NOVA.venc)]?.map((s) => s.strike);
+  const linhas = useMemo(() => (mercado ? linhasDaCesta(pernas, mercado, opcoes, analises) : []), [mercado, pernas, opcoes, analises]);
   const totais = useMemo(() => totaisDaCesta(linhas), [linhas]);
 
   // A primeira opção é a posição de referência: o 3D, o preço × volatilidade e a trava usam ela
   const referencia = useMemo(() => (pernas[0] ? pernaComPremio(pernas[0], opcoes) : null), [pernas, opcoes]);
   const p = useMemo(
-    () => (mercado && referencia ? simulatorParams(referencia, mercado.S, mercado.r, volDaPlanilha(referencia, opcoes)) : null),
-    [mercado, referencia, opcoes],
+    () => (mercado && referencia ? simulatorParams(referencia, mercado.S, mercado.r, volDeReferencia(referencia, opcoes, analises)) : null),
+    [mercado, referencia, opcoes, analises],
   );
-  const codigoReferencia = referencia ? (codigoDaOpcao(referencia, opcoes) ?? '') : '';
+  const codigoReferencia = referencia ? (codigoDaOpcao(referencia, opcoes, analises) ?? '') : '';
 
   // Trava: a venda é a primeira opção quando ela é uma PUT vendida com preço de entrada
   const vendaTrava = useMemo<SavedLeg | null>(
@@ -130,7 +152,12 @@ const useSimulador = () => {
   // Opção nova com o strike sugerido para a cotação, entre os strikes do tipo e vencimento de exemplo
   const adicionarPerna = () => {
     const disponiveis = mercado
-      ? strikesParaEscolha(strikesForAsset(simbolo, mercado.S, strikesImportados), opcoes, PERNA_NOVA.tipo, PERNA_NOVA.venc)
+      ? strikesParaEscolha(
+          strikesBrapiNova?.length ? strikesBrapiNova : strikesForAsset(simbolo, mercado.S, strikesImportados),
+          opcoes,
+          PERNA_NOVA.tipo,
+          PERNA_NOVA.venc,
+        )
       : [];
     setPernas([...pernas, novaPernaParaCotacao(S, disponiveis)]);
   };
@@ -144,6 +171,10 @@ const useSimulador = () => {
   return {
     visao,
     setVisao,
+    analises,
+    opcoesVencimento: opcoesDeVencimento,
+    strikesDaBrapi: seriesDaBrapi,
+    carregandoAnalises,
     modo,
     setModo,
     curvas,

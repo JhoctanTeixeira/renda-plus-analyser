@@ -3,7 +3,16 @@ import { strikesParaEscolha } from './strikes';
 import type { OpcaoImportada } from '../planilha/planilhaOpcoes';
 
 const opcao = (strike: number, tipo: 'put' | 'call', mes: number): OpcaoImportada => ({
-  ticker: 'PETRN' + strike, tipo, mes, strike, situacao: null, premio: 1, volImplicita: null, negocios: null, precoAcao: 40, dataUltimoNegocio: null,
+  ticker: 'PETRN' + strike,
+  tipo,
+  mes,
+  strike,
+  situacao: null,
+  premio: 1,
+  volImplicita: null,
+  negocios: null,
+  precoAcao: 40,
+  dataUltimoNegocio: null,
 });
 
 describe('strikesParaEscolha', () => {

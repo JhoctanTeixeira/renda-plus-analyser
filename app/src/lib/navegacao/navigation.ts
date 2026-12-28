@@ -4,6 +4,7 @@ const MENU_ITEMS = [
   { caminho: '/', label: 'Home' },
   { caminho: '/operacoes', label: 'Operações' },
   { caminho: '/opcoes', label: 'Opções' },
+  { caminho: '/grade', label: 'Grade de opções' },
   { caminho: '/projecao', label: 'Patrimônio' },
 ] as const;
 

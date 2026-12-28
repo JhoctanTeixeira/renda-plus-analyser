@@ -18,11 +18,11 @@ import { PernaCompraTrava } from '../../molecules/PernaCompraTrava/PernaCompraTr
 import type { TravaSimulatorProps } from './types/TravaSimulator.types';
 
 // Trava de baixa de PUT: a venda é a primeira opção da cesta, e a compra é a única perna escolhida aqui
-const TravaSimulator = ({ parametros, venda, compra, origemCompra, onCompra }: TravaSimulatorProps) => {
+const TravaSimulator = ({ parametros, analises, venda, compra, origemCompra, onCompra }: TravaSimulatorProps) => {
   const { opcoes } = useMercado();
   const opcoesDoVencimento = opcoes.filter((o) => o.tipo === 'put' && o.vencimento === venda.venc);
   const pernas = montarTrava(venda, compra);
-  const params = paramsDaTrava(pernas, parametros, opcoes);
+  const params = paramsDaTrava(pernas, parametros, opcoes, analises);
   const resultado = calcularTrava(pernaTravaDe(pernas[0]), pernaTravaDe(pernas[1]));
   const curvas = curvasDaTrava(params, parametros.S);
 

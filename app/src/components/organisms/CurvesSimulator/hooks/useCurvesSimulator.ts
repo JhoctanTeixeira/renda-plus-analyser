@@ -11,12 +11,12 @@ import type { UseCurvesSimulatorArgs } from '../types/useCurvesSimulator.types';
 const VOLATILIDADE_PADRAO = 0.32;
 
 // Estado do gráfico de curvas: controles de tempo e volatilidade, curvas somadas entre as opções e edição da lista de curvas
-const useCurvesSimulator = ({ mercado, pernas, modo, curvas, onCurvas, dataInicial }: UseCurvesSimulatorArgs) => {
+const useCurvesSimulator = ({ mercado, pernas, analises, modo, curvas, onCurvas, dataInicial }: UseCurvesSimulatorArgs) => {
   const { opcoes } = useMercado();
   // Parâmetros de cada opção da cesta, com o vencimento dela para as curvas por data
   const pernasDoGrafico = useMemo<PernaCurva[]>(
-    () => paramsDaCesta(pernas, mercado, opcoes).map((parametros, i) => ({ ...parametros, venc: pernas[i].venc })),
-    [pernas, mercado, opcoes],
+    () => paramsDaCesta(pernas, mercado, opcoes, analises).map((parametros, i) => ({ ...parametros, venc: pernas[i].venc })),
+    [pernas, mercado, opcoes, analises],
   );
   // Dias corridos depois da data inicial, escolhidos no controle de tempo, até o vencimento mais distante
   const [deslocamento, setDeslocamento] = useState(0);
@@ -49,7 +49,7 @@ const useCurvesSimulator = ({ mercado, pernas, modo, curvas, onCurvas, dataInici
   );
 
   // Ticker de cada opção (ou "Opção n" quando digitada à mão), para os títulos das colunas de volatilidade
-  const rotulosDasOpcoes = useMemo(() => pernas.map((g, i) => codigoDaOpcao(g, opcoes) ?? `Opção ${i + 1}`), [pernas, opcoes]);
+  const rotulosDasOpcoes = useMemo(() => pernas.map((g, i) => codigoDaOpcao(g, opcoes, analises) ?? `Opção ${i + 1}`), [pernas, opcoes, analises]);
 
   const alterar = (i: number, parcial: Partial<SavedCurve>) => onCurvas(curvas.map((c, idx) => (idx === i ? { ...c, ...parcial } : c)));
 

@@ -1,7 +1,9 @@
 import { parseBR } from '../formatacao/numbers';
 import { acharOpcao, type OpcaoImportada } from '../planilha/planilhaOpcoes';
 import { cotacaoDaOpcao, type LinhaCotacao } from './cotacaoOpcao';
-import { pernaComPremio, volDaPlanilha } from './cesta';
+import { pernaComPremio, volDeReferencia } from './cesta';
+import { simboloDaBrapi } from './volatilidadeBrapi';
+import type { AnaliseDaSerie } from '../mercado/opcoesAnalytics';
 import { paramsPerna, type PricingParams, type SavedLeg } from './simulator';
 
 // Uma opção da cesta na tabela: a linha da cotação e as gregas por opção, como na corretora.
@@ -25,12 +27,13 @@ const opcaoImportadaDaPerna = (g: SavedLeg, opcoes: OpcaoImportada[]): OpcaoImpo
   return acharOpcao(opcoes, { tipo: g.tipo, strike, venc: g.venc }) ?? null;
 };
 
-// Ticker da opção da cesta, ou null quando ela é digitada à mão
-export const codigoDaOpcao = (g: SavedLeg, opcoes: OpcaoImportada[]): string | null => opcaoImportadaDaPerna(g, opcoes)?.ticker ?? null;
+// Ticker da opção da cesta (planilha ou brapi), ou null quando ela é digitada à mão
+export const codigoDaOpcao = (g: SavedLeg, opcoes: OpcaoImportada[], analises: AnaliseDaSerie[] = []): string | null =>
+  opcaoImportadaDaPerna(g, opcoes)?.ticker ?? simboloDaBrapi(g, analises);
 
 // Linha da cesta: a cotação da opção, com as mesmas funções usadas pela trava e pelos gráficos
-const linhaDaPerna = (g: SavedLeg, S: number, r: number, opcoes: OpcaoImportada[]): LinhaDaCesta => {
-  const pp = paramsPerna(pernaComPremio(g, opcoes), S, r, volDaPlanilha(g, opcoes));
+const linhaDaPerna = (g: SavedLeg, S: number, r: number, opcoes: OpcaoImportada[], analises: AnaliseDaSerie[]): LinhaDaCesta => {
+  const pp = paramsPerna(pernaComPremio(g, opcoes), S, r, volDeReferencia(g, opcoes, analises));
   const parametros: PricingParams = {
     tipo: pp.tipo,
     S,
@@ -56,8 +59,12 @@ const linhaDaPerna = (g: SavedLeg, S: number, r: number, opcoes: OpcaoImportada[
 };
 
 // Linhas da cesta, na ordem das opções
-export const linhasDaCesta = (pernas: SavedLeg[], p: Pick<PricingParams, 'S' | 'r'>, opcoes: OpcaoImportada[]): LinhaDaCesta[] =>
-  pernas.map((g) => linhaDaPerna(g, p.S, p.r, opcoes));
+export const linhasDaCesta = (
+  pernas: SavedLeg[],
+  p: Pick<PricingParams, 'S' | 'r'>,
+  opcoes: OpcaoImportada[],
+  analises: AnaliseDaSerie[] = [],
+): LinhaDaCesta[] => pernas.map((g) => linhaDaPerna(g, p.S, p.r, opcoes, analises));
 
 // Rodapé: o total soma o fluxo; delta, gama e theta são ponderados pela quantidade de cada opção
 export const totaisDaCesta = (linhas: LinhaDaCesta[]): TotaisDaCesta =>
