@@ -3,7 +3,7 @@ import { WealthProjection } from '../components/organisms/WealthProjection/Wealt
 
 // Página exclusiva da projeção: a projeção de patrimônio ocupa a largura toda
 const ProjectionPage = () => (
-  <AnchorSection id="projecao">
+  <AnchorSection id="projecao" semCartao>
     <WealthProjection />
   </AnchorSection>
 );

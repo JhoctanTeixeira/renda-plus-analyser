@@ -7,4 +7,6 @@ export type AnchorSectionProps = {
   largura?: 'inteira' | 'metade' | 'ultrawide';
   // Sem padding do cartão: o conteúdo cuida do próprio espaçamento (ex.: gráfico)
   semPadding?: boolean;
+  // Sem cartão: a seção fica direto na página, sem moldura nem brilho. Use quando o conteúdo já se organiza sozinho
+  semCartao?: boolean;
 };

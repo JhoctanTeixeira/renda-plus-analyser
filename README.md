@@ -2,7 +2,7 @@
 
 > Ferramenta pessoal para acompanhar operações com opções da B3 (PUT vendida com garantia na renda fixa) e calcular o retorno com juros da Renda Plus.
 
-Última atualização: 2026-12-18
+Última atualização: 2026-12-28
 
 ## 🧭 Visão geral
 
@@ -14,6 +14,7 @@ flowchart LR
     SITE --> P3["📒 Operações e ganhos"]:::page
     SITE --> P4["📋 Opções importadas"]:::page
     SITE --> P5["💰 Patrimônio"]:::page
+    SITE --> P6["📊 Grade de opções"]:::page
     SITE --> DADOS[("💾 Dados só no seu navegador")]:::store
 
     classDef user fill:#facc15,stroke:#a16207,color:#111,stroke-width:2px
@@ -30,11 +31,12 @@ flowchart LR
 | 🏠 **Home** | `/` | Topo (ticker, cotação e taxa de juros só para leitura, alterada nos campos de taxa das seções), gráfico de Bollinger com candles (abas de tickers, começando por PETR4, com + para adicionar PETR4, MGLU3, VALE3 e ITUB4, os gratuitos da brapi; barra de tempo com 9 períodos, de 1 dia a máximo, cada um com seu tamanho de candle), simulador de opções e calculadora de retorno. Camadas do gráfico incluem a linha do petróleo WTI (EIA, em escala própria, com chave em `VITE_EIA_API_KEY`) e o editor de indicadores (Valores, Estilo e Visibilidade por período) |
 | 📒 **Operações** | `/operacoes` | Tabela de operações de PUT e o resumo dos ganhos, logo abaixo |
 | 📋 **Opções** | `/opcoes` | Opções importadas da planilha da B3, com busca, filtros, ordenação e paginação (10, 20, 50 ou 100 linhas por página) |
+| 📊 **Grade de opções** | `/grade` | Cadeia de opções da PETR4 pela brapi, só para leitura. Sem token da brapi, as análises existem só para PETR4 |
 | 💰 **Patrimônio** | `/projecao` | Projeção de patrimônio mês a mês, com SELIC convertida para o mês |
 
 ## 🧮 Simulador de opções
 
-Dentro da Home, a tabela de opções fica sempre visível, no formato do opcoes.net: uma linha por opção, com C/V, quantidade, tipo, vencimento, strike, código da planilha e preço de entrada à esquerda; preço simulado, último negócio, volatilidade e gregas à direita; e o total e as gregas somadas no rodapé. A primeira opção é a posição de referência das visões 3D, Preço × vol. e Trava.
+Dentro da Home, a tabela de opções fica sempre visível, no formato do opcoes.net: uma linha por opção, com C/V, quantidade, tipo, vencimento, strike, código da planilha e preço de entrada à esquerda; preço simulado, último negócio, volatilidade e gregas à direita; e o total e as gregas somadas no rodapé. A primeira opção é a perna vendida da Trava.
 
 Abaixo da tabela, as visões (o gráfico só aparece depois que você escolhe uma):
 
@@ -50,7 +52,7 @@ A volatilidade é digitada, ou vem da planilha importada quando a opção corres
 ```mermaid
 flowchart TB
     subgraph UI["🎨 Interface"]
-        PAG["📄 Páginas<br/>só montam os cartões"]:::page
+        PAG["📄 Páginas<br/>só montam as seções"]:::page
         ORG["🧩 Organismos<br/>seções com estado"]:::org
         MOL["🔹 Moléculas<br/>explicações, cabeçalhos, gráficos"]:::mol
         ATO["⚛️ Átomos<br/>campos e tabelas"]:::atom
@@ -87,7 +89,7 @@ Detalhes de rotas, componentes e fluxo de dados estão em [docs/arquitetura.md](
 | 🗄️ Dados de mercado | TanStack Query 5 (cache), axios (camada HTTP genérica) |
 | 📋 Tabelas | TanStack Table 8 (ordenação e filtros) |
 | 🔤 Fonte | Fira Code, única do site |
-| 🧪 Qualidade | Vitest (101 testes da lógica) e oxlint |
+| 🧪 Qualidade | Vitest (415 testes da lógica) e oxlint |
 
 ## 🚀 Como rodar
 

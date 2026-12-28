@@ -6,10 +6,10 @@ import { OperationsTable } from '../components/organisms/OperationsTable/Operati
 // Página das operações: a tabela de operações e, logo abaixo, o resumo dos ganhos (âncora #ganhos)
 const OperationsPage = () => (
   <Flex direction="column" gap={{ base: 6, md: 5 }}>
-    <AnchorSection id="operacoes">
+    <AnchorSection id="operacoes" semCartao>
       <OperationsTable />
     </AnchorSection>
-    <AnchorSection id="ganhos">
+    <AnchorSection id="ganhos" semCartao>
       <EarningsSummary />
     </AnchorSection>
   </Flex>

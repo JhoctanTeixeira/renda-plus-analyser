@@ -12,9 +12,9 @@ O código fica em `app/` (Vite + React 19 + TypeScript).
 
 - **Chakra UI v3**: sistema principal de componentes (`Box`, `Flex`, `Grid`, `Stack`, `Button`, `Input`, `Heading`, `Text`).
 - **next-themes**: guarda e aplica o modo claro e escuro (classe `dark` ou `light` no `<html>`), como o Chakra v3 recomenda.
-- **Rotas (react-router)**: a Home (`/`) reúne gráfico, simulador e calculadora. Cada outra página tem rota própria: Guia PUT (`/guia`), Operações com ganhos (`/operacoes`), Opções importadas (`/opcoes`) e Patrimônio (`/projecao`). O menu mostra só páginas; seções como Simulador, Calculadora e Ganhos não têm item próprio. O Netlify manda todo endereço para o `index.html` (`netlify.toml`).
+- **Rotas (react-router)**: a Home (`/`) reúne gráfico, simulador e calculadora. Cada outra página tem rota própria: Guia PUT (`/guia`), Operações com ganhos (`/operacoes`), Opções importadas (`/opcoes`), Grade de opções (`/grade`) e Patrimônio (`/projecao`). O menu mostra só páginas; seções como Simulador, Calculadora e Ganhos não têm item próprio. O Netlify manda todo endereço para o `index.html` (`netlify.toml`).
 - **react-icons**: conjunto Lucide (`react-icons/lu`). Não misturar outros conjuntos.
-- **lightweight-charts**: gráfico de candles e bandas. **plotly.js-dist-min**: superfície 3D, carregado sob demanda (`import()`).
+- **lightweight-charts**: gráfico de candles e bandas.
 - **@chakra-ui/charts** (sobre **Recharts** 3): gráficos de linha, como a evolução do patrimônio. Usa `Chart.Root`, `useChart`, `Chart.Legend` e `Chart.Tooltip`, com cores pelos tokens do tema. O gráfico fica dentro de `ResponsiveContainer`.
 - **Fira Code** (`@fontsource-variable/fira-code`): fonte única do site, empacotada no projeto.
 - **Vitest**: testes das fórmulas em `src/lib`.
@@ -47,7 +47,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 - Texto sobre fundo com contraste de pelo menos 4,5:1; elementos gráficos com pelo menos 3:1, nos dois modos.
 - **Ganho e perda** usam os tokens `ganho` e `perda` (`fg` para texto, `solid` para barras), definidos em `src/theme.ts` por modo. `corDoValor()` já devolve esses tokens. Não usar `green`/`red` para sinalizar valor.
 - Paleta segura para daltonismo (Okabe-Ito): azul para ganho e vermelhão para perda. Não usar verde e vermelho como par de sinal. A cor nunca é o único sinal: o valor e o estado sempre aparecem escritos.
-- Séries de gráfico usam `COR_SERIES` (`src/lib/constants.ts`), na ordem de uso. Cada cor atende 3:1 nos dois modos. Gráfico 3D usa escala `Viridis`, não `Jet`.
+- Séries de gráfico usam `COR_SERIES` (`src/lib/constants.ts`), na ordem de uso. Cada cor atende 3:1 nos dois modos.
 - Ao escolher uma cor nova, calcular o contraste contra `COR_FUNDO.claro` e `COR_FUNDO.escuro` antes de usar.
 
 ## Tipografia
@@ -63,7 +63,7 @@ Antes de considerar uma mudança pronta: `npm run build`, `npm run lint` e `npx 
 ## Layout e padrões
 
 - Cabeçalho de cada cartão com `SectionHeader` (`molecules/`): título principal em caixa alta pequena (`Heading` com `textTransform="uppercase"`, `size` sm no celular e md no desktop) e, logo abaixo, um subtítulo curto em `fg.muted`. O texto do título segue com iniciais maiúsculas (ex.: "Simulador de Opções"); a caixa alta é só de exibição. Subtítulos de blocos internos do cartão continuam `Heading size="md" mb={2}`. Largura máxima de 1440px (já no `Layout`).
-- Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Espaçamento interno `gap={5}`. No celular, todo cartão, inclusive o gráfico, fica dentro da margem da página, com espaço igual nas quatro pontas (margem lateral e entre cartões), padding interno `p={3}`, cantos arredondados (`xl`) e brilho verde (token `brilhoVerde`).
+- Cartões: `AnchorSection` com `largura="inteira"` (padrão) ou `"metade"` (duas colunas em telas médias ou maiores). Seção sem moldura, que fica direto na página (conteúdo que já se organiza sozinho), usa `semCartao`: sem borda, sombra nem cantos arredondados. Guia PUT, Opções, Operações (tabela e ganhos) e Patrimônio usam `semCartao`; só a Home continua em cartões. Espaçamento interno `gap={5}`. No celular, todo cartão, inclusive o gráfico, fica dentro da margem da página, com espaço igual nas quatro pontas (margem lateral e entre cartões), padding interno `p={3}`, cantos arredondados (`xl`) e brilho verde (token `brilhoVerde`).
 - Ordem dentro do cartão: título e subtítulo → `Explanation` recolhida, logo abaixo do título → campos (agrupados) → resultado (`Kpi`, em destaque) → tabelas e gráficos → ações secundárias (ex.: "Limpar campos", ao lado do seletor de visão).
 - Campos de formulário: sempre `TextField` (texto) ou `NumberField` (número, com rótulo acima). Número sem rótulo, em tabela ou barra de controles: `NumericInput`. Texto sem rótulo em tabela: `TextInput`. Cor: `ColorPicker` (átomo com o seletor de cor do Chakra). Os dois são texto, formatados ao sair do campo (`formatInput`). **Nunca usar `type="number"`** (mostra "5000" e "13.75" sem formatação).
 - **Espaçamento em escala**: só os valores 1, 2, 3, 4 e 5 do Chakra (`gap`, `p`, `m`), sem `px` e sem valores soltos. Papel de cada um:
@@ -195,7 +195,7 @@ Pedidos que se repetiram ao longo do trabalho e viram regra:
 - **Acordeões e ações**: o botão que abre e fecha não contém outros botões. Ação de um item (ex.: remover) fica ao lado do acordeão, com ícone e nome acessível. Itens repetidos têm título curto e claro (ex.: "Opção 1"), não um resumo que repete os campos.
 - **Textos para leigos**: português simples, sem jargão solto. Termo novo que não seja óbvio ganha uma explicação. Trocar "perna" por "opção" nos textos da cesta.
 - **Destaque**: áreas de destaque (gráficos de simulação, indicadores principais) usam borda `pastelGreen.solid` com o token `bg.subtle` por fora. Uma moldura só envolve um conjunto de controles e gráfico: não criar molduras separadas dentro dela.
-- **Gráficos do simulador**: o gráfico só aparece depois que a visão (2D, 3D ou Basket) é escolhida, com um aviso no lugar. Os campos de posição ficam visíveis o tempo todo.
+- **Gráficos do simulador**: o gráfico só aparece depois que a visão (2D ou Trava) é escolhida, com um aviso no lugar. Os campos de posição ficam visíveis o tempo todo.
 - **Controles de tempo e volatilidade**: "Passagem do tempo" tem controle de data entre a data inicial (último negócio da opção importada, ou hoje) e o vencimento; "Variação da volatilidade" tem controle de volatilidade em percentual. O gráfico muda conforme o controle.
 - **Cores configuráveis**: toda linha de indicador, camada ou série de comparação do gráfico (inclusive as novas) tem cor escolhível em dois lugares: na lista de camadas ou indicadores do modal (`cores`) e no botão de configuração da linha na legenda, que abre o editor de cores. A cor padrão fica em `CORES_DAS_LINHAS_PADRAO` (ou `PALETA_INDICADORES`), e a cor escolhida é salva. Série sem essa opção não está pronta.
 - **Números que mudam**: valor recalculado em tabela pisca uma vez em verde (`CelulaPiscante`, que não pisca na primeira exibição). Resultados em destaque (`Kpi` com `numero`) contam até o novo valor. Números em tabela alinham à direita, e variações têm sinal "+" quando positivas (`comSinal`). Máximo e mínimo de uma coluna são marcados com "máx." e "mín." (`extremosDaLista`). Os três efeitos respeitam "reduzir movimento".
@@ -234,7 +234,7 @@ A pasta `docs/` documenta arquitetura, cálculos, dados e desenvolvimento. Ao en
 1. **Paleta de marca**: provisória em azul-petróleo (token `pastelGreen`, nome mantido, em `src/theme.ts`), usada em botões principais, seleção, bordas dos cartões e destaques. Os demais tons são os padrões do Chakra. Trocar a paleta muda só `theme.ts`.
 2. **Aviso legal** no rodapé (texto a definir).
 3. **Testes de interface**: há um teste de componente (`Explanation`) com Testing Library. Falta cobrir os fluxos principais do simulador e do topo.
-4. **Verificação visual** de gráficos, tabelas e 3D no navegador.
+4. **Verificação visual** de gráficos e tabelas no navegador.
 5. **Simulador:** os campos de posição não são restaurados ao abrir a página (decisão de origem; revisar se for útil).
-6. **SOLID e clean code**: já separados em `lib` e hooks o simulador, a cesta, as curvas, os cenários, os ganhos, a projeção, a tabela de opções importadas, a superfície 3D, a calculadora e o gráfico (relógio e tela cheia). Falta separar a lógica de `BollingerChart` (ciclo de vida do gráfico) e de `PutGuide`, e os tipos e constantes que ainda declaram tipos em `lib`.
+6. **SOLID e clean code**: já separados em `lib` e hooks o simulador, a cesta, as curvas, os cenários, os ganhos, a projeção, a tabela de opções importadas, a calculadora e o gráfico (relógio e tela cheia). Falta separar a lógica de `BollingerChart` (ciclo de vida do gráfico) e de `PutGuide`, e os tipos e constantes que ainda declaram tipos em `lib`.
 7. **Projeção:** a soma das taxas (operação e SELIC) não é composta, por decisão registrada em `docs/calculos.md`. Mudar isso muda os números e exige definir cada coluna.

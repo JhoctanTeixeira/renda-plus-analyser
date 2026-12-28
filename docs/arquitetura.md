@@ -1,6 +1,6 @@
 # 🏗️ Arquitetura técnica
 
-Última atualização: 2026-12-16
+Última atualização: 2026-12-28
 
 ## 🧭 Visão geral
 
@@ -28,7 +28,6 @@ flowchart LR
 | 🧭 Roteamento | react-router (`BrowserRouter`) |
 | 🕯️ Candles e bandas | lightweight-charts 5 |
 | 📈 Linhas (patrimônio e simulador) | `@chakra-ui/charts` (sobre Recharts 3) |
-| 🧊 Superfície 3D | Plotly (`plotly.js-dist-min`), carregado sob demanda com `import()` |
 | 🔣 Ícones | react-icons, conjunto Lucide (`react-icons/lu`) |
 | 🔤 Fonte | Fira Code (`@fontsource-variable/fira-code`) |
 | 📅 Datas | `@internationalized/date` (calendário do Chakra) |
@@ -36,7 +35,7 @@ flowchart LR
 | 🌐 HTTP | axios, pela camada genérica `app/src/lib/http/` (`createHttpClient`, `HttpError`, `shouldRetry`, `retryDelay`) |
 | 🗄️ Cache de consultas | TanStack Query 5, com `QueryClient` em `main.tsx` |
 | 📋 Tabelas | TanStack Table 8 (ordenação e filtros). A v9 exige configuração de features e não foi adotada |
-| 🧪 Testes e lint | Vitest (101 testes da lógica) e oxlint |
+| 🧪 Testes e lint | Vitest (415 testes da lógica) e oxlint |
 
 ## 🗂️ Estrutura de pastas
 
@@ -52,7 +51,7 @@ app/src/
                     utils/    funções puras usadas só por ela
     templates/    Layout/, cada um em sua pasta, com types/, hooks/ e utils/ quando tiver
     providers/    estado global, cada provedor em sua pasta: MarketProvider/ (mercado), ColorModeProvider/ (modo claro e escuro) e SimulatorValuesProvider/ (valores compartilhados entre simulador e calculadora)
-  pages/          uma página por rota: Home, GuidePage, OperationsPage, OptionsPage, ProjectionPage
+  pages/          uma página por rota: Home, GuidePage, OperationsPage, OptionsPage, GradePage, ProjectionPage
   lib/            regras de negócio puras e testáveis, por assunto (financas, simulador, graficos, mercado,
                   planilha, datas, tema, persistencia, navegacao), cada um com hooks/ quando tiver hooks; http/ (cliente HTTP)
   theme.ts        tema do Chakra
@@ -79,7 +78,7 @@ flowchart TB
 
 - **Átomos** encapsulam os componentes compostos do Chakra com `.Root` (ex.: `Select`, `DataTable`, `NumberField`, `FileField`). Páginas e organismos não usam `.Root` diretamente.
 - **Moléculas** combinam átomos sem regra de negócio: `MenuNavegacao` (coluna lateral e barra inferior), `FaixaCotacao` (preço e variação no topo), `Kpi`, `SegmentedControl`, `LineChart`, `WealthChart`, `AnchorSection`, `Collapsible`, `Explanation` (ícone e diálogo de explicação), `CarrosselDeExplicacao` (passos do diálogo, com o `Carousel` do Chakra), `ExplanationItem`, `SectionHeader`, `ChartMenu`, `BotaoDeConfiguracao`, `EditorEmAbas`, `RodapeDoEditor`, `QuoteTooltip`, `ViewExplanation`, `PernaCompraTrava` (campos da perna comprada da trava).
-- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `TravaSimulator`, `Surface3D`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `OptionsImport`, `EditorDeParametros`, `EditorDeVolume`.
+- **Organismos** têm estado e dados: `BollingerChart`, `Simulator`, `CurvesSimulator`, `BasketSimulator`, `TravaSimulator`, `GradeDeOpcoes`, `PrecoTeto`, `OperationsTable`, `ImportedOptionsSection`, `EarningsSummary`, `ReturnCalculator`, `WealthProjection`, `PutGuide`, `OptionsImport`, `EditorDeParametros`, `EditorDeVolume`.
 
 Regras completas de classificação e de interface estão no `CLAUDE.md`.
 
@@ -91,6 +90,7 @@ flowchart LR
     MENU --> H["🏠 Home<br/>/"]:::page
     MENU --> OP["📒 Operações<br/>/operacoes"]:::page
     MENU --> OPC["📋 Opções<br/>/opcoes"]:::page
+    MENU --> GRD["📊 Grade de opções<br/>/grade"]:::page
     MENU --> PAT["💰 Patrimônio<br/>/projecao"]:::page
     H --> HG["📈 Gráfico"]:::sec
     H --> HS["🧮 Simulador"]:::sec
@@ -110,6 +110,7 @@ flowchart LR
 | `/guia` | `GuidePage` | Guia da PUT coberta, passo a passo |
 | `/operacoes` | `OperationsPage` | Tabela de operações e, logo abaixo, os ganhos (âncora `#ganhos`) |
 | `/opcoes` | `OptionsPage` | Opções importadas da planilha, com busca, filtros, ordenação e paginação |
+| `/grade` | `GradePage` | Grade de opções da PETR4 pela brapi, só para leitura |
 | `/projecao` | `ProjectionPage` | Patrimônio: projeção mês a mês |
 | qualquer outro | redireciona para `/` | |
 
@@ -125,8 +126,6 @@ flowchart TB
     PAR --> VIS{"👆 Visão escolhida?"}:::decide
     VIS -- "nenhuma" --> AVISO["⚠️ Aviso: escolha uma visão"]:::warn
     VIS -- "2D" --> CURVAS["📈 CurvesSimulator<br/>tabela de curvas somadas entre as opções"]:::view
-    VIS -- "3D" --> SUP["🧊 Surface3D (Plotly)"]:::view
-    VIS -- "Preço × vol." --> PV["📉 PrecoVolatilidadeChart"]:::view
     VIS -- "Trava" --> TRAVA["⇆ TravaSimulator<br/>venda = primeira opção da cesta"]:::view
     CURVAS --> MODO{"🎛️ Modo"}:::decide
     MODO -- "Datas relevantes" --> DAT["📅 Curvas da tabela"]:::mode
@@ -174,14 +173,13 @@ sequenceDiagram
 | --- | --- | --- |
 | 🕯️ Candles, bandas e volume | lightweight-charts | `BollingerChart`; faixa entre bandas em `lib/bandaPreenchida.ts`. Cada período da barra de tempo (`lib/graficos/periodos.ts`) escolhe a janela e o tamanho dos candles: diário vem do histórico global, os demais de `useSerieDoIntervalo` (com o período de `lib/mercado/intervalos.ts`) |
 | 📈 Linhas (curvas e patrimônio) | `@chakra-ui/charts` (Recharts 3) | `LineChart` (simulador) e `WealthChart` (patrimônio), dentro de `ResponsiveContainer` |
-| 🧊 Superfície 3D | Plotly, sob demanda | `Surface3D` |
 
 A dica do gráfico de linhas (`QuoteTooltip`) mostra a data de hoje, a cotação de referência, a cotação sob o cursor com a variação e o resultado de cada curva.
 
 ## 📏 Layout e largura
 
 - Conteúdo com largura máxima de 1440px, que sobe para 2240px a partir de 1536px (monitores ultrawide).
-- Cartões (`AnchorSection`) têm três larguras: `inteira`, `metade` (uma coluna a partir de md) e `ultrawide` (largura toda até 2xl).
+- Cartões (`AnchorSection`) têm três larguras: `inteira`, `metade` (uma coluna a partir de md) e `ultrawide` (largura toda até 2xl). Com `semCartao`, a seção fica direto na página, sem moldura: Guia PUT, Opções importadas, Operações (tabela e ganhos) e Patrimônio usam essa forma. Só a Home continua em cartões.
 - Tabelas (`DataTable`) rolam horizontalmente dentro do cartão em todas as larguras, para que nenhuma coluna fique cortada sem como alcançá-la.
 - Espaçamento em escala (1 a 5 do Chakra). Os papéis de cada valor estão no `CLAUDE.md`.
 
@@ -194,6 +192,6 @@ A dica do gráfico de linhas (`QuoteTooltip`) mostra a data de hoje, a cotação
 
 ## ⚠️ Pontos de atenção
 
-- O bundle tem arquivos grandes (Plotly, Recharts e lightweight-charts), e o build mostra aviso de chunk acima de 500 kB. Não impede o deploy.
+- O bundle tem arquivos grandes (Recharts e lightweight-charts), e o build mostra aviso de chunk acima de 500 kB. Não impede o deploy.
 - Há premissas numéricas fixas que precisam de confirmação; a lista está em [calculos.md](calculos.md).
 - O `CLAUDE.md` ainda descreve partes antigas da Home (guia e rotas); ver a seção de pendências.

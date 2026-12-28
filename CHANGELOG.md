@@ -2,6 +2,22 @@
 
 Registro das mudanças mais recentes da branch `develop`, da mais nova para a mais antiga. Cada linha traz o hash do commit.
 
+## Entregas de 2026-12-28
+
+- Páginas: Guia PUT, Opções importadas, Operações (tabela e ganhos) e Patrimônio mostram o conteúdo direto na página, sem moldura, sombra e cantos arredondados. Só a Home continua em cartões. Os links do menu seguem funcionando.
+- Dependências: removida a Plotly (`plotly.js-dist-min` e seus tipos), que já não era usada depois da saída da superfície 3D.
+- Grade de opções: nova página `/grade`, no menu, com a cadeia de opções da PETR4 pela brapi, só para leitura. Sem token da brapi, as análises de opções existem só para PETR4.
+- Simulador: uma opção com strike que a brapi não negocia recebe o strike sugerido entre os que ela negocia, e a volatilidade pode vir da brapi quando ela existe.
+- Documentação: README e `docs/arquitetura.md` atualizados para as visões atuais (2D e Trava), a rota `/grade` e a contagem de testes.
+
+## Entregas de 2026-12-18
+
+- Simulador: as visões 3D e Preço × volatilidade saem, com seus componentes e textos. A Home segue com 2D e Trava.
+- Simulador: o gráfico fica oculto por padrão e aparece com a caixa "Gráfico". O modo das curvas vira caixas de seleção, uma por vez. A tabela segue sempre visível, com o botão de adicionar no cabeçalho.
+- Simulador: as colunas de operação ficaram mais estreitas, e os títulos do cabeçalho centralizados.
+- Gráficos: o eixo de preço usa marcas redondas.
+- Preço teto: novo cartão na Home com os métodos Bazin, Gordon e Graham, strike editável e custo efetivo da PUT.
+
 ## Entregas de 2026-12-17
 
 - Simulador: a posição única saiu. A tabela de opções (antes só da aba 2D) fica sempre visível, acima das visões, e é a única entrada de dados: a primeira opção é a posição de referência do 3D, do preço × volatilidade e da trava, e a calculadora recebe dela o prêmio, a quantidade, o strike e o vencimento.
