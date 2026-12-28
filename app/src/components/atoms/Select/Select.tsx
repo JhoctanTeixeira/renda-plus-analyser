@@ -7,10 +7,7 @@ import { containerDeTelaCheia } from '../../../lib/tela/containerDeTelaCheia';
 // Seletor com a aparência do app: gatilho com a cor da marca e lista suspensa própria, no lugar do seletor nativo
 const Select = ({ value, onChange, opcoes, label, mostrarRotulo = false, largura, obrigatorio = false, dentroDaTelaCheia = false }: SelectProps) => {
   const iconeDo = (valorEscolhido: string) => opcoes.find((opcao) => opcao.valor === valorEscolhido)?.icone;
-  const colecao = useMemo(
-    () => createListCollection({ items: opcoes.map((o) => ({ label: o.label, value: o.valor })) }),
-    [opcoes],
-  );
+  const colecao = useMemo(() => createListCollection({ items: opcoes.map((o) => ({ label: o.label, value: o.valor })) }), [opcoes]);
 
   const seletor = (
     <ChakraSelect.Root
@@ -29,6 +26,7 @@ const Select = ({ value, onChange, opcoes, label, mostrarRotulo = false, largura
         <ChakraSelect.Trigger
           aria-label={label}
           minH="8"
+          cursor="pointer"
           bg="pastelGreen.subtle"
           borderColor="pastelGreen.solid"
           _hover={{ borderColor: 'pastelGreen.emphasized' }}
@@ -36,7 +34,9 @@ const Select = ({ value, onChange, opcoes, label, mostrarRotulo = false, largura
         >
           {iconeDo(value) ? (
             <Flex as="span" align="center" gap={2} minW={0}>
-              <Flex as="span" align="center" flexShrink={0}>{iconeDo(value)}</Flex>
+              <Flex as="span" align="center" flexShrink={0}>
+                {iconeDo(value)}
+              </Flex>
               <ChakraSelect.ValueText />
             </Flex>
           ) : (
@@ -75,7 +75,11 @@ const Select = ({ value, onChange, opcoes, label, mostrarRotulo = false, largura
                 _highlighted={{ bg: 'pastelGreen.subtle' }}
               >
                 <Flex as="span" align="center" gap={3} flex="1" minW={0}>
-                  {iconeDo(item.value) && <Flex as="span" align="center" flexShrink={0}>{iconeDo(item.value)}</Flex>}
+                  {iconeDo(item.value) && (
+                    <Flex as="span" align="center" flexShrink={0}>
+                      {iconeDo(item.value)}
+                    </Flex>
+                  )}
                   <ChakraSelect.ItemText>{item.label}</ChakraSelect.ItemText>
                 </Flex>
                 <ChakraSelect.ItemIndicator ms={3}>

@@ -23,12 +23,13 @@ const WealthProjection = () => {
     taxaBase,
     setTaxaBase,
     meses,
+    mesesSemAportes,
     alterarAporteInicial,
     alterarAporteMensal,
     alterarOperacao,
   } = useProjecaoPatrimonio();
   // Sem aporte, a projeção fica toda zerada: a tela diz o que preencher
-  const semAporte = !proj.aporteInicial && !proj.aporteMensal;
+  const semValores = !proj.aporteInicial && !proj.aporteMensal;
 
   return (
     <Stack gap={5}>
@@ -83,11 +84,16 @@ const WealthProjection = () => {
       <Text fontSize="sm" color="fg.muted">
         Cada mês soma o aporte mensal ao saldo e rende a operação e a SELIC.
       </Text>
-      {semAporte && (
+      {semValores && (
         <Text fontSize="sm" color="fg.muted">
           Preencha o aporte inicial ou o mensal para ver a evolução do patrimônio.
         </Text>
       )}
+
+      <Stack gap={2}>
+        <Text fontWeight="semibold">Evolução do patrimônio</Text>
+        <WealthChart meses={meses} />
+      </Stack>
 
       <Stack gap={2}>
         <Text fontWeight="semibold">Resumo por prazo</Text>
@@ -108,15 +114,14 @@ const WealthProjection = () => {
               const extremos = extremosDaLista(linhasVisiveis.map((r) => r.B - r.extra));
               return TERMS.map((m) => {
                 const r = meses[m - 1];
-                if (!r) return null;
+                const semAporte = mesesSemAportes[m - 1];
+                if (!r || !semAporte) return null;
                 const indice = linhasVisiveis.indexOf(r);
                 return (
                   <Table.Row key={m}>
                     <Table.Cell>{m} meses</Table.Cell>
                     <Table.Cell>
-                      <CelulaPiscante valor={formatBRL(r.B - r.extra - proj.aporteMensal * m)}>
-                        {formatBRL(r.B - r.extra - proj.aporteMensal * m)}
-                      </CelulaPiscante>
+                      <CelulaPiscante valor={formatBRL(semAporte.B)}>{formatBRL(semAporte.B)}</CelulaPiscante>
                     </Table.Cell>
                     <Table.Cell>
                       <CelulaPiscante valor={formatBRL(r.B - r.extra)}>{formatBRL(r.B - r.extra)}</CelulaPiscante>
@@ -143,11 +148,6 @@ const WealthProjection = () => {
         </DataTable>
       </Stack>
 
-      <Stack gap={2}>
-        <Text fontWeight="semibold">Evolução do patrimônio</Text>
-        <WealthChart meses={meses} />
-      </Stack>
-
       <Collapsible titulo={`Detalhe mês a mês (${proj.meses} meses)`}>
         <DataTable>
           <Table.Header>
@@ -164,7 +164,7 @@ const WealthProjection = () => {
             {meses.map((m) => (
               <Table.Row key={m.n}>
                 <Table.Cell>{m.n}</Table.Cell>
-                <Table.Cell>{formatBRL(m.B)}</Table.Cell>
+                <Table.Cell>{formatBRL(m.investido)}</Table.Cell>
                 <Table.Cell>{formatBRL(m.C)}</Table.Cell>
                 <Table.Cell>{formatBRL(m.D)}</Table.Cell>
                 <Table.Cell>{formatBRL(m.E)}</Table.Cell>

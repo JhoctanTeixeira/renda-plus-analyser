@@ -10,6 +10,8 @@ export type CoresDasLinhas = {
   // Linhas de strike e equilíbrio da opção do simulador
   strike: string;
   equilibrio: string;
+  // Linha do strike da compra de proteção da trava
+  compraStrike: string;
   media: string;
   media50: string;
   rsi: string;
@@ -26,6 +28,7 @@ export const CORES_DAS_LINHAS_PADRAO: CoresDasLinhas = {
   precoAtual: COR_PRECO_ATUAL,
   strike: COR_SERIES[3],
   equilibrio: COR_SERIES[4],
+  compraStrike: COR_SERIES[8],
   media: '#6B6F7B',
   media50: '#7B4FB0',
   rsi: '#B24700',

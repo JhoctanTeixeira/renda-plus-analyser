@@ -103,6 +103,7 @@ import {
   niveisDaFaixa,
   niveisDaFaixa52Semanas,
   niveisDaOpcao,
+  niveisDaCompra,
   rotuloDaOpcao,
   rotuloDoVencimento,
   rotuloNoEixoVisivel,
@@ -392,14 +393,30 @@ const BollingerChart = () => {
         : [],
     [simboloDoSimulador, valores.strike, valores.premio, valores.codigo, cores.strike, cores.equilibrio],
   );
+  // Strike da compra de proteção da trava, na mesma regra: só quando o ativo do simulador é o do gráfico
+  const niveisDaCompraNoGrafico = useMemo(
+    () => (simboloDoSimulador ? niveisDaCompra(parseBR(valores.compraStrike), '', cores.compraStrike) : []),
+    [simboloDoSimulador, valores.compraStrike, cores.compraStrike],
+  );
   const niveis = useMemo(() => {
     const ultimo = dados[dados.length - 1]?.close ?? 0;
     const faixa = simboloDoSimulador && faixaLigada ? niveisDaFaixa(ultimo, parseBR(valores.vol) / 100, diasDoVencimento(valores.venc)) : [];
     const semanas = faixa52Ligada ? niveisDaFaixa52Semanas(minima52, maxima52) : [];
-    return [...niveisDaOpcaoNoGrafico, ...faixa, ...semanas];
-  }, [simboloDoSimulador, niveisDaOpcaoNoGrafico, valores.vol, valores.venc, dados, faixaLigada, faixa52Ligada, minima52, maxima52]);
+    return [...niveisDaOpcaoNoGrafico, ...niveisDaCompraNoGrafico, ...faixa, ...semanas];
+  }, [
+    simboloDoSimulador,
+    niveisDaOpcaoNoGrafico,
+    niveisDaCompraNoGrafico,
+    valores.vol,
+    valores.venc,
+    dados,
+    faixaLigada,
+    faixa52Ligada,
+    minima52,
+    maxima52,
+  ]);
   // Cor de uma linha da opção no modal: a cor atual, a padrão e a troca que grava a escolha
-  const corDaOpcao = (chave: 'strike' | 'equilibrio', nome: string): CorDaLinhaNoSeletor => ({
+  const corDaOpcao = (chave: 'strike' | 'equilibrio' | 'compraStrike', nome: string): CorDaLinhaNoSeletor => ({
     nome,
     cor: cores[chave],
     padrao: CORES_DAS_LINHAS_PADRAO[chave],
@@ -409,6 +426,7 @@ const BollingerChart = () => {
   const coresDasOpcoes: CorDaLinhaNoSeletor[] = [
     ...(niveisDaOpcaoNoGrafico.some((n) => n.label === 'Strike') ? [corDaOpcao('strike', 'Strike')] : []),
     ...(niveisDaOpcaoNoGrafico.some((n) => n.label === 'Equilíbrio') ? [corDaOpcao('equilibrio', 'Equilíbrio')] : []),
+    ...(niveisDaCompraNoGrafico.length > 0 ? [corDaOpcao('compraStrike', 'Strike da compra')] : []),
   ];
   // Vencimento do simulador no tempo dos candles; nulo quando o ativo do simulador não é o do gráfico
   const vencimentoNoGrafico = useMemo(

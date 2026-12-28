@@ -1,4 +1,4 @@
-import { Grid, Stack, Text } from '@chakra-ui/react';
+import { Grid, Heading, Stack, Text } from '@chakra-ui/react';
 import { LuArrowLeftRight, LuSigma, LuTarget, LuTrendingDown } from 'react-icons/lu';
 import { COR_SERIES } from '../../../lib/constants';
 import { corDoValor, formatBRL, parseBR } from '../../../lib/formatacao/numbers';
@@ -77,23 +77,39 @@ const TravaSimulator = ({ parametros, analises, venda, compra, origemCompra, onC
       )}
 
       {resultado && (
-        <LineChart
-          curvas={[
-            { cor: COR_SERIES[0], nome: 'Perna vendida (hoje)', pontos: curvas.vendaHoje },
-            { cor: COR_SERIES[1], nome: 'Perna comprada (hoje)', pontos: curvas.compraHoje },
-            { cor: COR_SERIES[2], nome: 'Trava (hoje)', pontos: curvas.totalHoje },
-            { cor: COR_SERIES[3], nome: 'Trava no vencimento', pontos: curvas.totalVencimento },
-          ]}
-          minS={parametros.S * 0.6}
-          maxS={parametros.S * 1.4}
-          precoAtual={parametros.S}
-          referencias={[
-            { x: pernaTravaDe(pernas[0]).strike },
-            { x: pernaTravaDe(pernas[1]).strike },
-            { x: resultado.breakeven },
-            { y: -resultado.perdaMaxima, rotulo: 'Perda máxima', posicao: 'base' },
-          ]}
-        />
+        <Stack gap={4}>
+          <Stack gap={2}>
+            <Heading size="md">Trava</Heading>
+            <LineChart
+              curvas={[
+                { cor: COR_SERIES[2], nome: 'Trava (hoje)', pontos: curvas.totalHoje },
+                { cor: COR_SERIES[3], nome: 'Trava no vencimento', pontos: curvas.totalVencimento },
+              ]}
+              minS={parametros.S * 0.6}
+              maxS={parametros.S * 1.4}
+              precoAtual={parametros.S}
+              referencias={[
+                { x: pernaTravaDe(pernas[0]).strike },
+                { x: pernaTravaDe(pernas[1]).strike },
+                { x: resultado.breakeven },
+                { y: -resultado.perdaMaxima, rotulo: 'Perda máxima', posicao: 'base' },
+              ]}
+            />
+          </Stack>
+          <Stack gap={2}>
+            <Heading size="md">Pernas</Heading>
+            <LineChart
+              curvas={[
+                { cor: COR_SERIES[0], nome: 'Perna vendida (hoje)', pontos: curvas.vendaHoje },
+                { cor: COR_SERIES[1], nome: 'Perna comprada (hoje)', pontos: curvas.compraHoje },
+              ]}
+              minS={parametros.S * 0.6}
+              maxS={parametros.S * 1.4}
+              precoAtual={parametros.S}
+              referencias={[{ x: pernaTravaDe(pernas[0]).strike }, { x: pernaTravaDe(pernas[1]).strike }]}
+            />
+          </Stack>
+        </Stack>
       )}
     </Stack>
   );

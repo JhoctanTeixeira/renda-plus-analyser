@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { formatInput, formatNumber, parseBR } from '../../../../lib/formatacao/numbers';
-import { DEFAULT_PROJECTION, simulate, type Projection } from '../../../../lib/financas/projection';
+import { DEFAULT_PROJECTION, simulate, simulateSemAportes, type Projection } from '../../../../lib/financas/projection';
 import { usePersistido } from '../../../../lib/persistencia/hooks/usePersistido';
 import { useMercado } from '../../../../lib/mercado/hooks/useMercado';
 import { CHAVE_PROJECAO } from '../types/WealthProjection.types';
@@ -14,7 +14,9 @@ const useProjecaoPatrimonio = () => {
   const [aporteIniTxt, setAporteIniTxt] = useState(proj.aporteInicial ? formatInput(String(proj.aporteInicial), 2, true) : '');
   const [aporteMensalTxt, setAporteMensalTxt] = useState(proj.aporteMensal ? formatInput(String(proj.aporteMensal), 2, true) : '');
 
-  const meses = simulate({ ...proj, selic: parseBR(taxaBase) / 100 });
+  const parametros = { ...proj, selic: parseBR(taxaBase) / 100 };
+  const meses = simulate(parametros);
+  const mesesSemAportes = simulateSemAportes(parametros);
 
   const alterarAporteInicial = (texto: string) => {
     setAporteIniTxt(texto);
@@ -29,7 +31,19 @@ const useProjecaoPatrimonio = () => {
     setProj({ ...proj, operacao: paraNumero(texto) / 100 });
   };
 
-  return { proj, operacaoTxt, aporteIniTxt, aporteMensalTxt, taxaBase, setTaxaBase, meses, alterarAporteInicial, alterarAporteMensal, alterarOperacao };
+  return {
+    proj,
+    operacaoTxt,
+    aporteIniTxt,
+    aporteMensalTxt,
+    taxaBase,
+    setTaxaBase,
+    meses,
+    mesesSemAportes,
+    alterarAporteInicial,
+    alterarAporteMensal,
+    alterarOperacao,
+  };
 };
 
 export { useProjecaoPatrimonio };

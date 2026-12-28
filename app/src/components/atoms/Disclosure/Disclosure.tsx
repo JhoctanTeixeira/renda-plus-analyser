@@ -5,7 +5,7 @@ import type { DisclosureProps } from './types/Disclosure.types';
 const Disclosure = ({ cabecalho, children, aberto = false }: DisclosureProps) => (
   <Accordion.Root collapsible variant="outline" defaultValue={aberto ? ['item'] : []}>
     <Accordion.Item value="item">
-      <Accordion.ItemTrigger>
+      <Accordion.ItemTrigger cursor="pointer">
         {cabecalho}
         <Accordion.ItemIndicator />
       </Accordion.ItemTrigger>

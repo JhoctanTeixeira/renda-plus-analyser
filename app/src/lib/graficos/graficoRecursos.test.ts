@@ -3,6 +3,7 @@ import {
   dataDoGrafico,
   marcadoresDeOperacoes,
   niveisDaFaixa,
+  niveisDaCompra,
   niveisDaFaixa52Semanas,
   niveisDaOpcao,
   rotuloDaOpcao,
@@ -20,6 +21,19 @@ describe('rotuloDaOpcao', () => {
     expect(rotuloDaOpcao('PETRN389', '1,20')).toBe('PETRN389 (R$ 1,20)');
     expect(rotuloDaOpcao('PETRN389', '')).toBe('PETRN389');
     expect(rotuloDaOpcao('', '1,20')).toBe('');
+  });
+});
+
+describe('niveisDaCompra', () => {
+  it('o strike da compra vira uma linha sólida com o nome dela', () => {
+    expect(niveisDaCompra(36.73, '', '#123456')).toEqual([
+      { preco: 36.73, label: 'Strike da compra', titulo: 'Strike da compra', cor: '#123456', estilo: 'solid' },
+    ]);
+  });
+
+  it('sem strike da compra (zero ou vazio), não há linha', () => {
+    expect(niveisDaCompra(0)).toEqual([]);
+    expect(niveisDaCompra(Number.NaN)).toEqual([]);
   });
 });
 

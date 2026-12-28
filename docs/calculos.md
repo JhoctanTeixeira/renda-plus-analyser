@@ -25,9 +25,12 @@ O prêmio inicial é o preço de entrada da primeira opção da cesta, que é a 
 
 - **SELIC:** o valor digitado é anual. A conversão para o mês é `(1 + SELIC)^(1/12) − 1`.
 - **Operação:** a taxa é mensal, em decimal.
-- **Saldo antes dos juros (B):** no mês 1 é `aporte inicial + extra do mês`. Nos demais meses é `saldo anterior + aporte mensal + extra do mês`.
+- **Valor investido:** soma dos aportes até o mês (aporte inicial, aportes mensais e extras), sem juros. É a linha "Valor investido" do gráfico e do detalhe.
+- **Saldo antes dos juros (B):** no mês 1 é `aporte inicial + extra do mês`. Nos demais meses é `saldo anterior + aporte mensal + extra do mês`. B já traz os juros dos meses anteriores, por isso não é o valor investido.
 - **Total com juros (C):** `B × operação + B × SELIC mensal + B`.
 - **Lucro RF (D):** `B × SELIC mensal`. **Lucro OP (E):** `B × operação`. **Lucro total (F):** `C − B`.
+- **Resumo por prazo:** "Com aporte" é `B − extra do mês`. "Sem aporte" é o mesmo cálculo de B numa simulação sem aporte mensal nem extras, só com o aporte inicial. As duas colunas usam a mesma base (saldo antes dos juros do mês).
+- **Juros acumulados:** `total com juros (C) − valor investido`.
 
 Decisão registrada: as taxas de operação e de SELIC são somadas no mesmo mês, sem composição. Isso é uma aproximação mantida de propósito, porque compor mudaria os números exibidos. Se a fórmula mudar, é preciso definir como cada coluna (D, E e F) passa a ser calculada, e atualizar o teste e a explicação da seção.
 

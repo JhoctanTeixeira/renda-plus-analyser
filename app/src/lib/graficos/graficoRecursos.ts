@@ -30,6 +30,10 @@ const niveisDaOpcao = (
   return niveis;
 };
 
+// Strike da compra de proteção da trava: uma linha sólida na cor própria; vazia sem strike
+const niveisDaCompra = (strike: number, ticker = '', cor: string = COR_SERIES[8]): Nivel[] =>
+  strike > 0 ? [{ preco: strike, label: 'Strike da compra', titulo: tituloComTicker('Strike da compra', ticker), cor, estilo: 'solid' }] : [];
+
 // Faixa de preço provável até o vencimento, como duas linhas (superior e inferior); vazia sem preço ou sem dias
 const niveisDaFaixa = (preco: number, vol: number, diasUteis: number): Nivel[] => {
   if (!(preco > 0) || !(vol > 0) || !(diasUteis > 0)) return [];
@@ -95,11 +99,12 @@ const rotuloDoEixo = (time: TempoDoEixo, intradiario: boolean, vencimento: { tim
 };
 
 // Em tela cheia, o eixo de preço mostra o rótulo do strike e do equilíbrio; os da faixa esperada ficam ocultos para não poluir a escala
-const ROTULOS_EM_TELA_CHEIA = ['Strike', 'Equilíbrio'];
+const ROTULOS_EM_TELA_CHEIA = ['Strike', 'Equilíbrio', 'Strike da compra'];
 const rotuloNoEixoVisivel = (nivel: Nivel, telaCheia: boolean): boolean => !telaCheia || ROTULOS_EM_TELA_CHEIA.includes(nivel.label);
 
 export {
   niveisDaOpcao,
+  niveisDaCompra,
   niveisDaFaixa,
   niveisDaFaixa52Semanas,
   marcadoresDeOperacoes,

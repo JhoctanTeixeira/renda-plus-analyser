@@ -17,19 +17,19 @@ const DateField = ({ valor, onMudar, nomeAcessivel, largura }: DateFieldProps) =
     <DatePicker.Control>
       <DatePicker.Input aria-label={nomeAcessivel} bg="pastelGreen.subtle" borderColor="pastelGreen.solid" />
       <DatePicker.IndicatorGroup>
-        <DatePicker.Trigger aria-label={`Abrir calendário: ${nomeAcessivel}`} minW="8" minH="8">
+        <DatePicker.Trigger aria-label={`Abrir calendário: ${nomeAcessivel}`} minW="8" minH="8" cursor="pointer">
           <LuCalendar />
         </DatePicker.Trigger>
       </DatePicker.IndicatorGroup>
     </DatePicker.Control>
     <Portal>
       <DatePicker.Positioner>
-        <DatePicker.Content>
+        <DatePicker.Content css={{ '& [data-part=table-cell-trigger]:not([data-disabled])': { cursor: 'pointer' } }}>
           <DatePicker.View view="day">
             <DatePicker.ViewControl>
-              <DatePicker.PrevTrigger />
+              <DatePicker.PrevTrigger cursor="pointer" />
               <DatePicker.RangeText />
-              <DatePicker.NextTrigger />
+              <DatePicker.NextTrigger cursor="pointer" />
             </DatePicker.ViewControl>
             <DatePicker.DayTable />
           </DatePicker.View>
