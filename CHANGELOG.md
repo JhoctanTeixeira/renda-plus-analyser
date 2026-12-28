@@ -6,6 +6,7 @@ Registro das mudanças mais recentes da branch `develop`, da mais nova para a ma
 
 - Páginas: Guia PUT, Opções importadas, Operações (tabela e ganhos) e Patrimônio mostram o conteúdo direto na página, sem moldura, sombra e cantos arredondados. Só a Home continua em cartões. Os links do menu seguem funcionando.
 - Dependências: removida a Plotly (`plotly.js-dist-min` e seus tipos), que já não era usada depois da saída da superfície 3D.
+- Simulador: ao mudar strike, vencimento ou tipo de uma opção da cesta, o preço de entrada acompanha a opção. A prioridade é o prêmio da planilha importada; sem ele, o último negócio da brapi da série. Sem nenhum dos dois, a entrada fica vazia, em vez de manter o preço da opção anterior.
 - Grade de opções: nova página `/grade`, no menu, com a cadeia de opções da PETR4 pela brapi, só para leitura. Sem token da brapi, as análises de opções existem só para PETR4.
 - Simulador: uma opção com strike que a brapi não negocia recebe o strike sugerido entre os que ela negocia, e a volatilidade pode vir da brapi quando ela existe.
 - Documentação: README e `docs/arquitetura.md` atualizados para as visões atuais (2D e Trava), a rota `/grade` e a contagem de testes.

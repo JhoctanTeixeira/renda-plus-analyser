@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aplicarAlteracaoPerna, curvasDaCesta, indiceDaOpcao, novaPernaParaCotacao, pernaComPremio, pernaDaOpcao, PERNA_NOVA } from './cesta';
 import type { OpcaoImportada } from '../planilha/planilhaOpcoes';
+import { chaveDaSerie } from './volatilidadeBrapi';
 
 const OPCAO: OpcaoImportada = {
   ticker: 'PETRN386',
@@ -58,6 +59,25 @@ describe('alterar opção da cesta', () => {
     const { perna, mensagem } = aplicarAlteracaoPerna(PERNA_NOVA, { qtd: '300' }, [OPCAO]);
     expect(perna).toEqual({ ...PERNA_NOVA, qtd: '300' });
     expect(mensagem).toBeNull();
+  });
+
+  it('sem planilha, a entrada passa a ser o último negócio da brapi da nova série', () => {
+    const series = { [chaveDaSerie('put', '19/02/2027')]: [{ strike: 40.5, simbolo: 'PETRN450', ultimo: 2.1 }] };
+    const { perna } = aplicarAlteracaoPerna(PERNA_NOVA, { strike: '40,50' }, [], series);
+    expect(perna.entrada).toBe('2,10');
+  });
+
+  it('a planilha tem prioridade sobre o último negócio da brapi', () => {
+    const series = { [chaveDaSerie('put', '19/02/2027')]: [{ strike: 37.48, simbolo: 'PETRN386', ultimo: 1.2 }] };
+    const { perna } = aplicarAlteracaoPerna(PERNA_NOVA, { strike: '37,48' }, [OPCAO], series);
+    expect(perna.entrada).toBe('0,75');
+  });
+
+  it('sem planilha nem último negócio, a entrada fica vazia e não guarda a da opção anterior', () => {
+    const { perna } = aplicarAlteracaoPerna(PERNA_NOVA, { strike: '41,00' }, [], {});
+    expect(perna.entrada).toBe('');
+    const semNegocio = { [chaveDaSerie('put', '19/02/2027')]: [{ strike: 41, simbolo: 'PETRN410', ultimo: null }] };
+    expect(aplicarAlteracaoPerna(PERNA_NOVA, { strike: '41,00' }, [], semNegocio).perna.entrada).toBe('');
   });
 });
 

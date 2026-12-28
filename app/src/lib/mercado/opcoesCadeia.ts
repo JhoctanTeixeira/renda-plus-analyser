@@ -1,8 +1,8 @@
 import { brapi } from './brapi';
 import { podeConsultarOpcoesSemToken } from './opcoesAnalytics';
 
-// Série negociada da brapi: strike e ticker (ex.: PETRN416)
-export type SerieDaBrapi = { strike: number; simbolo: string };
+// Série negociada da brapi: strike, ticker (ex.: PETRN416) e último negócio (null sem negócio no pregão)
+export type SerieDaBrapi = { strike: number; simbolo: string; ultimo?: number | null };
 
 // Série da cadeia com os campos de negociação do último pregão
 export type SerieCadeia = {
@@ -55,7 +55,7 @@ const fetchCadeiaCompleta = async (subjacente: string, vencimentoIso: string, si
 const fetchSeriesOpcoes = async (subjacente: string, vencimentoIso: string, lado: 'call' | 'put', signal?: AbortSignal): Promise<SerieDaBrapi[]> =>
   (await fetchCadeiaCompleta(subjacente, vencimentoIso, signal))
     .filter((s) => s.lado === lado)
-    .map((s) => ({ strike: s.strike, simbolo: s.simbolo }));
+    .map((s) => ({ strike: s.strike, simbolo: s.simbolo, ultimo: s.ultimo }));
 
 // Posição em aberto de uma série: contratos cobertos, descobertos e bloqueados (travados)
 export type PosicaoDaSerie = { simbolo: string; coberto: number | null; descoberto: number | null; travado: number | null };

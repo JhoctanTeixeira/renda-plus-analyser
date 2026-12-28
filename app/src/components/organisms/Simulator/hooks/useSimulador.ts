@@ -138,7 +138,7 @@ const useSimulador = () => {
 
   // Mudar strike, vencimento ou tipo traz prêmio e volatilidade da opção na planilha
   const alterarPerna = (i: number, parcial: Partial<SavedLeg>) => {
-    const { perna, mensagem } = aplicarAlteracaoPerna(pernas[i], parcial, opcoes);
+    const { perna, mensagem } = aplicarAlteracaoPerna(pernas[i], parcial, opcoes, seriesDaBrapi);
     setPernas(pernas.map((g, idx) => (idx === i ? perna : g)));
     if (mensagem !== null) setStatus(mensagem);
   };

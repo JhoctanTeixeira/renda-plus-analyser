@@ -4,7 +4,8 @@ import { acharOpcao, estadoDaOpcao, mensagemDaOpcao, mesDoVencimento, type Opcao
 import { paramsPerna, type ParamsPerna, type PricingParams, type SavedLeg } from './simulator';
 import { strikeSugerido } from './strikes';
 import type { AnaliseDaSerie } from '../mercado/opcoesAnalytics';
-import { volDaBrapi } from './volatilidadeBrapi';
+import type { SerieDaBrapi } from '../mercado/opcoesCadeia';
+import { chaveDaSerie, volDaBrapi } from './volatilidadeBrapi';
 
 // Opção nova da cesta, com valores de exemplo
 const PERNA_NOVA: SavedLeg = { cv: 'venda', qtd: '200', tipo: 'put', venc: '19/02/2027', strike: '37,48', entrada: '0,75', vol: '' };
@@ -24,32 +25,45 @@ const indiceDaOpcao = (g: SavedLeg, opcoes: OpcaoImportada[]): number => {
 };
 
 // Campos da opção preenchidos a partir da opção importada; a quantidade e o lado continuam com o usuário
-const pernaDaOpcao = (g: SavedLeg, o: OpcaoImportada): SavedLeg => {
+// Sem prêmio na planilha, a entrada vem do preço informado (último negócio da brapi), ou fica vazia
+const pernaDaOpcao = (g: SavedLeg, o: OpcaoImportada, precoDaBrapi = ''): SavedLeg => {
   const campos = estadoDaOpcao(o);
   return {
     ...g,
     tipo: o.tipo,
     strike: formatNumber(o.strike, 2),
     venc: campos.venc ?? g.venc,
-    entrada: campos.entrada ?? '',
+    entrada: campos.entrada ?? precoDaBrapi,
     vol: campos.vol,
   };
 };
 
-// Ao mudar strike, vencimento ou tipo, a opção pega o prêmio e a volatilidade da planilha quando ela existe; sem ela, a volatilidade digitada some
-// Devolve também a mensagem sobre a planilha, ou null quando a mudança não toca na opção
-const aplicarAlteracaoPerna = (g: SavedLeg, parcial: Partial<SavedLeg>, opcoes: OpcaoImportada[]): { perna: SavedLeg; mensagem: string | null } => {
+// Último negócio da brapi da série da perna (mesmo tipo, vencimento e strike), em texto para o campo de entrada; vazio quando não há
+const precoDaBrapi = (g: SavedLeg, seriesDaBrapi: Record<string, SerieDaBrapi[]>): string => {
+  const strike = parseBR(g.strike);
+  const serie = (seriesDaBrapi[chaveDaSerie(g.tipo, g.venc)] ?? []).find((s) => Math.abs(s.strike - strike) < 0.005);
+  return serie?.ultimo != null ? formatNumber(serie.ultimo, 2) : '';
+};
+
+// Ao mudar strike, vencimento ou tipo, a opção pega o prêmio e a volatilidade da planilha quando ela existe, senão o último negócio da brapi;
+// sem nenhum dos dois, a entrada fica vazia (não guarda o preço da opção anterior). Devolve também a mensagem sobre a planilha, ou null
+const aplicarAlteracaoPerna = (
+  g: SavedLeg,
+  parcial: Partial<SavedLeg>,
+  opcoes: OpcaoImportada[],
+  seriesDaBrapi: Record<string, SerieDaBrapi[]> = {},
+): { perna: SavedLeg; mensagem: string | null } => {
   const perna = { ...g, ...parcial };
   const mudouOpcao = parcial.strike !== undefined || parcial.venc !== undefined || parcial.tipo !== undefined;
-  if (!mudouOpcao || opcoes.length === 0) return { perna, mensagem: null };
-  const opcao = acharOpcao(opcoes, { tipo: perna.tipo, strike: parseBR(perna.strike), venc: perna.venc });
-  if (!opcao) {
-    return {
-      perna: { ...perna, vol: '' },
-      mensagem: `Strike ${formatNumber(parseBR(perna.strike), 2)} com vencimento ${perna.venc} não está na planilha importada.`,
-    };
-  }
-  return { perna: pernaDaOpcao(perna, opcao), mensagem: mensagemDaOpcao(opcao) };
+  if (!mudouOpcao) return { perna, mensagem: null };
+  const entradaDaBrapi = precoDaBrapi(perna, seriesDaBrapi);
+  const opcao = opcoes.length > 0 ? acharOpcao(opcoes, { tipo: perna.tipo, strike: parseBR(perna.strike), venc: perna.venc }) : null;
+  if (opcao) return { perna: pernaDaOpcao(perna, opcao, entradaDaBrapi), mensagem: mensagemDaOpcao(opcao) };
+  if (opcoes.length === 0) return { perna: { ...perna, entrada: entradaDaBrapi }, mensagem: null };
+  return {
+    perna: { ...perna, vol: '', entrada: entradaDaBrapi },
+    mensagem: `Strike ${formatNumber(parseBR(perna.strike), 2)} com vencimento ${perna.venc} não está na planilha importada.`,
+  };
 };
 
 // Volatilidade implícita da mesma opção na planilha, quando a opção da cesta corresponde a uma importada
